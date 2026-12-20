@@ -1,0 +1,28 @@
+{
+ "name": "Juno Arai",
+ "human": {
+  "phenotype": {"gender": 0.0, "age": 0.66, "muscle": 0.5, "weight": 0.48,
+                "height": 0.5, "proportions": 0.6,
+                "race": {"asian": 0.85, "caucasian": 0.15, "african": 0.0}},
+  "skin_mhmat": "middleage_asian_female.mhmat",
+  "skin_material_type": "ENHANCED_SSS",
+  "eyebrows": "eyebrow012.mhclo",
+  "eyelashes": "eyelashes03.mhclo",
+  "hair": "braid01.mhclo",
+  "clothes": ["male_casualsuit03.mhclo", "shoes04.mhclo"]
+ },
+ "pose": "standing02",
+ "bones": {
+  "upperarm01.L": [-14, 0, 12],
+  "upperarm01.R": [-14, 0, -12],
+  "lowerarm01.L": [-35, 0, 0],
+  "lowerarm01.R": [-35, 0, 0],
+  "head": [-3, 0, 4]
+ },
+ "tint": {"male_casualsuit03": [0.3, 0.16, 0.18]},
+ "skin": {"Brightness": -0.08, "Contrast": 0.12, "Clearcoat": 0.03,
+          "colorMixIn": [0.7, 0.5, 0.38], "colorMixInStrength": 0.2},
+ "portrait": {"key": [1.0, 0.78, 0.5], "rim": [0.75, 0.38, 0.2],
+              "rim2": [0.3, 0.85, 1.0], "fill": [0.45, 0.3, 0.25],
+              "bg": [0.08, 0.05, 0.04]}
+}

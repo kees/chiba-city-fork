@@ -276,6 +276,70 @@ def cyberspace():
     return reverb(buf, seconds=2.0, mix=0.22, seed=3)
 
 
+def epiano(midi, dur, vel=1.0):
+    """Two-operator FM electric piano: bright attack, mellow decay."""
+    t = t_of(dur)
+    f = hz(midi)
+    index = 1.8 * np.exp(-t * 6) + 0.3
+    mod = np.sin(2 * np.pi * f * 1.0 * t) * index
+    x = np.sin(2 * np.pi * f * t + mod) + 0.25 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 3)
+    return x * np.exp(-t * 1.6) * env(len(t), 0.004, 0.1, 1.0, 0.15) * 0.16 * vel
+
+
+def upright(midi, dur):
+    t = t_of(dur)
+    f = hz(midi)
+    x = np.sin(2 * np.pi * f * t) + 0.35 * np.sin(4 * np.pi * f * t) + 0.12 * np.sin(6 * np.pi * f * t)
+    thump = lowpass(noise(dur), 300) * np.exp(-t * 40) * 0.3
+    return (x * np.exp(-t * 3.5) + thump) * env(len(t), 0.005, 0.05, 1.0, 0.08) * 0.45
+
+
+def brush(dur=0.35):
+    t = t_of(dur)
+    return bandpass(noise(dur), 2000, 7000) * np.sin(np.pi * np.clip(t / dur, 0, 1)) * 0.035
+
+
+def faraday_lounge():
+    """Slow jazz in a copper room: ii-V-I-VI on electric piano, walking
+    upright bass, brushes, and a little room hiss."""
+    bpm = 68
+    beat = 60 / bpm
+    swing = beat * 0.16
+    prog = [  # root, voicing (rootless), walking line
+        (38, [53, 57, 60, 64], [38, 41, 45, 44]),   # Dm9
+        (43, [53, 57, 59, 64], [43, 47, 50, 49]),   # G13
+        (36, [52, 55, 59, 62], [36, 40, 43, 45]),   # Cmaj9
+        (45, [55, 58, 61, 64], [45, 44, 43, 40]),   # A7(b9)
+    ]
+    bars = 16
+    total = bars * 4 * beat
+    buf = np.zeros((2, int(total * SR)))
+    for bar in range(bars):
+        root, voicing, walk = prog[bar % 4]
+        t0 = bar * 4 * beat
+        # Comping: chord on beat 1, a pushed stab on the and-of-2.
+        for i, m in enumerate(voicing):
+            place(buf, epiano(m, 3.0 * beat, 0.9), t0 + i * 0.012, pan=-0.3 + 0.2 * i)
+        if bar % 2 == 1:
+            for m in voicing[1:]:
+                place(buf, epiano(m + 12 * (m < 57), 1.0 * beat, 0.5),
+                      t0 + 1.5 * beat + swing, pan=0.25)
+        # A sparse right-hand melody note now and then.
+        if RNG.random() < 0.6:
+            m = int(RNG.choice(voicing)) + 12
+            place(buf, epiano(m, 1.5 * beat, 0.7),
+                  t0 + int(RNG.integers(2, 4)) * beat + swing, pan=0.4)
+        for b in range(4):
+            place(buf, upright(walk[b], beat * 0.95), t0 + b * beat, pan=-0.1)
+            if b % 2 == 1:
+                place(buf, brush(0.45), t0 + b * beat, pan=0.35)
+            place(buf, brush(0.12) * 0.5, t0 + b * beat + beat / 2 + swing, pan=0.5)
+    buf = reverb(buf, seconds=1.8, mix=0.25, seed=5)
+    hiss = lowpass(noise(total), 3000) * 0.006
+    buf += np.stack([hiss, np.roll(hiss, 777)])
+    return buf
+
+
 # ---------------------------------------------------------------- effects
 
 def fade_out(x, frac=0.15):
@@ -357,7 +421,8 @@ def main():
         sys.exit(__doc__)
     root = pathlib.Path(sys.argv[1])
     only = sys.argv[2] if len(sys.argv) == 3 else None
-    for name, fn in (("street_night", street_night), ("cyberspace", cyberspace)):
+    for name, fn in (("street_night", street_night), ("cyberspace", cyberspace),
+                     ("faraday_lounge", faraday_lounge)):
         if only in (None, "music"):
             write_ogg(fn(), root / "music" / f"{name}.ogg")
             print(f"music/{name}.ogg")

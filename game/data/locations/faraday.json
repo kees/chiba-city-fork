@@ -1,0 +1,20 @@
+{
+ "name": "The Faraday \u00b7 B1",
+ "background": "res://art/bg/faraday.png",
+ "regions": "res://data/locations/faraday.regions.json",
+ "dialog": "faraday",
+ "music": "res://audio/music/faraday_lounge.ogg",
+ "intro": "intro",
+ "hotspots": [
+  {"id": "shelf", "label": "Bottles", "node": "shelf"},
+  {"id": "rules", "label": "House rules", "node": "rules"},
+  {"id": "tv", "label": "Television", "node": "tv"},
+  {"id": "mesh", "label": "Copper mesh", "node": "mesh"},
+  {"id": "door", "label": "Stairwell up", "node": "door"},
+  {"id": "juno", "label": "Bartender", "label_if": {"met_juno": "Juno"},
+   "node": "juno"}
+ ],
+ "layers": [
+  {"id": "juno", "image": "res://art/bg/faraday.juno.png"}
+ ]
+}
