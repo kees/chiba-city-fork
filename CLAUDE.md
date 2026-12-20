@@ -188,6 +188,20 @@ Debian packages:
 
 - `dialog`: tag and compile `assets/dialog/*.dlg`.
 - `voice`: render voice lines from Kokoro (needs `KOKORO_URL`).
+- VoxCPM2 voices (an experiment, not yet the game's voices): run
+  `tools/fetch_voxcpm.sh` once (a Python 3.12 venv with CPU PyTorch 2.8 in
+  `cache/`; newer PyTorch breaks VoxCPM), then with
+  `cache/voxcpm-venv/bin/python`: `tools/voxcpm_voices.py refs` designs one
+  reference clip per character from its `voice_description` (best of
+  three by Whisper word error) into `assets/voices/`, and
+  `tools/voxcpm_voices.py render --workers=4` clones it for every line
+  into `build/voices_voxcpm/`. Cloning is what keeps a character
+  consistent: in a test on three characters, lines cloned from one
+  reference scored 0.82 speaker similarity to each other, against 0.29
+  when each line was designed from the description, at the same 3.8%
+  word error. About 10x slower than real time per worker on CPU.
+  `tools/voice_gallery.py` writes `build/voices_gallery/index.html`, every
+  voiced line with each voice version side by side.
 - `art`: `tools/art.sh` renders each `assets/blender/<scene>.py` with
   Cycles to `build/render/` (a clean background plus one cropped layer
   per character), exports hotspot regions and layer rectangles to
