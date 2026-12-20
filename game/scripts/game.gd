@@ -269,6 +269,51 @@ func toast(text: String) -> void:
 
 func set_flag(flag: String, value := true) -> void:
 	flags[flag] = value
+	# A story flag can carry a notebook fact ("when" in notes.json): the
+	# fact is learned with it, so conditions may test either name.
+	if value:
+		for id in note_specs():
+			if note_specs()[id].get("when", "") == flag:
+				add_note(id)
+
+
+# ------------------------------------------------------------------ notebook
+
+var _notes := {}
+
+
+## Facts the player can learn, by id: topic, title, text, and optionally
+## "when", a story flag that also teaches it. A learned fact is the flag
+## note_ID, which dialog conditions can test like any flag: facts are
+## keys, alone or in combination.
+func note_specs() -> Dictionary:
+	if _notes.is_empty():
+		var f := FileAccess.open("res://data/notes.json", FileAccess.READ)
+		if f:
+			var parsed = JSON.parse_string(f.get_as_text())
+			if parsed is Dictionary:
+				_notes = parsed
+	return _notes
+
+
+func knows_note(id: String) -> bool:
+	# The "when" check covers saves made before the fact existed.
+	return has_flag("note_" + id) or has_flag(note_specs()[id].get("when", "note_" + id))
+
+
+## Note ids the player knows, in definition order.
+func known_notes() -> Array:
+	return note_specs().keys().filter(knows_note)
+
+
+func add_note(id: String) -> void:
+	if not note_specs().has(id):
+		push_error("unknown note: %s" % id)
+		return
+	var fresh := not knows_note(id)
+	flags["note_" + id] = true
+	if fresh:
+		toast("Notebook: %s" % note_specs()[id]["title"])
 
 
 ## Replace {name} and pronoun tokens for the chosen pronoun set.
@@ -289,23 +334,72 @@ func format_text(text: String) -> String:
 const LOADING_DELAY := 0.15
 var _load_paths: Array[String] = []
 var _load_time := 0.0
-var _held: Array[Resource] = []
 var _load_ui: CanvasLayer
 var _load_bar: ProgressBar
+## Every background load by path: null while loading, then the resource,
+## which stays referenced (so a later load() of it is instant) until
+## prefetch_nearby() lets it go. Each path is requested once, so each
+## request gets exactly one load_threaded_get().
+var _cache := {}
 
 
 ## Change scene, loading it and the art it will need (a street location's
 ## background and character layers) on background threads, with a
-## progress bar if that takes a moment. The loaded art stays referenced
-## until the new scene is up, so its own load() calls hit the cache.
+## progress bar if that takes a moment. Art prefetched earlier is already
+## in memory, so travel to a place on the map is usually instant.
 func goto_scene(path: String) -> void:
 	_load_paths = [path]
 	if path.ends_with("/street.tscn"):
 		_load_paths.append_array(_location_art(location))
 	for p in _load_paths:
-		ResourceLoader.load_threaded_request(p, "", true)
+		_request(p, true)
 	_load_time = 0.0
 	set_process(true)
+
+
+## Load, in the background, what the player can reach next: the art of
+## every place on the city map, and the street and cyberspace scenes.
+## Called when a location opens and after each conversation (which can
+## reveal places). Art for places no longer reachable is released.
+func prefetch_nearby() -> void:
+	var wanted: Array[String] = ["res://scenes/street.tscn", "res://scenes/cyberspace.tscn"]
+	wanted.append_array(_location_art(location))
+	var f := FileAccess.open("res://data/map.json", FileAccess.READ)
+	if f:
+		var map: Dictionary = JSON.parse_string(f.get_as_text())
+		for place in map.get("places", []):
+			if not place.has("show_if") or has_flag(place["show_if"]):
+				wanted.append_array(_location_art(place["location"]))
+	for p in _cache.keys():
+		if p not in wanted and p not in _load_paths and _cache[p] != null:
+			_cache.erase(p)
+	for p in wanted:
+		_request(p, false)
+	set_process(true)
+
+
+func _request(p: String, urgent: bool) -> void:
+	if _cache.has(p):
+		return
+	if ResourceLoader.has_cached(p):
+		_cache[p] = load(p)
+	elif ResourceLoader.load_threaded_request(p, "", urgent) == OK:
+		_cache[p] = null
+
+
+## Poll one path: its ResourceLoader status, collecting it when done.
+func _poll(p: String, progress: Array) -> int:
+	if not _cache.has(p):
+		return ResourceLoader.THREAD_LOAD_FAILED
+	if _cache[p] != null:
+		return ResourceLoader.THREAD_LOAD_LOADED
+	var status := ResourceLoader.load_threaded_get_status(p, progress)
+	if status == ResourceLoader.THREAD_LOAD_LOADED:
+		_cache[p] = ResourceLoader.load_threaded_get(p)
+	elif status != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		push_warning("could not load %s" % p)
+		_cache.erase(p)
+	return status
 
 
 func _location_art(id: String) -> Array[String]:
@@ -322,43 +416,38 @@ func _location_art(id: String) -> Array[String]:
 
 
 func _process(delta: float) -> void:
+	var pending := false
+	for p in _cache.keys():
+		if _cache.has(p) and _cache[p] == null and p not in _load_paths:
+			pending = _poll(p, []) == ResourceLoader.THREAD_LOAD_IN_PROGRESS or pending
 	if _load_paths.is_empty():
-		set_process(false)
+		if not pending:
+			set_process(false)
 		return
 	_load_time += delta
 	var done := 0.0
 	var finished := true
 	for p in _load_paths:
 		var progress := []
-		match ResourceLoader.load_threaded_get_status(p, progress):
-			ResourceLoader.THREAD_LOAD_LOADED, ResourceLoader.THREAD_LOAD_FAILED, \
-			ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-				done += 1.0
-			_:
-				done += progress[0] if progress.size() > 0 else 0.0
-				finished = false
+		if _poll(p, progress) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			done += progress[0] if progress.size() > 0 else 0.0
+			finished = false
+		else:
+			done += 1.0
 	if not finished:
 		if _load_time > LOADING_DELAY:
 			_show_loading(done / _load_paths.size())
 		return
-	_held.clear()
-	for p in _load_paths:
-		var res := ResourceLoader.load_threaded_get(p)
-		if res:
-			_held.append(res)
-	var scene: PackedScene = (_held[0] as PackedScene) if not _held.is_empty() else null
+	var scene := _cache.get(_load_paths[0]) as PackedScene
 	_load_paths.clear()
-	set_process(false)
 	if scene:
 		get_tree().change_scene_to_packed(scene)
 	else:
 		push_error("could not load scene")
 	if _load_ui:
 		_load_bar.value = 1.0
-	# Let the new scene build (and take its own references) first.
 	await get_tree().process_frame
 	await get_tree().process_frame
-	_held.clear()
 	if _load_ui:
 		_load_ui.queue_free()
 		_load_ui = null
@@ -511,6 +600,11 @@ func load_game(path := SAVE_PATH) -> bool:
 	pronouns = data.get("pronouns", pronouns)
 	portrait = int(data.get("portrait", portrait))
 	flags = data.get("flags", {})
+	# Facts added since the save was made, carried by flags it already has.
+	for id in note_specs():
+		var when: String = note_specs()[id].get("when", "")
+		if when != "" and flags.get(when, false):
+			flags["note_" + id] = true
 	money = int(data.get("money", 0))
 	location = data.get("location", location)
 	deck = STARTING_DECK.duplicate()
@@ -620,6 +714,8 @@ func run_command(cmd: String, args: Array) -> bool:
 			give_item(args[0])
 		"take":
 			take_item(args[0])
+		"note":
+			add_note(args[0])
 		"program":
 			# Grant a program at level 1 (loaded if it fits).
 			var id: String = args[0]

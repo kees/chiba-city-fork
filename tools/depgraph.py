@@ -36,6 +36,7 @@ ACT_COLORS = {1: "#2f6f8f", 2: "#8f5a2f", 3: "#7a2f8f"}
 KIND_STYLE = {
     "flag": 'shape=ellipse, style="filled", fillcolor="#eef3f7"',
     "item": 'shape=note, style="filled", fillcolor="#fff4d6"',
+    "fact": 'shape=tab, style="filled", fillcolor="#dff3f7"',
     "fight": 'shape=hexagon, style="filled", fillcolor="#ffd9e2"',
     "place": 'shape=box, style="rounded,filled", fillcolor="#e3f5e1"',
     "shop": 'shape=box3d, style="filled", fillcolor="#f0e6ff"',
@@ -94,8 +95,17 @@ def flag_node(g, flag):
         nid = flag
         g.node(nid, "item", items.get(flag[5:], {}).get("name", flag[5:]))
         return (nid, "")
+    if flag.startswith("note_"):
+        fact_node(g, flag[5:])
+        return (flag, "")
     g.node(flag, "flag")
     return (flag, "")
+
+
+def fact_node(g, fid):
+    """A notebook fact, labeled with its title."""
+    g.node("note_" + fid, "fact", notes.get(fid, {}).get("title", fid))
+    return "note_" + fid
 
 
 def ends(steps):
@@ -164,6 +174,8 @@ def effect(g, cmd, args, conds, place):
     elif cmd == "give":
         target = "item_" + args[0]
         g.node(target, "item", items.get(args[0], {}).get("name", args[0]))
+    elif cmd == "note":
+        target = fact_node(g, args[0])
     elif cmd == "jack_in":
         target = "fight_" + args[0]
         # A chained run (the finale) continues into its "next" fights.
@@ -231,12 +243,19 @@ def act_of(nid, preds, memo):
 
 
 def main():
-    global items, ice, shops
+    global items, ice, shops, notes
     items = load(DATA / "items.json")
+    notes = load(DATA / "notes.json") if (DATA / "notes.json").exists() else {}
     ice = load(DATA / "ice.json")
     shops = load(DATA / "shops.json")
     mapdata = load(DATA / "map.json")
     g = Graph()
+    # A fact taught by a story flag (notes.json "when") follows from it.
+    # Facts nothing reads are pruned with the other dead ends.
+    for fid, spec in notes.items():
+        if spec.get("when"):
+            src, label = flag_node(g, spec["when"])
+            g.edge(src, fact_node(g, fid), label)
 
     # Places: every location with a dialog, and how the map reveals it.
     g.node("place_street", "place", "street map")

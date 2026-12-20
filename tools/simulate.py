@@ -44,7 +44,7 @@ SCRIPTS = ROOT / "game" / "scripts"
 EFFECT_CMDS = {"money", "give", "take", "program", "deck"}
 # The dialog commands and computed-flag prefixes this simulator models.
 SIM_COMMANDS = {"set", "clear", "money", "give", "take", "program", "deck",
-                "shop", "map", "goto", "jack_in", "ending"}
+                "shop", "map", "goto", "jack_in", "ending", "note"}
 SIM_PREFIXES = {"money_", "program_"}
 
 
@@ -87,6 +87,11 @@ def load(path):
 
 ice = load(DATA / "ice.json")
 items = load(DATA / "items.json")
+notes = load(DATA / "notes.json") if (DATA / "notes.json").exists() else {}
+TAUGHT_BY = {}
+for _id, _n in notes.items():
+    if _n.get("when"):
+        TAUGHT_BY.setdefault(_n["when"], []).append("note_" + _id)
 shops = load(DATA / "shops.json")
 mapdata = load(DATA / "map.json")
 locations = {}
@@ -133,9 +138,10 @@ def signature(steps, flag, rel):
         if t == "line":
             continue
         if t == "cmd":
-            if s["cmd"] in ("set", "clear"):
-                if s["args"][0] != flag and s["args"][0] in rel:
-                    out.append((s["cmd"], s["args"][0]))
+            if s["cmd"] in ("set", "clear", "note"):
+                f = "note_" + s["args"][0] if s["cmd"] == "note" else s["args"][0]
+                if f != flag and f in rel:
+                    out.append((s["cmd"], f))
                 continue
             out.append((s["cmd"], tuple(s["args"])))
             if s["cmd"] in ("jack_in", "goto", "ending"):
@@ -228,7 +234,7 @@ def only_lines(steps):
     """True if steps are only spoken lines, choices among only lines, and
     sets of flags (no effects, no jumps)."""
     for s in steps:
-        if s["type"] == "line" or (s["type"] == "cmd" and s["cmd"] == "set"):
+        if s["type"] == "line" or (s["type"] == "cmd" and s["cmd"] in ("set", "note")):
             continue
         if s["type"] == "choice" and all(only_lines(o["body"]) for o in s["options"]):
             continue
@@ -293,6 +299,11 @@ def has(st, flag):
 
 
 def setf(st, flag, on=True):
+    if on:
+        # A story flag that carries notebook facts teaches them too (Game.set_flag).
+        for fact in TAUGHT_BY.get(flag, ()):
+            seen_flags.add(fact)
+            st = setf(st, fact)
     b = BIT.get(flag, 0)
     if not b:
         return st
@@ -407,6 +418,10 @@ def converse(file, node, st0):
                 nst = setf(st, "program_" + args[0])
             if cmd in ("set", "clear", "money", "give", "take", "program", "deck"):
                 work.append((here, nst, visited))
+            elif cmd == "note":
+                # A learned fact is the flag note_ID, which conditions can test.
+                seen_flags.add("note_" + args[0])
+                work.append((here, setf(st, "note_" + args[0]), visited))
             elif cmd == "shop":
                 for shop_st in shop_outcomes(st, args[0]):
                     work.append((here, shop_st, visited))
@@ -650,8 +665,11 @@ def report_coverage(failed):
     fights = sorted(set(ice) - seen_fights)
     locs = sorted(set(locations) - seen_locations)
     item_ids = sorted(i for i in items if "item_" + i not in seen_flags)
+    note_ids = sorted(i for i, n in notes.items()
+                      if "note_" + i not in seen_flags and n.get("when") not in seen_flags)
     for label, xs in (("dialog nodes", [f"{f}.{n}" for f, n in unreached]),
-                      ("fights", fights), ("locations", locs), ("items", item_ids)):
+                      ("fights", fights), ("locations", locs), ("items", item_ids),
+                      ("notebook facts", note_ids)):
         if xs:
             print(f"note: unreached {label}: {', '.join(xs)}")
         else:

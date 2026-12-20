@@ -74,6 +74,8 @@ func _ready() -> void:
 	tw.tween_property(fade, "modulate:a", 0.0, 1.2)
 	tw.tween_callback(fade.queue_free)
 
+	# Start loading the places the player can go next while they look around.
+	Game.prefetch_nearby()
 	await get_tree().create_timer(0.8).timeout
 	if Game.pending_return:
 		Game.pending_return = false
@@ -296,6 +298,7 @@ func _talk(node: String) -> void:
 		h.mouse_filter = Control.MOUSE_FILTER_STOP
 	busy = false
 	Game.save_game()   # autosave after every conversation
+	Game.prefetch_nearby()   # it may have revealed new places
 
 
 func pausable() -> bool:
@@ -315,6 +318,10 @@ func test_action(action: String) -> void:
 			Game.travel(parts[1])
 		"loading":
 			Game._show_loading(0.4)
+		"notebook":
+			var nb := PauseMenu.new()
+			get_tree().root.add_child(nb)
+			nb._open_notebook()
 		"settings":
 			var menu := PauseMenu.new()
 			get_tree().root.add_child(menu)
