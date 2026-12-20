@@ -1,7 +1,8 @@
 # Cyberspace combat
 
 Status: the prototype rules are implemented (`game/scripts/combat.gd`).
-Everything under "Proposed growth" is a draft for review, not built.
+The user approved "Proposed growth" as the plan; it is being built in
+stages.
 
 ## Prototype rules (built)
 
@@ -68,10 +69,11 @@ a target.
 - Flatlining costs integrity outside cyberspace too: a clinic visit, or
   a temporary skill penalty.
 
-## Open questions for the user
+## Decisions (2026-12-20)
 
-- Is 3 cycles and about 6 rounds per fight the right length?
-- Should runs chain several nodes (a dungeon of 3 to 5 encounters) or
-  stay one encounter per jack-in?
-- Randomness: currently only the LOCK target is random. More variety
-  (random intents, card-draw-like loadouts) or keep it chess-like?
+- **Length:** 3 cycles per turn and about 6 rounds per fight.
+- **Structure:** one encounter per jack-in; no chained dungeons.
+- **Randomness:** mostly deterministic and chess-like. ICE follow fixed
+  patterns that PROBE reveals; only narrow choices (such as which
+  program LOCK disables) are random.
+- **Growth:** the "Proposed growth" plan above is the direction.

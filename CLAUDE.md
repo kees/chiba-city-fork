@@ -53,9 +53,8 @@ preference calls for them accumulate in `agentic/questions-for-user.md`
 
 Next steps:
 
-1. Await the user's answers in `agentic/questions-for-user.md`
-   (especially combat direction, `design/combat.md`) before building
-   more content that depends on them.
+1. Build the combat growth plan in stages: data-driven ICE, deck
+   memory and a loadout, program levels, buying programs.
 2. Next locations from `design/story.md` (pachinko fence, clinic, noodle
    stand), and the bank registry as the second cyberspace target.
 3. Playtest on the user's laptop; tune combat, voices, and music.
@@ -113,14 +112,21 @@ hair picks up strong rim colors in some portraits.
   (PROBE, DRILL, SPIKE, MIRROR, PATCH, GHOST); ICE has shell and core
   and telegraphs its next action, which PROBE reveals; trace rises 10 per
   round and ends the run at 100. Rules live in `game/scripts/combat.gd`.
+- **Combat direction (user, 2026-12-20):** about 6 rounds per fight, one
+  encounter per jack-in, mostly deterministic (chess-like, readable ICE
+  patterns). The "Proposed growth" plan in `design/combat.md` (deck
+  memory and loadouts, programs bought, earned, or pulled from ICE,
+  program levels, ICE families per corporation, copy boss fights,
+  street consequences of being traced) is approved.
+- **Faces:** realistic MakeHuman faces with the painterly finish (user,
+  2026-12-20). Juno's casting (she/her, early forties, `af_bella`) is
+  confirmed.
 - **Binary assets** (images, audio, fonts, .blend) are stored with Git
   LFS (`.gitattributes`). Generated outputs are committed so the game
   runs from a clone without the toolchain or the TTS server.
 
 ## Open questions
 
-- Combat depth: deck memory and loadouts, ICE variety, how programs
-  are acquired and upgraded.
 - Whether a soft deadline (Kuroda's notice period) drives Act 2, or
   pressure comes only from the copy's escalation.
 - Windows export: Debian ships only Linux templates; official Windows
