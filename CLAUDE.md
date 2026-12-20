@@ -51,10 +51,18 @@ The user is away and asked for autonomous progress; questions and
 preference calls for them accumulate in `agentic/questions-for-user.md`
 (each with the default chosen meanwhile). Keep adding to it.
 
+Combat reads programs and ICE from `game/data/programs.json` and
+`game/data/ice.json`. The player has a deck (memory, cycles, integrity),
+owned programs with levels, and a loadout chosen in the deck panel
+(pause menu, or automatically before a jack-in when not everything is
+loaded). A second target, the Kawase Mutual bank ledger, exists in data
+and in screenshots but is not yet reachable in the story.
+
 Next steps:
 
-1. Build the combat growth plan in stages: data-driven ICE, deck
-   memory and a loadout, program levels, buying programs.
+1. A place to buy programs (the pachinko fence) and a way to reach the
+   bank ledger in the story; then the rest of the combat growth plan
+   (`design/combat.md`).
 2. Next locations from `design/story.md` (pachinko fence, clinic, noodle
    stand), and the bank registry as the second cyberspace target.
 3. Playtest on the user's laptop; tune combat, voices, and music.
@@ -178,11 +186,17 @@ Debian packages:
   test arguments, so `tools/shots.sh`-style checks work on it too.
 - `shots`: screenshots of key game states into `build/shots/` via
   `tools/shots.sh`; check them, and the `.err` files, after changes.
+  `ONLY=regex tools/shots.sh` runs a subset.
+- `test`: headless scripted fights (`game/tests/combat_test.gd`) with
+  expected outcomes; run after any combat or ICE change.
 
 Scenes accept test arguments after `--` (see `game/scripts/game.gd`):
-`--scene=street|cyberspace`, `--flags=a,b`, `--portrait=N`,
-`--action=...` (handled by each scene's `test_action`; street also has
-`dump`), `--shot=PATH`, `--wait=S`, `--delay=S`.
+`--scene=street|cyberspace`, `--target=ICE`, `--location=ID`,
+`--flags=a,b`, `--portrait=N`, `--money=N`, `--programs=ID:LEVEL,...`,
+`--loadout=ID,...`, `--action=...` (handled by each scene's
+`test_action`; street has pause, settings, deck, jack:TARGET, goto:ID,
+hover:ID, talk:ID, regions, and dump), `--shot=PATH`, `--wait=S`,
+`--delay=S`, `--save`.
 
 ### Gotchas
 
@@ -198,6 +212,10 @@ Scenes accept test arguments after `--` (see `game/scripts/game.gd`):
 - MPFB runs only with `BLENDER_USER_RESOURCES=cache/blender` and without
   `--factory-startup` (which disables extensions). Location renders use
   `--factory-startup` and just append the packed character `.blend`.
+- MPFB's default eyes are matte dark brown and render as black holes in
+  portraits; `character.py` gives them a clear coat and a lighter iris.
+  Keep bone tweaks on top of a BVH pose to a few degrees, and check the
+  full-body layer after changing a pose.
 - `make` treats character `.blend` files as intermediates; they are
   marked `.PRECIOUS` so locations can still append them.
 - `cast.json` changes reach the game only through `make dialog`.
