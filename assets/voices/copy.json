@@ -1,8 +1,11 @@
 {
- "calibration": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
+ "name": "copy",
+ "description": "An androgynous adult voice of no clear gender, mid-pitched, clean, and close to the microphone. Smooth, quick, confident, and a little smug, with the brisk rhythm of someone who has already guessed your next sentence.",
+ "sample_text": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
  "seed": 1,
- "word_error": 0.0,
- "description": "The player's digital copy: a restored mind running on a server, speaking through a synthetic voice of no clear gender, mid-pitched and androgynous. Smooth, fast, confident, and a little smug, with the quick rhythm of someone who has already guessed your next sentence. Underneath, a thin edge of fear that surfaces when it talks about being pulled back. The voice should sound processed and not quite human: slightly metallic, faintly doubled, with small digital flutters and glitches, while every word stays clear.",
- "cfg": 2.0,
- "steps": 10
+ "cfg_value": 2.0,
+ "inference_timesteps": 10,
+ "created": "2026-12-20T22:27:21+00:00",
+ "kept": "2026-12-20T22:27:21+00:00",
+ "word_error": 0.0
 }

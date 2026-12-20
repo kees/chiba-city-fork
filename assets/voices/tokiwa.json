@@ -1,8 +1,11 @@
 {
- "calibration": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
- "seed": 1,
- "word_error": 0.0,
+ "name": "tokiwa",
  "description": "A Japanese woman in her mid-sixties who runs a pachinko prize window as a fence. Light, precise, slightly reedy voice, polite and businesslike, with crisp, old-fashioned diction. Speaks slowly, never repeats herself, and lets silences do the negotiating. Amused rather than warm; every pleasantry sounds like it has a price attached. Faint accent. Sounds like she is doing a crossword while talking to you, because she is.",
- "cfg": 2.0,
- "steps": 10
+ "sample_text": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
+ "seed": 1,
+ "cfg_value": 2.0,
+ "inference_timesteps": 10,
+ "created": "2026-12-20T22:18:18+00:00",
+ "kept": "2026-12-20T22:18:18+00:00",
+ "word_error": 0.0
 }

@@ -1,8 +1,11 @@
 {
- "calibration": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
- "seed": 1,
- "word_error": 0.0,
+ "name": "juno",
  "description": "A woman in her early forties, a bartender and former call-center escalation handler. Low alto, a little smoky, relaxed and dry. Speaks in short, level sentences with a faint, tired amusement underneath; sarcasm without meanness. Unhurried, like someone who has heard every complaint already. When she talks about the people who disappeared, her voice gets quieter and flatter rather than louder. Neutral international English with a slight Japanese lilt.",
- "cfg": 2.0,
- "steps": 10
+ "sample_text": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
+ "seed": 1,
+ "cfg_value": 2.0,
+ "inference_timesteps": 10,
+ "created": "2026-12-20T22:17:36+00:00",
+ "kept": "2026-12-20T22:17:36+00:00",
+ "word_error": 0.0
 }

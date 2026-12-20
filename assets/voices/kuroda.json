@@ -1,8 +1,11 @@
 {
- "calibration": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
- "seed": 1,
- "word_error": 0.0,
+ "name": "kuroda",
  "description": "A Japanese man in his late fifties, a repossession agent, speaking careful, formal English with a light Japanese accent. Low-middle baritone, soft and unhurried, slightly hoarse from long nights. Courteous to the point of apology: he sounds sincerely sorry about everything, and tired in a way sleep does not fix. Dry understatement; his jokes are delivered completely deadpan, with a small pause before the punchline as if checking it against regulations. Never raises his voice.",
- "cfg": 2.0,
- "steps": 10
+ "sample_text": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
+ "seed": 1,
+ "cfg_value": 2.0,
+ "inference_timesteps": 10,
+ "created": "2026-12-20T22:16:06+00:00",
+ "kept": "2026-12-20T22:16:06+00:00",
+ "word_error": 0.0
 }

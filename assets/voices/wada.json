@@ -1,8 +1,11 @@
 {
- "calibration": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
- "seed": 1,
- "word_error": 0.0,
+ "name": "wada",
  "description": "A Japanese man in his mid-fifties, an inspector at a consumer protection board. Measured, soft-spoken baritone with a careful, slightly formal delivery, like someone reading a report aloud to a grieving family. Sincere and a little weary, with quiet anger kept well under control. Pauses before difficult words. Light Japanese accent.",
- "cfg": 2.0,
- "steps": 10
+ "sample_text": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
+ "seed": 1,
+ "cfg_value": 2.0,
+ "inference_timesteps": 10,
+ "created": "2026-12-20T22:24:51+00:00",
+ "kept": "2026-12-20T22:24:51+00:00",
+ "word_error": 0.0
 }

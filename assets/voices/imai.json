@@ -1,8 +1,11 @@
 {
- "calibration": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
- "seed": 1,
- "word_error": 0.0,
+ "name": "imai",
  "description": "An elderly Japanese doctor in his late sixties who runs a back-alley clinic. Soft, gentle, slightly breathy tenor with a kind bedside manner. Speaks slowly and precisely, like explaining a procedure to a nervous patient, with small courteous pauses. Mild, dry humor delivered with complete sincerity. A light Japanese accent. Sounds like he is smiling apologetically while snapping on gloves.",
- "cfg": 2.0,
- "steps": 10
+ "sample_text": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
+ "seed": 2,
+ "cfg_value": 2.0,
+ "inference_timesteps": 10,
+ "created": "2026-12-20T22:23:22+00:00",
+ "kept": "2026-12-20T22:23:23+00:00",
+ "word_error": 0.0
 }
