@@ -77,6 +77,9 @@ else
 * [juno_job] [!sunny_proof] Jack in to SUNNY's customer care archive. #id:pachinko.2436e7
     : Tokiwa's line is clean. SUNNY will see a stranger, not you. Probably. #id:pachinko.d0ab7f
     $ jack_in sunny_support
+* [knows_license] [!license_recovered] Jack in to the licensing bureau. #id:pachinko.f06ce0
+    : Tokiwa, through the curtain: "If you get your license back, I can sell you the stock that needs one." #id:pachinko.0bedd7
+    $ jack_in licensing_bureau
 * Not yet. #id:pachinko.53dc46
 
 === exit

@@ -9,14 +9,16 @@
 		"size": 2, "cost": 2,
 		"levels": [
 			{"damage": 5, "desc": "Deal 5 damage. Hits the shell first; the excess carries into the core."},
-			{"damage": 7, "price": 900, "desc": "Deal 7 damage. Hits the shell first; the excess carries into the core."}
+			{"damage": 7, "price": 900, "desc": "Deal 7 damage. Hits the shell first; the excess carries into the core."},
+			{"damage": 9, "price": 1600, "requires": "license_recovered", "desc": "Licensed. Deal 9 damage. Hits the shell first; the excess carries into the core."}
 		]
 	},
 	"SPIKE": {
 		"size": 1, "cost": 1,
 		"levels": [
 			{"core": 3, "shell": 1, "desc": "Deal 3 damage to the core, or 1 to the shell while any shell remains."},
-			{"core": 4, "shell": 1, "price": 700, "desc": "Deal 4 damage to the core, or 1 to the shell while any shell remains."}
+			{"core": 4, "shell": 1, "price": 700, "desc": "Deal 4 damage to the core, or 1 to the shell while any shell remains."},
+			{"core": 5, "shell": 2, "price": 1300, "requires": "license_recovered", "desc": "Licensed. Deal 5 damage to the core, or 2 to the shell while any shell remains."}
 		]
 	},
 	"MIRROR": {
@@ -68,6 +70,12 @@
 		"size": 2, "cost": 3, "charges": 1, "pulled": true,
 		"levels": [
 			{"damage": 12, "desc": "Pulled from a Tenancy Warden. Deal 12 damage, shell first. One charge per run."}
+		]
+	},
+	"OVERCLOCK": {
+		"size": 1, "cost": 0, "charges": 1, "pulled": true,
+		"levels": [
+			{"cycles": 1, "desc": "Pulled from the licensing bureau's EXAMINER. Gain one extra cycle this turn. Costs nothing. One charge per run."}
 		]
 	},
 	"DEPRECIATE": {

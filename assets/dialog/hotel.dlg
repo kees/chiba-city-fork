@@ -104,12 +104,16 @@ if lease_recovered
     : The registry is quiet now. Somewhere, the other you is probably noticing. #id:hotel.dea936
 else
     : Your deck's operator license was revoked this morning. The booth does not ask. #id:hotel.0f58b0
+$ set knows_license
 * [!lease_recovered] Jack in to the housing registry. #id:hotel.ff191e
     : You feed it a coin, press the trodes to your forehead, and plug in your deck. #id:hotel.162a0d
     $ jack_in housing_registry
 * [juno_job] [!sunny_proof] Jack in to SUNNY's customer care archive. #id:hotel.fcabcc
     : It is a SUNNY-brand booth. Before it connects you, it asks you to rate your intrusion in advance. #id:hotel.761f3c
     $ jack_in sunny_support
+* [lease_recovered] [knows_license] [!license_recovered] Jack in to the licensing bureau. #id:hotel.9dea28
+    : The bureau's examiner is famous for failing people. You crack your knuckles anyway. #id:hotel.a62aba
+    $ jack_in licensing_bureau
 * Not now. #id:hotel.bc4daa
     -> END
 

@@ -58,6 +58,28 @@
 			"item": "lot44_file"
 		}
 	},
+	"licensing_bureau": {
+		"name": "EXAMINER",
+		"target": "Chiba Licensing Bureau",
+		"family": "examiner",
+		"color": "a0a8ff",
+		"shell": 12, "core": 34,
+		"pull": "OVERCLOCK",
+		"pattern": [
+			{"kind": "QUIZ", "quiz": "PROBE", "trace": 15, "pass": 4,
+				"desc": "Question: identify yourself. Answer with PROBE or +15 trace"},
+			{"kind": "QUIZ", "quiz": "MIRROR", "trace": 15, "pass": 4,
+				"desc": "Question: demonstrate a defense. Answer with MIRROR or +15 trace"},
+			{"kind": "FAIL", "damage": 7, "desc": "Failing grade: 7 damage"},
+			{"kind": "QUIZ", "quiz": "SPIKE", "trace": 15, "pass": 4,
+				"desc": "Question: show precision. Answer with SPIKE or +15 trace"}
+		],
+		"win": {
+			"body": "Operator license 0917-K restored. Status: VALID.\nPrevious holder of record: {copy}. The bureau regrets any confusion.",
+			"button": "TAKE BACK YOUR LICENSE",
+			"flag": "license_recovered"
+		}
+	},
 	"sunny_support": {
 		"name": "SUNNY // TIER 1",
 		"target": "Kanshin Customer Care Archive",

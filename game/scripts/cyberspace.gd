@@ -63,8 +63,9 @@ func _ready() -> void:
 	combat = Combat.new(target, Game.deck, Game.programs, Game.loadout)
 	if combat.color != "":
 		ice_color = Color(combat.color)
-	tutorial = target == "housing_registry" and not Game.has_flag("combat_tutorial") \
-		and not Game.test_args.has("no_hints")
+	# Hints teach whichever fight comes first (usually the housing registry,
+	# but Juno's SUNNY job can be reached before it).
+	tutorial = not Game.has_flag("combat_tutorial") and not Game.test_args.has("no_hints")
 	combat.event.connect(func(kind, info): events.append([kind, info]))
 	_build_world()
 	_build_hud()
@@ -648,6 +649,13 @@ func _play_events() -> void:
 			"deflected":
 				_log("Deflected. %s does nothing." % info["name"], Color(1.0, 0.45, 0.6))
 				_ice_flash()
+			"quiz_pass":
+				_log("Correct answer: %s. The EXAMINER marks itself down." % info["name"],
+					Game.COLOR_CYAN)
+				_ice_flash()
+			"quiz_fail":
+				_log("No %s this turn. Wrong answer: trace +%d." % [info["name"], info["amount"]],
+					Color(1.0, 0.45, 0.45))
 			"reflect_ready":
 				_log("REDIRECT armed.", Game.COLOR_CYAN)
 			"reflected":

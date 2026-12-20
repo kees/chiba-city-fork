@@ -100,6 +100,8 @@ var deflect_next := false
 ## The player's REDIRECT: the ICE's next damage this round hits its core.
 var reflect := false
 var color := ""
+## Programs run this turn, for the EXAMINER's quizzes.
+var ran_this_turn: Array = []
 
 var over := false
 var won := false
@@ -200,6 +202,7 @@ func run(id: String) -> void:
 	if charges.has(id):
 		charges[id] -= 1
 	event.emit("program", {"name": id})
+	ran_this_turn.append(id)
 	if deflect_next:
 		deflect_next = false
 		event.emit("deflected", {"name": id})
@@ -238,6 +241,8 @@ func run(id: String) -> void:
 	if lv.has("reflect"):
 		reflect = true
 		event.emit("reflect_ready", {})
+	if lv.has("cycles"):
+		cycles += int(lv["cycles"])
 	if lv.has("worm"):
 		worm_damage = int(lv["worm"])
 		worm_turns = int(lv["turns"])
@@ -283,7 +288,19 @@ func end_turn() -> void:
 	if act.has("deflect"):
 		deflect_next = true
 		event.emit("deflect_set", {})
-	if act.has("trace"):
+	if act.has("quiz"):
+		# Answered by running the named program this turn: the ICE takes
+		# core damage. Unanswered: trace rises.
+		if act["quiz"] in ran_this_turn:
+			event.emit("quiz_pass", {"name": act["quiz"]})
+			_damage_ice(int(act.get("pass", 4)), true)
+			if over:
+				changed.emit()
+				return
+		else:
+			trace = mini(trace + int(act["trace"]), 100)
+			event.emit("quiz_fail", {"name": act["quiz"], "amount": act["trace"]})
+	elif act.has("trace"):
 		trace = mini(trace + int(act["trace"]), 100)
 		event.emit("trace_up", {"amount": act["trace"]})
 	locked = ""
@@ -311,6 +328,7 @@ func end_turn() -> void:
 	exposed_turns = maxi(exposed_turns - 1, 0)
 	ward = 0
 	cycles = max_cycles
+	ran_this_turn.clear()
 	round_number += 1
 	if worm_turns > 0:
 		worm_turns -= 1

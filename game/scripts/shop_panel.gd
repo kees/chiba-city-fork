@@ -85,6 +85,8 @@ func _offers() -> Array:
 			var next := Combat.level_spec(id, level + 1)
 			if not next.has("price"):
 				continue
+			if next.has("requires") and not Game.has_flag(next["requires"]):
+				continue
 			out.append({"label": "%s \u2192 %s" % [Combat.display_name(id, level),
 				Combat.display_name(id, level + 1)], "mem": 0, "desc": next["desc"],
 				"price": int(next["price"]), "buy": _upgrade.bind(id)})

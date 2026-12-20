@@ -123,4 +123,29 @@ func _initialize() -> void:
 		+ "PROBE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE,END,PROBE,SPIKE,SPIKE"
 	expect("ledger, Act 2 deck", play("mizuchi_ledger", ledger, act2), true)
 
+	# The EXAMINER: answering a quiz damages it; ignoring one adds trace.
+	c = Combat.new("licensing_bureau", {"cycles": 3, "integrity": 20},
+		{"PROBE": 1, "SPIKE": 1})
+	c.run("PROBE")
+	c.end_turn()
+	var answered := c.core == 34 - 6         # 4, exposed by PROBE: +50%
+	c.end_turn()                # MIRROR quiz, unanswered
+	if not answered or c.trace != 10 + 15 + 10:
+		print("FAIL quiz: core %d, trace %d" % [c.core, c.trace])
+		failures += 1
+	else:
+		print("ok   EXAMINER quizzes: answered -4 core, missed +15 trace")
+	# OVERCLOCK grants a cycle.
+	c = Combat.new("licensing_bureau", {"cycles": 3, "integrity": 20}, {"OVERCLOCK": 1})
+	c.run("OVERCLOCK")
+	if c.cycles != 4:
+		print("FAIL OVERCLOCK: cycles %d" % c.cycles)
+		failures += 1
+	else:
+		print("ok   OVERCLOCK: 4 cycles")
+	# A run that answers every quiz wins with an Act 2 deck.
+	var exam := "PROBE,DRILL,END,MIRROR,SPIKE,SPIKE,END,PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END," \
+		+ "PROBE,SPIKE,SPIKE,END,MIRROR,SPIKE,SPIKE,END,PROBE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE"
+	expect("examiner, Act 2 deck", play("licensing_bureau", exam, act2), true)
+
 	quit(1 if failures > 0 else 0)

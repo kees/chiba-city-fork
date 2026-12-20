@@ -650,6 +650,13 @@
     ]
    },
    {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "knows_license"
+    ]
+   },
+   {
     "type": "choice",
     "options": [
      {
@@ -702,6 +709,39 @@
         "cmd": "jack_in",
         "args": [
          "sunny_support"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Jack in to the licensing bureau.",
+      "id": "hotel.9dea28",
+      "cond": [
+       {
+        "flag": "lease_recovered",
+        "negate": false
+       },
+       {
+        "flag": "knows_license",
+        "negate": false
+       },
+       {
+        "flag": "license_recovered",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "The bureau's examiner is famous for failing people. You crack your knuckles anyway.",
+        "id": "hotel.a62aba"
+       },
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "licensing_bureau"
         ]
        }
       ]
