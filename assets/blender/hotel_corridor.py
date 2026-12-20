@@ -48,13 +48,9 @@ m_neon = lib.mat_emit("neon_pink", NEON_PINK, 18.0)
 m_exit = lib.mat_emit("exit", EXIT_GREEN, 6.0)
 m_sunny = lib.mat_emit("sunny", SUNNY_GOLD, 10.0)
 m_sunny_screen = lib.mat_emit("sunny_screen", (1.0, 0.85, 0.55), 3.0)
-m_net = lib.mat_emit("net_screen", NET_CYAN, 1.6)
+m_net = lib.mat_emit("net_screen", NET_CYAN, 0.45)
 m_metal = lib.mat_grimy("metal", (0.25, 0.27, 0.30), (0.08, 0.07, 0.06),
                         rough=(0.3, 0.7))
-m_coat = lib.mat_basic("coat", (0.025, 0.025, 0.03), rough=0.7)
-m_skin = lib.mat_basic("skin", (0.42, 0.29, 0.22), rough=0.55)
-m_hair = lib.mat_basic("hair", (0.02, 0.02, 0.02), rough=0.5)
-m_tablet = lib.mat_emit("tablet", (0.75, 0.9, 1.0), 4.0)
 m_door = lib.mat_grimy("door", (0.20, 0.24, 0.22), (0.06, 0.06, 0.05))
 
 STATUS = [lib.mat_emit("st_green", (0.2, 1.0, 0.4), 6.0),
@@ -268,23 +264,14 @@ lib.area_light("nb_spill", (nb[0] + fx * 0.45, nb[1] + fy * 0.45, 1.45), (0.4, 0
 lib.hotspot("netbooth", (nb[0], nb[1], 0.9), (0.75, 0.75, 1.85))
 
 # ---------------------------------------------------------------- Mr. Kuroda
-kx, ky = 0.45, 5.0
-lib.cylinder("k_leg_l", (kx - 0.09, ky, 0.42), 0.07, 0.84, m_coat)
-lib.cylinder("k_leg_r", (kx + 0.09, ky, 0.42), 0.07, 0.84, m_coat)
-lib.cone("k_coat", (kx, ky, 0.95), 0.3, 0.22, 0.95, m_coat)
-lib.sphere("k_shoulders", (kx, ky, 1.42), (0.25, 0.14, 0.09), m_coat)
-lib.cylinder("k_neck", (kx, ky, 1.52), 0.055, 0.12, m_skin)
-lib.sphere("k_head", (kx, ky, 1.64), (0.09, 0.1, 0.12), m_skin)
-lib.sphere("k_hair", (kx, ky + 0.015, 1.69), (0.095, 0.1, 0.09), m_hair)
-lib.cylinder("k_arm_l", (kx - 0.27, ky, 1.1), 0.055, 0.6, m_coat)
-lib.cylinder("k_arm_r", (kx + 0.2, ky - 0.12, 1.2), 0.05, 0.45, m_coat,
-             rot=(math.radians(55), 0, 0))
-lib.box("k_tablet", (kx + 0.12, ky - 0.28, 1.28), (0.18, 0.01, 0.24), m_tablet,
-        rot=(math.radians(-60), 0, 0))
-lib.point_light("k_tablet_glow", (kx + 0.1, ky - 0.36, 1.4), (0.75, 0.9, 1.0), 3, 0.1)
+# Built by tools/character.sh from assets/characters/kuroda.json; rendered
+# as a separate layer so the game can remove him once he leaves.
+kx, ky = 0.42, 5.0
+lib.add_character("kuroda", (kx, ky, 0.0), facing=(-0.15, -1.0))
 lib.area_light("k_rim", (kx, ky + 1.2, 1.8), 0.6, (0.6, 0.8, 1.0), 40,
                rot=(math.radians(-70), 0, 0))
-lib.hotspot("kuroda", (kx, ky, 0.9), (0.7, 0.4, 1.85))
+lib.area_light("k_face", (kx - 0.3, ky - 1.0, 1.9), 0.4, (1.0, 0.85, 0.7), 6,
+               rot=(math.radians(35), 0, math.radians(-15)))
 
 # ---------------------------------------------------------------- camera, world
 lib.camera((0.0, -0.9, 1.62), (0.05, COR_END, 1.25), lens=22)

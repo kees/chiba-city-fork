@@ -17,6 +17,7 @@ always produces the same output.
 """
 
 import argparse
+import json
 
 import numpy as np
 from PIL import Image
@@ -24,13 +25,15 @@ from scipy import fft, ndimage
 
 
 def load(path):
+    """Return (rgb, alpha); alpha is None for opaque images."""
     img = Image.open(path)
     arr = np.asarray(img).astype(np.float64)
     if arr.ndim == 2:
         arr = np.stack([arr] * 3, axis=-1)
-    arr = arr[..., :3]
     scale = 65535.0 if arr.max() > 255 else 255.0
-    return arr / scale
+    arr = arr / scale
+    alpha = arr[..., 3] if arr.shape[2] == 4 else None
+    return arr[..., :3], alpha
 
 
 def sector_kernels(radius, sectors=8):
@@ -54,7 +57,7 @@ def sector_kernels(radius, sectors=8):
 
 
 def kuwahara(img, radius, q=8.0, sectors=8):
-    h, w, _ = img.shape
+    h, w, nch = img.shape
     kernels, size = sector_kernels(radius, sectors)
     shape = (h + size, w + size)
     pad = radius
@@ -65,15 +68,15 @@ def kuwahara(img, radius, q=8.0, sectors=8):
     def spectrum(a):
         return fft.rfft2(a, s=shape, workers=-1)
 
-    f_img = [spectrum(padded[..., c]) for c in range(3)]
-    f_sq = [spectrum(padded[..., c] ** 2) for c in range(3)]
+    f_img = [spectrum(padded[..., c]) for c in range(nch)]
+    f_sq = [spectrum(padded[..., c] ** 2) for c in range(nch)]
     num = np.zeros_like(img)
     den = np.zeros((h, w))
     for k in kernels:
         fk = spectrum(k)
         means = []
         var = np.zeros((h, w))
-        for c in range(3):
+        for c in range(nch):
             m = fft.irfft2(f_img[c] * fk, s=shape, workers=-1)
             s = fft.irfft2(f_sq[c] * fk, s=shape, workers=-1)
             # Full convolution offset: the kernel center sits at index radius.
@@ -83,7 +86,7 @@ def kuwahara(img, radius, q=8.0, sectors=8):
             var += np.maximum(s - m * m, 0)
         std = np.sqrt(var) * 255.0
         weight = 1.0 / (1.0 + std ** q)
-        for c in range(3):
+        for c in range(nch):
             num[..., c] += weight * means[c]
         den += weight
     return num / den[..., None]
@@ -116,15 +119,20 @@ def glow(img):
     return out
 
 
-def grade(img, seed):
+def grade(img, seed, frame=None):
+    """frame: (full_w, full_h, x0, y0) when img is a crop of a larger frame,
+    so the vignette lines up with the background's."""
     h, w, _ = img.shape
+    fw, fh, ox, oy = frame or (w, h, 0, 0)
     lum = luminance(img)[..., None]
     shadow_tint = np.array([0.02, 0.035, 0.06])
     highlight_tint = np.array([1.04, 1.0, 0.95])
     img = img + shadow_tint * (1 - lum) ** 3
     img = img * (1 + (highlight_tint - 1) * lum)
     yy, xx = np.mgrid[0:h, 0:w]
-    r = np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (h / 2))
+    xx = xx + ox
+    yy = yy + oy
+    r = np.hypot((xx - fw / 2) / (fw / 2), (yy - fh / 2) / (fh / 2))
     vignette = 1 - 0.28 * np.clip(r - 0.45, 0, None) ** 1.6
     img = img * vignette[..., None]
     rng = np.random.default_rng(seed)
@@ -146,16 +154,39 @@ def main():
     ap.add_argument("--seed", type=int, default=9)
     ap.add_argument("--glow", type=float, default=0.8)
     ap.add_argument("--exposure", type=float, default=1.12)
+    ap.add_argument("--layer", help="sidecar JSON of a cropped layer render "
+                    "({frame: [w, h], crop: [x0, y0, x1, y1]})")
     args = ap.parse_args()
-    img = load(args.src)
-    bloom = glow(img)
-    radius = args.radius or max(3, round(img.shape[1] / 280))
-    img = kuwahara(img, radius, args.q)
-    img = kuwahara(img, max(2, radius // 2), args.q)
-    img = ink(img, args.ink)
-    img = grade(img * args.exposure, args.seed)
-    img = 1 - (1 - np.clip(img, 0, 1)) * (1 - np.clip(bloom * args.glow, 0, 1))
-    out = (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
+    img, alpha = load(args.src)
+    frame = None
+    width = img.shape[1]
+    if args.layer:
+        with open(args.layer, encoding="utf-8") as f:
+            meta = json.load(f)
+        frame = (*meta["frame"], meta["crop"][0], meta["crop"][1])
+        width = meta["frame"][0]
+    radius = args.radius or max(3, round(width / 280))
+
+    if alpha is None:
+        bloom = glow(img)
+        img = kuwahara(img, radius, args.q)
+        img = kuwahara(img, max(2, radius // 2), args.q)
+        img = ink(img, args.ink)
+        img = grade(img * args.exposure, args.seed, frame)
+        img = 1 - (1 - np.clip(img, 0, 1)) * (1 - np.clip(bloom * args.glow, 0, 1))
+        out = (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
+    else:
+        # Filter premultiplied color with alpha as a fourth channel, so
+        # edges blend toward transparent rather than toward black.
+        rgba = np.concatenate([img * alpha[..., None], alpha[..., None]], axis=-1)
+        rgba = kuwahara(rgba, radius, args.q)
+        rgba = kuwahara(rgba, max(2, radius // 2), args.q)
+        a = np.clip(rgba[..., 3], 0, 1)
+        rgb = rgba[..., :3] / np.maximum(a, 1e-4)[..., None]
+        rgb = ink(rgb * a[..., None], args.ink) / np.maximum(a, 1e-4)[..., None]
+        rgb = grade(rgb * args.exposure, args.seed, frame)
+        out = np.concatenate([np.clip(rgb, 0, 1), a[..., None]], axis=-1)
+        out = (out * 255 + 0.5).astype(np.uint8)
     Image.fromarray(out).save(args.dest, optimize=True)
 
 

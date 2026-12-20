@@ -9,6 +9,7 @@ resolution without a hand-edited .blend file.
 import argparse
 import json
 import math
+import os
 import sys
 
 import bpy
@@ -268,8 +269,11 @@ def world(color=(0.01, 0.012, 0.02), strength=1.0, haze=0.0, haze_color=(1, 1, 1
 
 # ---------------------------------------------------------------- hotspots
 
-HOTSPOTS = []
+HOTSPOTS = []      # (id, function returning world-space points)
 MARKERS = []
+CHARACTERS = {}    # id -> (collection, rig)
+BUILD_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                          "..", "..", "build"))
 
 
 def hotspot(hid, center, size):
@@ -277,7 +281,7 @@ def hotspot(hid, center, size):
     ob = box(f"hotspot_{hid}", center, size)
     ob.hide_render = True
     ob.display_type = "WIRE"
-    HOTSPOTS.append((hid, ob))
+    HOTSPOTS.append((hid, lambda: [ob.matrix_world @ Vector(c) for c in ob.bound_box]))
     return ob
 
 
@@ -286,24 +290,123 @@ def marker(mid, loc):
     MARKERS.append((mid, Vector(loc)))
 
 
+def _mesh_points(objects):
+    """World-space bounding-box corners of posed meshes."""
+    deps = bpy.context.evaluated_depsgraph_get()
+    pts = []
+    for ob in objects:
+        if ob.type != "MESH" or ob.hide_render:
+            continue
+        ev = ob.evaluated_get(deps)
+        pts += [ev.matrix_world @ Vector(c) for c in ev.bound_box]
+    return pts
+
+
+def add_character(char_id, loc, facing=(0, -1), hotspot_id=None):
+    """Append a character built by tools/character.sh, standing at loc and
+    facing the given direction. It renders as its own layer, so the game
+    can show or hide it. Its hotspot follows its posed body."""
+    path = os.path.join(BUILD_DIR, "characters", f"{char_id}.blend")
+    with bpy.data.libraries.load(path, link=False) as (src, dst):
+        dst.collections = [f"char_{char_id}"]
+    coll = dst.collections[0]
+    bpy.context.scene.collection.children.link(coll)
+    rig = next(o for o in coll.objects if o.type == "ARMATURE")
+    rig.location = loc
+    rig.rotation_euler = (0, 0, math.atan2(facing[1], facing[0]) + math.pi / 2)
+    # Catches the character's shadow on the floor in its layer render.
+    bpy.ops.mesh.primitive_plane_add(size=3.0, location=(loc[0], loc[1], 0.002))
+    catcher = bpy.context.object
+    catcher.name = f"{char_id}_shadow_catcher"
+    catcher.is_shadow_catcher = True
+    for c in catcher.users_collection:
+        c.objects.unlink(catcher)
+    coll.objects.link(catcher)
+    CHARACTERS[char_id] = (coll, rig)
+    HOTSPOTS.append((hotspot_id or char_id,
+                     lambda: _mesh_points([o for o in coll.objects
+                                           if not o.is_shadow_catcher])))
+    return rig
+
+
+def _screen_rect(scene, points):
+    cam = scene.camera
+    pts = [world_to_camera_view(scene, cam, p) for p in points]
+    xs = [min(max(p.x, 0.0), 1.0) for p in pts]
+    ys = [min(max(1.0 - p.y, 0.0), 1.0) for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _layer_pixels(scene, char_id, margin=0.04):
+    """Pixel-aligned crop (x0, y0, x1, y1), top-left origin, for a layer."""
+    w, h = scene.render.resolution_x, scene.render.resolution_y
+    coll, _ = CHARACTERS[char_id]
+    body = [o for o in coll.objects if not o.is_shadow_catcher]
+    x0, y0, x1, y1 = _screen_rect(scene, _mesh_points(body))
+    x0, y0 = max(x0 - margin, 0), max(y0 - margin, 0)
+    x1, y1 = min(x1 + margin, 1), min(y1 + margin * 0.3, 1)   # room for shadow
+    return (math.floor(x0 * w), math.floor(y0 * h), math.ceil(x1 * w), math.ceil(y1 * h))
+
+
 def export_hotspots(scene, path):
     bpy.context.view_layer.update()  # objects made via bpy.data need this
-    cam = scene.camera
-    out = {"hotspots": {}, "markers": {}}
-    for hid, ob in HOTSPOTS:
-        pts = [world_to_camera_view(scene, cam, ob.matrix_world @ Vector(c))
-               for c in ob.bound_box]
-        xs = [min(max(p.x, 0.0), 1.0) for p in pts]
-        ys = [min(max(1.0 - p.y, 0.0), 1.0) for p in pts]
-        out["hotspots"][hid] = [round(min(xs), 4), round(min(ys), 4),
-                                round(max(xs) - min(xs), 4),
-                                round(max(ys) - min(ys), 4)]
+    w, h = scene.render.resolution_x, scene.render.resolution_y
+    out = {"hotspots": {}, "markers": {}, "layers": {}}
+    for hid, points in HOTSPOTS:
+        x0, y0, x1, y1 = _screen_rect(scene, points())
+        out["hotspots"][hid] = [round(x0, 4), round(y0, 4),
+                                round(x1 - x0, 4), round(y1 - y0, 4)]
     for mid, loc in MARKERS:
-        p = world_to_camera_view(scene, cam, loc)
+        p = world_to_camera_view(scene, scene.camera, loc)
         out["markers"][mid] = [round(p.x, 4), round(1.0 - p.y, 4)]
+    for cid in CHARACTERS:
+        x0, y0, x1, y1 = _layer_pixels(scene, cid)
+        out["layers"][cid] = [round(x0 / w, 5), round(y0 / h, 5),
+                              round((x1 - x0) / w, 5), round((y1 - y0) / h, 5)]
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1)
         f.write("\n")
+
+
+def _render_layers(scene, args):
+    """Render the clean background, then each character alone with the
+    environment as a lit holdout. Layer files: <out stem>.<id>.png, with a
+    .json sidecar giving the crop in pixels and the full frame size."""
+    vl = bpy.context.view_layer
+    char_colls = {c.name for c, _ in CHARACTERS.values()}
+    env = bpy.data.collections.new("env")
+    scene.collection.children.link(env)
+    for ob in list(scene.collection.objects):
+        scene.collection.objects.unlink(ob)
+        env.objects.link(ob)
+    lcs = {lc.name: lc for lc in vl.layer_collection.children}
+
+    for name in char_colls:
+        lcs[name].exclude = True
+    bpy.ops.render.render(write_still=True)
+
+    # Haze would fill the whole transparent layer, so drop it for layers.
+    world_out = scene.world.node_tree.nodes["World Output"]
+    for link in list(world_out.inputs["Volume"].links):
+        scene.world.node_tree.links.remove(link)
+    scene.render.film_transparent = True
+    scene.render.image_settings.color_mode = "RGBA"
+    lcs["env"].holdout = True
+    stem = os.path.splitext(args.out)[0]
+    w, h = scene.render.resolution_x, scene.render.resolution_y
+    for cid, (coll, _) in CHARACTERS.items():
+        for name in char_colls:
+            lcs[name].exclude = name != coll.name
+        x0, y0, x1, y1 = _layer_pixels(scene, cid)
+        scene.render.use_border = True
+        scene.render.use_crop_to_border = True
+        scene.render.border_min_x, scene.render.border_max_x = x0 / w, x1 / w
+        scene.render.border_min_y, scene.render.border_max_y = 1 - y1 / h, 1 - y0 / h
+        scene.render.filepath = f"{stem}.{cid}.png"
+        bpy.ops.render.render(write_still=True)
+        with open(f"{stem}.{cid}.json", "w", encoding="utf-8") as f:
+            json.dump({"frame": [w, h], "crop": [x0, y0, x1, y1]}, f)
+            f.write("\n")
 
 
 def finish(scene, args):
@@ -311,4 +414,7 @@ def finish(scene, args):
         export_hotspots(scene, args.hotspots)
     if args.save_blend:
         bpy.ops.wm.save_as_mainfile(filepath=args.save_blend)
-    bpy.ops.render.render(write_still=True)
+    if CHARACTERS:
+        _render_layers(scene, args)
+    else:
+        bpy.ops.render.render(write_still=True)
