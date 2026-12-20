@@ -17,7 +17,7 @@ EMBLEMS := $(basename $(notdir $(wildcard assets/blender/portraits/*.py)))
 PORTRAITS := $(CHARACTERS:%=game/art/portraits/%.png) $(EMBLEMS:%=game/art/portraits/%.png)
 DIALOG_SRC := $(wildcard assets/dialog/*.dlg) assets/dialog/cast.json
 
-.PHONY: all dialog voice art characters audio import run shots check clean
+.PHONY: all dialog voice art characters audio import run export-linux shots check clean
 # Locations append character .blend files; keep them between builds.
 .PRECIOUS: build/characters/%.blend
 all: dialog characters art audio import
@@ -67,6 +67,12 @@ import:
 
 run:
 	$(GODOT) --path game
+
+# A standalone Linux build (binary plus .pck) in build/export/linux/.
+export-linux: import
+	@mkdir -p build/export/linux
+	$(GODOT) --headless --path game --export-release Linux \
+		../build/export/linux/chiba-city.x86_64
 
 shots:
 	tools/shots.sh
