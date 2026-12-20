@@ -35,8 +35,8 @@ func _ready() -> void:
 	var in_run := get_tree().current_scene.name == "Cyberspace"
 	var first := _button(v, "RESUME", close)
 	if not in_run:
-		_button(v, "ITEMS", _open_items)
-		_button(v, "NOTEBOOK", _open_notebook)
+		_button(v, "ITEMS" + _new_count(Game.unread_items()), _open_items)
+		_button(v, "KNOWLEDGE" + _new_count(Game.unread_notes()), _open_notebook)
 		_button(v, "DECK", _open_deck)
 		_button(v, "SAVE GAME", _open_saves.bind(true))
 	_button(v, "LOAD GAME", _open_saves.bind(false))
@@ -56,6 +56,10 @@ func _button(parent: Control, text: String, action: Callable) -> Button:
 	b.mouse_entered.connect(func(): Audio.play_sfx("hover"))
 	parent.add_child(b)
 	return b
+
+
+func _new_count(unread: Array) -> String:
+	return "  (%d new)" % unread.size() if unread.size() > 0 else ""
 
 
 func close() -> void:

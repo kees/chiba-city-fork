@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-## The notebook: every fact the player has learned, by topic, including
-## the ones that open nothing. Facts come from data/notes.json.
+## The knowledge browser, the player's notebook: everything learned, by
+## topic, trivia included. Entries come from data/notes.json; new ones
+## are tagged until the browser has been opened on them.
 class_name NotebookPanel
 extends PanelContainer
 
@@ -27,11 +28,13 @@ func _ready() -> void:
 	add_child(v)
 	var top := HBoxContainer.new()
 	v.add_child(top)
-	var head := _label("NOTEBOOK", 40, Game.COLOR_CYAN, Game.FONT_HEAD)
+	var head := _label("KNOWLEDGE", 40, Game.COLOR_CYAN, Game.FONT_HEAD)
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(head)
 	var known := Game.known_notes()
-	top.add_child(_label("%d of %d found" % [known.size(), Game.note_specs().size()], 22,
+	var fresh := Game.unread_notes()
+	Game.mark_notes_read()
+	top.add_child(_label("%d of %d learned" % [known.size(), Game.note_specs().size()], 22,
 		Game.COLOR_DIM, Game.FONT_MONO))
 
 	_scroll = ScrollContainer.new()
@@ -61,8 +64,7 @@ func _ready() -> void:
 			var spec: Dictionary = Game.note_specs()[id]
 			var box := VBoxContainer.new()
 			box.add_theme_constant_override("separation", 2)
-			box.add_child(_label(Game.format_text(spec["title"]), 24, Game.COLOR_TEXT,
-				Game.FONT_HEAD))
+			box.add_child(Game.titled(Game.format_text(spec["title"]), id in fresh, 24))
 			var text := _label(Game.format_text(spec["text"]), 20, Game.COLOR_DIM,
 				Game.FONT_BODY)
 			text.custom_minimum_size = Vector2(1040, 0)
@@ -70,11 +72,15 @@ func _ready() -> void:
 			box.add_child(text)
 			list.add_child(box)
 
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	v.add_child(row)
 	var back := Button.new()
 	back.text = "BACK"
 	back.custom_minimum_size = Vector2(220, 56)
 	back.pressed.connect(close)
-	v.add_child(back)
+	row.add_child(back)
+	row.add_child(Game.browse_hint("TAB  close"))
 	back.grab_focus.call_deferred()
 
 

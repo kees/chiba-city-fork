@@ -232,21 +232,68 @@ func _build_hud() -> void:
 	hud_status.add_theme_constant_override("outline_size", 6)
 	hud_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(hud_status)
+	var right := VBoxContainer.new()
+	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right.add_theme_constant_override("separation", 6)
+	bar.add_child(right)
 	var place := Label.new()
 	place.text = data.get("name", "")
+	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	place.add_theme_font_override("font", Game.FONT_HEAD)
 	place.add_theme_font_size_override("font_size", 26)
 	place.add_theme_color_override("font_color", Game.COLOR_TEXT)
 	place.add_theme_color_override("font_outline_color", Color.BLACK)
 	place.add_theme_constant_override("outline_size", 6)
-	bar.add_child(place)
+	right.add_child(place)
+	# The browsers, each with a badge while something in it is new.
+	var browse := HBoxContainer.new()
+	browse.alignment = BoxContainer.ALIGNMENT_END
+	browse.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	browse.add_theme_constant_override("separation", 14)
+	right.add_child(browse)
+	hud_items = _browse_button(browse, "ITEMS", "items")
+	hud_notes = _browse_button(browse, "KNOWLEDGE", "notes")
+	var tab := Label.new()
+	tab.text = "TAB"
+	tab.add_theme_font_override("font", Game.FONT_MONO)
+	tab.add_theme_font_size_override("font_size", 16)
+	tab.add_theme_color_override("font_color", Color(Game.COLOR_DIM, 0.7))
+	tab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	browse.add_child(tab)
+	Game.journal_changed.connect(_update_hud)
 	_update_hud()
+
+
+var hud_items: Button
+var hud_notes: Button
+
+
+func _browse_button(parent: Control, text: String, kind: String) -> Button:
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.set_meta("label", text)
+	b.add_theme_font_override("font", Game.FONT_MONO)
+	b.add_theme_font_size_override("font_size", 20)
+	b.add_theme_color_override("font_color", Game.COLOR_DIM)
+	b.add_theme_color_override("font_outline_color", Color.BLACK)
+	b.add_theme_constant_override("outline_size", 5)
+	b.pressed.connect(func():
+		if not get_tree().paused:
+			Game.open_browser(kind))
+	parent.add_child(b)
+	return b
 
 
 func _update_hud() -> void:
 	var account := "\u00a5%d" % Game.money if Game.has_flag("bank_recovered") \
 		else "ACCOUNT FROZEN"
 	hud_status.text = "%s  //  %s" % [Game.player_name.to_upper(), account]
+	for pair in [[hud_items, Game.unread_items().size()], [hud_notes, Game.unread_notes().size()]]:
+		var b: Button = pair[0]
+		var n: int = pair[1]
+		b.text = "%s  \u25cf %d" % [b.get_meta("label"), n] if n > 0 else b.get_meta("label")
+		b.add_theme_color_override("font_color", Game.COLOR_ACCENT if n > 0 else Game.COLOR_DIM)
 
 
 func _on_hover(h: Hotspot, on: bool) -> void:
@@ -322,6 +369,10 @@ func test_action(action: String) -> void:
 			var nb := PauseMenu.new()
 			get_tree().root.add_child(nb)
 			nb._open_notebook()
+		"browse":
+			# Tab presses: browse:1 opens items, browse:2 knowledge.
+			for i in int(parts[1]) if parts.size() > 1 else 1:
+				Game.cycle_browser()
 		"settings":
 			var menu := PauseMenu.new()
 			get_tree().root.add_child(menu)

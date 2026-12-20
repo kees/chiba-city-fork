@@ -29,6 +29,8 @@ func _ready() -> void:
 	top.add_child(head)
 	top.add_child(_label("\u00a5%d" % Game.money, 26, Game.COLOR_GOLD, Game.FONT_MONO))
 	var held := Game.held_items()
+	var fresh := Game.unread_items()
+	Game.mark_items_read()
 	if held.is_empty():
 		v.add_child(_label("Your pockets: lint, a transit card with nothing on it, and you.",
 			22, Game.COLOR_DIM, Game.FONT_BODY))
@@ -36,17 +38,21 @@ func _ready() -> void:
 		var spec: Dictionary = Game.item_specs()[id]
 		var box := VBoxContainer.new()
 		box.add_theme_constant_override("separation", 2)
-		box.add_child(_label(spec["name"], 26, Game.COLOR_TEXT, Game.FONT_HEAD))
+		box.add_child(Game.titled(spec["name"], id in fresh))
 		var desc := _label(spec["desc"], 20, Game.COLOR_DIM, Game.FONT_BODY)
 		desc.custom_minimum_size = Vector2(900, 0)
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(desc)
 		v.add_child(box)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	v.add_child(row)
 	var back := Button.new()
 	back.text = "BACK"
 	back.custom_minimum_size = Vector2(220, 56)
 	back.pressed.connect(close)
-	v.add_child(back)
+	row.add_child(back)
+	row.add_child(Game.browse_hint("TAB  knowledge"))
 	back.grab_focus.call_deferred()
 
 

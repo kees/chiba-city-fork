@@ -56,15 +56,19 @@ and the player picks one of eight portrait presets on the title screen.
 The copy appears as a glitched version of the player's portrait. The
 game autosaves after every conversation and run (`user://save.json`)
 and has three manual slots (`user://slotN.json`); the title screen has
-Continue (latest save) and Load. Esc opens a pause menu with items, the
-notebook (every fact learned, trivia included, from
-`game/data/notes.json`; see `design/dialog-format.md`), the deck, save,
+Continue (latest save) and Load. Esc opens a pause menu with items,
+knowledge (the player's notebook: everything learned, trivia included,
+from `game/data/notes.json`; see `design/dialog-format.md`), the deck, save,
 load, and settings (volume per bus, text speed, fullscreen, stored in
 `user://settings.cfg`). Scene changes go through `Game.goto_scene()`,
 which loads on background threads with a progress bar when slow; while
 the player is in a location, `Game.prefetch_nearby()` loads the art of
 every place on the map, so travel is usually instant. A boot splash
-(`game/art/splash.png`) covers engine startup. Every pipeline (art, characters, music and
+(`game/art/splash.png`) covers engine startup. In a location, Tab cycles
+the items browser, the knowledge browser, and neither (also the HUD
+buttons at top right), and the HUD marks each with a badge while it
+holds something the player has not opened it on (`Game.read_items`,
+`read_notes`, saved). Every pipeline (art, characters, music and
 effects, voice, dialog) runs from `make`.
 
 The user is away and asked for autonomous progress; questions and

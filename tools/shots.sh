@@ -55,6 +55,10 @@ shot 15_faraday_hover --scene=street --location=faraday --flags=visited_faraday,
 	--action=hover:juno --wait=2
 shot 16_travel --scene=street --flags=$V --action=goto:faraday --wait=1.5 --delay=3.5
 shot 16_loading --scene=street --action=loading --wait=1.5
+U=$V,item_kuroda_card,note_capsule_0917,note_emergency_exit,met_kuroda
+shot 16_hud_unread --scene=street --flags=$U --wait=2
+shot 16_browse_items --scene=street --flags=$U --action=browse:1 --wait=2
+shot 16_browse_knowledge --scene=street --flags=$U --action=browse:2 --wait=2
 shot 11_settings --action=settings --wait=1.5
 shot 20_save_slots --scene=street --location=faraday --flags=visited_faraday --money=3000 \
 	--action="saveslot:2;saves:save" --wait=2

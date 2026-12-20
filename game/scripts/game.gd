@@ -238,10 +238,12 @@ func give_item(id: String) -> void:
 		return
 	set_flag("item_" + id)
 	toast("Received: %s" % item_specs()[id]["name"])
+	journal_changed.emit()
 
 
 func take_item(id: String) -> void:
 	set_flag("item_" + id, false)
+	journal_changed.emit()
 
 
 ## A short notice at the top of the screen.
@@ -313,7 +315,84 @@ func add_note(id: String) -> void:
 	var fresh := not knows_note(id)
 	flags["note_" + id] = true
 	if fresh:
-		toast("Notebook: %s" % note_specs()[id]["title"])
+		toast("Learned: %s" % note_specs()[id]["title"])
+		journal_changed.emit()
+
+
+# ------------------------------------------------------------------ unread
+
+## Items and knowledge the player has opened the browser on since getting
+## them; the HUD and the browsers mark the rest as new.
+signal journal_changed
+var read_items: Array = []
+var read_notes: Array = []
+
+
+func unread_items() -> Array:
+	return held_items().filter(func(id): return id not in read_items)
+
+
+func unread_notes() -> Array:
+	return known_notes().filter(func(id): return id not in read_notes)
+
+
+func mark_items_read() -> void:
+	read_items = held_items()
+	journal_changed.emit()
+
+
+func mark_notes_read() -> void:
+	read_notes = known_notes()
+	journal_changed.emit()
+
+
+## A browser entry's title, with a NEW tag when it has not been seen.
+func titled(text: String, fresh: bool, size := 26) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", FONT_HEAD)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", COLOR_TEXT)
+	row.add_child(l)
+	if fresh:
+		var tag := Label.new()
+		tag.text = "NEW"
+		tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tag.add_theme_font_override("font", FONT_MONO)
+		tag.add_theme_font_size_override("font_size", 16)
+		tag.add_theme_color_override("font_color", COLOR_ACCENT)
+		row.add_child(tag)
+	return row
+
+
+## The key hint beside a browser's BACK button.
+func browse_hint(text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	l.add_theme_font_override("font", FONT_MONO)
+	l.add_theme_font_size_override("font_size", 18)
+	l.add_theme_color_override("font_color", COLOR_DIM)
+	return l
+
+
+## Tab cycles the browsers: items, then knowledge, then none.
+func cycle_browser() -> void:
+	var open := get_tree().root.get_node_or_null("Browser")
+	var next := "items"
+	if open:
+		next = "notes" if open.get_meta("kind") == "items" else ""
+		open.close()
+	if next != "":
+		open_browser(next)
+
+
+func open_browser(kind: String) -> void:
+	var b := Browser.new(kind)
+	b.name = "Browser"
+	get_tree().root.add_child(b)
 
 
 ## Replace {name} and pronoun tokens for the chosen pronoun set.
@@ -568,6 +647,8 @@ func new_game() -> void:
 	programs = STARTING_PROGRAMS.duplicate()
 	loadout = STARTING_PROGRAMS.keys()
 	program_use = {}
+	read_items = []
+	read_notes = []
 
 
 ## Write the game to a save file (the autosave by default). Manual saves
@@ -581,6 +662,7 @@ func save_game(path := SAVE_PATH) -> void:
 		"flags": flags, "money": money, "location": location,
 		"deck": deck, "programs": programs, "loadout": loadout,
 		"program_use": program_use,
+		"read_items": read_items, "read_notes": read_notes,
 		"saved_at": Time.get_datetime_string_from_system(),
 	}
 	var f := FileAccess.open(path, FileAccess.WRITE)
@@ -616,7 +698,11 @@ func load_game(path := SAVE_PATH) -> bool:
 	loadout = data.get("loadout", programs.keys()).filter(
 		func(id): return programs.has(id))
 	program_use = data.get("program_use", {})
+	# Saves from before read tracking count everything they hold as read.
+	read_items = data.get("read_items", held_items())
+	read_notes = data.get("read_notes", known_notes())
 	pending_return = false
+	journal_changed.emit()
 	return true
 
 
@@ -629,6 +715,18 @@ func continue_game(path := "") -> void:
 
 
 # ------------------------------------------------------------------ pause
+
+## Tab, before the GUI can take it for focus: cycle the browsers in the
+## street, or close one that is open.
+func _input(event: InputEvent) -> void:
+	if not event.is_action_pressed("browse"):
+		return
+	var open := get_tree().root.get_node_or_null("Browser")
+	var scene := get_tree().current_scene
+	if open or (scene and scene.name == "Street" and not get_tree().paused):
+		get_viewport().set_input_as_handled()
+		cycle_browser()
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):

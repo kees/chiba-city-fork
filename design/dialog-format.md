@@ -27,8 +27,9 @@ $ jack_in housing_registry
 
 Commands: `set FLAG`, `clear FLAG`, `money N` (N may be negative),
 `give ITEM`, `take ITEM` (items in `game/data/items.json`, held as flags
-named `item_ID`), `note ID` (a notebook fact), `program ID`, `deck STAT
-N`, `shop ID`, `map`, `goto LOCATION`, `jack_in TARGET`, and `ending`.
+named `item_ID`), `note ID` (knowledge, for the notebook), `program
+ID`, `deck STAT N`, `shop ID`, `map`, `goto LOCATION`, `jack_in TARGET`,
+and `ending`.
 
 Indent with four spaces. When a choice's block ends without a jump, the
 conversation continues after the menu. When a node ends without a jump,
@@ -52,20 +53,22 @@ line's text keeps its ID and regenerates its voice.
   options.` Voiced lines with pronoun tokens get one recording per
   pronoun set.
 
-## The notebook
+## Knowledge
 
-`game/data/notes.json` lists the facts the player can learn, by id:
+What the player learns is kept in their notebook, shown in game as
+KNOWLEDGE. `game/data/notes.json` lists each piece of knowledge by id:
 `topic`, `title`, `text`, and optionally `when`, a story flag that also
-counts as learning the fact. Dialog records a fact with `$ note ID` right
-after the line that reveals it, so the notebook holds trivia and rumors
-as well as plot. A learned fact is the flag `note_ID`, and facts are
-keys: a condition can test one, or a combination (`* [note_a] [note_b]
-...`), to open an option only a player who pieced things together sees.
-A fact carried by a story flag is set with it, so either name works.
-The build rejects conditions on facts that do not exist, the progression
-simulator models facts like any flag (so its solvability checks cover
-what they gate) and reports facts no playthrough can learn, and the
-dependency chart shows facts that open something.
+teaches it. Dialog records knowledge with `$ note ID` right after the
+line that reveals it, so the notebook holds trivia and rumors as well
+as plot. Learned knowledge is the flag `note_ID`, and knowledge is a
+key: a condition can test one entry, or a combination (`* [note_a]
+[note_b] ...`), to open an option only a player who pieced things
+together sees. Knowledge carried by a story flag is set with it, so
+either name works. The build rejects conditions on knowledge that does
+not exist, the progression simulator models it like any flag (so its
+solvability checks cover what it gates) and reports knowledge no
+playthrough can learn, and the dependency chart shows knowledge that
+opens something.
 
 ## Speakers
 
