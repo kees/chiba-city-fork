@@ -17,7 +17,7 @@ EMBLEMS := $(basename $(notdir $(wildcard assets/blender/portraits/*.py)))
 PORTRAITS := $(CHARACTERS:%=game/art/portraits/%.png) $(EMBLEMS:%=game/art/portraits/%.png)
 DIALOG_SRC := $(wildcard assets/dialog/*.dlg) assets/dialog/cast.json
 
-.PHONY: all dialog voice art characters audio import run export-linux shots test check clean
+.PHONY: all dialog voice art characters audio import run export-linux shots graph test check clean
 # Locations append character .blend files; keep them between builds.
 .PRECIOUS: build/characters/%.blend
 all: dialog characters art audio import
@@ -77,6 +77,12 @@ export-linux: import
 
 shots:
 	tools/shots.sh
+
+# The puzzle dependency chart, generated from the game data.
+graph: dialog tools/depgraph.py
+	@mkdir -p build/graph
+	$(PYTHON) tools/depgraph.py build/graph/progression.dot
+	dot -Tsvg build/graph/progression.dot -o design/progression.svg
 
 # Headless rule checks (game/tests/).
 test:
