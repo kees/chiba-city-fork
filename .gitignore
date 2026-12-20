@@ -1,0 +1,12 @@
+# Godot
+.godot/
+/game/export/
+*.translation
+# Build output
+/build/
+/dist/
+# Pipeline caches
+/tools/__pycache__/
+/assets/**/__pycache__/
+/cache/
+local.mk

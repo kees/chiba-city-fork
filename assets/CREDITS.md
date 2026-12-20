@@ -1,0 +1,26 @@
+# Credits
+
+Third-party material in this repository, and the tools that generated
+our own. See `design/licensing.md` for the rules.
+
+## Fonts (SIL Open Font License 1.1)
+
+Each font directory carries its `OFL.txt`. Files were renamed to drop
+brackets from variable-font names; the fonts are otherwise unmodified.
+
+| Path | Font | Author | Source |
+|---|---|---|---|
+| `game/fonts/chakrapetch/` | Chakra Petch | The Chakra Petch Project Authors | https://github.com/google/fonts/tree/main/ofl/chakrapetch |
+| `game/fonts/ibmplexsans/` | IBM Plex Sans | IBM Corp. | https://github.com/google/fonts/tree/main/ofl/ibmplexsans |
+| `game/fonts/sharetechmono/` | Share Tech Mono | Carrois Type Design | https://github.com/google/fonts/tree/main/ofl/sharetechmono |
+| `assets/fonts/notosansjp/` | Noto Sans JP | Adobe, Google | https://github.com/google/fonts/tree/main/ofl/notosansjp |
+
+Noto Sans JP is used only for signage rendered into backgrounds.
+
+## Generated assets (ours, CC BY-SA 4.0)
+
+| Path | Made with |
+|---|---|
+| `game/art/bg/*.png` | Blender scenes in `assets/blender/`, painted by `tools/paint.py` |
+| `game/audio/music/`, `game/audio/sfx/` | `tools/audio.py` |
+| `game/audio/voice/` | Placeholder voices from Kokoro-82M (hexgrad, Apache-2.0 weights and voices), via `tools/voice.py` |
