@@ -34,19 +34,26 @@ Playable prototype (vertical slice). Title and character setup, one
 street location (Starlight Capsule Inn, 9F) with five hotspots and voiced
 dialog for SUNNY and Mr. Kuroda, and one turn-based ICE fight in 3D
 cyberspace (the housing registry) whose outcome changes the street.
-Every pipeline (art, music and effects, voice, dialog) runs from
-`make`.
+Characters are MakeHuman people built by the character pipeline
+(`design/characters.md`): Kuroda stands in the corridor as a separate
+layer and leaves when the story says so, speakers have dialog portraits,
+and the player picks one of eight portrait presets on the title screen.
+Every pipeline (art, characters, music and effects, voice, dialog) runs
+from `make`.
 
-Next steps, pending the user's feedback on the slice:
+The user is away and asked for autonomous progress; questions and
+preference calls for them accumulate in `agentic/questions-for-user.md`
+(each with the default chosen meanwhile). Keep adding to it.
 
-1. Playtest on the user's laptop; tune combat, voices, and music.
-2. Characters: a pipeline for people (Kuroda is a primitive mannequin)
-   and player portraits.
-3. Save and load; a settings menu (volume, text speed).
-4. Next locations from `design/story.md`.
+Next steps:
 
-Known issues: NetBooth screen text is washed out in the painted
-background.
+1. The copy's look: a glitch treatment of the player's portrait.
+2. Save and load; a settings menu (volume, text speed).
+3. Next locations from `design/story.md`.
+4. Playtest on the user's laptop; tune combat, voices, and music.
+
+Known issues: player_05's top stays bright blue despite its tint;
+hair picks up strong rim colors in some portraits.
 
 ## Decisions
 
@@ -138,11 +145,16 @@ Debian packages:
 
 - `dialog`: tag and compile `assets/dialog/*.dlg`.
 - `voice`: render voice lines from Kokoro (needs `KOKORO_URL`).
-- `art`: render each `assets/blender/<scene>.py` with Cycles to
-  `build/render/`, export its hotspot regions to
-  `game/data/locations/<scene>.regions.json`, then paint it into
-  `game/art/bg/<scene>.png`. About four minutes per scene at 1440p.
-  Use `RES=1280x720 SAMPLES=48` for quick layout checks.
+- `art`: `tools/art.sh` renders each `assets/blender/<scene>.py` with
+  Cycles to `build/render/` (a clean background plus one cropped layer
+  per character), exports hotspot regions and layer rectangles to
+  `game/data/locations/<scene>.regions.json`, then paints everything into
+  `game/art/bg/`. About four minutes per scene at 1440p. Use
+  `RES=1280x720 SAMPLES=48` for quick layout checks.
+- `characters`: build MakeHuman characters from
+  `assets/characters/*.json` and paint their portraits (about 15 seconds
+  each). Needs `tools/fetch_mpfb.sh` run once. See
+  `design/characters.md`.
 - `audio`: synthesize music and effects (`tools/audio.py`, about two
   minutes; `tools/audio.py game/audio sfx` does effects only).
 - `import`: Godot headless import, needed after adding assets.
@@ -150,8 +162,9 @@ Debian packages:
   `tools/shots.sh`; check them, and the `.err` files, after changes.
 
 Scenes accept test arguments after `--` (see `game/scripts/game.gd`):
-`--scene=street|cyberspace`, `--flags=a,b`, `--action=...` (handled by
-each scene's `test_action`), `--shot=PATH`, `--wait=S`, `--delay=S`.
+`--scene=street|cyberspace`, `--flags=a,b`, `--portrait=N`,
+`--action=...` (handled by each scene's `test_action`; street also has
+`dump`), `--shot=PATH`, `--wait=S`, `--delay=S`.
 
 ### Gotchas
 
@@ -164,6 +177,12 @@ each scene's `test_action`), `--shot=PATH`, `--wait=S`, `--delay=S`.
 - Controls built in code need `set_anchors_and_offsets_preset()`;
   `set_anchors_preset()` alone leaves them zero-sized. Root Control
   scenes need anchors in the `.tscn`.
+- MPFB runs only with `BLENDER_USER_RESOURCES=cache/blender` and without
+  `--factory-startup` (which disables extensions). Location renders use
+  `--factory-startup` and just append the packed character `.blend`.
+- `make` treats character `.blend` files as intermediates; they are
+  marked `.PRECIOUS` so locations can still append them.
+- `cast.json` changes reach the game only through `make dialog`.
 
 ## Repository layout
 
@@ -172,13 +191,16 @@ CLAUDE.md        project guide (this file)
 LICENSE          Apache-2.0, for code
 LICENSE-ASSETS   CC BY-SA 4.0, for our own assets
 Makefile         asset pipeline entry points; local.mk for machine settings
-design/          design docs: story, pitches, licensing, dialog format
-assets/          asset sources: blender/ scenes, dialog/ scripts, fonts/,
-                 CREDITS.md
-game/            Godot project: scripts/, scenes/, shaders/, data/, art/,
-                 audio/, fonts/
-tools/           pipeline: dialog.py, voice.py, paint.py, audio.py, shots.sh
+design/          design docs: story, pitches, licensing, dialog format,
+                 characters
+assets/          asset sources: blender/ scenes (portraits/ for emblems),
+                 characters/ specs, dialog/ scripts, fonts/, CREDITS.md
+game/            Godot project: scripts/, scenes/, shaders/, data/, art/
+                 (bg/, portraits/), audio/, fonts/
+tools/           pipeline: dialog.py, voice.py, paint.py, audio.py, art.sh,
+                 character.sh, fetch_mpfb.sh, shots.sh
 build/           render intermediates and screenshots (git-ignored)
+cache/           MPFB, MakeHuman assets, downloads (git-ignored)
 agentic/         scratch notes and temp files (git-ignored, not shared)
 ```
 
