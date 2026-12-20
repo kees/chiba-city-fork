@@ -166,6 +166,10 @@ Debian packages:
 - `audio`: synthesize music and effects (`tools/audio.py`, about two
   minutes; `tools/audio.py game/audio sfx` does effects only).
 - `import`: Godot headless import, needed after adding assets.
+- `export-linux`: standalone release build in `build/export/linux/`
+  (`chiba-city.x86_64` plus `chiba-city.pck`; copy both), using
+  Debian's templates in `/usr/bin`. The exported binary takes the same
+  test arguments, so `tools/shots.sh`-style checks work on it too.
 - `shots`: screenshots of key game states into `build/shots/` via
   `tools/shots.sh`; check them, and the `.err` files, after changes.
 
@@ -191,6 +195,12 @@ Scenes accept test arguments after `--` (see `game/scripts/game.gd`):
 - `make` treats character `.blend` files as intermediates; they are
   marked `.PRECIOUS` so locations can still append them.
 - `cast.json` changes reach the game only through `make dialog`.
+- Data read with `FileAccess` (all `*.json`) is not a resource; the
+  export preset includes it with `include_filter="*.json"`.
+- Release exports log many "Attempt to disconnect a nonexistent
+  connection ... size_flags_changed" errors while scenes load. This is
+  upstream godotengine/godot#94868 (release builds with `canvas_items`
+  stretch), harmless; debug exports and the editor do not print them.
 
 ## Repository layout
 
