@@ -284,6 +284,12 @@ func test_action(action: String) -> void:
 			var menu := PauseMenu.new()
 			get_tree().root.add_child(menu)
 			menu._open_settings()
+		"deck":
+			var menu := PauseMenu.new()
+			get_tree().root.add_child(menu)
+			menu._open_deck()
+		"jack":
+			Game.jack_in(parts[1])
 		"hover":
 			for h in hotspots:
 				if h.spec["id"] == parts[1]:

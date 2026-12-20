@@ -1,0 +1,159 @@
+# SPDX-License-Identifier: Apache-2.0
+## Choose which owned programs to load into the deck's memory. Opened from
+## the pause menu, and before a jack-in when not everything fits.
+## Emits closed(true) when confirmed with the primary button.
+class_name DeckPanel
+extends PanelContainer
+
+signal closed(confirmed: bool)
+
+## Text of the primary button; "" shows only DONE.
+var confirm_text := ""
+
+var _chosen: Array = []
+var _memory_label: Label
+var _memory_bar: ProgressBar
+var _rows := {}
+var _confirm: Button
+
+
+func _init(confirm := "") -> void:
+	confirm_text = confirm
+
+
+func _ready() -> void:
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_BOTH
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var sb: StyleBoxFlat = Game.theme.get_stylebox("panel", "PanelContainer").duplicate()
+	sb.bg_color = Color(0.02, 0.025, 0.04, 0.97)
+	sb.content_margin_left = 48
+	sb.content_margin_right = 48
+	sb.content_margin_top = 32
+	sb.content_margin_bottom = 32
+	add_theme_stylebox_override("panel", sb)
+	_chosen = Game.loadout.duplicate()
+
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	add_child(v)
+	var top := HBoxContainer.new()
+	v.add_child(top)
+	var head := _label(Game.deck["name"], 40, Game.COLOR_CYAN, Game.FONT_HEAD)
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(head)
+	top.add_child(_label("%d CYCLES  //  %d INTEGRITY" % [Game.deck["cycles"],
+		Game.deck["integrity"]], 22, Game.COLOR_DIM))
+	_memory_label = _label("", 22, Game.COLOR_GOLD)
+	v.add_child(_memory_label)
+	_memory_bar = ProgressBar.new()
+	_memory_bar.show_percentage = false
+	_memory_bar.custom_minimum_size = Vector2(0, 10)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(Game.COLOR_GOLD, 0.12)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Game.COLOR_GOLD
+	_memory_bar.add_theme_stylebox_override("background", bg)
+	_memory_bar.add_theme_stylebox_override("fill", fill)
+	v.add_child(_memory_bar)
+
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 6)
+	v.add_child(list)
+	for id in Combat.programs():
+		if Game.programs.has(id):
+			list.add_child(_row(id))
+
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 16)
+	buttons.alignment = BoxContainer.ALIGNMENT_END
+	v.add_child(buttons)
+	if confirm_text != "":
+		var cancel := _button("CANCEL")
+		cancel.pressed.connect(close.bind(false))
+		buttons.add_child(cancel)
+		_confirm = _button(confirm_text)
+		_confirm.pressed.connect(close.bind(true))
+		buttons.add_child(_confirm)
+	else:
+		_confirm = _button("DONE")
+		_confirm.pressed.connect(close.bind(false))
+		buttons.add_child(_confirm)
+	_confirm.grab_focus.call_deferred()
+	_refresh()
+
+
+func _label(text: String, size: int, color: Color, font: Font = Game.FONT_MONO) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", font)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+func _button(text: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(220, 56)
+	b.mouse_entered.connect(func(): Audio.play_sfx("hover"))
+	return b
+
+
+func _row(id: String) -> Control:
+	var spec: Dictionary = Combat.programs()[id]
+	var level := int(Game.programs[id])
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	var toggle := CheckButton.new()
+	toggle.text = Combat.display_name(id, level)
+	toggle.custom_minimum_size = Vector2(230, 0)
+	toggle.add_theme_font_override("font", Game.FONT_HEAD)
+	toggle.add_theme_font_size_override("font_size", 24)
+	toggle.button_pressed = id in _chosen
+	toggle.toggled.connect(func(on: bool) -> void:
+		Audio.play_sfx("click")
+		if on and not id in _chosen:
+			_chosen.append(id)
+		elif not on:
+			_chosen.erase(id)
+		_refresh())
+	row.add_child(toggle)
+	row.add_child(_label("MEM %d" % spec["size"], 20, Game.COLOR_GOLD))
+	row.add_child(_label("\u25c6".repeat(int(spec["cost"])).rpad(3), 20, Game.COLOR_CYAN))
+	var desc := _label(Combat.level_spec(id, level)["desc"], 19, Game.COLOR_DIM, Game.FONT_BODY)
+	desc.custom_minimum_size = Vector2(760, 0)
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(desc)
+	_rows[id] = toggle
+	return row
+
+
+func _refresh() -> void:
+	var used := Game.memory_used(_chosen)
+	var cap := int(Game.deck["memory"])
+	_memory_label.text = "MEMORY  %d / %d" % [used, cap]
+	_memory_label.add_theme_color_override("font_color",
+		Color(1.0, 0.35, 0.35) if used > cap else Game.COLOR_GOLD)
+	_memory_bar.max_value = cap
+	_memory_bar.value = mini(used, cap)
+	var ok := used <= cap and not _chosen.is_empty()
+	_confirm.disabled = not ok
+
+
+func close(confirmed: bool) -> void:
+	if Game.memory_used(_chosen) <= int(Game.deck["memory"]) and not _chosen.is_empty():
+		# Keep the deck's display order.
+		Game.loadout = Combat.programs().keys().filter(func(id): return id in _chosen)
+	elif confirmed:
+		return
+	Audio.play_sfx("click")
+	closed.emit(confirmed)
+	queue_free()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close(false)

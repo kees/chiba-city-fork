@@ -34,6 +34,8 @@ func _ready() -> void:
 
 	var in_run := get_tree().current_scene.name == "Cyberspace"
 	var first := _button(v, "RESUME", close)
+	if not in_run:
+		_button(v, "DECK", _open_deck)
 	_button(v, "SETTINGS", _open_settings)
 	_button(v, "ABANDON RUN, EXIT TO TITLE" if in_run else "SAVE AND EXIT TO TITLE",
 		_exit_to_title)
@@ -63,6 +65,13 @@ func _open_settings() -> void:
 	var s := SettingsPanel.new()
 	add_child(s)
 	s.closed.connect(_panel.show)
+
+
+func _open_deck() -> void:
+	_panel.hide()
+	var d := DeckPanel.new()
+	add_child(d)
+	d.closed.connect(func(_confirmed): _panel.show())
 
 
 func _exit_to_title() -> void:

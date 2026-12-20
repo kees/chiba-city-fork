@@ -229,7 +229,24 @@ func travel(to_location: String) -> void:
 	goto_scene("res://scenes/street.tscn")
 
 
-func jack_in(target: String) -> void:
+## Jack in to a target. When some owned programs are not loaded, the deck
+## panel comes up first so the player can choose a loadout (or back out).
+func jack_in(target: String, choose := true) -> void:
+	if choose and programs.keys().any(func(id): return not id in loadout):
+		var layer := CanvasLayer.new()
+		layer.layer = 40
+		var dim := ColorRect.new()
+		dim.color = Color(0, 0, 0, 0.6)
+		dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		layer.add_child(dim)
+		var panel := DeckPanel.new("JACK IN")
+		layer.add_child(panel)
+		get_tree().root.add_child(layer)
+		var confirmed: bool = await panel.closed
+		layer.queue_free()
+		if confirmed:
+			jack_in(target, false)
+		return
 	cyber_target = target
 	Audio.play_sfx("jack_in")
 	goto_scene("res://scenes/cyberspace.tscn")
@@ -338,6 +355,15 @@ func _parse_test_args() -> void:
 		portrait = int(test_args["portrait"])
 	if test_args.has("location"):
 		location = test_args["location"]
+	if test_args.has("money"):
+		money = int(test_args["money"])
+	if test_args.has("programs"):
+		# --programs=HAMMER:1,DRILL:2 adds or upgrades owned programs.
+		for item in str(test_args["programs"]).split(",", false):
+			var kv := item.split(":")
+			programs[kv[0]] = int(kv[1]) if kv.size() > 1 else 1
+	if test_args.has("loadout"):
+		loadout = Array(str(test_args["loadout"]).split(",", false))
 	if test_args.has("scene"):
 		if test_args.has("target"):
 			cyber_target = test_args["target"]
