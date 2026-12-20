@@ -1,8 +1,8 @@
 # Licensing policy
 
-The goal is a game anyone can play, study, and rebuild from source, made
-partly from openly licensed third-party art and audio. These rules keep
-that combination legal.
+The goal is a game anyone can play, study, modify, and rebuild from
+source, made partly from openly licensed third-party art and audio.
+These rules keep that combination legal.
 
 ## What we license
 
@@ -27,36 +27,26 @@ Accepted, in order of preference:
 
 1. CC0 or public domain (Poly Haven, ambientCG, Kenney, many Freesound
    and OpenGameArt items).
-2. CC BY 4.0 or 3.0.
-3. CC BY-SA 4.0 or 3.0.
+2. CC BY (any version).
+3. CC BY-SA (any version; 2.0 through 3.0 allow adaptations under 4.0).
 4. SIL Open Font License (fonts only).
-5. CC BY-NC or CC BY-NC-SA, as a fallback when nothing freer fits.
 
-Rejected: anything ND (No Derivatives), "personal use only," "free for
-games but do not redistribute," store-bought "royalty free" packs, assets
-ripped from other games, and anything without a clear license.
+Rejected:
 
-### The NC and SA conflict
+- **NC (NonCommercial), in any combination.** NC cannot be combined
+  with BY-SA in one adapted work, it would keep the game out of free
+  software archives such as Debian main, and tracking which files are
+  safe to adapt is not worth the trouble.
+- ND (No Derivatives), "personal use only," "free for games but do not
+  redistribute," store-bought "royalty free" packs, assets ripped from
+  other games, and anything without a clear license.
 
-CC BY-SA requires adaptations to be shared under BY-SA and forbids added
-restrictions; NC adds a restriction. A single work adapted from both
-therefore cannot be licensed at all. In practice:
+## Voice and generated audio
 
-- An NC asset stays its own file. If we modify it, the result carries
-  the NC asset's license, never CC BY-SA.
-- Never composite, bake, paint over, or render an NC asset into one of
-  our BY-SA assets. That includes NC textures or models in a Blender
-  scene whose render becomes a background.
-- 3D models, textures, HDRIs, and brushes that feed our painted renders
-  must be CC0, CC BY, or CC BY-SA.
-- Shipping NC files alongside BY-SA files in one game is aggregation and
-  is fine.
-
-### Consequences of using any NC asset
-
-- The game as a whole may not be sold (fine: it will be free).
-- It cannot enter Debian main or other strictly free repositories.
-  Keeping NC use small and isolated lets us swap those files out later.
+Placeholder voice lines come from a text-to-speech engine. Before using
+one, check both the engine's license and the voice model's license: some
+voice models restrict use of their output. The output must be usable
+under CC BY-SA, or the lines stay out of the repo.
 
 ## Bookkeeping
 
