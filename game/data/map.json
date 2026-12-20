@@ -1,0 +1,22 @@
+{
+	"title": "CHIBA // CHUO-KU, NORTH",
+	"streets": [
+		[[160, 300], [1440, 300]],
+		[[160, 560], [1440, 560]],
+		[[420, 120], [420, 760]],
+		[[980, 120], [980, 760]],
+		[[1240, 120], [1240, 760]]
+	],
+	"expressway": [[120, 470], [1480, 430]],
+	"places": [
+		{"id": "starlight", "label": "Starlight Capsule Inn", "location": "hotel_corridor",
+			"pos": [420, 220], "note": "Home, technically."},
+		{"id": "pachinko", "label": "Hoshikuzu Pachinko", "location": "pachinko",
+			"pos": [620, 300], "note": "Across the street. Never closes."},
+		{"id": "noodle", "label": "Noodle cart", "label_if": {"met_gonda": "Gonda's noodle stand"},
+			"location": "noodle", "pos": [700, 460], "note": "Under the expressway, two blocks down."},
+		{"id": "auction", "label": "Mizuchi Auction House", "location": "auction",
+			"pos": [1240, 640], "show_if": "knows_auction",
+			"note": "Harbor side. Lot 44 was sold here."}
+	]
+}

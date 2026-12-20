@@ -255,10 +255,6 @@
       "id": "faraday.fe8979",
       "cond": [
        {
-        "flag": "bank_recovered",
-        "negate": false
-       },
-       {
         "flag": "knows_gonda",
         "negate": true
        }
@@ -385,6 +381,18 @@
         "args": [
          "hotel_corridor"
         ]
+       }
+      ]
+     },
+     {
+      "text": "Go up to the street.",
+      "id": "faraday.e20895",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "map",
+        "args": []
        }
       ]
      },

@@ -36,8 +36,8 @@ tokiwa: The rules of the window. I don't sell anything. You win prizes, I buy pr
     tokiwa: Through the curtain. Wipe the trodes when you're done. #id:pachinko.7b333f
     $ set tokiwa_deal
     -> tokiwa_menu
-* [!asked_copy] What else did the other me buy? #id:pachinko.b1c5ff
-    $ set asked_copy
+* [!asked_tokiwa_copy] What else did the other me buy? #id:pachinko.b1c5ff
+    $ set asked_tokiwa_copy
     tokiwa: Programs for breaking into registries. A cheap suit. A bag of the lemon candy by the register. #id:pachinko.e1b2b5
     tokiwa: And it asked whether I buy identities. I said I only buy prizes. It said it would be back with a big one. #id:pachinko.8f423b
     -> tokiwa_menu
@@ -78,8 +78,6 @@ if bank_recovered
 
 === exit
 : Glass doors onto the street, and the Starlight's sign across the way. #id:pachinko.ce01e5
-* Cross back to the Starlight. #id:pachinko.2ac3a8
-    $ goto hotel_corridor
-* [knows_gonda] Walk down to Gonda's noodle stand. #id:pachinko.0ba653
-    $ goto noodle
+* Out to the street. #id:pachinko.aa7925
+    $ map
 * Stay. #id:pachinko.40d3a1

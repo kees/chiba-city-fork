@@ -159,6 +159,13 @@ func _exec(steps: Array) -> String:
 					hide()
 					await Game.open_shop(step["args"][0])
 					show()
+				elif step["cmd"] == "map":
+					hide()
+					var where: String = await Game.open_map()
+					if where != "":
+						Game.travel.call_deferred(where)
+						return "END"
+					show()
 				elif Game.run_command(step["cmd"], step["args"]):
 					return "END"
 			"goto":

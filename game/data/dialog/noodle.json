@@ -54,7 +54,12 @@
      {
       "text": "Juno sent me.",
       "id": "noodle.8353bd",
-      "cond": null,
+      "cond": [
+       {
+        "flag": "knows_gonda",
+        "negate": false
+       }
+      ],
       "body": [
        {
         "type": "line",
@@ -136,6 +141,13 @@
         "id": "noodle.393d8b"
        },
        {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "knows_second_wind"
+        ]
+       },
+       {
         "type": "goto",
         "node": "gonda_menu"
        }
@@ -146,7 +158,7 @@
       "id": "noodle.36f4fc",
       "cond": [
        {
-        "flag": "asked_face",
+        "flag": "knows_second_wind",
         "negate": false
        },
        {
@@ -329,35 +341,14 @@
     "type": "choice",
     "options": [
      {
-      "text": "Walk back to the Starlight.",
-      "id": "noodle.6be19a",
+      "text": "Walk on.",
+      "id": "noodle.e08ea6",
       "cond": null,
       "body": [
        {
         "type": "cmd",
-        "cmd": "goto",
-        "args": [
-         "hotel_corridor"
-        ]
-       }
-      ]
-     },
-     {
-      "text": "Go to Hoshikuzu Pachinko.",
-      "id": "noodle.9830c6",
-      "cond": [
-       {
-        "flag": "knows_tokiwa",
-        "negate": false
-       }
-      ],
-      "body": [
-       {
-        "type": "cmd",
-        "cmd": "goto",
-        "args": [
-         "pachinko"
-        ]
+        "cmd": "map",
+        "args": []
        }
       ]
      },

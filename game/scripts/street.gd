@@ -325,6 +325,8 @@ func test_action(action: String) -> void:
 			Game.jack_in(parts[1])
 		"shop":
 			Game.open_shop(parts[1])
+		"map":
+			Game.open_map()
 		"saveslot":
 			Game.save_game(Game.slot_path(int(parts[1])))
 		"saves":

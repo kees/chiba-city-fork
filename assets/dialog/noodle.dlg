@@ -10,7 +10,7 @@ if met_gonda
     -> gonda_menu
 $ set met_gonda
 gonda: Sit down before the rain decides you're a customer of its own. #id:noodle.654c3f
-* Juno sent me. #id:noodle.8353bd
+* [knows_gonda] Juno sent me. #id:noodle.8353bd
     gonda: Then you're in trouble and you can't afford it. First bowl's on the house. Retired detectives are suckers for a hard-luck story. #id:noodle.7f7223
 * Are you Gonda? #id:noodle.df02f8
     gonda: Depends who's asking. You look like you can't afford to be anybody, so yes. #id:noodle.55bfb3
@@ -24,8 +24,9 @@ gonda: Eighteen hours, that broth. Answers come free with it. That's the busines
     gonda: Two nights ago. Same face, cleaner coat. Ordered extra everything and ate it like it was the first meal of its life. #id:noodle.00d13a
     gonda: Paid with your card, too. I remember because it tipped thirty percent, and nobody in this city tips. #id:noodle.7d430e
     gonda: It asked me about Second Wind Continuity. Wanted to know who bought what. #id:noodle.393d8b
+    $ set knows_second_wind
     -> gonda_menu
-* [asked_face] [!knows_auction] What happened to Second Wind? #id:noodle.36f4fc
+* [knows_second_wind] [!knows_auction] What happened to Second Wind? #id:noodle.36f4fc
     gonda: Went bust last spring. Mizuchi Asset Recovery auctioned off what was left. Furniture, servers, and the customers. #id:noodle.e97a02
     gonda: The backups went as one lot. Lot forty-four. A few thousand sleeping people, sold as is, no warranty. #id:noodle.d77d1e
     gonda: The buyer paid through a shell, and the shell paid through another shell. The auction house knows who it was. Auction houses always know. #id:noodle.c9f865
@@ -60,8 +61,6 @@ gonda: Eighteen hours, that broth. Answers come free with it. That's the busines
 
 === street
 : The road back toward the Starlight, shining with rain. #id:noodle.9e3b74
-* Walk back to the Starlight. #id:noodle.6be19a
-    $ goto hotel_corridor
-* [knows_tokiwa] Go to Hoshikuzu Pachinko. #id:noodle.9830c6
-    $ goto pachinko
+* Walk on. #id:noodle.e08ea6
+    $ map
 * Stay a while. #id:noodle.5890a3

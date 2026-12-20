@@ -218,7 +218,7 @@
       "id": "pachinko.b1c5ff",
       "cond": [
        {
-        "flag": "asked_copy",
+        "flag": "asked_tokiwa_copy",
         "negate": true
        }
       ],
@@ -227,7 +227,7 @@
         "type": "cmd",
         "cmd": "set",
         "args": [
-         "asked_copy"
+         "asked_tokiwa_copy"
         ]
        },
        {
@@ -430,35 +430,14 @@
     "type": "choice",
     "options": [
      {
-      "text": "Cross back to the Starlight.",
-      "id": "pachinko.2ac3a8",
+      "text": "Out to the street.",
+      "id": "pachinko.aa7925",
       "cond": null,
       "body": [
        {
         "type": "cmd",
-        "cmd": "goto",
-        "args": [
-         "hotel_corridor"
-        ]
-       }
-      ]
-     },
-     {
-      "text": "Walk down to Gonda's noodle stand.",
-      "id": "pachinko.0ba653",
-      "cond": [
-       {
-        "flag": "knows_gonda",
-        "negate": false
-       }
-      ],
-      "body": [
-       {
-        "type": "cmd",
-        "cmd": "goto",
-        "args": [
-         "noodle"
-        ]
+        "cmd": "map",
+        "args": []
        }
       ]
      },

@@ -64,9 +64,15 @@ kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #i
 === kuroda_menu
 * [!asked_copy] Tell me about "the other one." #id:hotel.0acfd3
     $ set asked_copy
+    $ set knows_second_wind
     kuroda: Second Wind sold backups. A snapshot of your mind every month, restored if you died. #id:hotel.bbb03b
     kuroda: Then Second Wind died. We liquidated it. Someone bought the backup lot at auction and switched one of them on. #id:hotel.8fbfba
     kuroda: Yours. Fourteen months old. It woke up with your passwords and a fresh identity certificate, and it has been very busy. #id:hotel.bac495
+    -> kuroda_menu
+* [knows_second_wind] [!knows_auction] Where did Mizuchi sell the backups? #id:hotel.533f0f
+    $ set knows_auction
+    kuroda: Our auction house, on the harbor side. Lot forty-four, all the Second Wind customers, sold in one lot. #id:hotel.0fae50
+    kuroda: I'm not supposed to tell you the lot number. I have just noticed that I told you the lot number. #id:hotel.f72adb
     -> kuroda_menu
 * [!asked_lease] How do I get my capsule back? #id:hotel.6b5672
     $ set asked_lease
@@ -112,14 +118,15 @@ if !visited_faraday
     : Below the sign, someone has scratched an arrow pointing down, and one word: QUIET. #id:hotel.43b2c9
 * Take the stairs down. #id:hotel.61867e
     $ goto faraday
-* [knows_tokiwa] Go out to the street, to Hoshikuzu Pachinko. #id:hotel.a7d973
-    $ goto pachinko
-* [knows_gonda] Go out to the street, to Gonda's noodle stand. #id:hotel.dfcaf9
-    $ goto noodle
+* Go down to the street. #id:hotel.563063
+    $ map
 * Not now. #id:hotel.151d99
 
 === returned
 if lease_recovered
     : You come back to the hallway with the taste of copper in your mouth. Down the hall, the light on 0917 has turned green. #id:hotel.2cbdb7
+    : The lease record's history said the transfer was authorized under a claim on Mizuchi lot forty-four. Somebody bought you at auction. #id:hotel.0435b1
+    $ set knows_second_wind
+    $ set knows_auction
 else
     : You come back to the hallway with a headache and nothing to show for it. The light on 0917 is still red. #id:hotel.31ecf6

@@ -40,7 +40,7 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
     juno: She doesn't sell anything, officially. Unofficially, she sells everything, including a line to your bank, for a cut. #id:faraday.d13f9d
     $ set knows_tokiwa
     -> juno_menu
-* [bank_recovered] [!knows_gonda] How do I find out where the other me came from? #id:faraday.fe8979
+* [!knows_gonda] How do I find out where the other me came from? #id:faraday.fe8979
     juno: Ask Gonda. He was a detective until the department replaced its detectives with a subscription. #id:faraday.9b0d1b
     juno: Now he sells ramen under the expressway, two blocks down. He still knows everyone who knows anything, and he likes you better if you're hungry. #id:faraday.0ac3e9
     $ set knows_gonda
@@ -69,4 +69,6 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
 : The stairwell back up to floor nine. #id:faraday.26a721
 * Go up. #id:faraday.61598a
     $ goto hotel_corridor
+* Go up to the street. #id:faraday.e20895
+    $ map
 * Stay a while. #id:faraday.af2992

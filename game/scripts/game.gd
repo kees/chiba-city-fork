@@ -78,6 +78,19 @@ func open_shop(id: String) -> void:
 	layer.queue_free()
 
 
+## Show the street map and wait for a choice. Returns the chosen location
+## id, or "" if the player stays.
+func open_map() -> String:
+	var layer := CanvasLayer.new()
+	layer.layer = 40
+	var map := CityMap.new()
+	layer.add_child(map)
+	get_tree().root.add_child(layer)
+	var picked: String = await map.closed
+	layer.queue_free()
+	return picked
+
+
 ## Memory the given program ids take up.
 func memory_used(ids: Array) -> int:
 	var total := 0

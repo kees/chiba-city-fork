@@ -73,6 +73,8 @@ shot 28_gonda --scene=street --location=noodle --flags=visited_noodle,met_gonda,
 	--action=talk:gonda --wait=2 --delay=1.5
 shot 29_noodle_hover --scene=street --location=noodle --flags=visited_noodle,met_gonda \
 	--action=hover:rating --wait=2
+shot 30_map --scene=street --location=pachinko --flags=visited_pachinko,met_gonda,knows_auction \
+	--action=map --wait=2
 P=HAMMER:1,DECOY:1,WORM:1,DRILL:2
 shot 17_deck --scene=street --flags=$V --programs=$P --action=deck --wait=2
 shot 18_jack_choose --scene=street --flags=$V --programs=$P --action=jack:bank_ledger \
