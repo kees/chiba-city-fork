@@ -103,7 +103,7 @@ func _next() -> void:
 func _credits() -> void:
 	var lines := ["CHIBA CITY", "", "An original game.", "",
 		"Characters built with MakeHuman assets (CC0).",
-		"Placeholder voices: Kokoro-82M (Apache-2.0).",
+		"Voices made with VoxCPM2 (OpenBMB, Apache-2.0).",
 		"Fonts: Chakra Petch, IBM Plex Sans, Share Tech Mono, Noto Sans JP (OFL).",
 		"", "Thank you for playing.", "", "Please do not rate this experience."]
 	for i in lines.size():

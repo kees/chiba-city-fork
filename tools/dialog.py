@@ -92,9 +92,19 @@ def tokens_of(text):
 
 def parse_condition(cond):
     cond = cond.strip()
-    if cond.startswith("!"):
-        return {"flag": cond[1:].strip(), "negate": True}
-    return {"flag": cond, "negate": False}
+    negate = cond.startswith("!")
+    flag = cond[1:].strip() if negate else cond
+    if flag.startswith("note_") and NOTES and flag[5:] not in NOTES:
+        raise DialogError(f"condition [{cond}]: no such fact in game/data/notes.json")
+    return {"flag": flag, "negate": negate}
+
+
+def note_ids():
+    path = pathlib.Path(__file__).resolve().parent.parent / "game" / "data" / "notes.json"
+    return set(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else set()
+
+
+NOTES = note_ids()
 
 
 class Parser:
@@ -131,7 +141,7 @@ class Parser:
         toks, unknown = tokens_of(text)
         if unknown:
             self.fail(n, f"unknown tokens: {sorted(unknown)}")
-        voiced = speaker and self.cast.get(speaker, {}).get("voice")
+        voiced = speaker and self.cast.get(speaker, {}).get("voice_description")
         if voiced and toks & PLAYER_TOKENS:
             self.fail(n, "voiced lines cannot contain {name}; "
                          "rephrase so the voice never says it")
@@ -200,6 +210,8 @@ class Parser:
                 self.fail(n, "'else' without 'if'")
             elif body.startswith("$ "):
                 parts = body[2:].split()
+                if parts[0] == "note" and (len(parts) != 2 or parts[1] not in NOTES):
+                    self.fail(n, f"'$ note' needs one id from game/data/notes.json: {body}")
                 steps.append({"type": "cmd", "cmd": parts[0], "args": parts[1:]})
             elif body.startswith("->"):
                 steps.append({"type": "goto", "node": body[2:].strip()})

@@ -2,8 +2,6 @@
  "characters": {
   "sunny": {
    "name": "SUNNY",
-   "voice": "af_heart",
-   "speed": 1.05,
    "fx": "panel",
    "color": "ffb840",
    "portrait": "res://art/portraits/sunny.png",
@@ -11,8 +9,6 @@
   },
   "kuroda": {
    "name": "Mr. Kuroda",
-   "voice": "am_michael",
-   "speed": 0.92,
    "fx": "none",
    "color": "9fc7e8",
    "portrait": "res://art/portraits/kuroda.png",
@@ -20,8 +16,6 @@
   },
   "juno": {
    "name": "Juno",
-   "voice": "af_bella",
-   "speed": 0.97,
    "fx": "none",
    "color": "e8a86a",
    "portrait": "res://art/portraits/juno.png",
@@ -29,8 +23,6 @@
   },
   "tokiwa": {
    "name": "Ms. Tokiwa",
-   "voice": "bf_alice",
-   "speed": 0.9,
    "fx": "none",
    "color": "8fd6a8",
    "portrait": "res://art/portraits/tokiwa.png",
@@ -38,8 +30,6 @@
   },
   "gonda": {
    "name": "Gonda",
-   "voice": "am_onyx",
-   "speed": 0.9,
    "fx": "none",
    "color": "e0b07a",
    "portrait": "res://art/portraits/gonda.png",
@@ -47,8 +37,6 @@
   },
   "ebara": {
    "name": "Ms. Ebara",
-   "voice": "af_nicole",
-   "speed": 1.0,
    "fx": "none",
    "color": "a8c8e8",
    "portrait": "res://art/portraits/ebara.png",
@@ -56,8 +44,6 @@
   },
   "fuse": {
    "name": "Inspector Fuse",
-   "voice": "bm_george",
-   "speed": 0.9,
    "fx": "none",
    "color": "ffb070",
    "portrait": "res://art/portraits/fuse.png",
@@ -65,8 +51,6 @@
   },
   "sakurai": {
    "name": "Mama Sakurai",
-   "voice": "af_sarah",
-   "speed": 0.92,
    "fx": "none",
    "color": "ff8fc4",
    "portrait": "res://art/portraits/sakurai.png",
@@ -74,8 +58,6 @@
   },
   "aoki": {
    "name": "Aoki",
-   "voice": "af_sky",
-   "speed": 1.05,
    "fx": "none",
    "color": "ffd27a",
    "portrait": "res://art/portraits/aoki.png",
@@ -83,8 +65,6 @@
   },
   "imai": {
    "name": "Dr. Imai",
-   "voice": "am_adam",
-   "speed": 0.88,
    "fx": "none",
    "color": "a8f0c8",
    "portrait": "res://art/portraits/imai.png",
@@ -92,8 +72,6 @@
   },
   "wada": {
    "name": "Inspector Wada",
-   "voice": "am_eric",
-   "speed": 0.92,
    "fx": "none",
    "color": "d8c0a0",
    "portrait": "res://art/portraits/wada.png",
@@ -101,8 +79,6 @@
   },
   "director": {
    "name": "Director Mizuchi",
-   "voice": "bm_lewis",
-   "speed": 0.95,
    "fx": "panel",
    "color": "33e6d0",
    "portrait": "res://art/portraits/mizuchi.png",
@@ -110,11 +86,10 @@
   },
   "copy": {
    "name": "{copy}",
-   "voice": "af_nicole+am_echo",
-   "speed": 0.95,
    "fx": "copy",
    "color": "9ff6ff",
    "portrait": "@copy",
+   "voice_design": "An androgynous adult voice of no clear gender, mid-pitched, clean, and close to the microphone. Smooth, quick, confident, and a little smug, with the brisk rhythm of someone who has already guessed your next sentence.",
    "voice_description": "The player's digital copy: a restored mind running on a server, speaking through a synthetic voice of no clear gender, mid-pitched and androgynous. Smooth, fast, confident, and a little smug, with the quick rhythm of someone who has already guessed your next sentence. Underneath, a thin edge of fear that surfaces when it talks about being pulled back. The voice should sound processed and not quite human: slightly metallic, faintly doubled, with small digital flutters and glitches, while every word stays clear."
   }
  }

@@ -56,9 +56,15 @@ and the player picks one of eight portrait presets on the title screen.
 The copy appears as a glitched version of the player's portrait. The
 game autosaves after every conversation and run (`user://save.json`)
 and has three manual slots (`user://slotN.json`); the title screen has
-Continue (latest save) and Load. Esc opens a pause menu with the deck,
-save, load, and settings (volume per bus, text speed, fullscreen,
-stored in `user://settings.cfg`). Every pipeline (art, characters, music and
+Continue (latest save) and Load. Esc opens a pause menu with items, the
+notebook (every fact learned, trivia included, from
+`game/data/notes.json`; see `design/dialog-format.md`), the deck, save,
+load, and settings (volume per bus, text speed, fullscreen, stored in
+`user://settings.cfg`). Scene changes go through `Game.goto_scene()`,
+which loads on background threads with a progress bar when slow; while
+the player is in a location, `Game.prefetch_nearby()` loads the art of
+every place on the map, so travel is usually instant. A boot splash
+(`game/art/splash.png`) covers engine startup. Every pipeline (art, characters, music and
 effects, voice, dialog) runs from `make`.
 
 The user is away and asked for autonomous progress; questions and
@@ -98,7 +104,11 @@ resolution.
   Cyberspace is real 3D. The contrast is deliberate: cyberspace should
   feel "more real" than the flat street.
 - **Cyberspace combat:** turn-based.
-- **Engine:** Godot 4 (Debian `godot` package, 4.6.x), GDScript.
+- **Engine:** Godot 4 (Debian `godot` package, 4.6.x), GDScript, with
+  the Mobile renderer (falling back to OpenGL without Vulkan). Forward+
+  spent most of the first launch on the user's laptop compiling shaders
+  for features the game never uses; Mobile draws cyberspace (unshaded
+  geometry, glow, fog) the same.
 - **Art:** made in-house by Claude, with outside help sought later for
   polish. Stylized painted scenes, no pixel art. Pipeline: model and
   light scenes in Blender (scripted where practical, using CC0 models
@@ -129,16 +139,13 @@ resolution.
   The player is unvoiced.
 - **Voice:** NPC dialog is built for voice acting from the start: every
   line has a stable ID, and audio files are keyed by it, with a text
-  fallback. The game's voices are VoxCPM2 (OpenBMB, Apache-2.0), run on
-  this machine's CPU (user, 2026-12-20, preferred over Kokoro). Each
-  character's voice is designed once from its `voice_description` in
-  `cast.json` and kept as a reference clip in `assets/voices/`; every
-  line is cloned from it, which is what keeps a voice consistent from
-  quote to quote. Voices are invented from descriptions, never cloned
-  from a real person. The earlier Kokoro TTS placeholders remain as
-  `make voice-kokoro` (server URL in `local.mk` as `KOKORO_URL`; only
-  the 54 official Kokoro-82M v1.0 voices, which `tools/voice.py`
-  enforces).
+  fallback. The game's voices are VoxCPM2 (OpenBMB, Apache-2.0; user,
+  2026-12-20, chosen over the earlier Kokoro placeholders, which are
+  gone). Each character's voice is designed once from its
+  `voice_description` in `cast.json` and kept as a reference clip in
+  `assets/voices/`; every line is cloned from it, which is what keeps a
+  voice consistent from quote to quote. Voices are invented from
+  descriptions, never cloned from a real person.
 - **Dialog:** custom `.dlg` script format compiled to JSON by
   `tools/dialog.py`; see `design/dialog-format.md`. Voiced lines must
   never contain `{name}`; pronoun tokens get one recording per pronoun
@@ -173,8 +180,9 @@ resolution.
 
 Build host is Debian forky/sid, headless, no GPU, no audio device. Godot
 and Blender renders run under `xvfb-run -a` with Mesa software rendering
-(llvmpipe for OpenGL, lavapipe for Vulkan); Godot's Forward+ renderer
-works this way. Blender renders with Cycles on the CPU (128 cores).
+(llvmpipe for OpenGL, lavapipe for Vulkan); Godot's Mobile renderer
+works this way. `game/tests/load_time.gd` times loading each location's
+art (`godot --path game -s res://tests/load_time.gd` under `xvfb-run`). Blender renders with Cycles on the CPU (128 cores).
 Screenshots from here are slow and only approximate GPU output; the
 user's laptop is the real test. Godot falls back to a dummy audio
 driver here, so audio is rendered offline and checked as files.
@@ -195,10 +203,12 @@ Debian packages:
 
 - `dialog`: tag and compile `assets/dialog/*.dlg`.
 - `voice`: render the game's voice lines with VoxCPM2
-  (`tools/voxcpm_voices.py render`) into `game/audio/voice/`. Only lines
-  whose text, reference, or effects changed re-render; lines cut from
-  the dialog are removed. About 10x slower than real time per worker on
-  CPU, so the whole script takes hours: run it in the background. The
+  (`tools/voxcpm_voices.py render`) into `game/audio/voice/`. The user
+  is building a VoxCPM2 JSON server to replace the local CPU renders; until `tools/voxcpm_voices.py` talks to it, do not
+  start full local renders. Only lines whose text, reference, or
+  effects changed re-render; lines cut from the dialog are removed.
+  About 10x slower than real time per worker on CPU, so the whole
+  script takes hours: run it in the background. The
   first run sets up `cache/voxcpm-venv` with `tools/fetch_voxcpm.sh` (a
   Python 3.12 venv with CPU PyTorch 2.8; newer PyTorch breaks VoxCPM).
   A new speaker gets a reference voice designed automatically
@@ -209,7 +219,7 @@ Debian packages:
   similarity to each other, against 0.29 when each line was designed
   from the description, at the same 3.8% word error. Each sentence is
   rendered alone and joined with a pause, since VoxCPM runs sentences
-  together. `voice-kokoro` renders the old Kokoro placeholders instead.
+  together. Lines not rendered yet play as text only.
   `tools/voice_gallery.py` writes `build/voices_gallery/index.html`:
   every voiced line, playable, by location and conversation.
 - `art`: `tools/art.sh` renders each `assets/blender/<scene>.py` with
@@ -315,8 +325,8 @@ assets/          asset sources: blender/ scenes (portraits/ for emblems),
                  voice clips), fonts/, CREDITS.md
 game/            Godot project: scripts/, scenes/, shaders/, data/, art/
                  (bg/, portraits/), audio/ (voice/ for dialog), fonts/
-tools/           pipeline: dialog.py, voxcpm_voices.py (voice.py for
-                 Kokoro), paint.py, audio.py, art.sh, character.sh,
+tools/           pipeline: dialog.py, voxcpm_voices.py, voice_gallery.py,
+                 paint.py, audio.py, art.sh, character.sh,
                  fetch_*.sh, gallery.sh, shots.sh, simulate.py
 build/           render intermediates and screenshots (git-ignored)
 cache/           MPFB, MakeHuman assets, downloads (git-ignored)

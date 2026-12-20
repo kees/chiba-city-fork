@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Asset pipeline and helpers. Put machine-specific settings, such as
-# KOKORO_URL, in local.mk (git-ignored).
+# server URLs, in local.mk (git-ignored).
 -include local.mk
 
 GODOT ?= godot
@@ -8,7 +8,6 @@ BLENDER ?= blender
 PYTHON ?= python3
 RES ?= 2560x1440
 SAMPLES ?= 384
-export KOKORO_URL
 
 SCENES := $(filter-out lib character,$(basename $(notdir $(wildcard assets/blender/*.py))))
 BACKGROUNDS := $(SCENES:%=game/art/bg/%.png)
@@ -17,7 +16,7 @@ EMBLEMS := $(basename $(notdir $(wildcard assets/blender/portraits/*.py)))
 PORTRAITS := $(CHARACTERS:%=game/art/portraits/%.png) $(EMBLEMS:%=game/art/portraits/%.png)
 DIALOG_SRC := $(wildcard assets/dialog/*.dlg) assets/dialog/cast.json
 
-.PHONY: all dialog voice voice-kokoro art characters audio import run export-linux shots graph sim test check clean
+.PHONY: all dialog voice art characters audio import run export-linux shots graph sim test check clean
 # Locations append character .blend files; keep them between builds.
 .PRECIOUS: build/characters/%.blend
 all: dialog characters art audio import
@@ -35,10 +34,6 @@ $(VOXCPM_PY):
 
 voice: dialog $(VOXCPM_PY)
 	$(VOXCPM_PY) tools/voxcpm_voices.py render --workers=$(VOICE_WORKERS)
-
-# The old Kokoro placeholders (needs KOKORO_URL); writes the same files.
-voice-kokoro: dialog tools/voice.py
-	$(PYTHON) tools/voice.py
 
 art: $(BACKGROUNDS) game/art/splash.png
 

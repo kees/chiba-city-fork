@@ -2,8 +2,8 @@
 
 Dialog lives in `assets/dialog/*.dlg`, one file per location or
 character. `make dialog` tags new lines with IDs and compiles every file
-to `game/data/dialog/*.json`. `make voice` then renders placeholder voice
-lines for every voiced speaker.
+to `game/data/dialog/*.json`. `make voice` then renders voice lines
+(VoxCPM2) for every voiced speaker.
 
 ## Syntax
 
@@ -21,9 +21,14 @@ if flag                            also "if !flag"
     speaker: Conditional block.
 else
     speaker: Otherwise.
-$ set flag                         commands: set, clear, money N,
-$ jack_in housing_registry         jack_in TARGET
+$ set flag                         a command (see below)
+$ jack_in housing_registry
 ```
+
+Commands: `set FLAG`, `clear FLAG`, `money N` (N may be negative),
+`give ITEM`, `take ITEM` (items in `game/data/items.json`, held as flags
+named `item_ID`), `note ID` (a notebook fact), `program ID`, `deck STAT
+N`, `shop ID`, `map`, `goto LOCATION`, `jack_in TARGET`, and `ending`.
 
 Indent with four spaces. When a choice's block ends without a jump, the
 conversation continues after the menu. When a node ends without a jump,
@@ -47,19 +52,31 @@ line's text keeps its ID and regenerates its voice.
   options.` Voiced lines with pronoun tokens get one recording per
   pronoun set.
 
+## The notebook
+
+`game/data/notes.json` lists the facts the player can learn, by id:
+`topic`, `title`, `text`, and optionally `when`, a story flag that also
+counts as learning the fact. Dialog records a fact with `$ note ID` right
+after the line that reveals it, so the notebook holds trivia and rumors
+as well as plot. A learned fact is the flag `note_ID`, and facts are
+keys: a condition can test one, or a combination (`* [note_a] [note_b]
+...`), to open an option only a player who pieced things together sees.
+A fact carried by a story flag is set with it, so either name works.
+The build rejects conditions on facts that do not exist, the progression
+simulator models facts like any flag (so its solvability checks cover
+what they gate) and reports facts no playthrough can learn, and the
+dependency chart shows facts that open something.
+
 ## Speakers
 
-`assets/dialog/cast.json` lists each speaker's display name, color, and
-voice (an official Kokoro voice, speed, and effect chain). Its
-`pronounce` table maps hard words to IPA for the TTS engine.
-
-Each speaker also has a `voice_description`: a prose description of how
-the voice should sound (age, timbre, pace, accent, emotional color, and
-how it changes under pressure), for TTS models that take a description
-instead of a preset voice. Describe the character's voice in its own
-terms; never name or imitate a real person. A voice may be an even blend
-of official Kokoro voices (`"af_nicole+am_echo"`, the copy's), and the
-`copy` effect chain makes it sound synthetic. When an effect chain does
-the processing, an optional `voice_design` gives the plain voice for
-description-based TTS to generate (`tools/voxcpm_voices.py` prefers it),
-so the sound is not processed twice.
+`assets/dialog/cast.json` lists each speaker's display name, color,
+portrait, and effect chain (`fx`: `panel` for SUNNY's speakers, `copy`
+for the copy's synthetic voice). A speaker with a `voice_description` is
+voiced: a prose description of how the voice should sound (age, timbre,
+pace, accent, emotional color, and how it changes under pressure), from
+which VoxCPM2 designs the character's reference voice. Describe the
+character's voice in its own terms; never name or imitate a real
+person. When an effect chain does the processing, an optional
+`voice_design` gives the plain voice to generate
+(`tools/voxcpm_voices.py` prefers it), so the sound is not processed
+twice.

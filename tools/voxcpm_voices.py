@@ -16,10 +16,9 @@ hears the passage, since cloning needs the reference's transcript), and
 saves it as assets/voices/CHAR.wav with CHAR.json. `render` then clones
 that reference for every line, so every quote comes from the same voice.
 Each sentence is rendered alone and joined with a pause, since VoxCPM
-runs sentences together. The existing effect chains (tools/voice.py FX:
-the speaker panel, the copy's synthetic filter, resampled first to the
-24 kHz they were tuned for) and loudness normalization are applied
-after. Output goes to game/audio/voice/ID.ogg (and ID.PRONOUN.ogg for
+runs sentences together. The cast's effect chains (FX: the speaker
+panel, the copy's synthetic filter) and loudness normalization are
+applied after. Output goes to game/audio/voice/ID.ogg (and ID.PRONOUN.ogg for
 pronoun variants), with a manifest of what each file was rendered from:
 lines already rendered from the same reference and text are skipped,
 lines no longer in the dialog are removed, and a speaker with no
@@ -37,9 +36,6 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-import voice  # noqa: E402  (pronoun expansion and effect chains)
-
 os.environ.setdefault("HF_HOME", str(ROOT / "cache" / "hf"))
 DIALOG = ROOT / "game" / "data" / "dialog"
 REFS = ROOT / "assets" / "voices"
@@ -47,6 +43,53 @@ OUT = ROOT / "game" / "audio" / "voice"
 CALIB = ("The weather has been strange this week. I keep an umbrella by the door, "
          "just in case, and I check the trains before I leave.")
 CFG, STEPS = 2.0, 10
+
+# Lines with pronoun tokens get one recording per pronoun set
+# (design/dialog-format.md); the game plays ID.PRONOUN.ogg.
+PRONOUNS = {
+    "she": {"they": "she", "them": "her", "their": "her", "theirs": "hers",
+            "themself": "herself", "is": "is", "was": "was", "has": "has",
+            "s": "s", "es": "es"},
+    "he": {"they": "he", "them": "him", "their": "his", "theirs": "his",
+           "themself": "himself", "is": "is", "was": "was", "has": "has",
+           "s": "s", "es": "es"},
+    "they": {"they": "they", "them": "them", "their": "their",
+             "theirs": "theirs", "themself": "themself", "is": "are",
+             "was": "were", "has": "have", "s": "", "es": ""},
+}
+TOKEN_RE = re.compile(r"\{([A-Za-z_]+)\}")
+
+# Post-processing per cast "fx" setting, as ffmpeg filter chains. They
+# work at 24 kHz: the copy's pitch shift (asetrate) is rate-specific.
+FX = {
+    "none": "",
+    # SUNNY and the Director: a small speaker in a panel.
+    "panel": "aresample=24000,highpass=f=280,lowpass=f=7000,"
+             "aecho=0.8:0.6:9|17:0.18|0.10,acompressor=threshold=0.1:ratio=3",
+    # The copy: audible but not human. Pitched down a little, flanged into
+    # a metallic double, a short slapback echo, light bit crushing, and a
+    # fast flutter like a bad signal.
+    "copy": "aresample=24000,asetrate=24000*0.93,aresample=24000,atempo=1/0.93,"
+            "flanger=delay=3:depth=4:regen=40:width=60:speed=0.6,"
+            "aecho=0.75:0.6:28|61:0.32|0.16,"
+            "acrusher=bits=9:mix=0.22:mode=log,"
+            "tremolo=f=11:d=0.22,"
+            "highpass=f=160,acompressor=threshold=0.1:ratio=4",
+}
+LOUDNORM = "loudnorm=I=-18:TP=-2:LRA=9"
+
+
+def expand(text, pron):
+    """Replace pronoun tokens for one pronoun set."""
+    table = PRONOUNS[pron]
+
+    def sub(m):
+        tok = m.group(1)
+        word = table.get(tok.lower())
+        if word is None:
+            raise ValueError(f"unknown token {tok}")
+        return word[:1].upper() + word[1:] if tok[0].isupper() else word
+    return TOKEN_RE.sub(sub, text)
 
 
 def cast():
@@ -76,9 +119,9 @@ def jobs(only):
                 if only and line["speaker"] not in only:
                     continue
                 text = line["text"].replace("*", "")
-                variants = voice.PRONOUNS if voice.TOKEN_RE.search(text) else [None]
+                variants = PRONOUNS if TOKEN_RE.search(text) else [None]
                 for pron in variants:
-                    said = voice.expand(text, pron) if pron else text
+                    said = expand(text, pron) if pron else text
                     name = line["id"] + (f".{pron}" if pron else "") + ".ogg"
                     yield name, line["speaker"], said
 
@@ -210,7 +253,7 @@ def digest(speaker, text):
     ref = (REFS / f"{speaker}.wav").read_bytes()
     fx = cast()[speaker].get("fx", "none")
     key = json.dumps([hashlib.sha256(ref).hexdigest(), text, fx, CFG, STEPS,
-                      voice.FX.get(fx, ""), voice.LOUDNORM, RENDER_VERSION, PAUSE])
+                      FX.get(fx, ""), LOUDNORM, RENDER_VERSION, PAUSE])
     return hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
@@ -231,13 +274,7 @@ def render_one(job):
                                  prompt_text=CALIB, reference_wav_path=str(ref)), sr))
     with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
         sf.write(tmp.name, np.concatenate(pieces), sr)
-        chain = voice.FX.get(fx, "")
-        # The effect chains were tuned on Kokoro's 24 kHz output, and the
-        # copy's pitch shift (asetrate) assumes that rate: at VoxCPM's
-        # 48 kHz it would halve the speed and drop an octave.
-        if chain:
-            chain = "aresample=24000," + chain
-        filters = ",".join(f for f in (chain, voice.LOUDNORM) if f)
+        filters = ",".join(f for f in (FX.get(fx, ""), LOUDNORM) if f)
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp.name, "-af", filters,
                         "-ar", "44100", "-ac", "1", "-c:a", "libvorbis", "-q:a", "5",
                         str(OUT / name)], check=True)

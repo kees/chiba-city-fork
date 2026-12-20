@@ -27,7 +27,7 @@ ORDER = ["hotel", "faraday", "pachinko", "noodle", "auction", "harbor", "karaoke
 
 def voiced_lines(steps, cast):
     for s in steps:
-        if s["type"] == "line" and cast.get(s["speaker"], {}).get("voice"):
+        if s["type"] == "line" and cast.get(s["speaker"], {}).get("voice_description"):
             yield s
         for key in ("then", "else"):
             yield from voiced_lines(s.get(key, []), cast)
@@ -73,7 +73,7 @@ def main():
             sections.append(f"<section id={stem}><h2>{stem}</h2>{''.join(blocks)}</section>")
     voices = []
     for cid, who in cast.items():
-        if not who.get("voice"):
+        if not who.get("voice_description"):
             continue
         ref = REFS / f"{cid}.wav"
         player = (f"<audio controls preload=none src='../../{rel(ref)}'></audio>"

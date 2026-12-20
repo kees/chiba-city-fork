@@ -23,7 +23,7 @@ Noto Sans JP is used only for signage rendered into backgrounds.
 |---|---|
 | `game/art/bg/*.png` | Blender scenes in `assets/blender/`, painted by `tools/paint.py` |
 | `game/audio/music/`, `game/audio/sfx/` | `tools/audio.py` |
-| `game/audio/voice/` | Placeholder voices from Kokoro-82M (hexgrad, Apache-2.0 weights and voices), via `tools/voice.py` |
+| `game/audio/voice/` | Voices generated with VoxCPM2 (OpenBMB, Apache-2.0 code and weights) by `tools/voxcpm_voices.py`, each cloned from a reference voice in `assets/voices/` designed from the character's description |
 | `game/art/portraits/*.png`, character layers in `game/art/bg/` | Characters built with MPFB from MakeHuman assets (below), rendered and painted |
 
 ## MakeHuman assets (CC0 1.0)
