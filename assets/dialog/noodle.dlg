@@ -56,6 +56,12 @@ gonda: Eighteen hours, that broth. Answers come free with it. That's the busines
     gonda: Here. It's expired, but Mama doesn't check dates. She checks faces. #id:noodle.de24ed
     $ give gonda_badge
     -> gonda_menu
+* [note_copy_why] [note_copy_tips] [!asked_gonda_tip] The copy told me why it runs. If it stops, they pull it back in. #id:noodle.c54fc7
+    $ set asked_gonda_tip
+    gonda: That's how it ate. Like somebody might take the bowl away. I used to see that face across an interview table. #id:noodle.4c2e76
+    gonda: People who think it's their last meal always tip. I kept its tip in a jar. Your card, your money. #id:noodle.301814
+    $ money 300
+    -> gonda_menu
 * Thanks for the noodles. #id:noodle.adf731
     gonda: Come back when you know something. Or when you're hungry. Usually it's both. #id:noodle.06b679
     -> END

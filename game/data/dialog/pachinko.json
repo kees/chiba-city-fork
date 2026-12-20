@@ -298,6 +298,62 @@
       ]
      },
      {
+      "text": "The big identity it promised you is me. It filed a claim on my body.",
+      "id": "pachinko.108d50",
+      "cond": [
+       {
+        "flag": "note_copy_shopping_list",
+        "negate": false
+       },
+       {
+        "flag": "note_copy_claim",
+        "negate": false
+       },
+       {
+        "flag": "asked_tokiwa_claim",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_tokiwa_claim"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "tokiwa",
+        "text": "So it priced you before it owned you. Smart. Rude, but smart.",
+        "id": "pachinko.76cdd4"
+       },
+       {
+        "type": "line",
+        "speaker": "tokiwa",
+        "text": "A warning is a prize, and I buy prizes. When it comes back to sell, the window is closed.",
+        "id": "pachinko.713ffe"
+       },
+       {
+        "type": "cmd",
+        "cmd": "money",
+        "args": [
+         "500"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Five hundred yen slides out under the grille. Tokiwa goes back to her crossword.",
+        "id": "pachinko.827ccd"
+       },
+       {
+        "type": "goto",
+        "node": "tokiwa_menu"
+       }
+      ]
+     },
+     {
       "text": "That's all for now.",
       "id": "pachinko.a72356",
       "cond": null,

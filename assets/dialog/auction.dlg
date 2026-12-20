@@ -47,6 +47,12 @@ $ set knows_depot
     ebara: Here. Our SOLD AS IS stamp. Requisitions has sent me four replacements, and I'm tired of this one judging me. #id:auction.e9947a
     $ give sold_stamp
     -> ebara_menu
+* [note_records_fee] [note_kuroda_honest] [!asked_ebara_refund] Mr. Kuroda is honest. Should I tell him about the three to five days? #id:auction.61f728
+    $ set asked_ebara_refund
+    ebara: Please don't. He would file a form, I would file a form about his form, and we would both be here on Thursday. #id:auction.be17dc
+    ebara: Here. Five hundred yen, refunded for two business days not used. Nobody has ever asked for a refund on time. #id:auction.62c2bf
+    $ money 500
+    -> ebara_menu
 * That's all. #id:auction.e3bea4
     ebara: Have a Thursday. #id:auction.31e0c1
     -> END

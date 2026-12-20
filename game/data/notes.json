@@ -208,6 +208,11 @@
 		"text": "The copy pays students in karaoke credit to carry its money, and sends Mama Sakurai flowers on her birthday. Nobody else does.",
 		"when": "asked_mules"
 	},
+	"copy_card": {
+		"topic": "The copy",
+		"title": "Whose voice",
+		"text": "My card paid for Mama Sakurai's birthday flowers. The copy's card with them read: \"For Mama, who let me sing before I knew whose voice it was.\""
+	},
 	"copy_ladder": {
 		"topic": "The copy",
 		"title": "The credit ladder",
@@ -229,6 +234,11 @@
 		"topic": "SUNNY",
 		"title": "Four billion conversations",
 		"text": "SUNNY is built on four billion customer interactions. It has always been this cheerful."
+	},
+	"sunny_juno": {
+		"topic": "SUNNY",
+		"title": "Juno's words",
+		"text": "Years of SUNNY's four billion conversations are Juno's escalation calls. It learned her words and threw away her reasons."
 	},
 	"duplicate_policy": {
 		"topic": "SUNNY",

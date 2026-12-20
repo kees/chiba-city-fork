@@ -381,6 +381,56 @@
       ]
      },
      {
+      "text": "The copy told me why it runs. If it stops, they pull it back in.",
+      "id": "noodle.c54fc7",
+      "cond": [
+       {
+        "flag": "note_copy_why",
+        "negate": false
+       },
+       {
+        "flag": "note_copy_tips",
+        "negate": false
+       },
+       {
+        "flag": "asked_gonda_tip",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_gonda_tip"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "That's how it ate. Like somebody might take the bowl away. I used to see that face across an interview table.",
+        "id": "noodle.4c2e76"
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "People who think it's their last meal always tip. I kept its tip in a jar. Your card, your money.",
+        "id": "noodle.301814"
+       },
+       {
+        "type": "cmd",
+        "cmd": "money",
+        "args": [
+         "300"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "gonda_menu"
+       }
+      ]
+     },
+     {
       "text": "Thanks for the noodles.",
       "id": "noodle.adf731",
       "cond": null,

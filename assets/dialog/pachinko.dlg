@@ -48,6 +48,13 @@ tokiwa: The rules of the window. I don't sell anything. You win prizes, I buy pr
     tokiwa: It paid partly in karaoke credit from Encore, two streets over. I didn't ask. Nobody pays in karaoke credit unless it's laundered. #id:pachinko.c4c6e8
     $ set knows_encore
     -> tokiwa_menu
+* [note_copy_shopping_list] [note_copy_claim] [!asked_tokiwa_claim] The big identity it promised you is me. It filed a claim on my body. #id:pachinko.108d50
+    $ set asked_tokiwa_claim
+    tokiwa: So it priced you before it owned you. Smart. Rude, but smart. #id:pachinko.76cdd4
+    tokiwa: A warning is a prize, and I buy prizes. When it comes back to sell, the window is closed. #id:pachinko.713ffe
+    $ money 500
+    : Five hundred yen slides out under the grille. Tokiwa goes back to her crossword. #id:pachinko.827ccd
+    -> tokiwa_menu
 * That's all for now. #id:pachinko.a72356
     tokiwa: Good luck at the machines. #id:pachinko.120437
     -> END

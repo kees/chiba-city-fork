@@ -289,6 +289,56 @@
       ]
      },
      {
+      "text": "The copy spends on my card. I think I bought your flowers.",
+      "id": "karaoke.2a5cc8",
+      "cond": [
+       {
+        "flag": "note_copy_flowers",
+        "negate": false
+       },
+       {
+        "flag": "note_copy_tips",
+        "negate": false
+       },
+       {
+        "flag": "asked_sakurai_flowers",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_sakurai_flowers"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "sakurai",
+        "text": "Then they were from you, darling. Two of you remember my birthday. Last year it was nobody.",
+        "id": "karaoke.9ee240"
+       },
+       {
+        "type": "line",
+        "speaker": "sakurai",
+        "text": "The card said, \"For Mama, who let me sing before I knew whose voice it was.\" I kept it. I'll keep it for whichever of you comes for it.",
+        "id": "karaoke.cb76db"
+       },
+       {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "copy_card"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "sakurai_menu"
+       }
+      ]
+     },
+     {
       "text": "That's all, Mama.",
       "id": "karaoke.8fb612",
       "cond": null,

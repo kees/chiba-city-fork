@@ -292,6 +292,56 @@
       ]
      },
      {
+      "text": "Mr. Kuroda is honest. Should I tell him about the three to five days?",
+      "id": "auction.61f728",
+      "cond": [
+       {
+        "flag": "note_records_fee",
+        "negate": false
+       },
+       {
+        "flag": "note_kuroda_honest",
+        "negate": false
+       },
+       {
+        "flag": "asked_ebara_refund",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_ebara_refund"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "ebara",
+        "text": "Please don't. He would file a form, I would file a form about his form, and we would both be here on Thursday.",
+        "id": "auction.be17dc"
+       },
+       {
+        "type": "line",
+        "speaker": "ebara",
+        "text": "Here. Five hundred yen, refunded for two business days not used. Nobody has ever asked for a refund on time.",
+        "id": "auction.62c2bf"
+       },
+       {
+        "type": "cmd",
+        "cmd": "money",
+        "args": [
+         "500"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "ebara_menu"
+       }
+      ]
+     },
+     {
       "text": "That's all.",
       "id": "auction.e3bea4",
       "cond": null,

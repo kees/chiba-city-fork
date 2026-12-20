@@ -671,6 +671,56 @@
       ]
      },
      {
+      "text": "SUNNY says it's built on four billion customer interactions.",
+      "id": "faraday.77df6b",
+      "cond": [
+       {
+        "flag": "note_sunny_cheerful",
+        "negate": false
+       },
+       {
+        "flag": "note_juno_fired",
+        "negate": false
+       },
+       {
+        "flag": "asked_juno_cheer",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_juno_cheer"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Years of those are mine. Every caller I talked down, it kept. It learned the words and threw away the reasons.",
+        "id": "faraday.76e94e"
+       },
+       {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "sunny_juno"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "So when it tells you everything will be fine, that's me talking. I believed it at the time.",
+        "id": "faraday.7956bb"
+       },
+       {
+        "type": "goto",
+        "node": "juno_menu"
+       }
+      ]
+     },
+     {
       "text": "I found my copy. I have to decide what it is to me.",
       "id": "faraday.346cc1",
       "cond": [

@@ -182,6 +182,20 @@ Winning ends Act 2 (`act2_done`) and reveals Kanshin Customer Futures
 - **Being traced** costs money: SUNNY bills up to 500 yen per traced
   run (`times_traced` counts them).
 
+## Fact combinations
+
+Optional choices that appear when the notebook holds two facts heard
+from different people. Each is one-time, pays a little, and gates
+nothing.
+
+| Place | Facts | Reward |
+|---|---|---|
+| The Faraday (Juno) | `sunny_cheerful` (SUNNY) + `juno_fired` (Juno) | backstory: SUNNY learned its cheer from Juno's calls (fact `sunny_juno`) |
+| Hoshikuzu (Tokiwa) | `copy_shopping_list` (Tokiwa) + `copy_claim` (Kuroda) | 500 yen: Tokiwa buys the warning that the copy's "big identity" is you |
+| Auction house (Ebara) | `records_fee` (Ebara) + `kuroda_honest` (Gonda) | 500 yen refunded from the records fee |
+| Encore (Mama Sakurai) | `copy_flowers` (Sakurai) + `copy_tips` (Gonda) | backstory: the copy's birthday card to Mama (fact `copy_card`) |
+| Noodle stand (Gonda) | `copy_why` (the copy) + `copy_tips` (Gonda) | 300 yen: the copy's tip, kept in a jar |
+
 The chart (`make graph`, `design/progression.svg`) shows all of this
 except the finale's "your name or no name" check, which is an either-or
 the extractor cannot draw.

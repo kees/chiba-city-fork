@@ -95,6 +95,12 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
     juno: He's kind, and he's careful, and he won't touch you if your medical file says you're somebody else. #id:faraday.e0fa89
     $ set knows_clinic
     -> juno_menu
+* [note_sunny_cheerful] [note_juno_fired] [!asked_juno_cheer] SUNNY says it's built on four billion customer interactions. #id:faraday.77df6b
+    $ set asked_juno_cheer
+    juno: Years of those are mine. Every caller I talked down, it kept. It learned the words and threw away the reasons. #id:faraday.76e94e
+    $ note sunny_juno
+    juno: So when it tells you everything will be fine, that's me talking. I believed it at the time. #id:faraday.7956bb
+    -> juno_menu
 * [act2_done] [!copy_decided] I found my copy. I have to decide what it is to me. #id:faraday.346cc1
     -> decision
 * Order a drink. #id:faraday.83d0d5

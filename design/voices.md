@@ -10,8 +10,10 @@ unvoiced. Lines without a recording play as text.
    `voice_description`: age, timbre, pace, accent, emotional color, and
    how it changes under pressure, in the character's own terms. Never
    name or imitate a real person. When the cast's effect chain does the
-   processing (the copy), a `voice_design` gives the plain voice to
-   generate, so the sound is not processed twice.
+   processing (the copy, and the speaker panel for SUNNY and the
+   Director), a `voice_design` gives the plain voice to generate, so the
+   sound is not processed twice. The server takes at most 500
+   characters of description.
 2. **Design it once.** `tools/voxcpm_voices.py refs` asks the server
    for a character from that description reading a neutral calibration
    passage (two sentences with commas, so the take shows the voice's
