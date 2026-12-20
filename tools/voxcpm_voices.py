@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """Render the game's voice lines with VoxCPM2 on CPU, one consistent voice
-per character.
+per character. These are the game's voices (`make voice` runs this).
 
     cache/voxcpm-venv/bin/python tools/voxcpm_voices.py refs [CHAR...]
     cache/voxcpm-venv/bin/python tools/voxcpm_voices.py render [--workers N] [CHAR...]
@@ -19,10 +19,11 @@ Each sentence is rendered alone and joined with a pause, since VoxCPM
 runs sentences together. The existing effect chains (tools/voice.py FX:
 the speaker panel, the copy's synthetic filter, resampled first to the
 24 kHz they were tuned for) and loudness normalization are applied
-after. Output goes to
-build/voices_voxcpm/ID.ogg (and ID.PRONOUN.ogg for pronoun variants),
-named like the game's own voice files. Lines already rendered from the
-same reference and text are skipped.
+after. Output goes to game/audio/voice/ID.ogg (and ID.PRONOUN.ogg for
+pronoun variants), with a manifest of what each file was rendered from:
+lines already rendered from the same reference and text are skipped,
+lines no longer in the dialog are removed, and a speaker with no
+reference yet gets one designed first.
 """
 
 import hashlib
@@ -42,7 +43,7 @@ import voice  # noqa: E402  (pronoun expansion and effect chains)
 os.environ.setdefault("HF_HOME", str(ROOT / "cache" / "hf"))
 DIALOG = ROOT / "game" / "data" / "dialog"
 REFS = ROOT / "assets" / "voices"
-OUT = ROOT / "build" / "voices_voxcpm"
+OUT = ROOT / "game" / "audio" / "voice"
 CALIB = ("The weather has been strange this week. I keep an umbrella by the door, "
          "just in case, and I check the trains before I leave.")
 CFG, STEPS = 2.0, 10
@@ -249,10 +250,23 @@ def render(only, workers):
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     missing = sorted({j[1] for j in jobs(only)} - {p.stem for p in REFS.glob("*.wav")})
     if missing:
-        sys.exit(f"no reference voice for {missing}; run: refs {' '.join(missing)}")
+        # A new speaker: design its voice once, then every line clones it.
+        print(f"designing reference voices for {missing}", flush=True)
+        make_refs(set(missing))
+    if not only:
+        # Lines cut or rewritten since the last render.
+        wanted = {j[0] for j in jobs(only)}
+        for stale in sorted(set(manifest) - wanted):
+            (OUT / stale).unlink(missing_ok=True)
+            (OUT / (stale + ".import")).unlink(missing_ok=True)
+            del manifest[stale]
+            print(f"removed {stale}", flush=True)
+        manifest_path.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
     todo = [j for j in jobs(only)
             if manifest.get(j[0]) != digest(j[1], j[2]) or not (OUT / j[0]).exists()]
     print(f"{len(todo)} lines to render with {workers} workers", flush=True)
+    if not todo:
+        return
     os.environ["VOXCPM_THREADS"] = str(max(1, os.cpu_count() // workers))
     ctx = multiprocessing.get_context("spawn")
     with ctx.Pool(workers) as pool:

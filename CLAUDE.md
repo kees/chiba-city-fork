@@ -47,8 +47,8 @@ Act 2). Twelve ICE targets in `game/data/ice.json`, each teaching a rule
 (deflect, quizzes, multi-turn locks, seizing, mimicry, the copy
 countering the player's most used program). Items
 (`game/data/items.json`) are flags named `item_ID`, shown in the pause
-menu's ITEMS panel. Voiced dialog for every NPC; the copy speaks in
-text only.
+menu's ITEMS panel. Every NPC line is voiced with VoxCPM2, and the copy
+speaks through a synthetic filter.
 Characters are MakeHuman people built by the character pipeline
 (`design/characters.md`): Kuroda stands in the corridor as a separate
 layer and leaves when the story says so, speakers have dialog portraits,
@@ -129,10 +129,16 @@ resolution.
   The player is unvoiced.
 - **Voice:** NPC dialog is built for voice acting from the start: every
   line has a stable ID, and audio files are keyed by it, with a text
-  fallback. Placeholder lines come from a Kokoro TTS server (URL in
-  `local.mk` as `KOKORO_URL`). Use only the 54 official Kokoro-82M v1.0
-  voices (Apache-2.0); the server also offers unofficial voices, some
-  apparently cloned from real people, and `tools/voice.py` rejects them.
+  fallback. The game's voices are VoxCPM2 (OpenBMB, Apache-2.0), run on
+  this machine's CPU (user, 2026-12-20, preferred over Kokoro). Each
+  character's voice is designed once from its `voice_description` in
+  `cast.json` and kept as a reference clip in `assets/voices/`; every
+  line is cloned from it, which is what keeps a voice consistent from
+  quote to quote. Voices are invented from descriptions, never cloned
+  from a real person. The earlier Kokoro TTS placeholders remain as
+  `make voice-kokoro` (server URL in `local.mk` as `KOKORO_URL`; only
+  the 54 official Kokoro-82M v1.0 voices, which `tools/voice.py`
+  enforces).
 - **Dialog:** custom `.dlg` script format compiled to JSON by
   `tools/dialog.py`; see `design/dialog-format.md`. Voiced lines must
   never contain `{name}`; pronoun tokens get one recording per pronoun
@@ -188,21 +194,24 @@ Debian packages:
 `make` targets (combine several in one invocation):
 
 - `dialog`: tag and compile `assets/dialog/*.dlg`.
-- `voice`: render voice lines from Kokoro (needs `KOKORO_URL`).
-- VoxCPM2 voices (an experiment, not yet the game's voices): run
-  `tools/fetch_voxcpm.sh` once (a Python 3.12 venv with CPU PyTorch 2.8 in
-  `cache/`; newer PyTorch breaks VoxCPM), then with
-  `cache/voxcpm-venv/bin/python`: `tools/voxcpm_voices.py refs` designs one
-  reference clip per character from its `voice_description` (best of
-  three by Whisper word error) into `assets/voices/`, and
-  `tools/voxcpm_voices.py render --workers=4` clones it for every line
-  into `build/voices_voxcpm/`. Cloning is what keeps a character
-  consistent: in a test on three characters, lines cloned from one
-  reference scored 0.82 speaker similarity to each other, against 0.29
-  when each line was designed from the description, at the same 3.8%
-  word error. About 10x slower than real time per worker on CPU.
-  `tools/voice_gallery.py` writes `build/voices_gallery/index.html`, every
-  voiced line with each voice version side by side.
+- `voice`: render the game's voice lines with VoxCPM2
+  (`tools/voxcpm_voices.py render`) into `game/audio/voice/`. Only lines
+  whose text, reference, or effects changed re-render; lines cut from
+  the dialog are removed. About 10x slower than real time per worker on
+  CPU, so the whole script takes hours: run it in the background. The
+  first run sets up `cache/voxcpm-venv` with `tools/fetch_voxcpm.sh` (a
+  Python 3.12 venv with CPU PyTorch 2.8; newer PyTorch breaks VoxCPM).
+  A new speaker gets a reference voice designed automatically
+  (`tools/voxcpm_voices.py refs CHAR` redesigns one: best of three seeds
+  by Whisper word error, into `assets/voices/`; commit it, or the voice
+  changes on the next render). Cloning is what keeps a character
+  consistent: lines cloned from one reference scored 0.82 speaker
+  similarity to each other, against 0.29 when each line was designed
+  from the description, at the same 3.8% word error. Each sentence is
+  rendered alone and joined with a pause, since VoxCPM runs sentences
+  together. `voice-kokoro` renders the old Kokoro placeholders instead.
+  `tools/voice_gallery.py` writes `build/voices_gallery/index.html`:
+  every voiced line, playable, by location and conversation.
 - `art`: `tools/art.sh` renders each `assets/blender/<scene>.py` with
   Cycles to `build/render/` (a clean background plus one cropped layer
   per character), exports hotspot regions and layer rectangles to
@@ -302,11 +311,13 @@ Makefile         asset pipeline entry points; local.mk for machine settings
 design/          design docs: story, pitches, licensing, dialog format,
                  characters
 assets/          asset sources: blender/ scenes (portraits/ for emblems),
-                 characters/ specs, dialog/ scripts, fonts/, CREDITS.md
+                 characters/ specs, dialog/ scripts, voices/ (reference
+                 voice clips), fonts/, CREDITS.md
 game/            Godot project: scripts/, scenes/, shaders/, data/, art/
-                 (bg/, portraits/), audio/, fonts/
-tools/           pipeline: dialog.py, voice.py, paint.py, audio.py, art.sh,
-                 character.sh, fetch_mpfb.sh, shots.sh
+                 (bg/, portraits/), audio/ (voice/ for dialog), fonts/
+tools/           pipeline: dialog.py, voxcpm_voices.py (voice.py for
+                 Kokoro), paint.py, audio.py, art.sh, character.sh,
+                 fetch_*.sh, gallery.sh, shots.sh, simulate.py
 build/           render intermediates and screenshots (git-ignored)
 cache/           MPFB, MakeHuman assets, downloads (git-ignored)
 agentic/         scratch notes and temp files (git-ignored, not shared)

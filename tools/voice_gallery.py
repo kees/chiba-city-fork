@@ -3,11 +3,10 @@
 """Build an audio gallery of every voiced line: build/voices_gallery/index.html.
 
 Lines are grouped by location and conversation node, in script order,
-each with its speaker, text, and a player per voice version: the Kokoro
-placeholders the game ships (game/audio/voice/) and VoxCPM2 renders
-(build/voices_voxcpm/, from tools/voxcpm_voices.py) when present. A
-header lists each character's voice description and VoxCPM reference
-clip. Lines with pronoun tokens use their "they" recording.
+each with its speaker, text, and a player for the recording the game
+plays (game/audio/voice/, from tools/voxcpm_voices.py). A header lists
+each character's voice description and the reference clip its voice is
+cloned from. Lines with pronoun tokens use their "they" recording.
 
     tools/voice_gallery.py
 """
@@ -19,8 +18,7 @@ import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIALOG = ROOT / "game" / "data" / "dialog"
 OUT = ROOT / "build" / "voices_gallery"
-VERSIONS = [("Kokoro (in game)", ROOT / "game" / "audio" / "voice"),
-            ("VoxCPM2", ROOT / "build" / "voices_voxcpm")]
+VERSIONS = [("In game", ROOT / "game" / "audio" / "voice")]
 REFS = ROOT / "assets" / "voices"
 # Locations in story order; any others follow alphabetically.
 ORDER = ["hotel", "faraday", "pachinko", "noodle", "auction", "harbor", "karaoke",
@@ -99,7 +97,7 @@ li {{ margin: 10px 0; }} code {{ color: #556; font-size: 12px; margin-left: 8px;
 .v span {{ width: 140px; color: #8b9bab; font-size: 14px; }} audio {{ height: 32px; }}
 </style></head><body><main>
 <h1>Chiba City voices</h1>
-<p>{count} voiced lines. Each line plays in every voice version rendered so far.</p>
+<p>{count} voiced lines, as the game plays them.</p>
 <nav>{''.join(toc)}</nav>
 <h2>Characters</h2>
 <table>{''.join(voices)}</table>

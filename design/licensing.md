@@ -43,10 +43,13 @@ Rejected:
 
 ## Voice and generated audio
 
-Placeholder voice lines come from a text-to-speech engine. Before using
-one, check both the engine's license and the voice model's license: some
-voice models restrict use of their output. The output must be usable
-under CC BY-SA, or the lines stay out of the repo.
+Voice lines come from a text-to-speech engine: VoxCPM2 (OpenBMB; code
+and weights Apache-2.0, which places no restriction on its output; its
+terms forbid impersonation and fraud, and our voices are invented from
+descriptions of fictional characters). Before switching engines, check
+both the engine's license and the voice model's license: some voice
+models restrict use of their output. The output must be usable under
+CC BY-SA, or the lines stay out of the repo.
 
 ## Bookkeeping
 

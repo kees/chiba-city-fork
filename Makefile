@@ -17,7 +17,7 @@ EMBLEMS := $(basename $(notdir $(wildcard assets/blender/portraits/*.py)))
 PORTRAITS := $(CHARACTERS:%=game/art/portraits/%.png) $(EMBLEMS:%=game/art/portraits/%.png)
 DIALOG_SRC := $(wildcard assets/dialog/*.dlg) assets/dialog/cast.json
 
-.PHONY: all dialog voice art characters audio import run export-linux shots graph sim test check clean
+.PHONY: all dialog voice voice-kokoro art characters audio import run export-linux shots graph sim test check clean
 # Locations append character .blend files; keep them between builds.
 .PRECIOUS: build/characters/%.blend
 all: dialog characters art audio import
@@ -26,7 +26,18 @@ dialog: $(DIALOG_SRC) tools/dialog.py
 	$(PYTHON) tools/dialog.py tag
 	$(PYTHON) tools/dialog.py build
 
-voice: dialog tools/voice.py
+# The game's voices: VoxCPM2 on CPU, one cloned reference per character
+# (several hours for the whole script; only changed lines re-render).
+VOXCPM_PY := cache/voxcpm-venv/bin/python
+VOICE_WORKERS ?= 4
+$(VOXCPM_PY):
+	tools/fetch_voxcpm.sh
+
+voice: dialog $(VOXCPM_PY)
+	$(VOXCPM_PY) tools/voxcpm_voices.py render --workers=$(VOICE_WORKERS)
+
+# The old Kokoro placeholders (needs KOKORO_URL); writes the same files.
+voice-kokoro: dialog tools/voice.py
 	$(PYTHON) tools/voice.py
 
 art: $(BACKGROUNDS)
