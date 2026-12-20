@@ -10,12 +10,17 @@ RES ?= 2560x1440
 SAMPLES ?= 384
 export KOKORO_URL
 
-SCENES := $(filter-out lib,$(basename $(notdir $(wildcard assets/blender/*.py))))
+SCENES := $(filter-out lib character,$(basename $(notdir $(wildcard assets/blender/*.py))))
 BACKGROUNDS := $(SCENES:%=game/art/bg/%.png)
+CHARACTERS := $(basename $(notdir $(wildcard assets/characters/*.json)))
+EMBLEMS := $(basename $(notdir $(wildcard assets/blender/portraits/*.py)))
+PORTRAITS := $(CHARACTERS:%=game/art/portraits/%.png) $(EMBLEMS:%=game/art/portraits/%.png)
 DIALOG_SRC := $(wildcard assets/dialog/*.dlg) assets/dialog/cast.json
 
-.PHONY: all dialog voice art audio import run shots check clean
-all: dialog art audio import
+.PHONY: all dialog voice art characters audio import run shots check clean
+# Locations append character .blend files; keep them between builds.
+.PRECIOUS: build/characters/%.blend
+all: dialog characters art audio import
 
 dialog: $(DIALOG_SRC) tools/dialog.py
 	$(PYTHON) tools/dialog.py tag
@@ -26,16 +31,33 @@ voice: dialog tools/voice.py
 
 art: $(BACKGROUNDS)
 
-build/render/%.png: assets/blender/%.py assets/blender/lib.py
-	@mkdir -p build/render
-	$(BLENDER) -b --factory-startup --python $< -- --out $@ \
-		--hotspots game/data/locations/$*.regions.json \
-		--res $(RES) --samples $(SAMPLES) > build/render/$*.log 2>&1 \
-		|| { tail -20 build/render/$*.log; exit 1; }
+characters: $(PORTRAITS)
 
-game/art/bg/%.png: build/render/%.png tools/paint.py
-	@mkdir -p game/art/bg
-	$(PYTHON) tools/paint.py $< $@
+# Each location renders a background plus one layer per character it places
+# with lib.add_character(), so it depends on those characters' .blend files.
+game/art/bg/%.png: assets/blender/%.py assets/blender/lib.py tools/paint.py tools/art.sh
+	RES=$(RES) SAMPLES=$(SAMPLES) BLENDER=$(BLENDER) tools/art.sh $*
+scene_chars = $(shell grep -oP 'add_character[^"]*"\K[a-z0-9_]+' assets/blender/$(1).py)
+$(foreach s,$(SCENES),$(eval game/art/bg/$(s).png: \
+	$(patsubst %,build/characters/%.blend,$(call scene_chars,$(s)))))
+
+# Characters need MPFB and the CC0 MakeHuman assets: tools/fetch_mpfb.sh.
+build/characters/%.blend: assets/characters/%.json assets/blender/character.py assets/blender/lib.py
+	BLENDER=$(BLENDER) tools/character.sh $*
+
+game/art/portraits/%.png: build/characters/%.blend tools/paint.py
+	@mkdir -p game/art/portraits
+	$(PYTHON) tools/paint.py --radius 6 build/characters/$*.portrait.png $@.tmp.png
+	magick $@.tmp.png -resize 480x600 $@ && rm $@.tmp.png
+
+# Portraits for speakers without a body (SUNNY), modeled directly.
+game/art/portraits/%.png: assets/blender/portraits/%.py assets/blender/lib.py tools/paint.py
+	@mkdir -p game/art/portraits build/characters
+	$(BLENDER) -b --factory-startup --python $< -- --out $(CURDIR)/build/characters/$*.portrait.png \
+		--res 768x960 --samples 128 > build/characters/$*.log 2>&1 \
+		|| { tail -20 build/characters/$*.log; exit 1; }
+	$(PYTHON) tools/paint.py --radius 6 build/characters/$*.portrait.png $@.tmp.png
+	magick $@.tmp.png -resize 480x600 $@ && rm $@.tmp.png
 
 audio: tools/audio.py
 	$(PYTHON) tools/audio.py game/audio

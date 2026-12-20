@@ -1,0 +1,83 @@
+# Character art pipeline
+
+People are built with MPFB, MakeHuman's Blender extension, from CC0
+MakeHuman assets, then rendered and painted like everything else. MPFB is
+a build tool only: its GPL code never ships, and its assets and output
+are CC0 (MPFB `LICENSE.md`, sections C and D).
+
+## Setup
+
+`tools/fetch_mpfb.sh` installs a pinned MPFB and the CC0
+`makehuman_system_assets` and `makehuman_system_poses` packs (checksums
+pinned) into `cache/blender`, a project-local Blender user directory.
+Character builds run Blender with `BLENDER_USER_RESOURCES=cache/blender`;
+location renders do not need MPFB.
+
+## Outputs
+
+`make characters` builds, for each `assets/characters/<id>.json`:
+
+- `build/characters/<id>.blend`: the posed character in collection
+  `char_<id>`, with textures packed. Locations append it.
+- `game/art/portraits/<id>.png`: a painted head-and-shoulders portrait,
+  480x600, for dialog and HUDs.
+
+Speakers without a body (SUNNY) get a modeled portrait from
+`assets/blender/portraits/<id>.py` instead.
+
+## Spec format
+
+```json
+{
+ "name": "Mr. Kuroda",
+ "human": {                       MPFB human_info; see HUMAN_DEFAULTS
+  "phenotype": {"gender": 1.0, "age": 0.78, "muscle": 0.4, "weight": 0.42,
+                "height": 0.55, "proportions": 0.6,
+                "race": {"asian": 1.0, "caucasian": 0.0, "african": 0.0}},
+  "skin_mhmat": "middleage_asian_male.mhmat",
+  "skin_material_type": "ENHANCED_SSS",
+  "eyebrows": "eyebrow007.mhclo", "hair": "short04.mhclo",
+  "clothes": ["male_elegantsuit01.mhclo", "shoes04.mhclo"]
+ },
+ "pose": "standing02",            a BVH pose from the poses pack
+ "bones": {"neck01": [3, 0, 0]},  extra local XYZ rotations, degrees
+ "tint": {"male_elegantsuit01": [0.55, 0.57, 0.62]},   multiply base color
+ "skin": {"Brightness": -0.12, "colorMixIn": [0.62, 0.42, 0.3],
+          "colorMixInStrength": 0.35},                 MPFB skin group inputs
+ "portrait": {"key": [1, 0.86, 0.72], "rim": [0.45, 0.75, 1],
+              "rim2": [1, 0.2, 0.55], "fill": [0.35, 0.3, 0.6],
+              "turn": 0.35, "distance": 1.0, "lens": 70}
+}
+```
+
+Phenotype values run 0 to 1. Age 0.5 is about 25 years; 1.0 is about 90.
+Gender 0 is female, 1 male, 0.5 in between.
+
+Useful bone axes in the default rig (measured): for `upperarm01.L`, +Z
+swings the arm in toward the body and -X swings it forward; `.R` mirrors
+Z. `lowerarm01` -X bends the forearm forward.
+
+## Placing characters in locations
+
+In a location script:
+
+```python
+lib.add_character("kuroda", (x, y, 0.0), facing=(-0.15, -1.0))
+```
+
+The location then renders a clean background without characters, and
+one cropped RGBA layer per character in which the environment is a lit
+holdout (it lights and hides the character but renders transparent) and
+a shadow catcher keeps the floor shadow. `tools/paint.py --layer` paints
+each layer to match the background. The game draws the layers in
+`game/data/locations/<id>.json` under `layers`, each shown or hidden by
+`show_if` / `hide_if` flags; hotspots accept the same keys.
+
+## Asset notes
+
+- Avoid `female_casualsuit01/02` and `male_casualsuit02/04/06`: their
+  t-shirts carry the MakeHuman logo, a trademark that CC0 does not cover.
+- The stock clothes are everyday wear. Tints darken them toward the
+  game's palette; real cyberpunk outfits need new garments.
+- Expressions need the `faceunits01` pack, which has no stated license,
+  so faces stay neutral for now.

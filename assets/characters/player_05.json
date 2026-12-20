@@ -1,0 +1,65 @@
+{
+ "name": "Player preset 05",
+ "human": {
+  "phenotype": {
+   "gender": 0.0,
+   "age": 0.45,
+   "muscle": 0.55,
+   "weight": 0.4,
+   "race": {
+    "asian": 0,
+    "caucasian": 1,
+    "african": 0
+   }
+  },
+  "skin_mhmat": "young_caucasian_female.mhmat",
+  "skin_material_type": "ENHANCED_SSS",
+  "eyebrows": "eyebrow011.mhclo",
+  "eyelashes": "eyelashes01.mhclo",
+  "hair": "bob01.mhclo",
+  "clothes": [
+   "female_sportsuit01.mhclo",
+   "shoes06.mhclo"
+  ]
+ },
+ "pose": "standing02",
+ "tint": {
+  "female_sportsuit01": [
+   0.14,
+   0.14,
+   0.18
+  ]
+ },
+ "skin": {
+  "Brightness": -0.08,
+  "Contrast": 0.1,
+  "Clearcoat": 0.03
+ },
+ "portrait": {
+  "key": [
+   1.0,
+   0.88,
+   0.76
+  ],
+  "rim": [
+   0.3,
+   0.85,
+   1.0
+  ],
+  "rim2": [
+   1.0,
+   0.55,
+   0.15
+  ],
+  "fill": [
+   0.35,
+   0.3,
+   0.6
+  ],
+  "bg": [
+   0.05,
+   0.06,
+   0.08
+  ]
+ }
+}

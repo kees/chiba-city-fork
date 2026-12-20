@@ -1,0 +1,65 @@
+{
+ "name": "Player preset 04",
+ "human": {
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.4,
+   "muscle": 0.6,
+   "weight": 0.5,
+   "race": {
+    "asian": 0,
+    "caucasian": 0,
+    "african": 1
+   }
+  },
+  "skin_mhmat": "young_african_male.mhmat",
+  "skin_material_type": "ENHANCED_SSS",
+  "eyebrows": "eyebrow002.mhclo",
+  "eyelashes": "eyelashes01.mhclo",
+  "hair": "short01.mhclo",
+  "clothes": [
+   "male_casualsuit03.mhclo",
+   "shoes02.mhclo"
+  ]
+ },
+ "pose": "standing02",
+ "tint": {
+  "male_casualsuit03": [
+   0.22,
+   0.22,
+   0.26
+  ]
+ },
+ "skin": {
+  "Brightness": -0.08,
+  "Contrast": 0.1,
+  "Clearcoat": 0.03
+ },
+ "portrait": {
+  "key": [
+   1.0,
+   0.88,
+   0.76
+  ],
+  "rim": [
+   0.2,
+   1.0,
+   0.6
+  ],
+  "rim2": [
+   1.0,
+   0.2,
+   0.55
+  ],
+  "fill": [
+   0.35,
+   0.3,
+   0.6
+  ],
+  "bg": [
+   0.05,
+   0.06,
+   0.08
+  ]
+ }
+}

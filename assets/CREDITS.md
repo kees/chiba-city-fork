@@ -24,3 +24,14 @@ Noto Sans JP is used only for signage rendered into backgrounds.
 | `game/art/bg/*.png` | Blender scenes in `assets/blender/`, painted by `tools/paint.py` |
 | `game/audio/music/`, `game/audio/sfx/` | `tools/audio.py` |
 | `game/audio/voice/` | Placeholder voices from Kokoro-82M (hexgrad, Apache-2.0 weights and voices), via `tools/voice.py` |
+| `game/art/portraits/*.png`, character layers in `game/art/bg/` | Characters built with MPFB from MakeHuman assets (below), rendered and painted |
+
+## MakeHuman assets (CC0 1.0)
+
+Characters use the MakeHuman base mesh, targets, rigs, skins, eyes,
+eyebrows, eyelashes, hair, clothes, and poses from the
+`makehuman_system_assets` and `makehuman_system_poses` packs by the
+MakeHuman Team, https://static.makehumancommunity.org/, released under
+CC0 1.0. They are fetched at build time by `tools/fetch_mpfb.sh` and are
+not stored in this repository; renders made from them are ours. MPFB
+(GPL-3.0) is used as a build tool only.
