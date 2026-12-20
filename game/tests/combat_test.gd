@@ -53,4 +53,33 @@ func _initialize() -> void:
 	var bank_no_ghost := bank.replace("GHOST,", "SPIKE,")
 	expect("bank, no GHOST", play("bank_ledger", bank_no_ghost), false)
 
+	# Pulling: the scripted housing win ends unexposed, so nothing is
+	# pulled; probing on the last turn pulls EVICT.
+	if c.pulled != "":
+		print("FAIL housing pulled %s without being exposed" % c.pulled)
+		failures += 1
+	var housing_probe := housing.replace("END,SPIKE,SPIKE,SPIKE,END,SPIKE,SPIKE",
+		"END,SPIKE,SPIKE,SPIKE,END,PROBE,SPIKE,SPIKE")
+	c = play("housing_registry", housing_probe)
+	expect("housing, probe at the end", c, true)
+	if c.pulled != "EVICT":
+		print("FAIL housing should pull EVICT, pulled '%s'" % c.pulled)
+		failures += 1
+	# Owning the program already means nothing new is pulled.
+	c = play("housing_registry", housing_probe, {"PROBE": 1, "DRILL": 1, "SPIKE": 1,
+		"MIRROR": 1, "PATCH": 1, "GHOST": 1, "EVICT": 1},
+		["PROBE", "DRILL", "SPIKE", "MIRROR", "PATCH", "GHOST"])
+	if c.pulled != "":
+		print("FAIL pulled %s although it is owned" % c.pulled)
+		failures += 1
+
+	# FREEZE makes the ICE skip its next action: no trace from VERIFY.
+	c = play("bank_ledger", "FREEZE,END", {"FREEZE": 1, "PROBE": 1})
+	if c.trace != 12 or c.integrity != 20 or c.intent_index != 1:
+		print("FAIL FREEZE: trace %d, integrity %d, intent %d" % [c.trace, c.integrity,
+			c.intent_index])
+		failures += 1
+	else:
+		print("ok   FREEZE skips VERIFY: trace %d" % c.trace)
+
 	quit(1 if failures > 0 else 0)

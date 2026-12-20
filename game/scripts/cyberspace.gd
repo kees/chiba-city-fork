@@ -506,7 +506,7 @@ func _on_jack_out() -> void:
 	busy = true
 	Audio.play_sfx("jack_out")
 	await _fade_out()
-	Game.jack_out(combat.won)
+	Game.jack_out(combat.won, combat.pulled)
 
 
 func _beam(color: Color, width := 0.08) -> void:
@@ -580,6 +580,14 @@ func _play_events() -> void:
 					_screen_flash(Color(0.3, 1.0, 0.6), 0.15)
 				elif p in ["GHOST", "SCRUB"]:
 					_screen_flash(Color(0.6, 0.6, 1.0), 0.12)
+			"pulled":
+				_log("Pulled %s from the wreckage." % info["name"], Game.COLOR_CYAN)
+			"stun":
+				_log("The ICE is frozen.", Game.COLOR_CYAN)
+			"stunned":
+				_log("%s tries to %s and can't move." % [combat.ice_name,
+					str(info["kind"]).to_lower()], Game.COLOR_CYAN)
+				await get_tree().create_timer(0.3).timeout
 			"no_effect":
 				_log("No shell left for %s to break." % info["name"])
 			"worm":
@@ -710,11 +718,16 @@ func _finish() -> void:
 		v.add_child(row)
 	else:
 		v.add_child(body)
+	if combat.pulled != "":
+		var pulled := _label("You pulled %s from the wreckage. It is yours now." % combat.pulled,
+			22, Game.COLOR_CYAN)
+		pulled.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(pulled)
 	v.add_child(button)
 	button.pressed.connect(func():
 		Audio.play_sfx("jack_out")
 		await _fade_out()
-		Game.jack_out(combat.won))
+		Game.jack_out(combat.won, combat.pulled))
 
 
 func _fade_out() -> void:

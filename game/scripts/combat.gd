@@ -89,6 +89,13 @@ var intent_index := 0
 var revealed := false
 var exposed_turns := 0
 
+## The program this ICE yields when it goes down while exposed, and the
+## one actually pulled ("" until then, or if the player owns it already).
+var pull := ""
+var pulled := ""
+var owned_ids: Array = []
+var stunned := false
+
 var over := false
 var won := false
 var _rng := RandomNumberGenerator.new()
@@ -104,6 +111,7 @@ func _init(target: String, deck := {}, owned := {}, load_ids := [], seed := 917)
 	target_name = spec["target"]
 	family = spec.get("family", "")
 	win = spec.get("win", {})
+	pull = spec.get("pull", "")
 	shell = int(spec["shell"])
 	max_shell = shell
 	core = int(spec["core"])
@@ -118,6 +126,7 @@ func _init(target: String, deck := {}, owned := {}, load_ids := [], seed := 917)
 	if own.is_empty():
 		for id in ["PROBE", "DRILL", "SPIKE", "MIRROR", "PATCH", "GHOST"]:
 			own[id] = 1
+	owned_ids = own.keys()
 	var ids: Array = load_ids if not load_ids.is_empty() else own.keys()
 	for id in programs():
 		if id in ids and own.has(id):
@@ -172,6 +181,10 @@ func _damage_ice(amount: int, core_only := false, shell_only := false) -> void:
 		over = true
 		won = true
 		event.emit("ice_down", {})
+		# Breaking exposed ICE leaves its code readable: copy one ability.
+		if exposed() and pull != "" and not pull in owned_ids:
+			pulled = pull
+			event.emit("pulled", {"name": pull})
 
 
 func run(id: String) -> void:
@@ -206,6 +219,9 @@ func run(id: String) -> void:
 		trace = maxi(trace - int(lv["trace"]), 0)
 	if lv.has("decoy"):
 		decoy = true
+	if lv.has("stun"):
+		stunned = true
+		event.emit("stun", {})
 	if lv.has("worm"):
 		worm_damage = int(lv["worm"])
 		worm_turns = int(lv["turns"])
@@ -218,7 +234,13 @@ func end_turn() -> void:
 	if over:
 		return
 	var act := intent()
-	event.emit("ice_act", act)
+	if stunned:
+		# Frozen: the intent is spent without effect.
+		stunned = false
+		event.emit("stunned", act)
+		act = {"kind": "NONE", "desc": ""}
+	else:
+		event.emit("ice_act", act)
 	if act.has("damage"):
 		var dmg: int = act["damage"]
 		if decoy:

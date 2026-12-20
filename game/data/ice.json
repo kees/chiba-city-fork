@@ -4,6 +4,7 @@
 		"target": "Chiba Housing Registry",
 		"family": "registry",
 		"shell": 8, "core": 24,
+		"pull": "EVICT",
 		"pattern": [
 			{"kind": "AUDIT", "damage": 4, "desc": "Audit: 4 damage"},
 			{"kind": "REINFORCE", "shell": 5, "desc": "Reinforce: +5 shell"},
@@ -22,6 +23,7 @@
 		"target": "Kawase Mutual Ledger",
 		"family": "bank",
 		"shell": 6, "core": 26, "trace_per_round": 12,
+		"pull": "FREEZE",
 		"pattern": [
 			{"kind": "VERIFY", "trace": 14, "desc": "Verify identity: +14 trace"},
 			{"kind": "FLAG", "damage": 3, "trace": 6, "desc": "Flag account: 3 damage, +6 trace"},

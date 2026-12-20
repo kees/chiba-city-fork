@@ -63,5 +63,17 @@
 		"levels": [
 			{"trace": 12, "price": 1100, "desc": "Reduce trace by 12. No charge limit; slow but tireless."}
 		]
+	},
+	"EVICT": {
+		"size": 2, "cost": 3, "charges": 1, "pulled": true,
+		"levels": [
+			{"damage": 12, "desc": "Pulled from a Tenancy Warden. Deal 12 damage, shell first. One charge per run."}
+		]
+	},
+	"FREEZE": {
+		"size": 1, "cost": 2, "charges": 1, "pulled": true,
+		"levels": [
+			{"stun": 1, "desc": "Pulled from KNOW-YOUR-CUSTOMER. The ICE skips its next action. One charge per run."}
+		]
 	}
 }
