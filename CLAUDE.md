@@ -214,6 +214,16 @@ Debian packages:
   `ONLY=regex tools/shots.sh` runs a subset.
 - `test`: headless scripted fights (`game/tests/combat_test.gd`) with
   expected outcomes; run after any combat or ICE change.
+- `sim`: `tools/simulate.py` plays the story from the game's own data
+  (compiled dialog, locations, map, ICE, shops, items) with the game's
+  rules: a best-first solver proves the ending reachable, and adversarial
+  random playthroughs (wasting money, giving items away, settling things
+  early) check the ending stays reachable from every state they reach.
+  It also reports conversations that cannot end and unreachable content.
+  It reads the starting location, dialog commands, and computed flag
+  prefixes from the game scripts and refuses to run if they no longer
+  match what it models. Run after every dialog change; `--exhaustive`
+  enumerates every state but does not scale to the whole game.
 
 Scenes accept test arguments after `--` (see `game/scripts/game.gd`):
 `--scene=street|cyberspace`, `--target=ICE`, `--location=ID`,
