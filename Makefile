@@ -45,9 +45,10 @@ $(foreach s,$(SCENES),$(eval game/art/bg/$(s).png: \
 build/characters/%.blend: assets/characters/%.json assets/blender/character.py assets/blender/lib.py
 	BLENDER=$(BLENDER) tools/character.sh $*
 
+# Radius 4 keeps eyes legible; larger radii smear them into dark blots.
 game/art/portraits/%.png: build/characters/%.blend tools/paint.py
 	@mkdir -p game/art/portraits
-	$(PYTHON) tools/paint.py --radius 6 build/characters/$*.portrait.png $@.tmp.png
+	$(PYTHON) tools/paint.py --radius 4 build/characters/$*.portrait.png $@.tmp.png
 	magick $@.tmp.png -resize 480x600 $@ && rm $@.tmp.png
 
 # Portraits for speakers without a body (SUNNY), modeled directly.

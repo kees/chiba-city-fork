@@ -84,6 +84,7 @@ def build(spec, char_id):
         tint_materials(key, tint)
     if spec.get("skin"):
         set_skin_inputs(body, spec["skin"])
+    wet_eyes(info["eyes"], spec.get("eye_color", "brownlight"))
 
     coll = bpy.data.collections.new(f"char_{char_id}")
     bpy.context.scene.collection.children.link(coll)
@@ -109,6 +110,33 @@ def set_skin_inputs(body, values):
             raise RuntimeError(f"skin group has no input {name!r}; it has "
                                f"{[i.name for i in group.inputs]}")
         sock.default_value = (*value, 1.0) if isinstance(value, list) else value
+
+
+def wet_eyes(eyes_proxy, color):
+    """Give the eyes a chosen iris texture and a glossy cornea.
+
+    MPFB's default eye material is matte brown, which reads as solid black
+    at portrait scale. A clear coat adds the wet highlight that makes eyes
+    look alive; the iris texture is one of MPFB's eyes/materials/*_eye.png
+    (blue, bluegreen, brown, brownlight, deepblue, green, grey, ice,
+    lightblue)."""
+    AssetService = mpfb("mpfb.services.assetservice", "AssetService")
+    stem = os.path.splitext(eyes_proxy)[0]
+    mat = bpy.data.materials.get(f"Human.{stem}")
+    if mat is None or not mat.use_nodes:
+        raise RuntimeError(f"no eye material for {eyes_proxy}")
+    image = AssetService.find_asset_absolute_path(f"{color}_eye.png",
+                                                  asset_subdir="eyes/materials")
+    if image is None:
+        raise RuntimeError(f"eye color not found: {color}")
+    for node in mat.node_tree.nodes:
+        if node.type == "TEX_IMAGE":
+            node.image = bpy.data.images.load(image, check_existing=True)
+        elif node.type == "BSDF_PRINCIPLED":
+            node.inputs["Roughness"].default_value = 0.4
+            node.inputs["Coat Weight"].default_value = 1.0
+            node.inputs["Coat Roughness"].default_value = 0.03
+            node.inputs["Coat IOR"].default_value = 1.38
 
 
 def tint_materials(key, tint):
@@ -184,10 +212,14 @@ def portrait(spec, rig, out, res):
     rpos = center + (-fwd + side * 1.2).normalized() * 0.9 + Vector((0, 0, 0.25))
     r2pos = center + (-fwd - side * 1.4).normalized() * 0.9 + Vector((0, 0, -0.05))
     fpos = center + (fwd + side * 1.2).normalized() * 1.4 + Vector((0, 0, -0.3))
+    # A small, weak light just above the lens puts a highlight in the eyes.
+    cpos = cam_pos + Vector((0, 0, 0.12)) - side * 0.1
     for name, pos, color, power, size in (("key", kpos, key, 10, 0.5),
                                           ("rim", rpos, rim, 380, 0.25),
                                           ("rim2", r2pos, rim2, 140, 0.25),
-                                          ("fill", fpos, fill, 5, 1.0)):
+                                          ("fill", fpos, fill, 5, 1.0),
+                                          ("catch", cpos, (1, 1, 1),
+                                           p.get("catch", 1.5), 0.08)):
         light = lib.area_light(name, tuple(pos), size, color, power)
         light.rotation_euler = (center - pos).to_track_quat("-Z", "Y").to_euler()
 

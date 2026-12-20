@@ -12,15 +12,10 @@
   "clothes": ["male_elegantsuit01.mhclo", "shoes04.mhclo"]
  },
  "pose": "standing02",
+ "eye_color": "brownlight",
  "bones": {
-  "neck01": [3, 0, 0],
-  "head": [-2, 0, 0],
-  "clavicle.L": [0, 0, -4],
-  "clavicle.R": [0, 0, 4],
-  "upperarm01.L": [-6, 0, 15],
-  "upperarm01.R": [-6, 0, -15],
-  "lowerarm01.L": [-12, 0, 0],
-  "lowerarm01.R": [-12, 0, 0]
+  "upperarm01.L": [0, 0, 5],
+  "upperarm01.R": [0, 0, -5]
  },
  "tint": {"male_elegantsuit01": [0.55, 0.57, 0.62]},
  "skin": {"colorMixIn": [0.62, 0.42, 0.3], "colorMixInStrength": 0.35,

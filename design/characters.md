@@ -40,15 +40,28 @@ Speakers without a body (SUNNY) get a modeled portrait from
   "clothes": ["male_elegantsuit01.mhclo", "shoes04.mhclo"]
  },
  "pose": "standing02",            a BVH pose from the poses pack
- "bones": {"neck01": [3, 0, 0]},  extra local XYZ rotations, degrees
+ "eye_color": "brownlight",       iris texture (default brownlight)
+ "bones": {"upperarm01.L": [0, 0, 5]},  extra local XYZ rotations, degrees
  "tint": {"male_elegantsuit01": [0.55, 0.57, 0.62]},   multiply base color
  "skin": {"Brightness": -0.12, "colorMixIn": [0.62, 0.42, 0.3],
           "colorMixInStrength": 0.35},                 MPFB skin group inputs
  "portrait": {"key": [1, 0.86, 0.72], "rim": [0.45, 0.75, 1],
               "rim2": [1, 0.2, 0.55], "fill": [0.35, 0.3, 0.6],
-              "turn": 0.35, "distance": 1.0, "lens": 70}
+              "turn": 0.35, "distance": 1.0, "lens": 70,
+              "catch": 1.5}             eye catch light power, watts
 }
 ```
+
+Eye colors are MPFB's `eyes/materials/*_eye.png`: blue, bluegreen,
+brown, brownlight, deepblue, green, grey, ice, lightblue. The build gives
+every eye a clear coat for a wet highlight; MPFB's default matte brown
+eye reads as a black hole at portrait size. Portraits are painted at
+radius 4 so the eyes survive the paint pass.
+
+Poses: `standing02` is a natural neutral stance with arms at the sides.
+Keep bone tweaks on top of a pose small (a few degrees). Large arm
+rotations either pull the hands together in front or, from the rest
+A-pose, flare the jacket's shoulders.
 
 Phenotype values run 0 to 1. Age 0.5 is about 25 years; 1.0 is about 90.
 Gender 0 is female, 1 male, 0.5 in between.
