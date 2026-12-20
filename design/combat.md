@@ -1,8 +1,42 @@
 # Cyberspace combat
 
-Status: the prototype rules are implemented (`game/scripts/combat.gd`).
+Status: the rules are implemented in `game/scripts/combat.gd` and read
+their numbers from `game/data/programs.json` and `game/data/ice.json`.
 The user approved "Proposed growth" as the plan; it is being built in
-stages.
+stages. Built so far: deck memory and loadouts (the deck panel), program
+levels, four purchasable programs, and the bank ledger target. Not yet
+built: buying programs (the fence), pulling programs from ICE, SUNNY's
+ICE, copy fights, and street consequences of being traced.
+
+`make test` runs scripted fights headlessly (`game/tests/combat_test.gd`)
+and checks their outcomes; extend it whenever a target is added or
+retuned.
+
+## Data
+
+`programs.json` maps each id to `size` (memory), `cost` (cycles),
+optional `charges`, and `levels`, a list of parameter sets. Level keys:
+`expose` (turns), `damage` (shell first), `core` and `shell` (SPIKE),
+`shell_only`, `ward`, `heal`, `trace` (reduction), `decoy`, `worm` with
+`turns`, `charges` (overrides), `price` (fence), and `desc`.
+
+`ice.json` maps a target id to `name`, `target`, `family`, `shell`,
+`core`, optional `trace_per_round`, a `pattern` of intents (keys `kind`,
+`desc`, `damage`, `shell`, `trace`, `heal`, `lock`), and `win`: `body`
+text (`{copy}` and `{money}` are filled in), `button`, and rewards
+`flag` and `money`; `show_copy` puts the copy's portrait on the win
+panel.
+
+The starting deck is the TANUKI MK2: 8 memory, 3 cycles, 20 integrity,
+exactly enough for the six starting programs. Anything bought later
+forces a choice.
+
+## Targets
+
+| Target | ICE | Shell / core | Character |
+|---|---|---|---|
+| `housing_registry` | TENANCY WARDEN | 8 / 24 | Armored, hits hard on Evict |
+| `bank_ledger` | KNOW-YOUR-CUSTOMER | 6 / 26 | Light damage, fast trace (12 a round plus intents) |
 
 ## Prototype rules (built)
 
@@ -35,9 +69,9 @@ a turn), and Evict (8 damage). A scripted run wins on round 6 with 2 of
 
 ### The deck
 
-- A deck has **memory slots** (start: 4). Programs are loaded before
-  jacking in, so choosing a loadout is part of planning a run. Upgrading
-  the deck adds slots and cycles.
+- A deck has **memory** (built: the starting deck has 8). Programs are
+  loaded before jacking in, so choosing a loadout is part of planning a
+  run. Upgrading the deck adds memory and cycles.
 - Programs are bought from the fence, earned from jobs, or **pulled from
   beaten ICE** (a chance to copy one of its abilities), which gives a
   reason to probe and to fight optional nodes.
