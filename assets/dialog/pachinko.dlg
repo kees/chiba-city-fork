@@ -20,6 +20,7 @@ tokiwa: Back already? Did the deck not suit you? #id:pachinko.63e334
 * I've never been here in my life. #id:pachinko.6b035f
     tokiwa: Then someone wearing your face has. Paid cash, tipped, said please. Frankly, I preferred them already. #id:pachinko.331561
 : The copy came here first. It went shopping. #id:pachinko.6b0ee5
+$ set knows_copy
 tokiwa: The rules of the window. I don't sell anything. You win prizes, I buy prizes, and nobody asks where the prizes came from. #id:pachinko.24cdc5
 -> tokiwa_menu
 

@@ -264,7 +264,10 @@ Debian packages:
   rules: a best-first solver proves the ending reachable, and adversarial
   random playthroughs (wasting money, giving items away, settling things
   early) check the ending stays reachable from every state they reach.
-  It also reports conversations that cannot end and unreachable content.
+  It also reports conversations that cannot end and unreachable content,
+  and fails if a visible choice names something the player has not
+  learned yet (its `KNOWLEDGE` table maps each concept's text pattern
+  to the flags that teach it; extend it when dialog adds a new name).
   It reads the starting location, dialog commands, and computed flag
   prefixes from the game scripts and refuses to run if they no longer
   match what it models. Run after every dialog change; `--exhaustive`

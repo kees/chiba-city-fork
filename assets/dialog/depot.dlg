@@ -22,7 +22,7 @@ kuroda: Sit, please. Your notice period is not over. We are, legally, just two p
 -> kuroda_menu
 
 === kuroda_menu
-* [!claim_resolved] [!asked_claim] What would it take to make the claim go away? #id:depot.8d02c8
+* [met_kuroda] [!claim_resolved] [!asked_claim] What would it take to make the claim go away? #id:depot.8d02c8
     $ set asked_claim
     kuroda: The claim says the copy is the original and you are its hardware. To void it, the claims ledger must say otherwise, and something must back it up. #id:depot.387284
     kuroda: Or you could persuade me the claim is wrong. I would then have to withdraw it, which I have done twice in thirty years. #id:depot.488996
@@ -30,7 +30,7 @@ kuroda: Sit, please. Your notice period is not over. We are, legally, just two p
     -> kuroda_menu
 * [!claim_resolved] [asked_claim] I can prove the copy isn't the original. #id:depot.2deee9
     -> evidence
-* [!claim_resolved] [!claim_stalled] [money_3000] I'll pay the extension fee. #id:depot.fdf7f0
+* [asked_claim] [!claim_resolved] [!claim_stalled] [money_3000] I'll pay the extension fee. #id:depot.fdf7f0
     $ money -3000
     $ set claim_stalled
     kuroda: Three thousand. Thank you. I'm writing "pending further review," which is what we write when we want to forget something on purpose. #id:depot.532dd9

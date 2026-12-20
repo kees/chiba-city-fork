@@ -254,6 +254,10 @@
       "id": "harbor.ae0d59",
       "cond": [
        {
+        "flag": "kiosk_hint",
+        "negate": false
+       },
+       {
         "flag": "asked_fuse_stamps",
         "negate": true
        }

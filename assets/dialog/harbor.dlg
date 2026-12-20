@@ -44,7 +44,7 @@ fuse: Bonded area. State your business, your paperwork, and your reason for exis
     : The SUNNY kiosk in the yard blinks. It is wired into everything here, including, presumably, customs. #id:harbor.c58f2e
     $ set kiosk_hint
     -> fuse_menu
-* [!asked_fuse_stamps] You collect stamps? #id:harbor.ae0d59
+* [kiosk_hint] [!asked_fuse_stamps] You collect stamps? #id:harbor.ae0d59
     $ set asked_fuse_stamps
     fuse: Every agency in Chiba has a stamp, and every stamp has a story. Mostly the story is "someone was told no." #id:harbor.e22b2f
     fuse: Auction houses have the best ones. Final, red, and legally binding on everybody except the auction house. #id:harbor.988152

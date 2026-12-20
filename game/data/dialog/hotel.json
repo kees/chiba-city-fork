@@ -116,6 +116,13 @@
     "id": "hotel.49b265"
    },
    {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "knows_copy"
+    ]
+   },
+   {
     "type": "choice",
     "options": [
      {
@@ -395,6 +402,13 @@
         "args": [
          "copy_claim"
         ]
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "knows_copy"
+        ]
        }
       ]
      },
@@ -433,6 +447,10 @@
       "text": "Tell me about \"the other one.\"",
       "id": "hotel.0acfd3",
       "cond": [
+       {
+        "flag": "note_copy_claim",
+        "negate": false
+       },
        {
         "flag": "asked_copy",
         "negate": true
@@ -1264,6 +1282,13 @@
     "cmd": "set",
     "args": [
      "street_locked"
+    ]
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "knows_copy"
     ]
    }
   ],

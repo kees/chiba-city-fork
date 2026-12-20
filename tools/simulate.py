@@ -13,6 +13,7 @@ jack_in, and ending. Then it explores every reachable game state
 - deadlocks: reachable states from which the ending can no longer be
   reached, with the path that gets there;
 - conversations that cannot end (a menu with no way out);
+- choices shown before the player has learned what they name (KNOWLEDGE);
 - content no path reaches: dialog nodes, fights, items, locations.
 
 Abstractions, chosen so they can hide nothing that blocks progress:
@@ -281,7 +282,144 @@ def cosmetic_flags():
     return {f for f, n in greet.items() if n == len(reads[f])}
 
 
-RELEVANT = relevant_flags() - cosmetic_flags()
+# ------------------------------------------------------------------ knowledge
+#
+# A player choice may only name what the player has already learned. Each
+# rule is (concept, pattern, sources, exempt): a choice whose text matches
+# the pattern (case-insensitive) is shown only when the state holds at
+# least one of the source flags. A source "@LOCATION" means the place
+# itself shows the thing (its scene art). Exempt lists choice IDs whose
+# own node has just said the thing without setting any flag. Narration
+# and NPC lines may mention anything; only "*" options are checked. The
+# dialog panel labels every line with its speaker's name (cast.json), so
+# meeting someone teaches their name.
+#
+# Jack-in options are a terminal's own menu: the booth or desk lists its
+# destinations, so destination names (the housing registry, SUNNY's
+# archive) are not concepts. Flags that rules on matching choices name
+# are part of the state, so keep source lists to what the dialog sets.
+KNOWLEDGE = [
+    ("the copy",
+     r"\b(the|my) copy\b|\bthe other (me|one|you)\b|\blooks like me\b|\btwo of me\b",
+     # Set wherever the copy is revealed: SUNNY's greeting at the door
+     # ("one more of you"), the street door, Kuroda's "the other one",
+     # Tokiwa's shopper, and Gonda's diner with the player's face.
+     ["knows_copy",
+      "lease_recovered"], []),      # the registry's tenant of record is "{copy}"
+    ("what SUNNY said about two of me", r"\bSUNNY says there are two\b",
+     ["rated_sunny",                # the door's greeting, before either answer that rates it
+      "note_copy_lease", "note_duplicate_policy", "street_locked"], []),
+    ("SUNNY", r"\bSUNNY\b",
+     ["met_juno",                   # Juno: "Including SUNNY. Especially SUNNY."
+      "rated_sunny", "street_locked", "knows_callcenter", "fire_drill"], []),
+    ("SUNNY's internal tiers", r"\bescalations?\b|\bretention\b|\blegal\b",
+     ["juno_paid",                  # Juno names Escalation, Retention, and Legal
+      "aoki_trust",                 # Aoki names Retention and Legal
+      "callcenter_access"], []),    # Aoki's desk lists the internal tiers
+    ("SUNNY's four billion conversations", r"\bfour billion\b",
+     ["note_sunny_cheerful"], []),
+    ("Kanshin", r"\bKanshin\b",
+     ["asked_sunny", "knows_callcenter", "knows_kcf"], []),
+    ("Juno", r"\bJuno\b", ["met_juno"], []),
+    ("Kuroda", r"\bKuroda\b",
+     ["met_kuroda", "met_ebara",    # Ebara: "Ask for Mr. Kuroda."
+      "asked_claim"], []),          # met at the depot
+    ("Gonda", r"\bGonda\b", ["knows_gonda", "met_gonda"], []),
+    ("Tokiwa", r"\bTokiwa\b", ["knows_tokiwa", "met_tokiwa"], []),
+    ("Ebara", r"\bEbara\b", ["met_ebara"], []),
+    ("Fuse", r"\bFuse\b", ["met_fuse"], []),
+    ("Mama Sakurai", r"\bMama\b|\bSakurai\b", ["met_sakurai", "asked_money"], []),
+    ("Imai and his clinic", r"\bImai\b|\bclinic\b", ["knows_clinic"], []),
+    ("Aoki", r"\bAoki\b", ["met_aoki"], []),
+    ("Wada", r"\bWada\b", ["met_wada"], []),
+    ("Haru", r"\bHaru\b", ["read_letter_1"], []),
+    ("Second Wind", r"\bSecond Wind\b|\bbackups?\b",
+     ["met_kuroda",                 # his greeting names a Second Wind Continuity backup
+      "asked_face", "lot44_found", "manifest_found"], []),
+    ("lot 44", r"\blot (44|forty-four)\b|\b44-B\b",
+     ["knows_auction", "lot44_found"], []),
+    ("Mizuchi and its auction house", r"\bMizuchi\b|\bauction\b",
+     ["met_kuroda", "knows_auction", "met_ebara"], []),
+    ("Brightside", r"\bBrightside\b", ["lot44_found", "manifest_found"], []),
+    ("the claim on me", r"\bclaim\b", ["met_kuroda"], []),
+    ("the extension fee", r"\bextension fee\b", ["asked_claim"], []),
+    ("the claims ledger", r"\bclaims ledger\b", ["asked_claim"], []),
+    ("Kawase Mutual", r"\bKawase\b", ["tokiwa_deal"], []),
+    ("the operator license", r"\blicens", ["knows_license"], []),
+    ("Harbor Customs", r"\bcustoms\b|\bwarehouse 6\b|\bmanifest",
+     ["knows_harbor"], []),
+    ("Fuse's stamps", r"\bstamps?\b",
+     ["kiosk_hint",                 # Fuse: "I own most stamps."
+      "asked_stamp"], []),          # Ebara: the night inspector collects them
+    ("Encore", r"\bEncore\b|\bkaraoke\b", ["knows_encore"], []),
+    ("Last Ferry", r"\bLast Ferry\b", ["@karaoke"], []),       # Encore's lyric screen
+    ("the VIP room", r"\bVIP\b", ["@karaoke"], []),            # its door is signed VIP
+    ("the back room", r"\bback room\b", ["encore_backroom"], []),
+    ("Thursday's sale", r"\bThursday\b", ["@auction", "met_ebara"], []),
+    ("Makuhari", r"\bMakuhari\b|\bdata center\b|\brack 0917\b",
+     ["knows_datacenter"], []),
+    ("the ticket archive", r"\bticket archive\b", ["sunny_proof"], []),
+    ("Gonda's police ID", r"\bpolice ID\b", ["item_gonda_badge"], []),
+    ("the bidder paddle", r"\bpaddle\b", ["item_bidder_paddle"], []),
+    ("the Board warrant", r"\bwarrant\b", ["item_board_warrant"], []),
+]
+
+
+def all_choices():
+    """Every option in the dialog, as (file, node, option)."""
+    out = []
+
+    def walk(steps, file, node):
+        for s in steps:
+            for o in s.get("options", []):
+                out.append((file, node, o))
+                walk(o["body"], file, node)
+            walk(s.get("then", []), file, node)
+            walk(s.get("else", []), file, node)
+    for file, nodes in dialogs.items():
+        for node, steps in nodes.items():
+            walk(steps, file, node)
+    return out
+
+
+def knowledge_rules():
+    """Compile KNOWLEDGE, refusing flags and IDs the game never has, and
+    map each choice ID to the rules its text matches."""
+    known = {"visited_" + loc for loc in locations} | {"@" + loc for loc in locations}
+    known |= {"note_" + i for i in notes} | {"item_" + i for i in items}
+    known |= {spec["win"]["flag"] for spec in ice.values() if spec.get("win", {}).get("flag")}
+
+    def collect(steps):
+        for s in steps:
+            if s["type"] == "cmd" and s["cmd"] == "set":
+                known.add(s["args"][0])
+            for key in ("then", "else"):
+                collect(s.get(key, []))
+            for o in s.get("options", []):
+                collect(o["body"])
+    for nodes in dialogs.values():
+        for steps in nodes.values():
+            collect(steps)
+    choices = all_choices()
+    ids = {o["id"] for _, _, o in choices}
+    bad = [f for _, _, flags, _ in KNOWLEDGE for f in flags if f not in known]
+    bad += [i for _, _, _, exempt in KNOWLEDGE for i in exempt if i not in ids]
+    if bad:
+        sys.exit(f"simulate: knowledge rules name unknown flags or choices: {bad}")
+    rules = [(c, re.compile(p, re.I), flags, set(ex)) for c, p, flags, ex in KNOWLEDGE]
+    matches = {}
+    for _, _, o in choices:
+        hit = [r for r in rules if r[1].search(o["text"]) and o["id"] not in r[3]]
+        if hit:
+            matches[o["id"]] = hit
+    return matches
+
+
+RULES_FOR = knowledge_rules()
+KNOWLEDGE_FLAGS = {f for hit in RULES_FOR.values() for _, _, flags, _ in hit
+                   for f in flags if not f.startswith("@")}
+
+RELEVANT = (relevant_flags() - cosmetic_flags()) | KNOWLEDGE_FLAGS
 # Flags are stored as bits of an int, which keeps millions of states cheap.
 BIT = {f: 1 << i for i, f in enumerate(sorted(RELEVANT))}
 
@@ -321,6 +459,17 @@ seen_fights = set()
 seen_flags = set()
 seen_locations = set()
 stuck = []
+unknown = {}        # (choice id, concept) -> (file, node, text, location)
+
+
+def check_known(file, node, opt, st):
+    """Record a visible choice that names something the player has not
+    learned (KNOWLEDGE)."""
+    for concept, _, flags, _ in RULES_FOR.get(opt["id"], ()):
+        if (opt["id"], concept) in unknown:
+            continue
+        if not any(st.loc == f[1:] if f.startswith("@") else has(st, f) for f in flags):
+            unknown[(opt["id"], concept)] = (file, node, opt["text"], st.loc)
 
 
 # ------------------------------------------------------------------ dialog
@@ -389,9 +538,12 @@ def converse(file, node, st0):
             branch = "then" if check(st, s["cond"]) else "else"
             work.append((here + ((nd, path + ((branch, idx, 0),), 0),), st, visited))
         elif t == "choice":
-            for j, opt in enumerate(s["options"]):
-                if check(st, opt.get("cond")):
-                    work.append((here + ((nd, path + (("opt", idx, j),), 0),), st, visited))
+            shown = [j for j, opt in enumerate(s["options"]) if check(st, opt.get("cond"))]
+            for j in shown:
+                check_known(file, nd, s["options"][j], st)
+                work.append((here + ((nd, path + (("opt", idx, j),), 0),), st, visited))
+            if not shown:
+                work.append((here, st, visited))    # the game skips an empty menu
         elif t == "goto":
             target = s["node"]
             if target == "END" or target in visited:
@@ -660,6 +812,13 @@ def report_coverage(failed):
             print(f"FAIL: conversation {file}.{node} cannot end (at {st.loc})")
     else:
         print("ok   every conversation can end")
+    if unknown:
+        failed = True
+        print(f"FAIL: {len(unknown)} choices name something the player has not learned")
+        for (cid, concept), (file, node, text, loc) in sorted(unknown.items()):
+            print(f"  {file}.{node} ({cid}, at {loc}): \"{text}\" before learning {concept}")
+    else:
+        print("ok   every choice is known to the player")
     all_nodes = {(f, n) for f, ns in dialogs.items() for n in ns}
     unreached = sorted(all_nodes - seen_nodes)
     fights = sorted(set(ice) - seen_fights)

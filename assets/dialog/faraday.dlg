@@ -25,7 +25,7 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
     juno: Not resolved. Gone. A rent hike here, a canceled clinic slot there. One autocab took the scenic route into the bay. #id:faraday.7fa97c
     juno: I flagged it. SUNNY fired me for low sentiment. The termination letter came with a satisfaction survey. #id:faraday.2c2329
     -> juno_menu
-* [!asked_duplicate] SUNNY says there are two of me. #id:faraday.b4183c
+* [rated_sunny] [!asked_duplicate] SUNNY says there are two of me. #id:faraday.b4183c
     $ set asked_duplicate
     juno: Then one of you is getting closed. That's the duplicate policy. Lower score loses. #id:faraday.d6ace9
     juno: If I were you, I'd want to know who the other one is. And I'd want to be a lot happier than them. #id:faraday.8eb216
@@ -84,7 +84,7 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
     juno: She doesn't sell anything, officially. Unofficially, she sells everything, including a line to your bank, for a cut. #id:faraday.d13f9d
     $ set knows_tokiwa
     -> juno_menu
-* [!knows_gonda] How do I find out where the other me came from? #id:faraday.fe8979
+* [knows_copy] [!knows_gonda] How do I find out where the other me came from? #id:faraday.fe8979
     juno: Ask Gonda. He was a detective until the department replaced its detectives with a subscription. #id:faraday.9b0d1b
     juno: Now he sells ramen under the expressway, two blocks down. He still knows everyone who knows anything, and he likes you better if you're hungry. #id:faraday.0ac3e9
     $ set knows_gonda

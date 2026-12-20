@@ -20,6 +20,7 @@ if lease_recovered
 sunny: Hi there! I'm SUNNY, and I'm here to make your stay effortless. #id:hotel.54f4ed
 sunny: I'm showing that capsule 0917 is leased to a valued customer. I'm also showing that you are that valued customer. #id:hotel.a9aa76
 sunny: That's one more of you than our records support! #id:hotel.49b265
+$ set knows_copy
 * Open the hatch. #id:hotel.ef4bcf
     sunny: I'd love to! Unfortunately, this lease was transferred to the other you at 3:12 this morning. #id:hotel.6d8f75
     sunny: The other you has a newer identity certificate. Newer is better! That's just science. #id:hotel.a44086
@@ -65,13 +66,14 @@ kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #i
 * Who filed the claim? #id:hotel.4569ef
     kuroda: You did. The other one. The paperwork is extremely tidy. I wish all my clients filed like you. #id:hotel.7c9aad
     $ note copy_claim
+    $ set knows_copy
 * You're not taking me anywhere. #id:hotel.172cc9
     kuroda: Not tonight. Tonight I only serve notice. There is a notice period. I'm a great believer in notice periods. #id:hotel.13103a
     $ note notice_period
 -> kuroda_menu
 
 === kuroda_menu
-* [!asked_copy] Tell me about "the other one." #id:hotel.0acfd3
+* [note_copy_claim] [!asked_copy] Tell me about "the other one." #id:hotel.0acfd3
     $ set asked_copy
     $ set knows_second_wind
     kuroda: Second Wind sold backups. A snapshot of your mind every month, restored if you died. #id:hotel.bbb03b
@@ -193,6 +195,7 @@ sunny: Leaving so soon? The street door is for residents only, for your safety a
 sunny: Our records show you are not currently a resident. The other you is, though. Would you like me to call them? #id:hotel.60784e
 : The door stays shut. Somewhere upstairs, a public terminal could change what the records show. #id:hotel.4338fa
 $ set street_locked
+$ set knows_copy
 
 === returned
 if lease_recovered

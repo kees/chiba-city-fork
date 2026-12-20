@@ -37,6 +37,11 @@ one path?"
 - **Goals have more than one solution.** Money, combat, or a favor.
 - **No flag name is shared by two different questions.** Prefix
   per-character question flags (`asked_tokiwa_copy`).
+- **A choice names only what the player has learned.** The player cannot
+  ask about the copy, Kuroda, lot 44, or the extension fee before
+  someone mentions them; gate the choice on the flag or fact that
+  teaches it. `tools/simulate.py` checks every visible choice against
+  its `KNOWLEDGE` table (concept, text pattern, teaching flags).
 
 ## Places
 

@@ -146,6 +146,10 @@
       "id": "faraday.b4183c",
       "cond": [
        {
+        "flag": "rated_sunny",
+        "negate": false
+       },
+       {
         "flag": "asked_duplicate",
         "negate": true
        }
@@ -593,6 +597,10 @@
       "text": "How do I find out where the other me came from?",
       "id": "faraday.fe8979",
       "cond": [
+       {
+        "flag": "knows_copy",
+        "negate": false
+       },
        {
         "flag": "knows_gonda",
         "negate": true

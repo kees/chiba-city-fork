@@ -116,6 +116,13 @@
     "id": "pachinko.6b0ee5"
    },
    {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "knows_copy"
+    ]
+   },
+   {
     "type": "line",
     "speaker": "tokiwa",
     "text": "The rules of the window. I don't sell anything. You win prizes, I buy prizes, and nobody asks where the prizes came from.",

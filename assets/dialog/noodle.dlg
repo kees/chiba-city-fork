@@ -23,6 +23,7 @@ gonda: Eighteen hours, that broth. Answers come free with it. That's the busines
     $ set asked_face
     gonda: Two nights ago. Same face, cleaner coat. Ordered extra everything and ate it like it was the first meal of its life. #id:noodle.00d13a
     gonda: Paid with your card, too. I remember because it tipped thirty percent, and nobody in this city tips. #id:noodle.7d430e
+    $ set knows_copy
     gonda: It asked me about Second Wind Continuity. Wanted to know who bought what. #id:noodle.393d8b
     $ set knows_second_wind
     -> gonda_menu

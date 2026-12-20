@@ -135,6 +135,13 @@
         "id": "noodle.7d430e"
        },
        {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "knows_copy"
+        ]
+       },
+       {
         "type": "line",
         "speaker": "gonda",
         "text": "It asked me about Second Wind Continuity. Wanted to know who bought what.",
