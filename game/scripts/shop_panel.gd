@@ -1,0 +1,165 @@
+# SPDX-License-Identifier: Apache-2.0
+## A shop: new programs, upgrades to owned programs, and deck parts, as
+## listed in data/shops.json. Prices come from data/programs.json.
+class_name ShopPanel
+extends PanelContainer
+
+signal closed
+
+var shop_id := ""
+var _spec: Dictionary
+var _money: Label
+var _list: VBoxContainer
+var _status: Label
+
+
+func _init(id := "") -> void:
+	shop_id = id
+
+
+func _ready() -> void:
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_BOTH
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var sb: StyleBoxFlat = Game.theme.get_stylebox("panel", "PanelContainer").duplicate()
+	sb.bg_color = Color(0.02, 0.025, 0.04, 0.97)
+	sb.content_margin_left = 48
+	sb.content_margin_right = 48
+	sb.content_margin_top = 32
+	sb.content_margin_bottom = 32
+	add_theme_stylebox_override("panel", sb)
+	_spec = Game.shops().get(shop_id, {})
+
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	add_child(v)
+	var top := HBoxContainer.new()
+	v.add_child(top)
+	var head := _label(_spec.get("name", "SHOP"), 40, Game.COLOR_CYAN, Game.FONT_HEAD)
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(head)
+	_money = _label("", 26, Game.COLOR_GOLD)
+	top.add_child(_money)
+	v.add_child(_label(_spec.get("greeting", ""), 20, Game.COLOR_DIM, Game.FONT_BODY))
+	_list = VBoxContainer.new()
+	_list.add_theme_constant_override("separation", 8)
+	v.add_child(_list)
+	_status = _label(" ", 20, Game.COLOR_GOLD)
+	v.add_child(_status)
+	var done := Button.new()
+	done.text = "DONE"
+	done.custom_minimum_size = Vector2(220, 56)
+	done.pressed.connect(close)
+	v.add_child(done)
+	done.grab_focus.call_deferred()
+	_fill()
+
+
+func _label(text: String, size: int, color: Color, font: Font = Game.FONT_MONO) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", font)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+## Everything on offer right now: [{label, mem, desc, price, buy}].
+func _offers() -> Array:
+	var out := []
+	for id in _spec.get("programs", []):
+		if Game.programs.has(id):
+			continue
+		var p: Dictionary = Combat.programs()[id]
+		var lv := Combat.level_spec(id, 1)
+		out.append({"label": id, "mem": int(p["size"]), "desc": lv["desc"],
+			"price": int(lv.get("price", 0)), "buy": _buy_program.bind(id)})
+	if _spec.get("upgrades", false):
+		for id in Combat.programs():
+			if not Game.programs.has(id):
+				continue
+			var level := int(Game.programs[id])
+			if level >= Combat.max_level(id):
+				continue
+			var next := Combat.level_spec(id, level + 1)
+			if not next.has("price"):
+				continue
+			out.append({"label": "%s \u2192 %s" % [Combat.display_name(id, level),
+				Combat.display_name(id, level + 1)], "mem": 0, "desc": next["desc"],
+				"price": int(next["price"]), "buy": _upgrade.bind(id)})
+	for part in _spec.get("deck", []):
+		if Game.has_flag("bought_" + part["id"]):
+			continue
+		out.append({"label": part["label"], "mem": 0, "desc": part["desc"],
+			"price": int(part["price"]), "buy": _buy_part.bind(part)})
+	return out
+
+
+func _fill() -> void:
+	_money.text = "\u00a5%d" % Game.money
+	for c in _list.get_children():
+		c.queue_free()
+	var offers := _offers()
+	if offers.is_empty():
+		_list.add_child(_label("Sold out. Come back when the world has made more.", 22,
+			Game.COLOR_DIM, Game.FONT_BODY))
+	for offer in offers:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 18)
+		var name_label := _label(offer["label"], 24, Game.COLOR_TEXT, Game.FONT_HEAD)
+		name_label.custom_minimum_size = Vector2(300, 0)
+		row.add_child(name_label)
+		row.add_child(_label("MEM %d" % offer["mem"] if offer["mem"] > 0 else "     ",
+			20, Game.COLOR_GOLD))
+		var desc := _label(offer["desc"], 19, Game.COLOR_DIM, Game.FONT_BODY)
+		desc.custom_minimum_size = Vector2(640, 0)
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(desc)
+		var b := Button.new()
+		b.text = "\u00a5%d" % offer["price"]
+		b.custom_minimum_size = Vector2(150, 48)
+		b.disabled = Game.money < offer["price"]
+		b.mouse_entered.connect(func(): Audio.play_sfx("hover"))
+		b.pressed.connect(func():
+			Game.money -= offer["price"]
+			offer["buy"].call()
+			Audio.play_sfx("win")
+			_fill())
+		row.add_child(b)
+		_list.add_child(row)
+
+
+func _buy_program(id: String) -> void:
+	Game.programs[id] = 1
+	var size := int(Combat.programs()[id]["size"])
+	if Game.memory_used(Game.loadout) + size <= int(Game.deck["memory"]):
+		Game.loadout = Combat.programs().keys().filter(
+			func(p): return p in Game.loadout or p == id)
+		_status.text = "%s is loaded into your deck." % id
+	else:
+		_status.text = "%s won't fit in memory yet. Choose a loadout from the DECK menu." % id
+
+
+func _upgrade(id: String) -> void:
+	Game.programs[id] = int(Game.programs[id]) + 1
+	_status.text = "%s installed." % Combat.display_name(id, Game.programs[id])
+
+
+func _buy_part(part: Dictionary) -> void:
+	Game.set_flag("bought_" + part["id"])
+	Game.deck["memory"] = int(Game.deck["memory"]) + int(part.get("memory", 0))
+	_status.text = "Your deck now has %d memory." % Game.deck["memory"]
+
+
+func close() -> void:
+	Audio.play_sfx("click")
+	Game.save_game()
+	closed.emit()
+	queue_free()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close()

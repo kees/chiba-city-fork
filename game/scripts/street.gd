@@ -290,6 +290,8 @@ func test_action(action: String) -> void:
 			menu._open_deck()
 		"jack":
 			Game.jack_in(parts[1])
+		"shop":
+			Game.open_shop(parts[1])
 		"saveslot":
 			Game.save_game(Game.slot_path(int(parts[1])))
 		"saves":

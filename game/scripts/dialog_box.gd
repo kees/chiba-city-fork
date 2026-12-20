@@ -154,7 +154,12 @@ func _exec(steps: Array) -> String:
 				if r != "":
 					return r
 			"cmd":
-				if Game.run_command(step["cmd"], step["args"]):
+				if step["cmd"] == "shop":
+					# The conversation waits while the shop is open.
+					hide()
+					await Game.open_shop(step["args"][0])
+					show()
+				elif Game.run_command(step["cmd"], step["args"]):
 					return "END"
 			"goto":
 				return step["node"]

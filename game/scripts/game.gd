@@ -49,6 +49,35 @@ var programs: Dictionary = STARTING_PROGRAMS.duplicate()
 var loadout: Array = STARTING_PROGRAMS.keys()
 
 
+var _shops := {}
+
+
+## Shop stock from data/shops.json.
+func shops() -> Dictionary:
+	if _shops.is_empty():
+		var f := FileAccess.open("res://data/shops.json", FileAccess.READ)
+		if f:
+			var parsed = JSON.parse_string(f.get_as_text())
+			if parsed is Dictionary:
+				_shops = parsed
+	return _shops
+
+
+## Open a shop over the current scene and wait until it closes.
+func open_shop(id: String) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 40
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(dim)
+	var panel := ShopPanel.new(id)
+	layer.add_child(panel)
+	get_tree().root.add_child(layer)
+	await panel.closed
+	layer.queue_free()
+
+
 ## Memory the given program ids take up.
 func memory_used(ids: Array) -> int:
 	var total := 0
@@ -311,12 +340,17 @@ func jack_in(target: String, choose := true) -> void:
 
 ## Leave cyberspace, applying the target's rewards (data/ice.json "win")
 ## after a win.
-func jack_out(won: bool) -> void:
+func jack_out(won: bool, pulled := "") -> void:
 	if won:
 		var reward: Dictionary = Combat.ice_specs().get(cyber_target, {}).get("win", {})
 		if reward.has("flag"):
 			set_flag(reward["flag"])
 		money += int(reward.get("money", 0))
+	if pulled != "" and not programs.has(pulled):
+		programs[pulled] = 1
+		if memory_used(loadout) + int(Combat.programs()[pulled]["size"]) <= int(deck["memory"]):
+			loadout = Combat.programs().keys().filter(
+				func(id): return id in loadout or id == pulled)
 	save_game()
 	pending_return = true
 	goto_scene("res://scenes/street.tscn")

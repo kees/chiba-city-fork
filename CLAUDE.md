@@ -30,21 +30,25 @@ not the original game's walkthroughs.
 
 ## Status
 
-Playable prototype (vertical slice). Title and character setup, two
-street locations (the Starlight Capsule Inn's 9F corridor and the
-Faraday, Juno's bar in its basement, linked by the stairwell with the
-dialog command `$ goto <location>`), voiced dialog for SUNNY, Mr.
-Kuroda, and Juno, and one turn-based ICE fight in 3D cyberspace (the
-housing registry) whose outcome changes the street.
+Playable prototype covering most of Act 1 (`design/story.md`, "Act 1
+as built"). Title and character setup; three street locations (the
+Starlight Capsule Inn's 9F corridor, the Faraday in its basement, and
+Hoshikuzu Pachinko across the street, linked with the dialog command
+`$ goto <location>`); voiced dialog for SUNNY, Mr. Kuroda, Juno, and Ms.
+Tokiwa; two turn-based ICE fights in 3D cyberspace (the housing
+registry from the hotel's NetBooth, and the Kawase Mutual bank ledger
+from Tokiwa's booth) whose outcomes change the street; and Tokiwa's
+prize-window shop (`$ shop tokiwa`, stock in `game/data/shops.json`).
 Characters are MakeHuman people built by the character pipeline
 (`design/characters.md`): Kuroda stands in the corridor as a separate
 layer and leaves when the story says so, speakers have dialog portraits,
 and the player picks one of eight portrait presets on the title screen.
 The copy appears as a glitched version of the player's portrait. The
-game autosaves after every conversation and run (`user://save.json`,
-one slot) with Continue on the title screen, and Esc opens a pause menu
-with settings (volume per bus, text speed, fullscreen) stored in
-`user://settings.cfg`. Every pipeline (art, characters, music and
+game autosaves after every conversation and run (`user://save.json`)
+and has three manual slots (`user://slotN.json`); the title screen has
+Continue (latest save) and Load. Esc opens a pause menu with the deck,
+save, load, and settings (volume per bus, text speed, fullscreen,
+stored in `user://settings.cfg`). Every pipeline (art, characters, music and
 effects, voice, dialog) runs from `make`.
 
 The user is away and asked for autonomous progress; questions and
@@ -55,17 +59,18 @@ Combat reads programs and ICE from `game/data/programs.json` and
 `game/data/ice.json`. The player has a deck (memory, cycles, integrity),
 owned programs with levels, and a loadout chosen in the deck panel
 (pause menu, or automatically before a jack-in when not everything is
-loaded). A second target, the Kawase Mutual bank ledger, exists in data
-and in screenshots but is not yet reachable in the story.
+loaded).
 
 Next steps:
 
-1. A place to buy programs (the pachinko fence) and a way to reach the
-   bank ledger in the story; then the rest of the combat growth plan
-   (`design/combat.md`).
-2. Next locations from `design/story.md` (pachinko fence, clinic, noodle
-   stand), and the bank registry as the second cyberspace target.
-3. Playtest on the user's laptop; tune combat, voices, and music.
+1. The rest of the combat growth plan (`design/combat.md`): pulling
+   programs from beaten ICE, SUNNY's ICE tiers, street consequences of
+   being traced.
+2. Next locations from `design/story.md` (noodle stand, clinic), and a
+   street hub once there are enough exterior destinations.
+3. Facial expressions from MakeHuman's `faceunits01` pack (the user
+   says its license follows MakeHuman's CC0; verify when fetching).
+4. Playtest on the user's laptop; tune combat, voices, and music.
 
 Known issues: player_05's top stays bright blue despite its tint;
 hair picks up strong rim colors in some portraits.

@@ -1,0 +1,25 @@
+{
+ "name": "Ms. Tokiwa",
+ "human": {
+  "phenotype": {"gender": 0.0, "age": 0.8, "muscle": 0.35, "weight": 0.55,
+                "height": 0.4, "proportions": 0.55,
+                "race": {"asian": 1.0, "caucasian": 0.0, "african": 0.0}},
+  "skin_mhmat": "old_asian_female.mhmat",
+  "skin_material_type": "ENHANCED_SSS",
+  "eyebrows": "eyebrow010.mhclo",
+  "eyelashes": "eyelashes01.mhclo",
+  "hair": "bob02.mhclo",
+  "clothes": ["female_elegantsuit01.mhclo", "shoes02.mhclo"]
+ },
+ "pose": "standing02",
+ "eye_color": "brown",
+ "bones": {
+  "head": [-4, 0, -3]
+ },
+ "tint": {"female_elegantsuit01": [0.16, 0.3, 0.24], "bob02": [0.55, 0.55, 0.58]},
+ "skin": {"Brightness": -0.06, "Contrast": 0.1, "Clearcoat": 0.02,
+          "colorMixIn": [0.72, 0.55, 0.42], "colorMixInStrength": 0.2},
+ "portrait": {"key": [1.0, 0.95, 0.85], "rim": [1.0, 0.35, 0.8],
+              "rim2": [0.3, 1.0, 0.6], "fill": [0.4, 0.35, 0.55],
+              "bg": [0.06, 0.05, 0.07]}
+}

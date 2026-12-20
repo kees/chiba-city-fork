@@ -216,6 +216,41 @@
       ]
      },
      {
+      "text": "I need programs. And I'm broke.",
+      "id": "faraday.f0f014",
+      "cond": [
+       {
+        "flag": "knows_tokiwa",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Then you want Tokiwa. Hoshikuzu Pachinko, across the street from the Starlight. She runs the prize window.",
+        "id": "faraday.054cce"
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "She doesn't sell anything, officially. Unofficially, she sells everything, including a line to your bank, for a cut.",
+        "id": "faraday.d13f9d"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "knows_tokiwa"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "juno_menu"
+       }
+      ]
+     },
+     {
       "text": "Order a drink.",
       "id": "faraday.83d0d5",
       "cond": null,

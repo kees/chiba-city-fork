@@ -35,6 +35,11 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
     juno: Bring me proof of what it's doing, and I know someone at the Consumer Protection Board who would love to be less bored. #id:faraday.f78818
     $ set juno_job
     -> juno_menu
+* [!knows_tokiwa] I need programs. And I'm broke. #id:faraday.f0f014
+    juno: Then you want Tokiwa. Hoshikuzu Pachinko, across the street from the Starlight. She runs the prize window. #id:faraday.054cce
+    juno: She doesn't sell anything, officially. Unofficially, she sells everything, including a line to your bank, for a cut. #id:faraday.d13f9d
+    $ set knows_tokiwa
+    -> juno_menu
 * Order a drink. #id:faraday.83d0d5
     juno: The house special is called the Dead Zone. It's gin, and silence. #id:faraday.3d2e42
     juno: First one's free. After that you'll need a bank account that belongs to you. #id:faraday.551b09

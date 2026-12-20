@@ -23,11 +23,21 @@
    "fx": "none",
    "color": "e8a86a",
    "portrait": "res://art/portraits/juno.png"
+  },
+  "tokiwa": {
+   "name": "Ms. Tokiwa",
+   "voice": "bf_alice",
+   "speed": 0.9,
+   "fx": "none",
+   "color": "8fd6a8",
+   "portrait": "res://art/portraits/tokiwa.png"
   }
  },
  "pronounce": {
   "Kuroda": "/kuɹˈOdə/",
   "Mizuchi": "/mizˈuʧi/",
-  "NetBooth": "/nˈɛtbuθ/"
+  "NetBooth": "/nˈɛtbuθ/",
+  "Kawase": "/kəwˈɑsɛ/",
+  "Kurogane": "/kuɹˈOɡɑnɛ/"
  }
 }

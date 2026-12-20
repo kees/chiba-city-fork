@@ -1,0 +1,21 @@
+{
+ "name": "Hoshikuzu Pachinko",
+ "background": "res://art/bg/pachinko.png",
+ "regions": "res://data/locations/pachinko.regions.json",
+ "dialog": "pachinko",
+ "music": "res://audio/music/street_night.ogg",
+ "intro": "intro",
+ "hotspots": [
+  {"id": "machine", "label": "Pachinko machine", "node": "machine"},
+  {"id": "sunny_machine", "label": "SUNNY FEVER", "node": "sunny_machine"},
+  {"id": "prizes", "label": "Prizes", "node": "prizes"},
+  {"id": "booth", "label": "Staff curtain", "label_if": {"tokiwa_deal": "Tokiwa's booth"},
+   "node": "booth"},
+  {"id": "exit", "label": "Exit", "node": "exit"},
+  {"id": "tokiwa", "label": "Prize window", "label_if": {"met_tokiwa": "Ms. Tokiwa"},
+   "node": "tokiwa"}
+ ],
+ "layers": [
+  {"id": "tokiwa", "image": "res://art/bg/pachinko.tokiwa.png"}
+ ]
+}

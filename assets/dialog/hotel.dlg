@@ -112,6 +112,8 @@ if !visited_faraday
     : Below the sign, someone has scratched an arrow pointing down, and one word: QUIET. #id:hotel.43b2c9
 * Take the stairs down. #id:hotel.61867e
     $ goto faraday
+* [knows_tokiwa] Go out to the street, to Hoshikuzu Pachinko. #id:hotel.a7d973
+    $ goto pachinko
 * Not now. #id:hotel.151d99
 
 === returned

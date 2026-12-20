@@ -1,0 +1,456 @@
+{
+ "nodes": {
+  "intro": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Hoshikuzu Pachinko never closes. It just stops pretending anyone is winning. Two rows of machines chime and flash for an audience of stools.",
+    "id": "pachinko.acafe4"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "At the back, behind a brass grille, the prize window. A woman in a green jacket is doing a crossword in ink.",
+    "id": "pachinko.a09c74"
+   }
+  ],
+  "tokiwa": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "met_tokiwa",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "bank_recovered",
+       "negate": false
+      },
+      "then": [
+       {
+        "type": "if",
+        "cond": {
+         "flag": "tokiwa_paid",
+         "negate": true
+        },
+        "then": [
+         {
+          "type": "goto",
+          "node": "tokiwa_cut"
+         }
+        ],
+        "else": []
+       }
+      ],
+      "else": []
+     },
+     {
+      "type": "line",
+      "speaker": "tokiwa",
+      "text": "Prize window. What did you win?",
+      "id": "pachinko.202bca"
+     },
+     {
+      "type": "goto",
+      "node": "tokiwa_menu"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "met_tokiwa"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "tokiwa",
+    "text": "Back already? Did the deck not suit you?",
+    "id": "pachinko.63e334"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Back?",
+      "id": "pachinko.8a507c",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "tokiwa",
+        "text": "Yesterday. Same face, better posture. You bought a Kurogane deck and four programs and paid in cash.",
+        "id": "pachinko.a99c1b"
+       },
+       {
+        "type": "line",
+        "speaker": "tokiwa",
+        "text": "You also said you'd never set foot in here again. I wrote it down. People say that.",
+        "id": "pachinko.15d8f9"
+       }
+      ]
+     },
+     {
+      "text": "I've never been here in my life.",
+      "id": "pachinko.6b035f",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "tokiwa",
+        "text": "Then someone wearing your face has. Paid cash, tipped, said please. Frankly, I preferred them already.",
+        "id": "pachinko.331561"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The copy came here first. It went shopping.",
+    "id": "pachinko.6b0ee5"
+   },
+   {
+    "type": "line",
+    "speaker": "tokiwa",
+    "text": "The rules of the window. I don't sell anything. You win prizes, I buy prizes, and nobody asks where the prizes came from.",
+    "id": "pachinko.24cdc5"
+   },
+   {
+    "type": "goto",
+    "node": "tokiwa_menu"
+   }
+  ],
+  "tokiwa_menu": [
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Show me the prizes.",
+      "id": "pachinko.720acd",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "shop",
+        "args": [
+         "tokiwa"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "tokiwa_menu"
+       }
+      ]
+     },
+     {
+      "text": "My bank account is frozen. Someone moved my money.",
+      "id": "pachinko.301ad2",
+      "cond": [
+       {
+        "flag": "tokiwa_deal",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "tokiwa",
+        "text": "Kawase Mutual? Their ICE is all paperwork. It won't hurt you much. It will just keep asking who you are until somebody comes to check.",
+        "id": "pachinko.99787f"
+       },
+       {
+        "type": "line",
+        "speaker": "tokiwa",
+        "text": "My booth has a clean line. Use it, take back what's yours, and I keep thirty percent.",
+        "id": "pachinko.db0cda"
+       },
+       {
+        "type": "choice",
+        "options": [
+         {
+          "text": "Thirty percent?",
+          "id": "pachinko.29d845",
+          "cond": null,
+          "body": [
+           {
+            "type": "line",
+            "speaker": "tokiwa",
+            "text": "Thirty percent of something. Right now you have a hundred percent of nothing.",
+            "id": "pachinko.f2d0cf"
+           }
+          ]
+         },
+         {
+          "text": "Deal.",
+          "id": "pachinko.5b4a41",
+          "cond": null,
+          "body": []
+         }
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "tokiwa",
+        "text": "Through the curtain. Wipe the trodes when you're done.",
+        "id": "pachinko.7b333f"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "tokiwa_deal"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "tokiwa_menu"
+       }
+      ]
+     },
+     {
+      "text": "What else did the other me buy?",
+      "id": "pachinko.b1c5ff",
+      "cond": [
+       {
+        "flag": "asked_copy",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_copy"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "tokiwa",
+        "text": "Programs for breaking into registries. A cheap suit. A bag of the lemon candy by the register.",
+        "id": "pachinko.e1b2b5"
+       },
+       {
+        "type": "line",
+        "speaker": "tokiwa",
+        "text": "And it asked whether I buy identities. I said I only buy prizes. It said it would be back with a big one.",
+        "id": "pachinko.8f423b"
+       },
+       {
+        "type": "goto",
+        "node": "tokiwa_menu"
+       }
+      ]
+     },
+     {
+      "text": "That's all for now.",
+      "id": "pachinko.a72356",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "tokiwa",
+        "text": "Good luck at the machines.",
+        "id": "pachinko.120437"
+       },
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "tokiwa_cut": [
+   {
+    "type": "line",
+    "speaker": "tokiwa",
+    "text": "The Kawase line logged three thousand yen going home. My thirty percent, please.",
+    "id": "pachinko.4d2994"
+   },
+   {
+    "type": "cmd",
+    "cmd": "money",
+    "args": [
+     "-900"
+    ]
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "tokiwa_paid"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Nine hundred yen goes under the grille. It does not come back.",
+    "id": "pachinko.b2d5f3"
+   },
+   {
+    "type": "line",
+    "speaker": "tokiwa",
+    "text": "Pleasure doing business with whichever one of you this is.",
+    "id": "pachinko.8cff3c"
+   },
+   {
+    "type": "goto",
+    "node": "tokiwa_menu"
+   }
+  ],
+  "prizes": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Prizes: cigarette cartons, instant noodles, plush cats in dented boxes, and a shelf of small gold cards that are legally a souvenir.",
+    "id": "pachinko.f0646a"
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "met_tokiwa",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Behind them, a second shelf of things that are not prizes at all.",
+      "id": "pachinko.355483"
+     }
+    ],
+    "else": []
+   }
+  ],
+  "machine": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "LUCKY CARP. The machine plays itself, losing a steady stream of steel balls into the dark. It looks happier than most people you know.",
+    "id": "pachinko.5ebae0"
+   }
+  ],
+  "sunny_machine": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "SUNNY FEVER, sponsored by Kanshin Systems. Every ball that drops earns you a cheerful notification. Losing streaks unlock a customer satisfaction survey.",
+    "id": "pachinko.9d0f9b"
+   }
+  ],
+  "booth": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "tokiwa_deal",
+     "negate": true
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "STAFF ONLY. Behind the curtain, someone has left a jack and a chair.",
+      "id": "pachinko.38e9bc"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "bank_recovered",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The booth. The chair is still warm from you, or from somebody else.",
+      "id": "pachinko.8164c2"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "A folding chair, a clean line, and a set of trodes that have seen things.",
+    "id": "pachinko.c42d69"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Jack in to Kawase Mutual.",
+      "id": "pachinko.2b7aa6",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "bank_ledger"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Not yet.",
+      "id": "pachinko.53dc46",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ],
+  "exit": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Glass doors onto the street, and the Starlight's sign across the way.",
+    "id": "pachinko.ce01e5"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Cross back to the Starlight.",
+      "id": "pachinko.2ac3a8",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "goto",
+        "args": [
+         "hotel_corridor"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Stay.",
+      "id": "pachinko.40d3a1",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ]
+ }
+}

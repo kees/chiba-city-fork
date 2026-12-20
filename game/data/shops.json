@@ -1,0 +1,12 @@
+{
+	"tokiwa": {
+		"name": "PRIZE WINDOW",
+		"greeting": "Nothing here is for sale. Everything here has a price.",
+		"programs": ["HAMMER", "DECOY", "WORM", "SCRUB"],
+		"upgrades": true,
+		"deck": [
+			{"id": "memory_1", "label": "MEMORY EXPANSION", "memory": 2, "price": 1500,
+				"desc": "A second-hand memory stick, soldered in while you wait. +2 deck memory."}
+		]
+	}
+}

@@ -1,0 +1,83 @@
+# Hoshikuzu Pachinko: Ms. Tokiwa's prize window, across the street from
+# the Starlight.
+
+=== intro
+: Hoshikuzu Pachinko never closes. It just stops pretending anyone is winning. Two rows of machines chime and flash for an audience of stools. #id:pachinko.acafe4
+: At the back, behind a brass grille, the prize window. A woman in a green jacket is doing a crossword in ink. #id:pachinko.a09c74
+
+=== tokiwa
+if met_tokiwa
+    if bank_recovered
+        if !tokiwa_paid
+            -> tokiwa_cut
+    tokiwa: Prize window. What did you win? #id:pachinko.202bca
+    -> tokiwa_menu
+$ set met_tokiwa
+tokiwa: Back already? Did the deck not suit you? #id:pachinko.63e334
+* Back? #id:pachinko.8a507c
+    tokiwa: Yesterday. Same face, better posture. You bought a Kurogane deck and four programs and paid in cash. #id:pachinko.a99c1b
+    tokiwa: You also said you'd never set foot in here again. I wrote it down. People say that. #id:pachinko.15d8f9
+* I've never been here in my life. #id:pachinko.6b035f
+    tokiwa: Then someone wearing your face has. Paid cash, tipped, said please. Frankly, I preferred them already. #id:pachinko.331561
+: The copy came here first. It went shopping. #id:pachinko.6b0ee5
+tokiwa: The rules of the window. I don't sell anything. You win prizes, I buy prizes, and nobody asks where the prizes came from. #id:pachinko.24cdc5
+-> tokiwa_menu
+
+=== tokiwa_menu
+* Show me the prizes. #id:pachinko.720acd
+    $ shop tokiwa
+    -> tokiwa_menu
+* [!tokiwa_deal] My bank account is frozen. Someone moved my money. #id:pachinko.301ad2
+    tokiwa: Kawase Mutual? Their ICE is all paperwork. It won't hurt you much. It will just keep asking who you are until somebody comes to check. #id:pachinko.99787f
+    tokiwa: My booth has a clean line. Use it, take back what's yours, and I keep thirty percent. #id:pachinko.db0cda
+    * Thirty percent? #id:pachinko.29d845
+        tokiwa: Thirty percent of something. Right now you have a hundred percent of nothing. #id:pachinko.f2d0cf
+    * Deal. #id:pachinko.5b4a41
+    tokiwa: Through the curtain. Wipe the trodes when you're done. #id:pachinko.7b333f
+    $ set tokiwa_deal
+    -> tokiwa_menu
+* [!asked_copy] What else did the other me buy? #id:pachinko.b1c5ff
+    $ set asked_copy
+    tokiwa: Programs for breaking into registries. A cheap suit. A bag of the lemon candy by the register. #id:pachinko.e1b2b5
+    tokiwa: And it asked whether I buy identities. I said I only buy prizes. It said it would be back with a big one. #id:pachinko.8f423b
+    -> tokiwa_menu
+* That's all for now. #id:pachinko.a72356
+    tokiwa: Good luck at the machines. #id:pachinko.120437
+    -> END
+
+=== tokiwa_cut
+tokiwa: The Kawase line logged three thousand yen going home. My thirty percent, please. #id:pachinko.4d2994
+$ money -900
+$ set tokiwa_paid
+: Nine hundred yen goes under the grille. It does not come back. #id:pachinko.b2d5f3
+tokiwa: Pleasure doing business with whichever one of you this is. #id:pachinko.8cff3c
+-> tokiwa_menu
+
+=== prizes
+: Prizes: cigarette cartons, instant noodles, plush cats in dented boxes, and a shelf of small gold cards that are legally a souvenir. #id:pachinko.f0646a
+if met_tokiwa
+    : Behind them, a second shelf of things that are not prizes at all. #id:pachinko.355483
+
+=== machine
+: LUCKY CARP. The machine plays itself, losing a steady stream of steel balls into the dark. It looks happier than most people you know. #id:pachinko.5ebae0
+
+=== sunny_machine
+: SUNNY FEVER, sponsored by Kanshin Systems. Every ball that drops earns you a cheerful notification. Losing streaks unlock a customer satisfaction survey. #id:pachinko.9d0f9b
+
+=== booth
+if !tokiwa_deal
+    : STAFF ONLY. Behind the curtain, someone has left a jack and a chair. #id:pachinko.38e9bc
+    -> END
+if bank_recovered
+    : The booth. The chair is still warm from you, or from somebody else. #id:pachinko.8164c2
+    -> END
+: A folding chair, a clean line, and a set of trodes that have seen things. #id:pachinko.c42d69
+* Jack in to Kawase Mutual. #id:pachinko.2b7aa6
+    $ jack_in bank_ledger
+* Not yet. #id:pachinko.53dc46
+
+=== exit
+: Glass doors onto the street, and the Starlight's sign across the way. #id:pachinko.ce01e5
+* Cross back to the Starlight. #id:pachinko.2ac3a8
+    $ goto hotel_corridor
+* Stay. #id:pachinko.40d3a1

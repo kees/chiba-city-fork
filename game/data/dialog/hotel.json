@@ -684,6 +684,25 @@
       ]
      },
      {
+      "text": "Go out to the street, to Hoshikuzu Pachinko.",
+      "id": "hotel.a7d973",
+      "cond": [
+       {
+        "flag": "knows_tokiwa",
+        "negate": false
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "goto",
+        "args": [
+         "pachinko"
+        ]
+       }
+      ]
+     },
+     {
       "text": "Not now.",
       "id": "hotel.151d99",
       "cond": null,

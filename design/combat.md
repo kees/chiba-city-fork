@@ -4,9 +4,18 @@ Status: the rules are implemented in `game/scripts/combat.gd` and read
 their numbers from `game/data/programs.json` and `game/data/ice.json`.
 The user approved "Proposed growth" as the plan; it is being built in
 stages. Built so far: deck memory and loadouts (the deck panel), program
-levels, four purchasable programs, and the bank ledger target. Not yet
-built: buying programs (the fence), pulling programs from ICE, SUNNY's
-ICE, copy fights, and street consequences of being traced.
+levels, four purchasable programs sold with upgrades at Tokiwa's prize
+window (`game/data/shops.json`), the bank ledger target, and pulling
+programs from ICE. Not yet built: SUNNY's ICE, copy fights, and street
+consequences of being traced.
+
+**Pulling (built):** each ICE names one program it yields (`pull` in
+`ice.json`). Breaking its core while it is exposed copies that program
+to the player, unless already owned. The rule is deterministic, so a
+player who wants the prize plans to PROBE on the final turn. The Tenancy
+Warden yields EVICT (12 damage, 1 charge); KNOW-YOUR-CUSTOMER yields
+FREEZE (the ICE skips its next action, 1 charge). Pulled programs have
+`"pulled": true` in `programs.json` and are never sold.
 
 `make test` runs scripted fights headlessly (`game/tests/combat_test.gd`)
 and checks their outcomes; extend it whenever a target is added or

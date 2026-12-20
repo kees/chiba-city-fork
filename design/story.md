@@ -143,7 +143,10 @@ person you used to be.
    lined with copper mesh; the safe hub. (Built.)
 3. **Noodle stand.** Run by a retired cop who sells information with
    the broth.
-4. **Pachinko parlor.** Front for a fence who sells unlicensed decks.
+4. **Hoshikuzu Pachinko.** Across the street from the Starlight. Ms.
+   Tokiwa's prize-exchange window fronts a fence who sells programs and
+   deck parts ("prizes"), and her back booth has a clean line, rented
+   for a cut. The copy shopped here first. (Built.)
 5. **Back-alley clinic.** Implants and skill chips; cares about your
    medical record more than your health.
 6. **Mizuchi auction house.** Where the Second Wind lot was sold.
@@ -190,5 +193,16 @@ playable and adjust content, not the target.
   forties, dry. Gives the SUNNY job (flag `juno_job`).
 - **SUNNY.** Wants you to have a great day.
 - **The ex.** Has been receiving very good apology letters from the copy.
-- **The fence**, **the clinic doctor**, and **the noodle-stand ex-cop**,
-  who sell, respectively, decks, implants, and secrets.
+- **Ms. Tokiwa.** The fence at Hoshikuzu's prize window. Sixties, green
+  jacket, crossword in ink. Polite, unhurried, and charges thirty percent
+  of everything. Met the copy before she met you and liked it better.
+- **The clinic doctor** and **the noodle-stand ex-cop**, who sell
+  implants and secrets.
+
+## Act 1 as built
+
+Hotel corridor (locked out; Kuroda; the NetBooth run on the housing
+registry) → the Faraday (Juno points to Tokiwa, `knows_tokiwa`) → the
+stairwell to the street → Hoshikuzu (Tokiwa, `tokiwa_deal`) → her booth's
+run on the Kawase Mutual ledger (`bank_recovered`, ¥3000) → Tokiwa takes
+¥900 (`tokiwa_paid`) → the prize window shop.
