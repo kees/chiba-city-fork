@@ -70,7 +70,12 @@ run:
 	$(GODOT) --path game
 
 # A standalone Linux build (binary plus .pck) in build/export/linux/.
-export-linux: import
+# Official, self-contained templates: Debian's link against sid's own
+# shared libraries and do not run on other distributions.
+cache/godot-templates/linux_release.x86_64:
+	tools/fetch_godot_templates.sh
+
+export-linux: import cache/godot-templates/linux_release.x86_64
 	@mkdir -p build/export/linux
 	$(GODOT) --headless --path game --export-release Linux \
 		../build/export/linux/chiba-city.x86_64

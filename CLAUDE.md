@@ -158,9 +158,10 @@ resolution.
 
 - Whether a soft deadline (Kuroda's notice period) drives Act 2, or
   pressure comes only from the copy's escalation.
-- Windows export: Debian ships only Linux templates; official Windows
-  templates matching the Godot version will be needed. Wine is not
-  currently installable on this Debian (forky/sid).
+- Windows export: the official Windows templates are already in
+  `cache/godot-templates/` (from `tools/fetch_godot_templates.sh`); a
+  Windows preset is still to add. Wine is not currently installable on
+  this Debian (forky/sid), so testing needs a Windows machine.
 
 ## Toolchain
 
@@ -174,7 +175,7 @@ driver here, so audio is rendered offline and checked as files.
 
 Debian packages:
 
-- Engine: `godot`, `godot-template-debug`, `godot-template-release`
+- Engine: `godot` (exports use official templates; see `export-linux`)
 - Art: `blender`, `imagemagick`, `optipng`
 - Audio: `sox`, `ffmpeg`, `python3-scipy`, `python3-numpy`,
   `python3-mido`, `fluidsynth`, `fluid-soundfont-gm`, `csound`
@@ -220,9 +221,13 @@ Debian packages:
   minutes; `tools/audio.py game/audio sfx` does effects only).
 - `import`: Godot headless import, needed after adding assets.
 - `export-linux`: standalone release build in `build/export/linux/`
-  (`chiba-city.x86_64` plus `chiba-city.pck`; copy both), using
-  Debian's templates in `/usr/bin`. The exported binary takes the same
-  test arguments, so `tools/shots.sh`-style checks work on it too.
+  (`chiba-city.x86_64` plus `chiba-city.pck`; copy both), using Godot's
+  official templates, which `tools/fetch_godot_templates.sh` downloads
+  (checksum verified) into `cache/godot-templates/` on first use. They
+  depend only on glibc. Debian's templates link against sid's own
+  shared libraries (Embree, Recast, ENet, OpenXR, libturbojpeg 3) and
+  failed to run on the user's laptop. The exported binary takes the
+  same test arguments, so `tools/shots.sh`-style checks work on it too.
 - `shots`: screenshots of key game states into `build/shots/` via
   `tools/shots.sh`; check them, and the `.err` files, after changes.
   `ONLY=regex tools/shots.sh` runs a subset.
