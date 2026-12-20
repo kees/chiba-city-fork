@@ -30,10 +30,12 @@ not the original game's walkthroughs.
 
 ## Status
 
-Playable prototype (vertical slice). Title and character setup, one
-street location (Starlight Capsule Inn, 9F) with five hotspots and voiced
-dialog for SUNNY and Mr. Kuroda, and one turn-based ICE fight in 3D
-cyberspace (the housing registry) whose outcome changes the street.
+Playable prototype (vertical slice). Title and character setup, two
+street locations (the Starlight Capsule Inn's 9F corridor and the
+Faraday, Juno's bar in its basement, linked by the stairwell with the
+dialog command `$ goto <location>`), voiced dialog for SUNNY, Mr.
+Kuroda, and Juno, and one turn-based ICE fight in 3D cyberspace (the
+housing registry) whose outcome changes the street.
 Characters are MakeHuman people built by the character pipeline
 (`design/characters.md`): Kuroda stands in the corridor as a separate
 layer and leaves when the story says so, speakers have dialog portraits,
@@ -51,9 +53,12 @@ preference calls for them accumulate in `agentic/questions-for-user.md`
 
 Next steps:
 
-1. Next locations from `design/story.md`, starting with the Faraday
-   (Juno's bar), which needs Juno as a character.
-2. Playtest on the user's laptop; tune combat, voices, and music.
+1. Await the user's answers in `agentic/questions-for-user.md`
+   (especially combat direction, `design/combat.md`) before building
+   more content that depends on them.
+2. Next locations from `design/story.md` (pachinko fence, clinic, noodle
+   stand), and the bank registry as the second cyberspace target.
+3. Playtest on the user's laptop; tune combat, voices, and music.
 
 Known issues: player_05's top stays bright blue despite its tint;
 hair picks up strong rim colors in some portraits.
