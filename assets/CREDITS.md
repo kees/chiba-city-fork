@@ -48,3 +48,12 @@ states a license. The project owner judged that it follows the CC0 terms
 of MakeHuman's other assets; if upstream states otherwise, the `face`
 keys in `assets/characters/*.json` can be removed and the portraits
 rebuilt without it.
+
+## Photographed textures (CC0 1.0), gallery only
+
+The textured render look explored in `tools/gallery.sh` uses texture
+sets from Poly Haven (https://polyhaven.com, all assets CC0 1.0):
+asphalt_02, concrete, grey_plaster, dirty_carpet, dark_wooden_planks,
+metal_plate, marble_01, floor_tiles_02, and corrugated_iron. They are
+fetched by `tools/fetch_textures.py` into `cache/` and are not used by
+the game's own art unless that look is adopted.

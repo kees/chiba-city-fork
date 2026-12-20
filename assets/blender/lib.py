@@ -416,6 +416,109 @@ def _render_layers(scene, args):
             f.write("\n")
 
 
+# ---------------------------------------------------------------- render looks
+# Alternative looks for the gallery (tools/gallery.sh), chosen by
+# environment variables so normal builds are untouched:
+#   CHIBA_TEXTURES=dir   photographed CC0 textures (tools/fetch_textures.py)
+#                        on materials, by keyword in the material name
+#   CHIBA_COMPOSITE=1    one image with the characters in it, no layers
+
+TEXTURE_KEYWORDS = [
+    (("asphalt", "road"), "asphalt_02", 0.35),
+    (("carpet",), "dirty_carpet", 0.8),
+    (("marble",), "marble_01", 0.5),
+    (("tile",), "floor_tiles_02", 0.8),
+    (("wood", "plank", "podium", "cart"), "dark_wooden_planks", 0.7),
+    (("concrete", "deck", "pillar", "beam", "curb"), "concrete", 0.4),
+    (("corrugated", "door", "shutter", "roller"), "corrugated_iron", 0.6),
+    (("metal", "steel", "cabinet", "desk", "cart", "rack", "frame", "fixture"),
+     "metal_plate", 0.8),
+    (("wall", "plaster", "ceiling", "floor", "room", "back", "side"), "grey_plaster", 0.5),
+]
+
+
+def _tint_of(nt, sock):
+    """A representative color for a Base Color input: its value, or the
+    average of the color inputs feeding it."""
+    if not sock.is_linked:
+        return tuple(sock.default_value)[:3]
+    node = sock.links[0].from_node
+    cols = [tuple(i.default_value)[:3] for i in node.inputs
+            if i.type == "RGBA" and not i.is_linked]
+    if not cols:
+        return (0.5, 0.5, 0.5)
+    return tuple(sum(c[k] for c in cols) / len(cols) for k in range(3))
+
+
+def apply_textures(tex_dir):
+    """Replace the surface of every textured-looking material with a
+    photographed CC0 set, box-projected in object space, tinted by the
+    material's original color so each scene keeps its palette."""
+    for mat in bpy.data.materials:
+        name = mat.name.lower()
+        if name.startswith("human.") or not mat.use_nodes:
+            continue
+        nt = mat.node_tree
+        bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is None or bsdf.inputs["Emission Strength"].default_value > 0.0:
+            continue
+        pick = next(((tid, scale) for keys, tid, scale in TEXTURE_KEYWORDS
+                     if any(k in name for k in keys)), None)
+        if pick is None or not os.path.isdir(os.path.join(tex_dir, pick[0])):
+            continue
+        tid, scale = pick
+        # Wet or polished surfaces keep their gloss: the photographed
+        # roughness map is scaled down for them.
+        rsock = bsdf.inputs["Roughness"]
+        glossy = "wet" in name or "marble" in name or (
+            not rsock.is_linked and rsock.default_value < 0.3)
+        tint = _tint_of(nt, bsdf.inputs["Base Color"])
+        lum = max(0.05, 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2])
+        hue = tuple(min(1.0, c / lum * 0.5) for c in tint)
+        coord = nt.nodes.new("ShaderNodeTexCoord")
+        mapping = nt.nodes.new("ShaderNodeMapping")
+        mapping.inputs["Scale"].default_value = (scale, scale, scale)
+        nt.links.new(coord.outputs["Object"], mapping.inputs["Vector"])
+
+        def image(kind, color):
+            tex = nt.nodes.new("ShaderNodeTexImage")
+            tex.image = bpy.data.images.load(os.path.join(tex_dir, tid, f"{kind}.jpg"),
+                                             check_existing=True)
+            tex.image.colorspace_settings.name = "sRGB" if color else "Non-Color"
+            tex.projection = "BOX"
+            tex.projection_blend = 0.25
+            nt.links.new(mapping.outputs["Vector"], tex.inputs["Vector"])
+            return tex
+        diff = image("diff", True)
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.blend_type = "MULTIPLY"
+        mix.inputs["Factor"].default_value = 0.85
+        mix.inputs["B"].default_value = (*hue, 1.0)
+        nt.links.new(diff.outputs["Color"], mix.inputs["A"])
+        for link in list(bsdf.inputs["Base Color"].links):
+            nt.links.remove(link)
+        nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+        rough = image("rough", False)
+        for link in list(bsdf.inputs["Roughness"].links):
+            nt.links.remove(link)
+        if glossy:
+            mul = nt.nodes.new("ShaderNodeMath")
+            mul.operation = "MULTIPLY"
+            mul.inputs[1].default_value = 0.3
+            nt.links.new(rough.outputs["Color"], mul.inputs[0])
+            nt.links.new(mul.outputs["Value"], bsdf.inputs["Roughness"])
+        else:
+            nt.links.new(rough.outputs["Color"], bsdf.inputs["Roughness"])
+        nor = image("nor", False)
+        nmap = nt.nodes.new("ShaderNodeNormalMap")
+        nmap.inputs["Strength"].default_value = 0.8
+        nt.links.new(nor.outputs["Color"], nmap.inputs["Color"])
+        for link in list(bsdf.inputs["Normal"].links):
+            nt.links.remove(link)
+        nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+
+
 def finish(scene, args):
     if args.hotspots:
         export_hotspots(scene, args.hotspots)
@@ -423,7 +526,9 @@ def finish(scene, args):
         bpy.ops.wm.save_as_mainfile(filepath=args.save_blend)
     if args.no_render:
         return
-    if CHARACTERS:
+    if os.environ.get("CHIBA_TEXTURES"):
+        apply_textures(os.environ["CHIBA_TEXTURES"])
+    if CHARACTERS and not os.environ.get("CHIBA_COMPOSITE"):
         _render_layers(scene, args)
     else:
         bpy.ops.render.render(write_still=True)
