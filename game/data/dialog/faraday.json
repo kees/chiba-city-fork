@@ -74,6 +74,13 @@
         "speaker": "juno",
         "text": "Juno. I own the bar. Before that I handled escalations for Kanshin Systems. Before that I had hobbies.",
         "id": "faraday.a3dd86"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "juno_past"
+        ]
        }
       ]
      }
@@ -95,9 +102,42 @@
     "type": "choice",
     "options": [
      {
+      "text": "Who are you, anyway?",
+      "id": "faraday.f46f8a",
+      "cond": [
+       {
+        "flag": "juno_past",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "The owner. Juno. I used to handle escalations at Kanshin Systems, until I started reading them.",
+        "id": "faraday.0dd126"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "juno_past"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "juno_menu"
+       }
+      ]
+     },
+     {
       "text": "You worked for SUNNY?",
       "id": "faraday.00c741",
       "cond": [
+       {
+        "flag": "juno_past",
+        "negate": false
+       },
        {
         "flag": "asked_sunny",
         "negate": true

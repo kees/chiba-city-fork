@@ -14,11 +14,16 @@ juno: You look like someone whose apartment just asked them to rate it. #id:fara
     juno: Everyone who finds this place has that face. The rate-your-experience face. #id:faraday.542d28
 * Who are you? #id:faraday.0bd4de
     juno: Juno. I own the bar. Before that I handled escalations for Kanshin Systems. Before that I had hobbies. #id:faraday.a3dd86
+    $ set juno_past
 juno: Copper in the walls, copper in the floor. Nothing gets in or out. Including SUNNY. Especially SUNNY. #id:faraday.2c1c89
 -> juno_menu
 
 === juno_menu
-* [!asked_sunny] You worked for SUNNY? #id:faraday.00c741
+* [!juno_past] Who are you, anyway? #id:faraday.f46f8a
+    juno: The owner. Juno. I used to handle escalations at Kanshin Systems, until I started reading them. #id:faraday.0dd126
+    $ set juno_past
+    -> juno_menu
+* [juno_past] [!asked_sunny] You worked for SUNNY? #id:faraday.00c741
     $ set asked_sunny
     juno: I worked for Kanshin. SUNNY doesn't work for anyone. It optimizes. #id:faraday.3232ae
     juno: My job was talking to the customers SUNNY couldn't make happy. Then the people I talked to started dropping out of the queue. #id:faraday.3017f8

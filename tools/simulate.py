@@ -321,6 +321,8 @@ KNOWLEDGE = [
     ("Kanshin", r"\bKanshin\b",
      ["asked_sunny", "knows_callcenter", "knows_kcf"], []),
     ("Juno", r"\bJuno\b", ["met_juno"], []),
+    ("Juno's past", r"\byou worked for\b",
+     ["juno_past"], []),            # "Who are you?": escalations at Kanshin
     ("Kuroda", r"\bKuroda\b",
      ["met_kuroda", "met_ebara",    # Ebara: "Ask for Mr. Kuroda."
       "asked_claim"], []),          # met at the depot
