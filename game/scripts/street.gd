@@ -1,0 +1,243 @@
+# SPDX-License-Identifier: Apache-2.0
+## A first-person street location: painted background, hotspots, light
+## overlays, HUD, and dialog. Data comes from data/locations/<id>.json.
+extends Control
+
+var data := {}
+var regions := {}
+var stage: Control
+var dialog: DialogBox
+var hover_label: Label
+var hotspots: Array[Hotspot] = []
+var lights: Array[TextureRect] = []
+var hud_status: Label
+var busy := false
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.color = Color.BLACK
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+
+	data = _load_json("res://data/locations/%s.json" % Game.location)
+	regions = _load_json(data["regions"])
+
+	stage = Control.new()
+	stage.set_anchors_preset(Control.PRESET_CENTER)
+	stage.offset_left = -960
+	stage.offset_right = 960
+	stage.offset_top = -540
+	stage.offset_bottom = 540
+	add_child(stage)
+
+	var tex := TextureRect.new()
+	tex.texture = load(data["background"])
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_SCALE
+	tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.add_child(tex)
+
+	for spec in data.get("lights", []):
+		_add_light(spec)
+	for spec in data["hotspots"]:
+		_add_hotspot(spec)
+	_build_hud()
+
+	dialog = DialogBox.new()
+	add_child(dialog)
+
+	hover_label = Label.new()
+	hover_label.add_theme_font_override("font", Game.FONT_HEAD)
+	hover_label.add_theme_font_size_override("font_size", 26)
+	hover_label.add_theme_color_override("font_color", Game.COLOR_CYAN)
+	hover_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	hover_label.add_theme_constant_override("outline_size", 8)
+	hover_label.visible = false
+	hover_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hover_label)
+
+	Audio.play_music(data.get("music", ""))
+	var fade := ColorRect.new()
+	fade.color = Color.BLACK
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fade)
+	var tw := create_tween()
+	tw.tween_property(fade, "modulate:a", 0.0, 1.2)
+	tw.tween_callback(fade.queue_free)
+
+	await get_tree().create_timer(0.8).timeout
+	if Game.pending_return:
+		Game.pending_return = false
+		await _talk(data.get("returned", ""))
+	elif not Game.has_flag("visited_" + Game.location):
+		Game.set_flag("visited_" + Game.location)
+		await _talk(data.get("intro", ""))
+
+
+func _load_json(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("cannot open %s" % path)
+		return {}
+	var parsed = JSON.parse_string(f.get_as_text())
+	return parsed if parsed is Dictionary else {}
+
+
+func _add_hotspot(spec: Dictionary) -> void:
+	var rect: Array = regions["hotspots"].get(spec["id"], [])
+	if rect.size() != 4:
+		push_error("no region for hotspot %s" % spec["id"])
+		return
+	var h := Hotspot.new()
+	h.spec = spec
+	h.position = Vector2(rect[0] * 1920.0, rect[1] * 1080.0)
+	h.size = Vector2(rect[2] * 1920.0, rect[3] * 1080.0)
+	h.activated.connect(_on_hotspot)
+	h.hover_changed.connect(_on_hover)
+	stage.add_child(h)
+	hotspots.append(h)
+
+
+func _add_light(spec: Dictionary) -> void:
+	var at: Array = regions["markers"].get(spec["marker"], [])
+	if at.size() != 2:
+		return
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1, 1, 1, 1))
+	grad.set_color(1, Color(1, 1, 1, 0))
+	grad.add_point(0.18, Color(1, 1, 1, 0.85))
+	var gt := GradientTexture2D.new()
+	gt.gradient = grad
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(0.5, 0.0)
+	gt.width = 128
+	gt.height = 128
+	var r := TextureRect.new()
+	r.texture = gt
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	var size: float = spec.get("size", 60)
+	r.size = Vector2(size, size)
+	r.position = Vector2(at[0] * 1920.0, at[1] * 1080.0) - r.size / 2
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	r.material = mat
+	r.set_meta("spec", spec)
+	stage.add_child(r)
+	lights.append(r)
+	_update_light(r)
+	var pulse := create_tween().set_loops()
+	pulse.tween_property(r, "modulate:a", 0.55, 1.1).set_trans(Tween.TRANS_SINE)
+	pulse.tween_property(r, "modulate:a", 1.0, 1.1).set_trans(Tween.TRANS_SINE)
+
+
+func _update_light(r: TextureRect) -> void:
+	var spec: Dictionary = r.get_meta("spec")
+	var color: String = spec["color"]
+	var alts: Dictionary = spec.get("color_if", {})
+	for flag in alts:
+		if Game.has_flag(flag):
+			color = alts[flag]
+	r.self_modulate = Color(color)
+
+
+func _build_hud() -> void:
+	var bar := HBoxContainer.new()
+	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	bar.offset_left = 40
+	bar.offset_right = -40
+	bar.offset_top = 24
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bar)
+	hud_status = Label.new()
+	hud_status.add_theme_font_override("font", Game.FONT_MONO)
+	hud_status.add_theme_font_size_override("font_size", 24)
+	hud_status.add_theme_color_override("font_color", Game.COLOR_DIM)
+	hud_status.add_theme_color_override("font_outline_color", Color.BLACK)
+	hud_status.add_theme_constant_override("outline_size", 6)
+	hud_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(hud_status)
+	var place := Label.new()
+	place.text = data.get("name", "")
+	place.add_theme_font_override("font", Game.FONT_HEAD)
+	place.add_theme_font_size_override("font_size", 26)
+	place.add_theme_color_override("font_color", Game.COLOR_TEXT)
+	place.add_theme_color_override("font_outline_color", Color.BLACK)
+	place.add_theme_constant_override("outline_size", 6)
+	bar.add_child(place)
+	_update_hud()
+
+
+func _update_hud() -> void:
+	var account := "\u00a5%d" % Game.money if Game.has_flag("bank_recovered") \
+		else "ACCOUNT FROZEN"
+	hud_status.text = "%s  //  %s" % [Game.player_name.to_upper(), account]
+
+
+func _on_hover(h: Hotspot, on: bool) -> void:
+	hover_label.visible = on and not busy
+	if on:
+		hover_label.text = h.label()
+
+
+func _process(_delta: float) -> void:
+	if hover_label.visible:
+		hover_label.position = get_local_mouse_position() + Vector2(24, 18)
+
+
+func _on_hotspot(h: Hotspot) -> void:
+	if busy:
+		return
+	Audio.play_sfx("click")
+	await _talk(h.spec["node"])
+
+
+func _talk(node: String) -> void:
+	if node == "" or not dialog.has_node_named(data["dialog"], node):
+		return
+	busy = true
+	hover_label.visible = false
+	for h in hotspots:
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.hovered = false
+		h.queue_redraw()
+	await dialog.run(data["dialog"], node)
+	if not is_inside_tree():
+		return
+	for r in lights:
+		_update_light(r)
+	_update_hud()
+	for h in hotspots:
+		h.mouse_filter = Control.MOUSE_FILTER_STOP
+	busy = false
+
+
+# ------------------------------------------------------------------ testing
+
+func test_action(action: String) -> void:
+	var parts := action.split(":", true, 1)
+	match parts[0]:
+		"hover":
+			for h in hotspots:
+				if h.spec["id"] == parts[1]:
+					h._set_hover(true)
+					hover_label.visible = true
+					hover_label.position = h.position + stage.position \
+						+ h.size / 2
+		"talk":
+			_talk(parts[1])
+		"regions":
+			for h in hotspots:
+				h.hovered = true
+				h.queue_redraw()
+		"dump":
+			print("street rect=", get_rect(), " busy=", busy)
+			print("dialog visible=", dialog.visible, " running=", dialog.running,
+				" rect=", dialog.get_rect())
+			print("panel rect=", dialog._panel.get_rect(), " a=", dialog._panel.modulate.a,
+				" text=", dialog._text.text.left(60))

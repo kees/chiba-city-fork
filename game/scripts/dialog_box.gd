@@ -1,0 +1,222 @@
+# SPDX-License-Identifier: Apache-2.0
+## Runs a compiled dialog (data/dialog/*.json) and displays it.
+##
+## Usage: await dialog_box.run("hotel", "door")
+class_name DialogBox
+extends Control
+
+signal advanced
+signal chosen(index: int)
+
+const CHARS_PER_SEC := 55.0
+
+var running := false
+var _files := {}
+var _cast := {}
+var _panel: PanelContainer
+var _speaker: Label
+var _text: RichTextLabel
+var _choices: VBoxContainer
+var _hint: Label
+var _tween: Tween
+var _choosing := false
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	visible = false
+	_cast = _load_json("res://data/dialog/cast.json").get("characters", {})
+
+	_panel = PanelContainer.new()
+	_panel.anchor_left = 0.0
+	_panel.anchor_right = 1.0
+	_panel.anchor_top = 1.0
+	_panel.anchor_bottom = 1.0
+	_panel.offset_left = 140
+	_panel.offset_right = -140
+	_panel.offset_bottom = -48
+	_panel.offset_top = -48
+	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_panel)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	_panel.add_child(box)
+
+	_speaker = Label.new()
+	_speaker.add_theme_font_override("font", Game.FONT_HEAD)
+	_speaker.add_theme_font_size_override("font_size", 28)
+	box.add_child(_speaker)
+
+	_text = RichTextLabel.new()
+	_text.bbcode_enabled = true
+	_text.fit_content = true
+	_text.scroll_active = false
+	_text.custom_minimum_size = Vector2(0, 80)
+	_text.add_theme_font_size_override("normal_font_size", 30)
+	_text.add_theme_font_size_override("italics_font_size", 30)
+	_text.add_theme_font_override("italics_font", Game.FONT_BODY)
+	_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_text)
+
+	_choices = VBoxContainer.new()
+	_choices.add_theme_constant_override("separation", 6)
+	box.add_child(_choices)
+
+	_hint = Label.new()
+	_hint.text = "\u25bc"
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_hint.add_theme_color_override("font_color", Game.COLOR_CYAN)
+	_hint.add_theme_font_size_override("font_size", 18)
+	box.add_child(_hint)
+	var blink := create_tween().set_loops()
+	blink.tween_property(_hint, "modulate:a", 0.2, 0.6)
+	blink.tween_property(_hint, "modulate:a", 1.0, 0.6)
+
+
+func _load_json(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("cannot open %s" % path)
+		return {}
+	var data = JSON.parse_string(f.get_as_text())
+	return data if data is Dictionary else {}
+
+
+func has_node_named(file: String, node: String) -> bool:
+	return _nodes_of(file).has(node)
+
+
+func _nodes_of(file: String) -> Dictionary:
+	if not _files.has(file):
+		_files[file] = _load_json("res://data/dialog/%s.json" % file).get("nodes", {})
+	return _files[file]
+
+
+func run(file: String, node: String) -> void:
+	var nodes := _nodes_of(file)
+	running = true
+	visible = true
+	_panel.modulate.a = 0.0
+	create_tween().tween_property(_panel, "modulate:a", 1.0, 0.15)
+	var target := node
+	while target != "" and target != "END":
+		if not nodes.has(target):
+			push_error("dialog %s has no node %s" % [file, target])
+			break
+		target = await _exec(nodes[target])
+	Audio.stop_voice()
+	visible = false
+	running = false
+
+
+## Runs steps; returns "" to continue, or a node name, or "END".
+func _exec(steps: Array) -> String:
+	for step in steps:
+		match step["type"]:
+			"line":
+				await _show_line(step)
+			"choice":
+				var options: Array = step["options"].filter(_cond_ok)
+				if options.is_empty():
+					continue
+				var picked: Dictionary = options[await _choose(options)]
+				var r := await _exec(picked["body"])
+				if r != "":
+					return r
+			"if":
+				var branch: Array = step["then"] if _check(step["cond"]) else step["else"]
+				var r := await _exec(branch)
+				if r != "":
+					return r
+			"cmd":
+				if Game.run_command(step["cmd"], step["args"]):
+					return "END"
+			"goto":
+				return step["node"]
+	return ""
+
+
+func _check(cond) -> bool:
+	if cond == null:
+		return true
+	return Game.has_flag(cond["flag"]) != cond["negate"]
+
+
+func _cond_ok(option: Dictionary) -> bool:
+	return _check(option.get("cond"))
+
+
+func _show_line(step: Dictionary) -> void:
+	var who: Dictionary = _cast.get(step["speaker"], {})
+	var said := Game.format_text(step["text"])
+	_speaker.visible = step["speaker"] != ""
+	_speaker.text = who.get("name", "")
+	_speaker.add_theme_color_override("font_color",
+		Color(who.get("color", "33d9ff")))
+	if step["speaker"] == "":
+		_text.text = "[color=#b8c4d0][i]%s[/i][/color]" % said
+	else:
+		_text.text = said
+	_text.visible_ratio = 0.0
+	_hint.visible = true
+	Audio.play_voice(step["id"])
+	if _tween:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(_text, "visible_ratio", 1.0, said.length() / CHARS_PER_SEC)
+	await advanced
+
+
+func _choose(options: Array) -> int:
+	_hint.visible = false
+	_choosing = true
+	for i in options.size():
+		var b := Button.new()
+		b.text = "%d.  %s" % [i + 1, Game.format_text(options[i]["text"])]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_font_override("font", Game.FONT_BODY)
+		b.add_theme_font_size_override("font_size", 26)
+		b.pressed.connect(func(): chosen.emit(i))
+		b.mouse_entered.connect(func(): Audio.play_sfx("hover"))
+		_choices.add_child(b)
+	var index: int = await chosen
+	Audio.play_sfx("click")
+	Audio.stop_voice()
+	_choosing = false
+	for c in _choices.get_children():
+		c.queue_free()
+	return index
+
+
+func _finish_or_advance() -> void:
+	if _choosing:
+		return
+	if _tween and _tween.is_running():
+		_tween.kill()
+		_text.visible_ratio = 1.0
+		return
+	Audio.stop_voice()
+	advanced.emit()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT:
+		_finish_or_advance()
+		accept_event()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not running:
+		return
+	if event.is_action_pressed("advance"):
+		_finish_or_advance()
+		get_viewport().set_input_as_handled()
+	elif _choosing and event is InputEventKey and event.pressed:
+		var n: int = event.keycode - KEY_1
+		if n >= 0 and n < _choices.get_child_count():
+			_choices.get_child(n).pressed.emit()
+			get_viewport().set_input_as_handled()

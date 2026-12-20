@@ -1,0 +1,698 @@
+# SPDX-License-Identifier: Apache-2.0
+## Cyberspace: a 3D data landscape with a turn-based ICE encounter.
+extends Node3D
+
+const GRID_SHADER := preload("res://shaders/grid.gdshader")
+const EDGE_SHADER := preload("res://shaders/edge_glow.gdshader")
+const ICE_SHADER := preload("res://shaders/ice.gdshader")
+
+const CYAN := Color(0.2, 0.85, 1.0)
+const GOLD := Color(1.0, 0.7, 0.25)
+const ICE_RED := Color(1.0, 0.15, 0.4)
+const ORDER := ["PROBE", "DRILL", "SPIKE", "MIRROR", "PATCH", "GHOST"]
+
+var combat: Combat
+var camera: Camera3D
+var ice_shell: MeshInstance3D
+var ice_core: MeshInstance3D
+var ice_root: Node3D
+var registry: MeshInstance3D
+var flash_rect: ColorRect
+var events: Array = []
+var busy := true
+
+# HUD
+var hud: CanvasLayer
+var lbl_round: Label
+var bar_trace: ProgressBar
+var lbl_trace: Label
+var bar_integrity: ProgressBar
+var lbl_integrity: Label
+var lbl_cycles: Label
+var lbl_ward: Label
+var bar_shell: ProgressBar
+var bar_core: ProgressBar
+var lbl_shell: Label
+var lbl_core: Label
+var lbl_intent: RichTextLabel
+var lbl_status: Label
+var log_box: VBoxContainer
+var program_buttons := {}
+var btn_end: Button
+var btn_out: Button
+var result_panel: PanelContainer
+
+var _cam_base := Vector3(0, 5.5, 19)
+var _shake := 0.0
+var _time := 0.0
+var _intro_done := false
+
+
+func _ready() -> void:
+	var target := Game.cyber_target if Game.cyber_target != "" else "housing_registry"
+	combat = Combat.new(target)
+	combat.event.connect(func(kind, info): events.append([kind, info]))
+	_build_world()
+	_build_hud()
+	_refresh()
+	Audio.play_music("res://audio/music/cyberspace.ogg", 0.5)
+	await _intro()
+	busy = false
+	_refresh()
+
+
+# ------------------------------------------------------------------ world
+
+func _build_world() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.0, 0.008, 0.025)
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.glow_enabled = true
+	env.glow_intensity = 1.1
+	env.glow_bloom = 0.15
+	env.glow_hdr_threshold = 0.7
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.02, 0.05, 0.12)
+	env.fog_density = 0.012
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+
+	var floor_mesh := PlaneMesh.new()
+	floor_mesh.size = Vector2(600, 600)
+	var floor_mat := ShaderMaterial.new()
+	floor_mat.shader = GRID_SHADER
+	var ground := MeshInstance3D.new()
+	ground.mesh = floor_mesh
+	ground.material_override = floor_mat
+	add_child(ground)
+
+	# Distant structures: other corporations' data, in their house colors.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2077
+	var palette := [CYAN, Color(0.6, 0.3, 1.0), Color(0.2, 1.0, 0.6),
+		Color(1.0, 0.35, 0.2), Color(0.9, 0.9, 1.0)]
+	for i in 70:
+		var ang := rng.randf() * TAU
+		var dist := rng.randf_range(30, 140)
+		var size := Vector3(rng.randf_range(2, 7), rng.randf_range(3, 40),
+			rng.randf_range(2, 7))
+		var pos := Vector3(cos(ang) * dist, size.y / 2, sin(ang) * dist - 20)
+		if pos.z > 5 and absf(pos.x) < 25:
+			continue  # keep the view behind the camera clear
+		_tower(pos, size, palette[rng.randi() % palette.size()],
+			rng.randf_range(1.0, 2.5))
+
+	# The target node: a tall gold registry with its ICE wrapped around it.
+	registry = _tower(Vector3(0, 6, 0), Vector3(3.2, 12, 3.2), GOLD, 3.0)
+	(registry.material_override as ShaderMaterial).set_shader_parameter("fill", 0.012)
+	var label := Label3D.new()
+	label.text = combat.target_name.to_upper()
+	label.font = Game.FONT_HEAD
+	label.font_size = 64
+	label.pixel_size = 0.01
+	label.modulate = GOLD
+	label.outline_size = 0
+	label.position = Vector3(0, 12.8, 0)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	add_child(label)
+
+	ice_root = Node3D.new()
+	ice_root.position = Vector3(0, 6, 0)
+	add_child(ice_root)
+	var shell_mesh := SphereMesh.new()
+	shell_mesh.radius = 4.2
+	shell_mesh.height = 10.5
+	shell_mesh.radial_segments = 18
+	shell_mesh.rings = 10
+	var shell_mat := ShaderMaterial.new()
+	shell_mat.shader = ICE_SHADER
+	shell_mat.set_shader_parameter("color", ICE_RED)
+	ice_shell = MeshInstance3D.new()
+	ice_shell.mesh = shell_mesh
+	ice_shell.material_override = shell_mat
+	ice_root.add_child(ice_shell)
+
+	var core_mesh := SphereMesh.new()   # 4 x 2 segments: an octahedron
+	core_mesh.radius = 0.7
+	core_mesh.height = 1.7
+	core_mesh.radial_segments = 4
+	core_mesh.rings = 2
+	var core_mat := StandardMaterial3D.new()
+	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	core_mat.albedo_color = Color(1.0, 0.3, 0.5)
+	core_mat.emission_enabled = true
+	core_mat.emission = ICE_RED
+	core_mat.emission_energy_multiplier = 2.5
+	ice_core = MeshInstance3D.new()
+	ice_core.mesh = core_mesh
+	ice_core.material_override = core_mat
+	ice_core.position = Vector3(0, -0.5, 2.6)
+	ice_root.add_child(ice_core)
+
+	# Rising data motes.
+	var motes := CPUParticles3D.new()
+	motes.amount = 400
+	motes.lifetime = 8.0
+	motes.preprocess = 8.0
+	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	motes.emission_box_extents = Vector3(40, 0.5, 40)
+	motes.direction = Vector3.UP
+	motes.spread = 5
+	motes.gravity = Vector3.ZERO
+	motes.initial_velocity_min = 1.0
+	motes.initial_velocity_max = 3.0
+	var mote_mesh := BoxMesh.new()
+	mote_mesh.size = Vector3(0.05, 0.4, 0.05)
+	var mote_mat := StandardMaterial3D.new()
+	mote_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mote_mat.albedo_color = CYAN * 2.0
+	mote_mesh.material = mote_mat
+	motes.mesh = mote_mesh
+	motes.position = Vector3(0, 0, -5)
+	add_child(motes)
+
+	camera = Camera3D.new()
+	camera.fov = 62
+	camera.position = Vector3(0, 40, 60)
+	add_child(camera)
+	camera.look_at(Vector3(0, 6, 0))
+
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	flash_rect = ColorRect.new()
+	flash_rect.color = Color(1, 0.1, 0.25, 0.0)
+	flash_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(flash_rect)
+
+
+func _tower(pos: Vector3, size: Vector3, color: Color, energy: float) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var mat := ShaderMaterial.new()
+	mat.shader = EDGE_SHADER
+	mat.set_shader_parameter("color", color)
+	mat.set_shader_parameter("half_size", size / 2)
+	mat.set_shader_parameter("energy", energy)
+	mat.set_shader_parameter("width", clampf(minf(size.x, size.z) * 0.03, 0.05, 0.15))
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	add_child(mi)
+	return mi
+
+
+func _intro() -> void:
+	flash_rect.color = Color(1, 1, 1, 1)
+	var tw := create_tween().set_parallel()
+	tw.tween_property(flash_rect, "color:a", 0.0, 0.6)
+	tw.tween_property(camera, "position", _cam_base, 2.4) \
+		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(camera, "fov", 52.0, 2.4)
+	await get_tree().create_timer(2.5).timeout
+	_intro_done = true
+	_log("Connected. %s is guarded by %s." % [combat.target_name, combat.ice_name])
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	ice_shell.rotation.y += delta * 0.25
+	ice_root.rotation.y = sin(_time * 0.3) * 0.15
+	ice_core.rotation.y += delta * 1.5
+	if _intro_done:
+		var sway := Vector3(sin(_time * 0.4) * 0.4, sin(_time * 0.55) * 0.25, 0)
+		var shake := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake
+		camera.position = _cam_base + sway + shake
+	camera.look_at(Vector3(0, 5.5, 0))
+	_shake = maxf(_shake - delta * 2.0, 0.0)
+
+
+# ------------------------------------------------------------------ HUD
+
+func _label(text: String, size := 22, color := Game.COLOR_TEXT,
+		font: Font = Game.FONT_MONO) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", font)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+func _bar(color: Color) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.show_percentage = false
+	b.custom_minimum_size = Vector2(320, 14)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(color, 0.12)
+	bg.border_color = Color(color, 0.5)
+	bg.set_border_width_all(1)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = color
+	b.add_theme_stylebox_override("background", bg)
+	b.add_theme_stylebox_override("fill", fill)
+	return b
+
+
+## A HUD panel 150 px from the top, 40 px from the left or right edge.
+func _panel(on_right: bool) -> VBoxContainer:
+	var p := PanelContainer.new()
+	if on_right:
+		p.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		p.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		p.offset_left = -40
+		p.offset_right = -40
+	else:
+		p.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		p.offset_left = 40
+		p.offset_right = 40
+	p.offset_top = 150
+	p.offset_bottom = 150
+	hud.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	p.add_child(v)
+	return v
+
+
+func _build_hud() -> void:
+	hud = CanvasLayer.new()
+	add_child(hud)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(root)
+
+	# Top bar
+	var top := HBoxContainer.new()
+	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	top.offset_left = 40
+	top.offset_right = -40
+	top.offset_top = 24
+	root.add_child(top)
+	var title := _label("JACKED IN  //  %s" % combat.target_name.to_upper(), 24,
+		Game.COLOR_CYAN, Game.FONT_HEAD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	lbl_round = _label("", 22, Game.COLOR_DIM)
+	top.add_child(lbl_round)
+
+	# Trace, centered under the top bar
+	var trace_box := VBoxContainer.new()
+	trace_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	trace_box.offset_left = -260
+	trace_box.offset_right = 260
+	trace_box.offset_top = 22
+	root.add_child(trace_box)
+	lbl_trace = _label("", 20, Game.COLOR_DIM)
+	lbl_trace.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	trace_box.add_child(lbl_trace)
+	bar_trace = _bar(Color(1.0, 0.25, 0.3))
+	bar_trace.custom_minimum_size = Vector2(520, 8)
+	trace_box.add_child(bar_trace)
+
+	# Deck (left)
+	var deck := _panel(false)
+	deck.add_child(_label("YOUR DECK", 22, Game.COLOR_CYAN, Game.FONT_HEAD))
+	lbl_integrity = _label("")
+	deck.add_child(lbl_integrity)
+	bar_integrity = _bar(Game.COLOR_CYAN)
+	deck.add_child(bar_integrity)
+	lbl_cycles = _label("", 26, Game.COLOR_GOLD)
+	deck.add_child(lbl_cycles)
+	lbl_ward = _label("", 20, Game.COLOR_DIM)
+	deck.add_child(lbl_ward)
+
+	# ICE (right)
+	var ice := _panel(true)
+	ice.custom_minimum_size = Vector2(380, 0)
+	ice.add_child(_label(combat.ice_name, 22, ICE_RED, Game.FONT_HEAD))
+	lbl_shell = _label("")
+	ice.add_child(lbl_shell)
+	bar_shell = _bar(Color(1.0, 0.45, 0.6))
+	ice.add_child(bar_shell)
+	lbl_core = _label("")
+	ice.add_child(lbl_core)
+	bar_core = _bar(ICE_RED)
+	ice.add_child(bar_core)
+	lbl_status = _label("", 20, Game.COLOR_GOLD)
+	ice.add_child(lbl_status)
+	lbl_intent = RichTextLabel.new()
+	lbl_intent.bbcode_enabled = true
+	lbl_intent.fit_content = true
+	lbl_intent.custom_minimum_size = Vector2(380, 0)
+	lbl_intent.add_theme_font_override("normal_font", Game.FONT_MONO)
+	lbl_intent.add_theme_font_size_override("normal_font_size", 21)
+	ice.add_child(lbl_intent)
+
+	# Event log (bottom left, above the programs)
+	log_box = VBoxContainer.new()
+	log_box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	log_box.offset_left = 40
+	log_box.offset_top = -330
+	log_box.offset_bottom = -200
+	log_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	root.add_child(log_box)
+
+	# Programs (bottom)
+	var bottom := HBoxContainer.new()
+	bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bottom.offset_left = 40
+	bottom.offset_right = -40
+	bottom.offset_top = -170
+	bottom.offset_bottom = -40
+	bottom.add_theme_constant_override("separation", 12)
+	root.add_child(bottom)
+	for p in ORDER:
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(190, 120)
+		b.tooltip_text = Combat.PROGRAMS[p]["desc"]
+		b.pressed.connect(_on_program.bind(p))
+		b.mouse_entered.connect(func(): Audio.play_sfx("hover"))
+		bottom.add_child(b)
+		program_buttons[p] = b
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bottom.add_child(spacer)
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 10)
+	bottom.add_child(right)
+	btn_end = Button.new()
+	btn_end.text = "END TURN"
+	btn_end.custom_minimum_size = Vector2(220, 74)
+	btn_end.add_theme_stylebox_override("normal",
+		_accent_box(Color(0.25, 0.03, 0.1, 0.95), Game.COLOR_ACCENT))
+	btn_end.pressed.connect(_on_end_turn)
+	right.add_child(btn_end)
+	btn_out = Button.new()
+	btn_out.text = "JACK OUT"
+	btn_out.custom_minimum_size = Vector2(220, 36)
+	btn_out.add_theme_font_size_override("font_size", 18)
+	btn_out.pressed.connect(_on_jack_out)
+	right.add_child(btn_out)
+
+
+func _accent_box(bg: Color, border: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(2)
+	return sb
+
+
+func _refresh() -> void:
+	var c := combat
+	lbl_round.text = "ROUND %d" % c.round_number
+	lbl_trace.text = "TRACE  %d%%" % c.trace
+	bar_trace.value = c.trace
+	lbl_integrity.text = "INTEGRITY  %d / %d" % [c.integrity, c.max_integrity]
+	bar_integrity.max_value = c.max_integrity
+	bar_integrity.value = c.integrity
+	lbl_cycles.text = "CYCLES  " + "\u25c6".repeat(c.cycles) \
+		+ "\u25c7".repeat(Combat.MAX_CYCLES - c.cycles)
+	lbl_ward.text = "WARD  %d" % c.ward if c.ward > 0 else " "
+	lbl_shell.text = "SHELL  %d / %d" % [c.shell, c.max_shell]
+	bar_shell.max_value = c.max_shell
+	bar_shell.value = c.shell
+	lbl_core.text = "CORE  %d / %d" % [c.core, c.max_core]
+	bar_core.max_value = c.max_core
+	bar_core.value = c.core
+	lbl_status.text = "EXPOSED" if c.exposed() else " "
+	if c.revealed:
+		lbl_intent.text = "[color=#8b9bab]NEXT:[/color] [color=#ff6b8f]%s[/color]\n[color=#8b9bab]THEN: %s[/color]" \
+			% [c.intent()["desc"], c.intent(1)["desc"]]
+	else:
+		lbl_intent.text = "[color=#8b9bab]NEXT: [color=#ff6b8f]??? [/color]\nRun PROBE to read its intent.[/color]"
+	for p in ORDER:
+		var b: Button = program_buttons[p]
+		var spec: Dictionary = Combat.PROGRAMS[p]
+		var cost := "\u25c6".repeat(spec["cost"])
+		var extra := ""
+		if c.charges.has(p):
+			extra = "  x%d" % c.charges[p]
+		if p == c.locked:
+			extra = "  LOCKED"
+		b.text = "%s\n%s%s" % [p, cost, extra]
+		b.disabled = busy or not c.can_run(p)
+	btn_end.disabled = busy or c.over
+	btn_out.disabled = busy
+
+
+func _log(text: String, color := Game.COLOR_DIM) -> void:
+	var l := _label(text, 20, color)
+	log_box.add_child(l)
+	while log_box.get_child_count() > 5:
+		log_box.get_child(0).free()
+	for i in log_box.get_child_count():
+		log_box.get_child(i).modulate.a = 0.4 + 0.6 * float(i + 1) / log_box.get_child_count()
+
+
+# ------------------------------------------------------------------ actions
+
+func _on_program(p: String) -> void:
+	if busy:
+		return
+	busy = true
+	_refresh()
+	combat.run(p)
+	await _play_events()
+	busy = false
+	_refresh()
+	if combat.over:
+		await _finish()
+
+
+func _on_end_turn() -> void:
+	if busy or combat.over:
+		return
+	busy = true
+	Audio.play_sfx("click")
+	_refresh()
+	combat.end_turn()
+	await _play_events()
+	busy = false
+	_refresh()
+	if combat.over:
+		await _finish()
+
+
+func _on_jack_out() -> void:
+	if busy:
+		return
+	busy = true
+	Audio.play_sfx("jack_out")
+	await _fade_out()
+	Game.jack_out(combat.won)
+
+
+func _beam(color: Color, width := 0.08) -> void:
+	var from := camera.global_position + camera.global_basis * Vector3(0.6, -0.8, -1.5)
+	var to := ice_root.global_position + Vector3(0, 0, 3.0)
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = width
+	mesh.bottom_radius = width
+	mesh.height = from.distance_to(to)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = color * 3.0
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mesh.material = mat
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	add_child(mi)
+	mi.global_position = (from + to) / 2
+	mi.look_at(to, Vector3.UP)
+	mi.rotate_object_local(Vector3.RIGHT, PI / 2)
+	var tw := create_tween()
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.45)
+	tw.tween_callback(mi.queue_free)
+
+
+func _float_text(text: String, color: Color) -> void:
+	var l := Label3D.new()
+	l.text = text
+	l.font = Game.FONT_HEAD
+	l.font_size = 120
+	l.pixel_size = 0.012
+	l.modulate = color
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.position = ice_root.position + Vector3(randf_range(-1.5, 1.5), 2.0, 4.5)
+	add_child(l)
+	var tw := create_tween().set_parallel()
+	tw.tween_property(l, "position:y", l.position.y + 2.5, 1.0)
+	tw.tween_property(l, "modulate:a", 0.0, 1.0).set_delay(0.3)
+	tw.chain().tween_callback(l.queue_free)
+
+
+func _ice_flash() -> void:
+	var mat: ShaderMaterial = ice_shell.material_override
+	mat.set_shader_parameter("flash", 1.0)
+	create_tween().tween_method(func(v): mat.set_shader_parameter("flash", v),
+		1.0, 0.0, 0.35)
+
+
+func _screen_flash(color: Color, alpha := 0.35) -> void:
+	flash_rect.color = Color(color, alpha)
+	create_tween().tween_property(flash_rect, "color:a", 0.0, 0.4)
+
+
+func _play_events() -> void:
+	while not events.is_empty():
+		var e: Array = events.pop_front()
+		var kind: String = e[0]
+		var info: Dictionary = e[1]
+		match kind:
+			"program":
+				var p: String = info["name"]
+				Audio.play_sfx(p.to_lower())
+				_log("> run %s" % p, Game.COLOR_CYAN)
+				if p in ["DRILL", "SPIKE"]:
+					_beam(Game.COLOR_CYAN if p == "DRILL" else Game.COLOR_GOLD,
+						0.12 if p == "DRILL" else 0.05)
+					await get_tree().create_timer(0.15).timeout
+				elif p == "MIRROR":
+					_screen_flash(Game.COLOR_CYAN, 0.15)
+				elif p == "PATCH":
+					_screen_flash(Color(0.3, 1.0, 0.6), 0.15)
+			"exposed":
+				_log("ICE exposed. Intents decoded.", Game.COLOR_GOLD)
+				var core_mat: StandardMaterial3D = ice_core.material_override
+				core_mat.emission_energy_multiplier = 5.0
+			"shell_hit":
+				_ice_flash()
+				_float_text("-%d" % info["amount"], Color(1.0, 0.6, 0.75))
+			"shell_break":
+				Audio.play_sfx("shell_break")
+				_log("Shell breached.", Game.COLOR_GOLD)
+			"core_hit":
+				_float_text("-%d" % info["amount"], Game.COLOR_GOLD)
+				var tw := create_tween()
+				tw.tween_property(ice_core, "scale", Vector3.ONE * 1.4, 0.08)
+				tw.tween_property(ice_core, "scale", Vector3.ONE, 0.2)
+			"ice_down":
+				Audio.play_sfx("ice_die")
+				var tw := create_tween().set_parallel()
+				tw.tween_property(ice_root, "scale", Vector3.ONE * 2.2, 1.2)
+				var mat: ShaderMaterial = ice_shell.material_override
+				tw.tween_method(func(v): mat.set_shader_parameter("strength", v),
+					1.0, 0.0, 1.2)
+				tw.tween_property(ice_core, "scale", Vector3.ZERO, 0.8)
+				_log("%s is down." % combat.ice_name, Game.COLOR_GOLD)
+				await get_tree().create_timer(1.2).timeout
+			"ice_act":
+				await get_tree().create_timer(0.35).timeout
+				_log("%s: %s" % [combat.ice_name, info["desc"]], Color(1.0, 0.45, 0.6))
+				var tw := create_tween()
+				tw.tween_property(ice_root, "scale", Vector3.ONE * 1.15, 0.12)
+				tw.tween_property(ice_root, "scale", Vector3.ONE, 0.25)
+				if info.has("shell"):
+					Audio.play_sfx("mirror", 0.6)
+					_ice_flash()
+			"player_hit":
+				if info["amount"] > 0:
+					Audio.play_sfx("ice_hit")
+					_screen_flash(Color(1, 0.1, 0.25), 0.4)
+					_shake = 0.6
+				if info["blocked"] > 0:
+					_log("Ward absorbed %d." % info["blocked"])
+				await get_tree().create_timer(0.4).timeout
+			"locked":
+				_log("%s is locked for a turn." % info["name"], Color(1.0, 0.45, 0.6))
+			"trace_warn":
+				Audio.play_sfx("trace_warn")
+				_log("Trace above 70%.", Color(1.0, 0.3, 0.3))
+			"flatline":
+				_log("Integrity lost.", Color(1.0, 0.3, 0.3))
+			"traced":
+				_log("You've been traced.", Color(1.0, 0.3, 0.3))
+		_refresh()
+	if not combat.exposed():
+		var core_mat: StandardMaterial3D = ice_core.material_override
+		core_mat.emission_energy_multiplier = 2.5
+	var shell_mat: ShaderMaterial = ice_shell.material_override
+	if not combat.won:
+		shell_mat.set_shader_parameter("strength",
+			0.15 + 0.85 * float(combat.shell) / maxf(combat.max_shell, 1.0))
+
+
+func _finish() -> void:
+	busy = true
+	_refresh()
+	await get_tree().create_timer(0.6).timeout
+	result_panel = PanelContainer.new()
+	result_panel.set_anchors_preset(Control.PRESET_CENTER)
+	result_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	result_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var sb: StyleBoxFlat = Game.theme.get_stylebox("panel", "PanelContainer").duplicate()
+	sb.bg_color = Color(0.02, 0.025, 0.04, 0.96)
+	sb.border_color = Game.COLOR_GOLD if combat.won else Color(1.0, 0.3, 0.3)
+	sb.content_margin_left = 64
+	sb.content_margin_right = 64
+	sb.content_margin_top = 36
+	sb.content_margin_bottom = 36
+	result_panel.add_theme_stylebox_override("panel", sb)
+	hud.add_child(result_panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 16)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	result_panel.add_child(v)
+	var head: Label
+	var body: Label
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(360, 64)
+	if combat.won:
+		Audio.play_sfx("win")
+		head = _label("ICE DOWN", 52, Game.COLOR_GOLD, Game.FONT_HEAD)
+		body = _label("Lease record 0917 is open for editing.\nThe tenant of record is currently: %s." \
+			% Game.copy_name(), 24)
+		button.text = "RESTORE YOUR LEASE"
+	else:
+		Audio.play_sfx("lose")
+		var traced := combat.trace >= 100
+		head = _label("TRACED" if traced else "FLATLINED", 52, Color(1.0, 0.3, 0.3),
+			Game.FONT_HEAD)
+		body = _label("The registry dumps you back into your skull." if not traced \
+			else "Somewhere, a SUNNY-brand terminal logs your location.", 24)
+		button.text = "JACK OUT"
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(head)
+	v.add_child(body)
+	v.add_child(button)
+	button.pressed.connect(func():
+		Audio.play_sfx("jack_out")
+		await _fade_out()
+		Game.jack_out(combat.won))
+
+
+func _fade_out() -> void:
+	flash_rect.color = Color(0, 0, 0, 0)
+	var tw := create_tween()
+	tw.tween_property(flash_rect, "color:a", 1.0, 0.8)
+	await tw.finished
+
+
+# ------------------------------------------------------------------ testing
+
+## "play:PROBE,DRILL,END,..." runs programs and ends turns without waiting
+## for input, for automated screenshots.
+func test_action(action: String) -> void:
+	var parts := action.split(":", true, 1)
+	if parts[0] != "play":
+		return
+	while busy and not combat.over:
+		await get_tree().process_frame
+	for step in parts[1].split(",", false):
+		if combat.over:
+			break
+		if step == "END":
+			await _on_end_turn()
+		else:
+			await _on_program(step)

@@ -1,0 +1,21 @@
+{
+ "name": "Starlight Capsule Inn \u00b7 9F",
+ "background": "res://art/bg/hotel_corridor.png",
+ "regions": "res://data/locations/hotel_corridor.regions.json",
+ "dialog": "hotel",
+ "music": "res://audio/music/street_night.ogg",
+ "intro": "intro",
+ "returned": "returned",
+ "hotspots": [
+  {"id": "door", "label": "Capsule 0917", "node": "door"},
+  {"id": "kuroda", "label": "Man in a gray coat",
+   "label_if": {"met_kuroda": "Mr. Kuroda"}, "node": "kuroda"},
+  {"id": "netbooth", "label": "NetBooth", "node": "netbooth"},
+  {"id": "vending", "label": "SUNNY vending machine", "node": "vending"},
+  {"id": "stairs", "label": "Stairwell", "node": "stairs"}
+ ],
+ "lights": [
+  {"marker": "hatch_light", "color": "ff2a2a",
+   "color_if": {"lease_recovered": "2bff77"}, "size": 70}
+ ]
+}

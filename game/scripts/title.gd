@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: Apache-2.0
+## Title screen and character setup.
+extends Control
+
+var name_edit: LineEdit
+var pronoun_buttons := {}
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bg := TextureRect.new()
+	bg.texture = load("res://art/bg/hotel_corridor.png")
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.modulate = Color(0.35, 0.35, 0.42)
+	add_child(bg)
+	var shade := ColorRect.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0, 0, 0, 0.35)
+	add_child(shade)
+
+	var col := VBoxContainer.new()
+	col.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	col.offset_left = 140
+	col.offset_top = -330
+	col.add_theme_constant_override("separation", 14)
+	add_child(col)
+
+	var title := Label.new()
+	title.text = "CHIBA CITY"
+	title.add_theme_font_override("font", Game.FONT_HEAD)
+	title.add_theme_font_size_override("font_size", 132)
+	title.add_theme_color_override("font_color", Game.COLOR_TEXT)
+	title.add_theme_color_override("font_shadow_color", Color(Game.COLOR_ACCENT, 0.7))
+	title.add_theme_constant_override("shadow_offset_x", 4)
+	title.add_theme_constant_override("shadow_offset_y", 0)
+	col.add_child(title)
+
+	var tag := Label.new()
+	tag.text = "Your backup woke up without you."
+	tag.add_theme_font_size_override("font_size", 30)
+	tag.add_theme_color_override("font_color", Game.COLOR_CYAN)
+	col.add_child(tag)
+
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 40)
+	col.add_child(gap)
+
+	col.add_child(_caption("NAME"))
+	name_edit = LineEdit.new()
+	name_edit.text = Game.player_name
+	name_edit.max_length = 32
+	name_edit.custom_minimum_size = Vector2(520, 0)
+	name_edit.select_all_on_focus = true
+	col.add_child(name_edit)
+
+	col.add_child(_caption("PRONOUNS"))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	col.add_child(row)
+	var group := ButtonGroup.new()
+	for p in ["she", "he", "they"]:
+		var b := Button.new()
+		b.text = {"she": "she / her", "he": "he / him", "they": "they / them"}[p]
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = p == Game.pronouns
+		b.custom_minimum_size = Vector2(160, 52)
+		b.toggled.connect(func(on): if on: Game.pronouns = p)
+		row.add_child(b)
+		pronoun_buttons[p] = b
+	var theme_pressed: StyleBox = Game.theme.get_stylebox("hover", "Button")
+	for b in pronoun_buttons.values():
+		b.add_theme_stylebox_override("pressed", theme_pressed)
+
+	var gap2 := Control.new()
+	gap2.custom_minimum_size = Vector2(0, 24)
+	col.add_child(gap2)
+	var start := Button.new()
+	start.text = "BEGIN"
+	start.custom_minimum_size = Vector2(260, 68)
+	start.add_theme_font_size_override("font_size", 30)
+	start.pressed.connect(_begin)
+	col.add_child(start)
+
+	var note := Label.new()
+	note.text = "PROTOTYPE  //  one location, one conversation, one run"
+	note.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	note.offset_left = 140
+	note.offset_top = -70
+	note.add_theme_font_override("font", Game.FONT_MONO)
+	note.add_theme_font_size_override("font_size", 20)
+	note.add_theme_color_override("font_color", Game.COLOR_DIM)
+	add_child(note)
+
+	Audio.play_music("res://audio/music/street_night.ogg", 2.0)
+
+
+func _caption(text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", Game.FONT_MONO)
+	l.add_theme_font_size_override("font_size", 20)
+	l.add_theme_color_override("font_color", Game.COLOR_DIM)
+	return l
+
+
+func _begin() -> void:
+	var n := name_edit.text.strip_edges()
+	if n != "":
+		Game.player_name = n
+	Audio.play_sfx("click")
+	Game.goto_scene("res://scenes/street.tscn")

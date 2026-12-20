@@ -1,0 +1,39 @@
+#!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
+# Capture screenshots of key game states with a virtual display, for
+# checking changes without a monitor. Output: build/shots/*.png and logs.
+set -u
+cd "$(dirname "$0")/.."
+out=build/shots
+mkdir -p "$out"
+GODOT=${GODOT:-godot}
+fail=0
+
+shot() {
+	local name=$1
+	shift
+	xvfb-run -a -s "-screen 0 1920x1080x24" \
+		"$GODOT" --path game --resolution 1920x1080 --audio-driver Dummy \
+		-- --shot="$PWD/$out/$name.png" "$@" > "$out/$name.log" 2>&1
+	if grep -E "SCRIPT ERROR|SHADER ERROR|Parse Error|ERROR:" "$out/$name.log" \
+			| grep -vE "resources still in use at exit" > "$out/$name.err"; then
+		echo "$name: errors (see $out/$name.err)"
+		fail=1
+	fi
+	[ -f "$out/$name.png" ] && echo "$name: ok" || { echo "$name: no screenshot"; fail=1; }
+}
+
+V=visited_hotel_corridor
+shot 01_title --wait=1.5
+shot 02_street_intro --scene=street --wait=3.5 --delay=0.5
+shot 03_street_hover --scene=street --flags=$V --action=hover:kuroda --wait=2
+shot 04_street_choice --scene=street --flags=$V --action="talk:door" --wait=2 --delay=0.2
+shot 05_cyber_start --scene=cyberspace --target=housing_registry --wait=4
+shot 06_cyber_fight --scene=cyberspace --target=housing_registry \
+	--action="play:PROBE,DRILL,END,DRILL,SPIKE" --wait=1 --delay=8
+shot 07_cyber_win --scene=cyberspace --target=housing_registry \
+	--action="play:PROBE,DRILL,END,DRILL,SPIKE,END,PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE,END,SPIKE,SPIKE" \
+	--wait=1 --delay=30
+shot 08_street_after --scene=street --flags=$V,lease_recovered,met_kuroda \
+	--action=hover:door --wait=2
+exit $fail

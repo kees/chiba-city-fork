@@ -1,0 +1,198 @@
+# SPDX-License-Identifier: Apache-2.0
+## Global game state: the player, story flags, money, and scene changes.
+extends Node
+
+const PRONOUNS := {
+	"she": {"they": "she", "them": "her", "their": "her", "theirs": "hers",
+		"themself": "herself", "is": "is", "was": "was", "has": "has",
+		"s": "s", "es": "es"},
+	"he": {"they": "he", "them": "him", "their": "his", "theirs": "his",
+		"themself": "himself", "is": "is", "was": "was", "has": "has",
+		"s": "s", "es": "es"},
+	"they": {"they": "they", "them": "them", "their": "their",
+		"theirs": "theirs", "themself": "themself", "is": "are",
+		"was": "were", "has": "have", "s": "", "es": ""},
+}
+
+const FONT_HEAD := preload("res://fonts/chakrapetch/ChakraPetch-SemiBold.ttf")
+const FONT_BODY := preload("res://fonts/ibmplexsans/IBMPlexSans-VF.ttf")
+const FONT_MONO := preload("res://fonts/sharetechmono/ShareTechMono-Regular.ttf")
+
+const COLOR_TEXT := Color("e6edf3")
+const COLOR_DIM := Color("8b9bab")
+const COLOR_ACCENT := Color("ff2e8c")
+const COLOR_CYAN := Color("33d9ff")
+const COLOR_GOLD := Color("ffb840")
+const COLOR_PANEL := Color(0.03, 0.04, 0.06, 0.86)
+
+var player_name := "Ren Takagi"
+var pronouns := "they"
+var flags := {}
+var money := 0
+var location := "hotel_corridor"
+## Set when returning from cyberspace so the street scene can react.
+var pending_return := false
+
+## Settings for the current cyberspace run.
+var cyber_target := ""
+
+var theme: Theme
+
+
+func _ready() -> void:
+	theme = _build_theme()
+	get_tree().root.theme = theme
+	_parse_test_args()
+
+
+func first_name() -> String:
+	return player_name.split(" ")[0]
+
+
+func copy_name() -> String:
+	return "%s (2)" % first_name()
+
+
+func has_flag(flag: String) -> bool:
+	return flags.get(flag, false)
+
+
+func set_flag(flag: String, value := true) -> void:
+	flags[flag] = value
+
+
+## Replace {name} and pronoun tokens for the chosen pronoun set.
+func format_text(text: String) -> String:
+	var table: Dictionary = PRONOUNS[pronouns]
+	var out := text.replace("{name}", player_name)
+	for token in table:
+		var word: String = table[token]
+		out = out.replace("{%s}" % token, word)
+		out = out.replace("{%s}" % token.capitalize(), word.capitalize())
+	return out
+
+
+func goto_scene(path: String) -> void:
+	get_tree().change_scene_to_file(path)
+
+
+func jack_in(target: String) -> void:
+	cyber_target = target
+	Audio.play_sfx("jack_in")
+	goto_scene("res://scenes/cyberspace.tscn")
+
+
+func jack_out(won: bool) -> void:
+	if won and cyber_target == "housing_registry":
+		set_flag("lease_recovered")
+	pending_return = true
+	goto_scene("res://scenes/street.tscn")
+
+
+## Apply a dialog "$" command. Returns true if the dialog must end now.
+func run_command(cmd: String, args: Array) -> bool:
+	match cmd:
+		"set":
+			set_flag(args[0])
+		"clear":
+			set_flag(args[0], false)
+		"money":
+			money += int(args[0])
+		"jack_in":
+			jack_in.call_deferred(args[0])
+			return true
+		_:
+			push_error("unknown dialog command: %s" % cmd)
+	return false
+
+
+# ------------------------------------------------------------------ theme
+
+func _box(bg: Color, border: Color, width := 1, radius := 2,
+		pad := Vector4(14, 8, 14, 8)) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(width)
+	sb.set_corner_radius_all(radius)
+	sb.content_margin_left = pad.x
+	sb.content_margin_top = pad.y
+	sb.content_margin_right = pad.z
+	sb.content_margin_bottom = pad.w
+	return sb
+
+
+func _build_theme() -> Theme:
+	var t := Theme.new()
+	t.default_font = FONT_BODY
+	t.default_font_size = 26
+	t.set_color("font_color", "Label", COLOR_TEXT)
+	t.set_color("default_color", "RichTextLabel", COLOR_TEXT)
+	t.set_stylebox("normal", "Button",
+		_box(Color(0.05, 0.07, 0.1, 0.9), Color(COLOR_CYAN, 0.35)))
+	t.set_stylebox("hover", "Button",
+		_box(Color(0.08, 0.14, 0.2, 0.95), COLOR_CYAN))
+	t.set_stylebox("pressed", "Button",
+		_box(Color(0.15, 0.05, 0.1, 0.95), COLOR_ACCENT))
+	t.set_stylebox("disabled", "Button",
+		_box(Color(0.04, 0.04, 0.05, 0.7), Color(0.3, 0.3, 0.3, 0.4)))
+	t.set_stylebox("focus", "Button",
+		_box(Color(0, 0, 0, 0), Color(COLOR_CYAN, 0.6)))
+	t.set_color("font_color", "Button", COLOR_TEXT)
+	t.set_color("font_hover_color", "Button", Color.WHITE)
+	t.set_color("font_disabled_color", "Button", Color(0.5, 0.5, 0.5))
+	t.set_font("font", "Button", FONT_HEAD)
+	t.set_font_size("font_size", "Button", 24)
+	t.set_stylebox("panel", "PanelContainer",
+		_box(COLOR_PANEL, Color(COLOR_CYAN, 0.25), 1, 3, Vector4(28, 20, 28, 20)))
+	t.set_stylebox("normal", "LineEdit",
+		_box(Color(0.02, 0.03, 0.05, 0.95), Color(COLOR_CYAN, 0.5)))
+	t.set_stylebox("focus", "LineEdit",
+		_box(Color(0.02, 0.03, 0.05, 0.95), COLOR_CYAN))
+	t.set_font("font", "LineEdit", FONT_MONO)
+	t.set_font_size("font_size", "LineEdit", 30)
+	t.set_color("font_color", "LineEdit", COLOR_TEXT)
+	return t
+
+
+# ------------------------------------------------------------------ testing
+
+## Command line options after "--", for automated screenshots:
+##   --scene=street|cyberspace   start there instead of the title
+##   --flags=a,b                 set story flags
+var test_args := {}
+
+
+func _parse_test_args() -> void:
+	for arg in OS.get_cmdline_user_args():
+		var parts := arg.trim_prefix("--").split("=", true, 1)
+		test_args[parts[0]] = parts[1] if parts.size() > 1 else "1"
+	if test_args.has("flags"):
+		for f in str(test_args["flags"]).split(",", false):
+			set_flag(f)
+	if test_args.has("pronouns"):
+		pronouns = test_args["pronouns"]
+	if test_args.has("scene"):
+		if test_args.has("target"):
+			cyber_target = test_args["target"]
+		goto_scene.call_deferred("res://scenes/%s.tscn" % test_args["scene"])
+	if test_args.has("shot"):
+		_test_drive.call_deferred()
+
+
+## Optionally run --action=... on the scene after --wait seconds, then save
+## a screenshot to --shot=path after --delay more seconds and quit.
+func _test_drive() -> void:
+	await get_tree().create_timer(float(test_args.get("wait", "1.5"))).timeout
+	if test_args.has("action"):
+		var scene := get_tree().current_scene
+		for action in str(test_args["action"]).split(";", false):
+			if scene.has_method("test_action"):
+				scene.test_action(action)
+			await get_tree().create_timer(0.3).timeout
+	await get_tree().create_timer(float(test_args.get("delay", "1.0"))).timeout
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(test_args["shot"])
+	print("screenshot: ", test_args["shot"])
+	get_tree().quit()
