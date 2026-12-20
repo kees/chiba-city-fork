@@ -25,15 +25,17 @@ dialog: $(DIALOG_SRC) tools/dialog.py
 	$(PYTHON) tools/dialog.py tag
 	$(PYTHON) tools/dialog.py build
 
-# The game's voices: VoxCPM2 on CPU, one cloned reference per character
-# (several hours for the whole script; only changed lines re-render).
-VOXCPM_PY := cache/voxcpm-venv/bin/python
-VOICE_WORKERS ?= 4
-$(VOXCPM_PY):
-	tools/fetch_voxcpm.sh
+# The game's voices, from the VoxCPM2 voice server (VOXCPM_URL in
+# local.mk): one kept voice per character, every line cloned from it.
+# Only changed lines re-render. Whisper auditions new voices locally.
+export VOXCPM_URL
+WHISPER_PY := cache/whisper-venv/bin/python
+VOICE_JOBS ?= 2
+$(WHISPER_PY):
+	tools/fetch_whisper.sh
 
-voice: dialog $(VOXCPM_PY)
-	$(VOXCPM_PY) tools/voxcpm_voices.py render --workers=$(VOICE_WORKERS)
+voice: dialog $(WHISPER_PY)
+	$(WHISPER_PY) tools/voxcpm_voices.py render --jobs=$(VOICE_JOBS)
 
 art: $(BACKGROUNDS) game/art/splash.png
 

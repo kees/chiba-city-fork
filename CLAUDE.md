@@ -141,11 +141,13 @@ resolution.
   line has a stable ID, and audio files are keyed by it, with a text
   fallback. The game's voices are VoxCPM2 (OpenBMB, Apache-2.0; user,
   2026-12-20, chosen over the earlier Kokoro placeholders, which are
-  gone). Each character's voice is designed once from its
-  `voice_description` in `cast.json` and kept as a reference clip in
-  `assets/voices/`; every line is cloned from it, which is what keeps a
-  voice consistent from quote to quote. Voices are invented from
-  descriptions, never cloned from a real person.
+  gone), rendered by the user's VoxCPM2 voice server. Each character's
+  voice is designed once on the server from its `voice_description` in
+  `cast.json`, kept, and saved in `assets/voices/`; every line is cloned
+  from it, which keeps a voice and its pacing consistent from quote to
+  quote. Voices are invented from descriptions, never cloned from a
+  real person. Everything about voices (method, measurements, server
+  API) is in `design/voices.md`; keep it current.
 - **Dialog:** custom `.dlg` script format compiled to JSON by
   `tools/dialog.py`; see `design/dialog-format.md`. Voiced lines must
   never contain `{name}`; pronoun tokens get one recording per pronoun
@@ -202,26 +204,15 @@ Debian packages:
 `make` targets (combine several in one invocation):
 
 - `dialog`: tag and compile `assets/dialog/*.dlg`.
-- `voice`: render the game's voice lines with VoxCPM2
-  (`tools/voxcpm_voices.py render`) into `game/audio/voice/`. The user
-  is building a VoxCPM2 JSON server to replace the local CPU renders; until `tools/voxcpm_voices.py` talks to it, do not
-  start full local renders. Only lines whose text, reference, or
-  effects changed re-render; lines cut from the dialog are removed.
-  About 10x slower than real time per worker on CPU, so the whole
-  script takes hours: run it in the background. The
-  first run sets up `cache/voxcpm-venv` with `tools/fetch_voxcpm.sh` (a
-  Python 3.12 venv with CPU PyTorch 2.8; newer PyTorch breaks VoxCPM).
-  A new speaker gets a reference voice designed automatically
-  (`tools/voxcpm_voices.py refs CHAR` redesigns one: best of three seeds
-  by Whisper word error, into `assets/voices/`; commit it, or the voice
-  changes on the next render). Cloning is what keeps a character
-  consistent: lines cloned from one reference scored 0.82 speaker
-  similarity to each other, against 0.29 when each line was designed
-  from the description, at the same 3.8% word error. Each sentence is
-  rendered alone and joined with a pause, since VoxCPM runs sentences
-  together. Lines not rendered yet play as text only.
-  `tools/voice_gallery.py` writes `build/voices_gallery/index.html`:
-  every voiced line, playable, by location and conversation.
+- `voice`: render the game's voice lines on the VoxCPM2 voice server
+  (`VOXCPM_URL` in `local.mk`) into `game/audio/voice/`, through
+  `tools/voxcpm_voices.py render`. Only changed lines re-render, cut
+  lines are removed, and a new speaker gets a voice designed and kept
+  first (`tools/voxcpm_voices.py refs --redo CHAR` redesigns one; commit
+  `assets/voices/CHAR.*`). The first run sets up Whisper for auditioning
+  voices (`tools/fetch_whisper.sh`). `tools/voice_gallery.py` writes
+  `build/voices_gallery/index.html`, every line playable. Details and
+  the server API: `design/voices.md`.
 - `art`: `tools/art.sh` renders each `assets/blender/<scene>.py` with
   Cycles to `build/render/` (a clean background plus one cropped layer
   per character), exports hotspot regions and layer rectangles to

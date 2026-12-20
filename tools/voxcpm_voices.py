@@ -1,48 +1,61 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Render the game's voice lines with VoxCPM2 on CPU, one consistent voice
-per character. These are the game's voices (`make voice` runs this).
+"""Voice the game's dialog with VoxCPM2 through the voice server
+($VOXCPM_URL, set in local.mk), one consistent voice per character.
 
-    cache/voxcpm-venv/bin/python tools/voxcpm_voices.py refs [CHAR...]
-    cache/voxcpm-venv/bin/python tools/voxcpm_voices.py render [--workers N] [CHAR...]
+    tools/voxcpm_voices.py refs [--redo] [CHAR...]     design voices on the server
+    tools/voxcpm_voices.py render [--jobs=N] [CHAR...]
 
-Run tools/fetch_voxcpm.sh first. Consistency comes from cloning, not
-from the description: `refs` designs one reference clip per character
-from its cast.json voice_design, or else its voice_description (a
-character whose effect chain does the processing, like the copy, gets a
-plain voice_design so it is not distorted twice), reading a neutral
-calibration passage (best of three seeds, chosen by how exactly Whisper
-hears the passage, since cloning needs the reference's transcript), and
-saves it as assets/voices/CHAR.wav with CHAR.json. `render` then clones
-that reference for every line, so every quote comes from the same voice.
-Each sentence is rendered alone and joined with a pause, since VoxCPM
-runs sentences together. The cast's effect chains (FX: the speaker
-panel, the copy's synthetic filter) and loudness normalization are
-applied after. Output goes to game/audio/voice/ID.ogg (and ID.PRONOUN.ogg for
-pronoun variants), with a manifest of what each file was rendered from:
-lines already rendered from the same reference and text are skipped,
-lines no longer in the dialog are removed, and a speaker with no
-reference yet gets one designed first.
+The server clones every line from a character's kept clip and its
+transcript, which is what keeps a voice consistent from quote to quote:
+lines cloned from one reference scored 0.82 speaker similarity to each
+other, against 0.29 when each line was designed from the description.
+
+`refs` creates each character from its cast.json voice_design, or else
+its voice_description, reading a neutral calibration passage. It
+auditions three seeds and keeps the take Whisper hears most exactly
+(cloning leans on the transcript, so the clip must say exactly that);
+without Whisper (tools/fetch_whisper.sh) it keeps the first take. The
+kept clip and the server's settings, seed included, are saved as
+assets/voices/CHAR.wav and CHAR.json: commit them. Characters already
+kept on the server are left alone unless --redo.
+
+`render` voices every line in one take, so its cadence carries across
+sentences. Pacing, sentence pauses included, comes from the kept clip
+(a test on one voice: references pausing 0.62 s and 1.07 s between
+sentences gave lines pausing 0.51 s and 0.77 s), so it is part of the
+voice and nothing is spliced in. Edge silence is trimmed, then the
+cast's effect chain (FX) and loudness normalization are applied, into
+game/audio/voice/ID.ogg (ID.PRONOUN.ogg for pronoun variants). A
+manifest records what each file was made from: unchanged lines are
+skipped, lines cut from the dialog are removed, and a speaker with no
+voice yet gets one designed first. Takes use fixed seeds, so a render
+repeats.
 """
 
+import concurrent.futures
 import hashlib
 import json
-import multiprocessing
 import os
 import pathlib
 import re
 import subprocess
 import sys
 import tempfile
+import threading
+import urllib.error
+import urllib.request
+
+import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-os.environ.setdefault("HF_HOME", str(ROOT / "cache" / "hf"))
 DIALOG = ROOT / "game" / "data" / "dialog"
 REFS = ROOT / "assets" / "voices"
 OUT = ROOT / "game" / "audio" / "voice"
 CALIB = ("The weather has been strange this week. I keep an umbrella by the door, "
          "just in case, and I check the trains before I leave.")
-CFG, STEPS = 2.0, 10
+SR = 48000
+RENDER_VERSION = 5
 
 # Lines with pronoun tokens get one recording per pronoun set
 # (design/dialog-format.md); the game plays ID.PRONOUN.ogg.
@@ -79,6 +92,55 @@ FX = {
 LOUDNORM = "loudnorm=I=-18:TP=-2:LRA=9"
 
 
+# ------------------------------------------------------------------ server
+
+def server():
+    url = os.environ.get("VOXCPM_URL")
+    if not url:
+        sys.exit("set VOXCPM_URL to the VoxCPM2 voice server, in local.mk")
+    return url.rstrip("/")
+
+
+def call(method, path, body=None, timeout=900):
+    """One request to the voice server: (body bytes, headers)."""
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(server() + path, data=data, method=method,
+                                 headers={"Content-Type": "application/json"} if data else {})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read(), r.headers
+    except urllib.error.HTTPError as e:
+        sys.exit(f"voice server: {method} {path}: {e.code} {e.read().decode(errors='replace')}")
+
+
+def decode(wav_bytes):
+    """Audio bytes from the server as mono float32 at SR."""
+    with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
+        tmp.write(wav_bytes)
+        tmp.flush()
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", tmp.name, "-f", "f32le",
+                              "-ac", "1", "-ar", str(SR), "-"],
+                             capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32)
+
+
+# ------------------------------------------------------------------ data
+
+def cast():
+    return json.loads((DIALOG / "cast.json").read_text())["characters"]
+
+
+def voiced(who):
+    return bool(who.get("voice_description"))
+
+
+def design_text(who):
+    """What the voice is designed from. A cast entry whose effect chain
+    does the processing (the copy) gives a plain voice_design, so the
+    voice is not processed twice."""
+    return who.get("voice_design") or who["voice_description"]
+
+
 def expand(text, pron):
     """Replace pronoun tokens for one pronoun set."""
     table = PRONOUNS[pron]
@@ -90,10 +152,6 @@ def expand(text, pron):
             raise ValueError(f"unknown token {tok}")
         return word[:1].upper() + word[1:] if tok[0].isupper() else word
     return TOKEN_RE.sub(sub, text)
-
-
-def cast():
-    return json.loads((DIALOG / "cast.json").read_text())["characters"]
 
 
 def jobs(only):
@@ -114,40 +172,30 @@ def jobs(only):
         for steps in json.loads(f.read_text())["nodes"].values():
             for line in walk(steps):
                 who = characters.get(line["speaker"])
-                if not who or not who.get("voice_description"):
-                    continue
-                if only and line["speaker"] not in only:
+                if not who or not voiced(who) or (only and line["speaker"] not in only):
                     continue
                 text = line["text"].replace("*", "")
-                variants = PRONOUNS if TOKEN_RE.search(text) else [None]
-                for pron in variants:
+                for pron in (PRONOUNS if TOKEN_RE.search(text) else [None]):
                     said = expand(text, pron) if pron else text
                     name = line["id"] + (f".{pron}" if pron else "") + ".ogg"
                     yield name, line["speaker"], said
 
 
-# ------------------------------------------------------------------ models
+def trim(wav, floor_db=-40, pad=0.04):
+    """Cut leading and trailing silence, keeping a short pad."""
+    frame = SR // 100
+    n = len(wav) // frame
+    if n == 0:
+        return wav
+    rms = np.sqrt(np.mean(wav[:n * frame].reshape(n, frame) ** 2, axis=1)) + 1e-9
+    loud = np.nonzero(20 * np.log10(rms / rms.max()) > floor_db)[0]
+    if len(loud) == 0:
+        return wav
+    p = int(pad * SR)
+    return wav[max(0, loud[0] * frame - p):min(len(wav), (loud[-1] + 1) * frame + p)]
 
-_tts = None
-_asr = None
 
-
-def tts():
-    global _tts
-    if _tts is None:
-        from voxcpm import VoxCPM
-        _tts = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False, device="cpu")
-    return _tts
-
-
-def asr():
-    global _asr
-    if _asr is None:
-        import whisper
-        _asr = whisper.load_model("base.en", device="cpu",
-                                  download_root=str(ROOT / "cache" / "whisper"))
-    return _asr
-
+# ------------------------------------------------------------------ voices
 
 def words(t):
     return re.sub(r"[^a-z0-9' ]", " ", t.lower()).split()
@@ -164,120 +212,87 @@ def wer(ref, hyp):
     return d[len(h)] / max(1, len(r))
 
 
-def synth(seed, **kw):
-    import torch
-    torch.manual_seed(seed)
-    return tts().generate(cfg_value=CFG, inference_timesteps=STEPS, **kw)
+_asr = None
+_asr_lock = threading.Lock()
 
 
-def generate(path, seed, **kw):
-    import soundfile as sf
-    sf.write(path, synth(seed, **kw), tts().tts_model.sample_rate)
+def heard(audio):
+    """What Whisper hears in a take (WAV bytes, or float samples at SR),
+    or None without Whisper. Whisper runs on a few threads, since a
+    CPU-starved PyTorch slows to a crawl."""
+    global _asr
+    try:
+        import torch
+        import whisper
+    except ImportError:
+        return None
+    with _asr_lock:
+        if _asr is None:
+            torch.set_num_threads(int(os.environ.get("WHISPER_THREADS", "8")))
+            _asr = whisper.load_model("base.en", device="cpu",
+                                      download_root=str(ROOT / "cache" / "whisper"))
+        if isinstance(audio, bytes):
+            audio = decode(audio)
+        out = _asr.transcribe(_resample16k(audio), language="en", fp16=False)
+    return out["text"].strip()
 
 
-def design_text(who):
-    """What the model is asked to sound like. A cast entry whose effect
-    chain does the processing (the copy) gives a plain voice_design, so
-    the model does not bake in a second layer of distortion."""
-    return who.get("voice_design") or who["voice_description"]
+def _resample16k(audio):
+    """Whisper wants 16 kHz float32."""
+    idx = np.arange(0, len(audio), SR / 16000)
+    return np.interp(idx, np.arange(len(audio)), audio).astype(np.float32)
 
 
-# Sentence breaks: VoxCPM runs sentences together with almost no pause
-# (median 0.14 s), so each sentence is rendered alone and they are joined
-# with a pause. Titles like "Mr." do not end a sentence, and fragments of
-# under three words stay with their neighbor (one-word renders wander).
-BREAK = re.compile(r"(?:(?<=[.!?…])|(?<=[.!?…][\"']))"
-                   r"(?<!\bMr\.)(?<!\bMs\.)(?<!\bMrs\.)(?<!\bDr\.)(?<!\bNo\.)"
-                   r"\s+(?=[\"'(A-Z0-9])")
-PAUSE = 0.38
-RENDER_VERSION = 2
-
-
-def sentences(text):
-    parts = []
-    for m in BREAK.split(text):
-        m = m.strip()
-        if parts and (len(m.split()) < 3 or len(parts[-1].split()) < 3):
-            parts[-1] += " " + m
-        elif m:
-            parts.append(m)
-    return parts
-
-
-def trim(wav, sr, floor_db=-40, pad=0.04):
-    """Cut leading and trailing silence, keeping a short pad."""
-    import numpy as np
-    frame = sr // 100
-    n = len(wav) // frame
-    if n == 0:
-        return wav
-    rms = np.sqrt(np.mean(wav[:n * frame].reshape(n, frame) ** 2, axis=1)) + 1e-9
-    loud = np.nonzero(20 * np.log10(rms / rms.max()) > floor_db)[0]
-    if len(loud) == 0:
-        return wav
-    p = int(pad * sr)
-    return wav[max(0, loud[0] * frame - p):min(len(wav), (loud[-1] + 1) * frame + p)]
-
-
-# ------------------------------------------------------------------ refs
-
-def make_refs(only):
-    import torch
-    torch.set_num_threads(os.cpu_count() // 2)
+def make_refs(only, redo=False):
     REFS.mkdir(parents=True, exist_ok=True)
+    kept = {c["name"] for c in json.loads(call("GET", "/v1/characters")[0])["characters"]}
     for cid, who in cast().items():
-        if not who.get("voice_description") or (only and cid not in only):
+        if not voiced(who) or (only and cid not in only):
             continue
+        if cid in kept and (REFS / f"{cid}.json").exists() and not redo:
+            continue
+        spec = {"name": cid, "description": design_text(who), "sample_text": CALIB}
         best = None
         for seed in (1, 2, 3):
-            path = REFS / f"{cid}.seed{seed}.wav"
-            generate(path, seed, text=f"({design_text(who)}){CALIB}")
-            heard = asr().transcribe(str(path), language="en", fp16=False)["text"].strip()
-            score = wer(CALIB, heard)
+            take, _ = call("POST", "/v1/characters", dict(spec, seed=seed))
+            text = heard(take)
+            score = wer(CALIB, text) if text is not None else 0.0
             print(f"{cid} seed {seed}: word error {score:.2f}", flush=True)
             if best is None or score < best[0]:
-                best = (score, seed, path)
-        os.replace(best[2], REFS / f"{cid}.wav")
-        for seed in (1, 2, 3):
-            (REFS / f"{cid}.seed{seed}.wav").unlink(missing_ok=True)
-        (REFS / f"{cid}.json").write_text(json.dumps({
-            "calibration": CALIB, "seed": best[1], "word_error": round(best[0], 3),
-            "description": design_text(who), "cfg": CFG, "steps": STEPS,
-        }, indent=1) + "\n")
-        print(f"{cid}: reference seed {best[1]}", flush=True)
+                best = (score, seed)
+            if text is None:
+                break                       # no Whisper: keep the first take
+        if best[1] != seed:
+            call("POST", "/v1/characters", dict(spec, seed=best[1]))
+        call("POST", f"/v1/characters/{cid}/keep")
+        info = json.loads(call("GET", f"/v1/characters/{cid}")[0])
+        (REFS / f"{cid}.wav").write_bytes(call("GET", f"/v1/characters/{cid}/sample.wav")[0])
+        info["word_error"] = round(best[0], 3)
+        info.pop("candidate", None)
+        (REFS / f"{cid}.json").write_text(json.dumps(info, indent=1) + "\n")
+        print(f"{cid}: kept seed {best[1]}", flush=True)
 
 
-# ------------------------------------------------------------------ render
+# ------------------------------------------------------------------ lines
 
 def digest(speaker, text):
-    ref = (REFS / f"{speaker}.wav").read_bytes()
+    voice = json.loads((REFS / f"{speaker}.json").read_text())
     fx = cast()[speaker].get("fx", "none")
-    key = json.dumps([hashlib.sha256(ref).hexdigest(), text, fx, CFG, STEPS,
-                      FX.get(fx, ""), LOUDNORM, RENDER_VERSION, PAUSE])
+    key = json.dumps([voice.get("kept"), voice.get("seed"), voice.get("description"), text,
+                      FX.get(fx, ""), LOUDNORM, RENDER_VERSION])
     return hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
 def render_one(job):
     name, speaker, text = job
-    import numpy as np
-    import soundfile as sf
-    import torch
-    torch.set_num_threads(int(os.environ.get("VOXCPM_THREADS", "16")))
-    ref = REFS / f"{speaker}.wav"
-    fx = cast()[speaker].get("fx", "none")
-    sr = tts().tts_model.sample_rate
-    pieces = []
-    for i, sentence in enumerate(sentences(text)):
-        if pieces:
-            pieces.append(np.zeros(int(PAUSE * sr), np.float32))
-        pieces.append(trim(synth(1 + i, text=sentence, prompt_wav_path=str(ref),
-                                 prompt_text=CALIB, reference_wav_path=str(ref)), sr))
-    with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
-        sf.write(tmp.name, np.concatenate(pieces), sr)
-        filters = ",".join(f for f in (FX.get(fx, ""), LOUDNORM) if f)
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp.name, "-af", filters,
-                        "-ar", "44100", "-ac", "1", "-c:a", "libvorbis", "-q:a", "5",
-                        str(OUT / name)], check=True)
+    take, _ = call("POST", "/v1/audio/speech",
+                   {"voice": speaker, "input": text, "seed": 1, "response_format": "wav"})
+    wav = trim(decode(take))
+    filters = ",".join(f for f in (FX.get(cast()[speaker].get("fx", "none"), ""), LOUDNORM) if f)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(SR),
+                    "-ac", "1", "-i", "-", "-af", filters, "-ar", "44100", "-ac", "1",
+                    "-c:a", "libvorbis", "-q:a", "5", str(OUT / name)],
+                   input=wav.astype(np.float32).tobytes(), check=True)
     return name, digest(speaker, text)
 
 
@@ -285,47 +300,43 @@ def render(only, workers):
     OUT.mkdir(parents=True, exist_ok=True)
     manifest_path = OUT / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
-    missing = sorted({j[1] for j in jobs(only)} - {p.stem for p in REFS.glob("*.wav")})
+    all_jobs = list(jobs(only))
+    missing = sorted({j[1] for j in all_jobs} - {p.stem for p in REFS.glob("*.json")})
     if missing:
-        # A new speaker: design its voice once, then every line clones it.
-        print(f"designing reference voices for {missing}", flush=True)
+        print(f"designing voices for {missing}", flush=True)
         make_refs(set(missing))
     if not only:
-        # Lines cut or rewritten since the last render.
-        wanted = {j[0] for j in jobs(only)}
+        wanted = {j[0] for j in all_jobs}
         for stale in sorted(set(manifest) - wanted):
             (OUT / stale).unlink(missing_ok=True)
             (OUT / (stale + ".import")).unlink(missing_ok=True)
             del manifest[stale]
             print(f"removed {stale}", flush=True)
-        manifest_path.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
-    todo = [j for j in jobs(only)
+    todo = [j for j in all_jobs
             if manifest.get(j[0]) != digest(j[1], j[2]) or not (OUT / j[0]).exists()]
-    print(f"{len(todo)} lines to render with {workers} workers", flush=True)
-    if not todo:
-        return
-    os.environ["VOXCPM_THREADS"] = str(max(1, os.cpu_count() // workers))
-    ctx = multiprocessing.get_context("spawn")
-    with ctx.Pool(workers) as pool:
-        for i, (name, dig) in enumerate(pool.imap_unordered(render_one, todo), 1):
+    print(f"{len(todo)} lines to render, {workers} at a time", flush=True)
+    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+        for i, (name, dig) in enumerate(pool.map(render_one, todo), 1):
             manifest[name] = dig
             manifest_path.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
             print(f"[{i}/{len(todo)}] {name}", flush=True)
+    manifest_path.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
 
 
 def main():
     args = sys.argv[1:]
     if not args or args[0] not in ("refs", "render"):
         sys.exit(__doc__)
-    workers = 4
-    rest = []
+    workers, redo, rest = 2, False, []
     for a in args[1:]:
-        if a.startswith("--workers="):
+        if a.startswith("--jobs="):
             workers = int(a.split("=")[1])
+        elif a == "--redo":
+            redo = True
         else:
             rest.append(a)
     if args[0] == "refs":
-        make_refs(set(rest))
+        make_refs(set(rest), redo)
     else:
         render(set(rest), workers)
 

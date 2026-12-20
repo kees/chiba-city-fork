@@ -1,0 +1,101 @@
+# Character voices
+
+Every NPC line is voiced with VoxCPM2 (OpenBMB; code and weights
+Apache-2.0), rendered by the user's VoxCPM2 voice server. The player is
+unvoiced. Lines without a recording play as text.
+
+## How a voice is made
+
+1. **Describe it.** Each speaker in `assets/dialog/cast.json` has a
+   `voice_description`: age, timbre, pace, accent, emotional color, and
+   how it changes under pressure, in the character's own terms. Never
+   name or imitate a real person. When the cast's effect chain does the
+   processing (the copy), a `voice_design` gives the plain voice to
+   generate, so the sound is not processed twice.
+2. **Design it once.** `tools/voxcpm_voices.py refs` asks the server
+   for a character from that description reading a neutral calibration
+   passage (two sentences with commas, so the take shows the voice's
+   sentence pause), with seeds 1, 2, and 3. It keeps the take local
+   Whisper transcribes most exactly, since cloning leans on the clip
+   matching its transcript.
+3. **Keep it.** The kept clip and the server's settings (description,
+   sample text, seed, cfg, steps, and when it was kept) are saved as
+   `assets/voices/CHAR.wav` and `CHAR.json` and committed. The seed
+   makes the voice reproducible: the same description, sample text, and
+   seed give the same take.
+4. **Clone every line from it.** `tools/voxcpm_voices.py render` (or
+   `make voice`) sends each whole line to the server, which clones it
+   from the kept clip and its transcript, with a fixed seed so a render
+   repeats. Edge silence is trimmed, the cast's effect chain (`fx`) and
+   loudness normalization are applied, and the result is
+   `game/audio/voice/ID.ogg` (`ID.PRONOUN.ogg` for pronoun variants).
+   A manifest records what each file was made from; unchanged lines are
+   skipped, cut lines removed, and a new speaker gets a voice first.
+
+To audition or replace a voice: `tools/voxcpm_voices.py refs --redo
+CHAR`, listen in `build/voices_gallery/index.html` (written by
+`tools/voice_gallery.py`, which plays every line and each character's
+reference), and commit the new `assets/voices/CHAR.*`. Changing a voice
+re-renders all of that character's lines.
+
+## What we measured
+
+- **Consistency comes from cloning.** Three characters, four lines
+  each, ECAPA speaker similarity between lines of one character: 0.82
+  (worst pair 0.75) when cloned from one reference, 0.29 (worst -0.08)
+  when each line was designed from the description. Word error was
+  3.8% either way.
+- **Pacing comes from the reference.** On the server, Kuroda's
+  description designed with five seeds gave takes whose sentence pause
+  ran 0.62 to 1.07 s. Lines cloned from the 0.62 s take paused a median
+  0.51 s between sentences; from the 1.07 s take, 0.77 s. Rhythm and
+  pauses are part of the voice, so render whole lines and pick the
+  reference for its delivery; never split lines or splice in pauses.
+  (An early CPU render on the build host paused only 0.14 s; that came
+  from its references, not the model.)
+- **`instructions` shortened pauses.** "Speaking at a measured pace,
+  with natural pauses between sentences" cut the median to 0.36 s and
+  0.52 s. Use instructions for emotion and delivery of a single line,
+  sparingly.
+- **No inline markup.** VoxCPM2 has no tags for pauses, breaths,
+  laughs, coughs, or emphasis, and no SSML. Delivery control is the
+  description (design) and a per-line style prompt (`instructions`).
+  Non-verbal sounds belong in sound effects.
+- **The copy's filter is rate-specific.** Its pitch shift (`asetrate`)
+  assumes 24 kHz, so every effect chain resamples to 24 kHz first;
+  applied to 48 kHz audio it once played the copy at half speed, an
+  octave low.
+
+## Voice server API
+
+The server URL lives only in the git-ignored `local.mk` as
+`VOXCPM_URL`; the Makefile exports it. JSON in, audio out (48 kHz mono
+WAV by default; FLAC or raw PCM on request). Every audio response
+carries its seed in an `X-Seed` header, and sending a seed back repeats
+a take.
+
+| Method and path | Does |
+|---|---|
+| `POST /v1/characters` | Design a candidate: `{"name", "description", "sample_text"?, "seed"?}`; returns the candidate WAV. Without `sample_text`, a stock line of about ten seconds. The kept voice is untouched until `keep`. |
+| `POST /v1/characters/NAME/keep` | Keep the latest candidate as the character's voice. |
+| `GET /v1/characters` | Every kept character, with its settings. |
+| `GET /v1/characters/NAME` | One character: `name`, `description`, `sample_text`, `seed`, `cfg_value`, `inference_timesteps`, `created`, `kept`, and `candidate` (one waiting to be kept, or null). |
+| `GET /v1/characters/NAME/sample.wav` | The kept clip. |
+| `GET /v1/characters/NAME/candidate.wav` | The latest candidate. |
+| `DELETE /v1/characters/NAME` | Delete the kept clip, candidate, and settings. |
+| `POST /v1/audio/speech` | A line: `{"voice", "input", "instructions"?, "seed"?, "response_format"?}`, the same shape as Kokoro's, cloned from the kept clip and its transcript. |
+| `GET /v1/audio/voices` | Kept names only: `{"voices": [...]}`. |
+
+A candidate takes about a second, so auditioning several seeds is cheap.
+
+## Tools
+
+- `tools/voxcpm_voices.py`: `refs [--redo] [CHAR...]` and `render
+  [--jobs=N] [CHAR...]`; also holds the pronoun expansion and the
+  effect chains (`FX`: `panel` for SUNNY and the Director, `copy` for
+  the copy).
+- `tools/fetch_whisper.sh`: Whisper for CPU in `cache/whisper-venv`
+  (Python 3.12 through uv; Debian's 3.14 is too new for it). Whisper runs
+  on a few threads: an oversubscribed PyTorch on the build host slows
+  to a crawl, as the CPU voice renders did next to Blender.
+- `tools/voice_gallery.py`: the listening page.

@@ -79,4 +79,4 @@ character's voice in its own terms; never name or imitate a real
 person. When an effect chain does the processing, an optional
 `voice_design` gives the plain voice to generate
 (`tools/voxcpm_voices.py` prefers it), so the sound is not processed
-twice.
+twice. How voices are made and rendered: `design/voices.md`.
