@@ -43,6 +43,9 @@ Speakers without a body (SUNNY) get a modeled portrait from
  "eye_color": "brownlight",       iris texture (default brownlight)
  "face": {"browInnerUp": 0.45},   ARKit face unit weights (faceunits01)
  "bones": {"upperarm01.L": [0, 0, 5]},  extra local XYZ rotations, degrees
+ "aim": {"lowerarm01.L": [-0.97, -0.05, 0.22]},  point a bone along a
+                                  body-space direction (x left, -y forward,
+                                  z up), after "bones"
  "tint": {"male_elegantsuit01": [0.55, 0.57, 0.62]},   multiply base color
  "skin": {"Brightness": -0.12, "colorMixIn": [0.62, 0.42, 0.3],
           "colorMixInStrength": 0.35},                 MPFB skin group inputs
@@ -65,10 +68,21 @@ near-black. Some garments are one material for several pieces
 (`male_worksuit01` is a white shirt and blue overalls together). To get
 a different hue, pick a garment whose texture is near-neutral.
 
-Poses: `standing02` is a natural neutral stance with arms at the sides.
-Keep bone tweaks on top of a pose small (a few degrees). Large arm
-rotations either pull the hands together in front or, from the rest
-A-pose, flare the jacket's shoulders.
+Poses: `standing02` is a natural neutral stance with arms at the sides;
+`standing04` has a hand on the hip and a relaxed weight shift. Keep
+`bones` tweaks small (a few degrees). For poses no BVH has, use `aim`:
+each listed bone is turned, parents first, by the smallest rotation that
+points it along the given direction, so the result does not depend on
+guessing each bone's local axes. Kuroda's crossed arms are upper arms
+aimed down and well forward (so the elbows clear the belly) and
+forearms aimed across the chest, one a little higher. Check new aims in
+front and three-quarter workbench renders before rendering a location.
+
+A location can lean a character on a wall (`lib.add_character(...,
+lean=(degrees, toward))`), tipping the whole body about the feet. Aim
+the neck and head the opposite way by the same angle so the head stays
+upright: Kuroda leans 6 degrees to his right, and his head aims
+`[0.1, -0.03, 1]`, about 6 degrees to his left.
 
 Phenotype values run 0 to 1. Age 0.5 is about 25 years; 1.0 is about 90.
 Gender 0 is female, 1 male, 0.5 in between.

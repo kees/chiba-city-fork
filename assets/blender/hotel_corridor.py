@@ -266,8 +266,10 @@ lib.hotspot("netbooth", (nb[0], nb[1], 0.9), (0.75, 0.75, 1.85))
 # ---------------------------------------------------------------- Mr. Kuroda
 # Built by tools/character.sh from assets/characters/kuroda.json; rendered
 # as a separate layer so the game can remove him once he leaves.
-kx, ky = 0.42, 5.0
-lib.add_character("kuroda", (kx, ky, 0.0), facing=(-0.15, -1.0))
+# He leans a shoulder on the left wall, a few steps in, well clear of
+# 0917 at the far end, so his hotspot and the door's do not overlap.
+kx, ky = -HALF + 0.38, 3.8
+lib.add_character("kuroda", (kx, ky, 0.0), facing=(0.35, -1.0), lean=(6.0, (-1, 0)))
 lib.area_light("k_rim", (kx, ky + 1.2, 1.8), 0.6, (0.6, 0.8, 1.0), 40,
                rot=(math.radians(-70), 0, 0))
 lib.area_light("k_face", (kx - 0.3, ky - 1.0, 1.9), 0.4, (1.0, 0.85, 0.7), 6,

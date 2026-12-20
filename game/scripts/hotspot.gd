@@ -9,6 +9,49 @@ signal hover_changed(hotspot: Hotspot, hovered: bool)
 
 var spec := {}
 var hovered := false
+## For a character drawn as its own layer: which of the layer's pixels are
+## solid (alpha above half, so not its shadow), and how layer pixels map
+## to this control. Clicks elsewhere pass through to what is behind.
+var _mask: BitMap
+var _px_per_unit := Vector2.ONE
+var _origin := Vector2.ZERO
+
+
+## Fit this hotspot to a character layer's silhouette: the rectangle
+## shrinks to the solid pixels, and only they take the pointer.
+func use_layer(layer: TextureRect) -> void:
+	var img := layer.texture.get_image()
+	if img == null:
+		return
+	if img.is_compressed():
+		img.decompress()
+	_mask = BitMap.new()
+	_mask.create_from_image_alpha(img, 0.5)
+	var w := img.get_width()
+	var h := img.get_height()
+	var lo := Vector2i(w, h)
+	var hi := Vector2i(-1, -1)
+	for y in range(0, h, 3):          # a coarse scan is plenty for a rectangle
+		for x in range(0, w, 3):
+			if _mask.get_bit(x, y):
+				lo = Vector2i(mini(lo.x, x), mini(lo.y, y))
+				hi = Vector2i(maxi(hi.x, x), maxi(hi.y, y))
+	if hi.x < 0:
+		_mask = null
+		return
+	var scale := layer.size / Vector2(w, h)
+	position = layer.position + Vector2(lo) * scale
+	size = Vector2(hi - lo + Vector2i(3, 3)) * scale
+	_px_per_unit = Vector2.ONE / scale
+	_origin = (position - layer.position) * _px_per_unit
+
+
+func _has_point(point: Vector2) -> bool:
+	if _mask == null:
+		return Rect2(Vector2.ZERO, size).has_point(point)
+	var px := Vector2i(_origin + point * _px_per_unit)
+	var s := _mask.get_size()
+	return px.x >= 0 and px.y >= 0 and px.x < s.x and px.y < s.y and _mask.get_bitv(px)
 
 
 func _ready() -> void:

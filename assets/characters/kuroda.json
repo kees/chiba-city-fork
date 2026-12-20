@@ -11,14 +11,15 @@
   "hair": "short04.mhclo",
   "clothes": ["male_elegantsuit01.mhclo", "shoes04.mhclo"]
  },
- "pose": "standing02",
+ "pose": "standing04",
+ "aim": {
+  "upperarm01.L": [0.1, -0.78, -0.62], "upperarm01.R": [-0.1, -0.68, -0.73],
+  "lowerarm01.L": [-0.97, -0.05, 0.22], "lowerarm01.R": [0.97, -0.18, 0.14],
+  "neck01": [0.07, 0, 1], "head": [0.1, -0.03, 1]
+ },
  "eye_color": "brownlight",
  "face": {"browInnerUp": 0.45, "mouthFrownLeft": 0.3, "mouthFrownRight": 0.3,
           "eyeSquintLeft": 0.15, "eyeSquintRight": 0.15},
- "bones": {
-  "upperarm01.L": [0, 0, 5],
-  "upperarm01.R": [0, 0, -5]
- },
  "tint": {"male_elegantsuit01": [0.55, 0.57, 0.62]},
  "skin": {"colorMixIn": [0.62, 0.42, 0.3], "colorMixInStrength": 0.35,
           "Brightness": -0.12, "Contrast": 0.15, "Clearcoat": 0.03},

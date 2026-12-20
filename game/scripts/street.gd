@@ -163,6 +163,11 @@ func _add_hotspot(spec: Dictionary) -> void:
 	h.visible = _present(spec)
 	h.position = Vector2(rect[0] * 1920.0, rect[1] * 1080.0)
 	h.size = Vector2(rect[2] * 1920.0, rect[3] * 1080.0)
+	# A character with its own layer is clickable on its silhouette only,
+	# so whatever stands behind it (a door) stays clickable around it.
+	for layer in layers:
+		if layer.get_meta("spec").get("id") == spec["id"]:
+			h.use_layer(layer)
 	h.activated.connect(_on_hotspot)
 	h.hover_changed.connect(_on_hover)
 	stage.add_child(h)

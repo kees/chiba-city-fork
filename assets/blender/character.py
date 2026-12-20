@@ -21,7 +21,7 @@ import os
 import sys
 
 import bpy
-from mathutils import Euler, Vector
+from mathutils import Euler, Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib  # noqa: E402
@@ -79,6 +79,18 @@ def build(spec, char_id):
         pb.rotation_euler = (Euler(pb.rotation_euler) .to_matrix()
                              @ extra.to_matrix()).to_euler("XYZ")
     bpy.context.view_layer.update()
+    # "aim": point bones along directions in the body's own space (x to
+    # the character's left, -y forward, z up), parents first, by the
+    # smallest rotation from where the pose left them. For poses no BVH
+    # has, such as crossed arms: {"upperarm01.L": [0.1, -0.5, -0.86]}.
+    for bone, direction in spec.get("aim", {}).items():
+        pb = rig.pose.bones[bone]
+        m = pb.matrix.copy()
+        turn = m.to_3x3().col[1].normalized().rotation_difference(
+            Vector(direction).normalized())
+        pb.matrix = (Matrix.Translation(m.translation) @ turn.to_matrix().to_4x4()
+                     @ Matrix.Translation(-m.translation) @ m)
+        bpy.context.view_layer.update()
 
     for key, tint in spec.get("tint", {}).items():
         tint_materials(key, tint)

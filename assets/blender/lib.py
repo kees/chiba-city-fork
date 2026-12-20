@@ -297,22 +297,31 @@ def marker(mid, loc):
 
 
 def _mesh_points(objects):
-    """World-space bounding-box corners of posed meshes."""
+    """World-space points of posed meshes: a sample of their deformed
+    vertices. (Bounding-box corners overshoot badly once a body is turned
+    or leaned: the tilted box projects far wider than the person in it.)"""
     deps = bpy.context.evaluated_depsgraph_get()
     pts = []
     for ob in objects:
         if ob.type != "MESH" or ob.hide_render:
             continue
         ev = ob.evaluated_get(deps)
-        pts += [ev.matrix_world @ Vector(c) for c in ev.bound_box]
+        verts = ev.data.vertices
+        step = max(1, len(verts) // 4000)
+        mw = ev.matrix_world
+        pts += [mw @ verts[i].co for i in range(0, len(verts), step)]
     return pts
 
 
-def add_character(char_id, loc, facing=(0, -1), hotspot_id=None, hotspot_min_z=None):
+def add_character(char_id, loc, facing=(0, -1), hotspot_id=None, hotspot_min_z=None,
+                  lean=None):
     """Append a character built by tools/character.sh, standing at loc and
     facing the given direction. It renders as its own layer, so the game
     can show or hide it. Its hotspot follows its posed body, clipped below
-    hotspot_min_z when furniture (a bar counter) hides the lower body."""
+    hotspot_min_z when furniture (a bar counter) hides the lower body.
+    lean=(degrees, (x, y)) tips the whole body about its feet toward that
+    direction, for a shoulder against a wall: stand the feet about
+    1.45 * sin(degrees) plus half the shoulder width out from the wall."""
     path = os.path.join(BUILD_DIR, "characters", f"{char_id}.blend")
     with bpy.data.libraries.load(path, link=False) as (src, dst):
         dst.collections = [f"char_{char_id}"]
@@ -321,6 +330,13 @@ def add_character(char_id, loc, facing=(0, -1), hotspot_id=None, hotspot_min_z=N
     rig = next(o for o in coll.objects if o.type == "ARMATURE")
     rig.location = loc
     rig.rotation_euler = (0, 0, math.atan2(facing[1], facing[0]) + math.pi / 2)
+    if lean:
+        degrees, toward = lean
+        d = Vector((toward[0], toward[1], 0)).normalized()
+        tilt = Matrix.Rotation(math.radians(degrees), 4, Vector((0, 0, 1)).cross(d))
+        bpy.context.view_layer.update()
+        rig.matrix_world = (Matrix.Translation(Vector(loc)) @ tilt
+                            @ Matrix.Translation(-Vector(loc)) @ rig.matrix_world)
     # Catches the character's shadow on the floor in its layer render.
     bpy.ops.mesh.primitive_plane_add(size=3.0, location=(loc[0], loc[1], 0.002))
     catcher = bpy.context.object
