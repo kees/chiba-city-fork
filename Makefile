@@ -40,7 +40,21 @@ voice: dialog $(VOXCPM_PY)
 voice-kokoro: dialog tools/voice.py
 	$(PYTHON) tools/voice.py
 
-art: $(BACKGROUNDS)
+art: $(BACKGROUNDS) game/art/splash.png
+
+# The boot splash, shown while the engine starts: the title screen's look.
+SPLASH_FONT := game/fonts/chakrapetch/ChakraPetch-SemiBold.ttf
+MONO_FONT := game/fonts/sharetechmono/ShareTechMono-Regular.ttf
+# Not a prerequisite on the background: make would re-render it whenever
+# a scene script changes. Rebuild with `make -B game/art/splash.png`.
+game/art/splash.png: $(SPLASH_FONT) $(MONO_FONT)
+	magick game/art/bg/hotel_corridor.png -resize 1920x1080^ -gravity center -extent 1920x1080 \
+		-fill '#05070c' -colorize 62% \
+		-gravity west -font $(SPLASH_FONT) -pointsize 132 -fill '#e6edf3' \
+		-annotate +140-40 'CHIBA CITY' \
+		-font $(MONO_FONT) -pointsize 30 -fill '#33d9ff' \
+		-annotate +146+70 'LOADING' $@
+	optipng -quiet $@
 
 characters: $(PORTRAITS)
 

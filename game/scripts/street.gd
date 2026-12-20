@@ -313,6 +313,8 @@ func test_action(action: String) -> void:
 			Game.save_game()
 		"goto":
 			Game.travel(parts[1])
+		"loading":
+			Game._show_loading(0.4)
 		"settings":
 			var menu := PauseMenu.new()
 			get_tree().root.add_child(menu)

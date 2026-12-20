@@ -145,6 +145,9 @@ var theme: Theme
 
 
 func _ready() -> void:
+	# Scene loads must finish even if a change starts while paused.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_process(false)
 	theme = _build_theme()
 	get_tree().root.theme = theme
 	_parse_test_args()
@@ -279,8 +282,124 @@ func format_text(text: String) -> String:
 	return out
 
 
+# ------------------------------------------------------------------ loading
+
+## Show the loading screen only when a load takes longer than this, so
+## quick changes do not flash it.
+const LOADING_DELAY := 0.15
+var _load_paths: Array[String] = []
+var _load_time := 0.0
+var _held: Array[Resource] = []
+var _load_ui: CanvasLayer
+var _load_bar: ProgressBar
+
+
+## Change scene, loading it and the art it will need (a street location's
+## background and character layers) on background threads, with a
+## progress bar if that takes a moment. The loaded art stays referenced
+## until the new scene is up, so its own load() calls hit the cache.
 func goto_scene(path: String) -> void:
-	get_tree().change_scene_to_file(path)
+	_load_paths = [path]
+	if path.ends_with("/street.tscn"):
+		_load_paths.append_array(_location_art(location))
+	for p in _load_paths:
+		ResourceLoader.load_threaded_request(p, "", true)
+	_load_time = 0.0
+	set_process(true)
+
+
+func _location_art(id: String) -> Array[String]:
+	var out: Array[String] = []
+	var f := FileAccess.open("res://data/locations/%s.json" % id, FileAccess.READ)
+	if f == null:
+		return out
+	var data: Dictionary = JSON.parse_string(f.get_as_text())
+	if data.has("background"):
+		out.append(data["background"])
+	for layer in data.get("layers", []):
+		out.append(layer["image"])
+	return out
+
+
+func _process(delta: float) -> void:
+	if _load_paths.is_empty():
+		set_process(false)
+		return
+	_load_time += delta
+	var done := 0.0
+	var finished := true
+	for p in _load_paths:
+		var progress := []
+		match ResourceLoader.load_threaded_get_status(p, progress):
+			ResourceLoader.THREAD_LOAD_LOADED, ResourceLoader.THREAD_LOAD_FAILED, \
+			ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+				done += 1.0
+			_:
+				done += progress[0] if progress.size() > 0 else 0.0
+				finished = false
+	if not finished:
+		if _load_time > LOADING_DELAY:
+			_show_loading(done / _load_paths.size())
+		return
+	_held.clear()
+	for p in _load_paths:
+		var res := ResourceLoader.load_threaded_get(p)
+		if res:
+			_held.append(res)
+	var scene: PackedScene = (_held[0] as PackedScene) if not _held.is_empty() else null
+	_load_paths.clear()
+	set_process(false)
+	if scene:
+		get_tree().change_scene_to_packed(scene)
+	else:
+		push_error("could not load scene")
+	if _load_ui:
+		_load_bar.value = 1.0
+	# Let the new scene build (and take its own references) first.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_held.clear()
+	if _load_ui:
+		_load_ui.queue_free()
+		_load_ui = null
+
+
+func _show_loading(fraction: float) -> void:
+	if _load_ui == null:
+		_load_ui = CanvasLayer.new()
+		_load_ui.layer = 120
+		var shade := ColorRect.new()
+		shade.color = Color(0.01, 0.012, 0.02, 0.94)
+		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_load_ui.add_child(shade)
+		var box := VBoxContainer.new()
+		box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		box.custom_minimum_size = Vector2(560, 0)
+		box.offset_left = -280
+		box.offset_right = 280
+		box.add_theme_constant_override("separation", 14)
+		_load_ui.add_child(box)
+		var label := Label.new()
+		label.text = "LOADING"
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_override("font", FONT_MONO)
+		label.add_theme_font_size_override("font_size", 26)
+		label.add_theme_color_override("font_color", COLOR_CYAN)
+		box.add_child(label)
+		_load_bar = ProgressBar.new()
+		_load_bar.min_value = 0.0
+		_load_bar.max_value = 1.0
+		_load_bar.show_percentage = false
+		_load_bar.custom_minimum_size = Vector2(560, 10)
+		var bg := StyleBoxFlat.new()
+		bg.bg_color = Color(COLOR_CYAN, 0.15)
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = COLOR_CYAN
+		_load_bar.add_theme_stylebox_override("background", bg)
+		_load_bar.add_theme_stylebox_override("fill", fill)
+		box.add_child(_load_bar)
+		get_tree().root.add_child(_load_ui)
+	_load_bar.value = max(_load_bar.value, fraction)
 
 
 # ------------------------------------------------------------------ saving
