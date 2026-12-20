@@ -30,12 +30,23 @@ not the original game's walkthroughs.
 
 ## Status
 
-Pre-production. Core direction and story base are decided (below), and
-the toolchain is installed and verified. Next steps:
+Playable prototype (vertical slice). Title and character setup, one
+street location (Starlight Capsule Inn, 9F) with five hotspots and voiced
+dialog for SUNNY and Mr. Kuroda, and one turn-based ICE fight in 3D
+cyberspace (the housing registry) whose outcome changes the street.
+Every pipeline (art, music and effects, voice, dialog) runs from
+`make`.
 
-1. User points to a TTS engine for placeholder voices.
-2. Prototype: one street scene, one dialog, and a minimal turn-based
-   cyberspace encounter, to prove the art, audio, and voice pipelines.
+Next steps, pending the user's feedback on the slice:
+
+1. Playtest on the user's laptop; tune combat, voices, and music.
+2. Characters: a pipeline for people (Kuroda is a primitive mannequin)
+   and player portraits.
+3. Save and load; a settings menu (volume, text speed).
+4. Next locations from `design/story.md`.
+
+Known issues: NetBooth screen text is washed out in the painted
+background.
 
 ## Decisions
 
@@ -75,15 +86,26 @@ the toolchain is installed and verified. Next steps:
   The player is unvoiced.
 - **Voice:** NPC dialog is built for voice acting from the start: every
   line has a stable ID, and audio files are keyed by it, with a text
-  fallback. Placeholder lines come from a TTS engine the user will
-  name; check its license and the voice model's before committing
-  output.
+  fallback. Placeholder lines come from a Kokoro TTS server (URL in
+  `local.mk` as `KOKORO_URL`). Use only the 54 official Kokoro-82M v1.0
+  voices (Apache-2.0); the server also offers unofficial voices, some
+  apparently cloned from real people, and `tools/voice.py` rejects them.
+- **Dialog:** custom `.dlg` script format compiled to JSON by
+  `tools/dialog.py`; see `design/dialog-format.md`. Voiced lines must
+  never contain `{name}`; pronoun tokens get one recording per pronoun
+  set.
+- **Combat (prototype rules):** three cycles per turn spent on programs
+  (PROBE, DRILL, SPIKE, MIRROR, PATCH, GHOST); ICE has shell and core
+  and telegraphs its next action, which PROBE reveals; trace rises 10 per
+  round and ends the run at 100. Rules live in `game/scripts/combat.gd`.
+- **Binary assets** (images, audio, fonts, .blend) are stored with Git
+  LFS (`.gitattributes`). Generated outputs are committed so the game
+  runs from a clone without the toolchain or the TTS server.
 
 ## Open questions
 
-- Which TTS engine for placeholder voices.
-- Turn-based combat design details: action economy, deck memory, ICE
-  types.
+- Combat depth: deck memory and loadouts, ICE variety, how programs
+  are acquired and upgraded.
 - Whether a soft deadline (Kuroda's notice period) drives Act 2, or
   pressure comes only from the copy's escalation.
 - Windows export: Debian ships only Linux templates; official Windows
@@ -110,16 +132,53 @@ Debian packages:
   `mesa-utils`, `vulkan-tools`
 - Repo: `git-lfs`
 
+### Pipeline
+
+`make` targets (combine several in one invocation):
+
+- `dialog`: tag and compile `assets/dialog/*.dlg`.
+- `voice`: render voice lines from Kokoro (needs `KOKORO_URL`).
+- `art`: render each `assets/blender/<scene>.py` with Cycles to
+  `build/render/`, export its hotspot regions to
+  `game/data/locations/<scene>.regions.json`, then paint it into
+  `game/art/bg/<scene>.png`. About four minutes per scene at 1440p.
+  Use `RES=1280x720 SAMPLES=48` for quick layout checks.
+- `audio`: synthesize music and effects (`tools/audio.py`, about two
+  minutes; `tools/audio.py game/audio sfx` does effects only).
+- `import`: Godot headless import, needed after adding assets.
+- `shots`: screenshots of key game states into `build/shots/` via
+  `tools/shots.sh`; check them, and the `.err` files, after changes.
+
+Scenes accept test arguments after `--` (see `game/scripts/game.gd`):
+`--scene=street|cyberspace`, `--flags=a,b`, `--action=...` (handled by
+each scene's `test_action`), `--shot=PATH`, `--wait=S`, `--delay=S`.
+
+### Gotchas
+
+- Debian's Blender lacks OpenImageDenoise; the paint pass hides noise.
+  Its `bl_pkg` addon prints a harmless `cattrs` traceback.
+- Blender text objects face the opposite way from boxes; use
+  `lib.text_rot()` and `lib.facing_rot()`.
+- Godot `unshaded` spatial shaders ignore `EMISSION`; write glow to
+  `ALBEDO` (values above 1 feed the glow pass).
+- Controls built in code need `set_anchors_and_offsets_preset()`;
+  `set_anchors_preset()` alone leaves them zero-sized. Root Control
+  scenes need anchors in the `.tscn`.
+
 ## Repository layout
 
 ```
 CLAUDE.md        project guide (this file)
 LICENSE          Apache-2.0, for code
 LICENSE-ASSETS   CC BY-SA 4.0, for our own assets
-design/          design docs: pitches, licensing, world, mechanics, UI
-assets/          (planned) asset sources and CREDITS.md
-game/            (planned) Godot project
-tools/           (planned) asset pipeline and build scripts
+Makefile         asset pipeline entry points; local.mk for machine settings
+design/          design docs: story, pitches, licensing, dialog format
+assets/          asset sources: blender/ scenes, dialog/ scripts, fonts/,
+                 CREDITS.md
+game/            Godot project: scripts/, scenes/, shaders/, data/, art/,
+                 audio/, fonts/
+tools/           pipeline: dialog.py, voice.py, paint.py, audio.py, shots.sh
+build/           render intermediates and screenshots (git-ignored)
 agentic/         scratch notes and temp files (git-ignored, not shared)
 ```
 
