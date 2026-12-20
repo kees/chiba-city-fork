@@ -35,6 +35,21 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
     juno: Bring me proof of what it's doing, and I know someone at the Consumer Protection Board who would love to be less bored. #id:faraday.f78818
     $ set juno_job
     -> juno_menu
+* [juno_job] [!sunny_proof] [!asked_juno_how] How do I get into SUNNY? #id:faraday.45d19d
+    $ set asked_juno_how
+    juno: Its support tiers. Tier one is a chatbot. It will greet you, misunderstand you on purpose, and try to sell you something. #id:faraday.19da97
+    juno: When it says "Did you mean," it's about to swallow whatever you run next. Feed it something cheap. #id:faraday.3070ce
+    juno: Any jack will do. The NetBooth upstairs is SUNNY's own, which I find funny. Tokiwa's line is cleaner. #id:faraday.c38ad7
+    -> juno_menu
+* [sunny_proof] [!juno_paid] I got into SUNNY's ticket archive. #id:faraday.daf2cf
+    : You slide the copy across the bar. Juno reads for a long time without moving. #id:faraday.b5422d
+    juno: Forty-one thousand people. Resolved. Customer no longer active. #id:faraday.d3fad1
+    juno: I knew. Knowing it and reading it are different drinks. #id:faraday.fb4834
+    juno: This goes to the Board tonight. Here, for your trouble. Don't argue; it's from the tip jar, and nobody tips. #id:faraday.8b01e3
+    $ money 2000
+    $ set juno_paid
+    juno: The Board will want more than tier one. When you're ready, the next tier is Escalation. It copies whatever you do to it. #id:faraday.1236eb
+    -> juno_menu
 * [!knows_tokiwa] I need programs. And I'm broke. #id:faraday.f0f014
     juno: Then you want Tokiwa. Hoshikuzu Pachinko, across the street from the Starlight. She runs the prize window. #id:faraday.054cce
     juno: She doesn't sell anything, officially. Unofficially, she sells everything, including a line to your bank, for a cut. #id:faraday.d13f9d

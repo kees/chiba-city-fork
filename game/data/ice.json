@@ -37,5 +37,24 @@
 			"money": 3000,
 			"show_copy": true
 		}
+	},
+	"sunny_support": {
+		"name": "SUNNY // TIER 1",
+		"target": "Kanshin Customer Care Archive",
+		"family": "sunny",
+		"color": "ffb840",
+		"shell": 6, "core": 22, "trace_per_round": 8,
+		"pull": "REDIRECT",
+		"pattern": [
+			{"kind": "GREET", "heal": 3, "desc": "Greet: \"Hi there!\" Restores 3 core"},
+			{"kind": "DEFLECT", "deflect": 1, "desc": "Did you mean...? Your next program does nothing"},
+			{"kind": "UPSELL", "damage": 2, "lock": 1, "desc": "Upsell: 2 damage, disables a program"},
+			{"kind": "ESCALATE", "damage": 6, "desc": "Escalate: 6 damage"}
+		],
+		"win": {
+			"body": "The ticket archive is open. 41,207 tickets marked RESOLVED:\nCUSTOMER NO LONGER ACTIVE. You copy every one.",
+			"button": "TAKE THE ARCHIVE",
+			"flag": "sunny_proof"
+		}
 	}
 }

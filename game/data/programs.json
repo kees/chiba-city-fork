@@ -70,6 +70,12 @@
 			{"damage": 12, "desc": "Pulled from a Tenancy Warden. Deal 12 damage, shell first. One charge per run."}
 		]
 	},
+	"REDIRECT": {
+		"size": 1, "cost": 2, "charges": 1, "pulled": true,
+		"levels": [
+			{"reflect": 1, "desc": "Pulled from SUNNY's support tier. The ICE's next damaging action this round hits its own core instead. One charge per run."}
+		]
+	},
 	"FREEZE": {
 		"size": 1, "cost": 2, "charges": 1, "pulled": true,
 		"levels": [

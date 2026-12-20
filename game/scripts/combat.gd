@@ -95,6 +95,11 @@ var pull := ""
 var pulled := ""
 var owned_ids: Array = []
 var stunned := false
+## The ICE's DEFLECT: the player's next program is spent without effect.
+var deflect_next := false
+## The player's REDIRECT: the ICE's next damage this round hits its core.
+var reflect := false
+var color := ""
 
 var over := false
 var won := false
@@ -112,6 +117,7 @@ func _init(target: String, deck := {}, owned := {}, load_ids := [], seed := 917)
 	family = spec.get("family", "")
 	win = spec.get("win", {})
 	pull = spec.get("pull", "")
+	color = spec.get("color", "")
 	shell = int(spec["shell"])
 	max_shell = shell
 	core = int(spec["core"])
@@ -194,6 +200,11 @@ func run(id: String) -> void:
 	if charges.has(id):
 		charges[id] -= 1
 	event.emit("program", {"name": id})
+	if deflect_next:
+		deflect_next = false
+		event.emit("deflected", {"name": id})
+		changed.emit()
+		return
 	var lv := level_spec(id, levels[id])
 	if lv.has("expose"):
 		revealed = true
@@ -222,6 +233,9 @@ func run(id: String) -> void:
 	if lv.has("stun"):
 		stunned = true
 		event.emit("stun", {})
+	if lv.has("reflect"):
+		reflect = true
+		event.emit("reflect_ready", {})
 	if lv.has("worm"):
 		worm_damage = int(lv["worm"])
 		worm_turns = int(lv["turns"])
@@ -243,7 +257,14 @@ func end_turn() -> void:
 		event.emit("ice_act", act)
 	if act.has("damage"):
 		var dmg: int = act["damage"]
-		if decoy:
+		if reflect:
+			reflect = false
+			event.emit("reflected", {"amount": dmg})
+			_damage_ice(dmg, true)
+			if over:
+				changed.emit()
+				return
+		elif decoy:
 			decoy = false
 			event.emit("decoyed", {"amount": dmg})
 		else:
@@ -256,6 +277,10 @@ func end_turn() -> void:
 		max_shell = maxi(max_shell, shell)
 	if act.has("heal"):
 		core = mini(core + int(act["heal"]), max_core)
+		event.emit("ice_heal", {"amount": act["heal"]})
+	if act.has("deflect"):
+		deflect_next = true
+		event.emit("deflect_set", {})
 	if act.has("trace"):
 		trace = mini(trace + int(act["trace"]), 100)
 		event.emit("trace_up", {"amount": act["trace"]})
@@ -267,6 +292,7 @@ func end_turn() -> void:
 			event.emit("locked", {"name": locked})
 	intent_index += 1
 	decoy = false
+	reflect = false
 	if integrity == 0:
 		over = true
 		event.emit("flatline", {})

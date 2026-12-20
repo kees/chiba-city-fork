@@ -82,4 +82,28 @@ func _initialize() -> void:
 	else:
 		print("ok   FREEZE skips VERIFY: trace %d" % c.trace)
 
+	# SUNNY tier 1: DEFLECT (round 2's intent) eats the next program, so a
+	# good plan opens round 3 with a cheap one.
+	var sunny := "PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END,PROBE,SPIKE,SPIKE,END,PROBE,DRILL"
+	c = play("sunny_support", sunny)
+	expect("sunny, sacrifice to the deflect", c, true)
+	c = play("sunny_support", "SPIKE,END,SPIKE,END,DRILL")
+	if c.core != 22 - 0 or c.shell != 6 - 1 - 1:
+		# Round 1: SPIKE hits shell (1). GREET heals nothing (full core).
+		# Round 2: SPIKE hits shell (1). DEFLECT arms. Round 3: DRILL deflected.
+		print("FAIL deflect: shell %d, core %d" % [c.shell, c.core])
+		failures += 1
+	else:
+		print("ok   DEFLECT ate DRILL: shell %d, core %d" % [c.shell, c.core])
+	# REDIRECT sends ESCALATE's 6 damage into the core.
+	c = Combat.new("sunny_support", {"cycles": 3, "integrity": 20}, {"REDIRECT": 1})
+	c.intent_index = 3          # ESCALATE comes next
+	c.run("REDIRECT")
+	c.end_turn()
+	if c.core != 22 - 6 or c.integrity != 20:
+		print("FAIL REDIRECT: core %d, integrity %d" % [c.core, c.integrity])
+		failures += 1
+	else:
+		print("ok   REDIRECT reflects ESCALATE: core %d" % c.core)
+
 	quit(1 if failures > 0 else 0)

@@ -16,6 +16,8 @@ const BEAMS := {"DRILL": [Color("33d9ff"), 0.12], "SPIKE": [Color("ffb840"), 0.0
 	"HAMMER": [Color("33d9ff"), 0.2], "WORM": [Color(0.4, 1.0, 0.5), 0.04]}
 
 var combat: Combat
+## The ICE's color: red by default, or its "color" in data/ice.json.
+var ice_color := ICE_RED
 var camera: Camera3D
 var ice_shell: MeshInstance3D
 var ice_core: MeshInstance3D
@@ -55,6 +57,8 @@ var _intro_done := false
 func _ready() -> void:
 	var target := Game.cyber_target if Game.cyber_target != "" else "housing_registry"
 	combat = Combat.new(target, Game.deck, Game.programs, Game.loadout)
+	if combat.color != "":
+		ice_color = Color(combat.color)
 	combat.event.connect(func(kind, info): events.append([kind, info]))
 	_build_world()
 	_build_hud()
@@ -133,7 +137,7 @@ func _build_world() -> void:
 	shell_mesh.rings = 10
 	var shell_mat := ShaderMaterial.new()
 	shell_mat.shader = ICE_SHADER
-	shell_mat.set_shader_parameter("color", ICE_RED)
+	shell_mat.set_shader_parameter("color", ice_color)
 	ice_shell = MeshInstance3D.new()
 	ice_shell.mesh = shell_mesh
 	ice_shell.material_override = shell_mat
@@ -146,9 +150,9 @@ func _build_world() -> void:
 	core_mesh.rings = 2
 	var core_mat := StandardMaterial3D.new()
 	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	core_mat.albedo_color = Color(1.0, 0.3, 0.5)
+	core_mat.albedo_color = ice_color.lerp(Color.WHITE, 0.3)
 	core_mat.emission_enabled = true
-	core_mat.emission = ICE_RED
+	core_mat.emission = ice_color
 	core_mat.emission_energy_multiplier = 2.5
 	ice_core = MeshInstance3D.new()
 	ice_core.mesh = core_mesh
@@ -342,14 +346,14 @@ func _build_hud() -> void:
 	# ICE (right)
 	var ice := _panel(true)
 	ice.custom_minimum_size = Vector2(380, 0)
-	ice.add_child(_label(combat.ice_name, 22, ICE_RED, Game.FONT_HEAD))
+	ice.add_child(_label(combat.ice_name, 22, ice_color, Game.FONT_HEAD))
 	lbl_shell = _label("")
 	ice.add_child(lbl_shell)
 	bar_shell = _bar(Color(1.0, 0.45, 0.6))
 	ice.add_child(bar_shell)
 	lbl_core = _label("")
 	ice.add_child(lbl_core)
-	bar_core = _bar(ICE_RED)
+	bar_core = _bar(ice_color)
 	ice.add_child(bar_core)
 	lbl_status = _label("", 20, Game.COLOR_GOLD)
 	ice.add_child(lbl_status)
@@ -580,6 +584,19 @@ func _play_events() -> void:
 					_screen_flash(Color(0.3, 1.0, 0.6), 0.15)
 				elif p in ["GHOST", "SCRUB"]:
 					_screen_flash(Color(0.6, 0.6, 1.0), 0.12)
+			"deflect_set":
+				_log("Run something cheap first.", Color(1.0, 0.45, 0.6))
+			"deflected":
+				_log("Deflected. %s does nothing." % info["name"], Color(1.0, 0.45, 0.6))
+				_ice_flash()
+			"reflect_ready":
+				_log("REDIRECT armed.", Game.COLOR_CYAN)
+			"reflected":
+				_log("REDIRECT turns %d damage back on the ICE." % info["amount"],
+					Game.COLOR_CYAN)
+				_ice_flash()
+			"ice_heal":
+				_log("The ICE restores %d core." % info["amount"], Color(1.0, 0.45, 0.6))
 			"pulled":
 				_log("Pulled %s from the wreckage." % info["name"], Game.COLOR_CYAN)
 			"stun":

@@ -593,19 +593,16 @@
       "speaker": "",
       "text": "The registry is quiet now. Somewhere, the other you is probably noticing.",
       "id": "hotel.dea936"
-     },
-     {
-      "type": "goto",
-      "node": "END"
      }
     ],
-    "else": []
-   },
-   {
-    "type": "line",
-    "speaker": "",
-    "text": "Your deck's operator license was revoked this morning. The booth does not ask.",
-    "id": "hotel.0f58b0"
+    "else": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Your deck's operator license was revoked this morning. The booth does not ask.",
+      "id": "hotel.0f58b0"
+     }
+    ]
    },
    {
     "type": "choice",
@@ -613,7 +610,12 @@
      {
       "text": "Jack in to the housing registry.",
       "id": "hotel.ff191e",
-      "cond": null,
+      "cond": [
+       {
+        "flag": "lease_recovered",
+        "negate": true
+       }
+      ],
       "body": [
        {
         "type": "line",
@@ -626,6 +628,35 @@
         "cmd": "jack_in",
         "args": [
          "housing_registry"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Jack in to SUNNY's customer care archive.",
+      "id": "hotel.fcabcc",
+      "cond": [
+       {
+        "flag": "juno_job",
+        "negate": false
+       },
+       {
+        "flag": "sunny_proof",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "It is a SUNNY-brand booth. Before it connects you, it asks you to rate your intrusion in advance.",
+        "id": "hotel.761f3c"
+       },
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "sunny_support"
         ]
        }
       ]

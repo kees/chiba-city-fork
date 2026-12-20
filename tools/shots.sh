@@ -75,6 +75,8 @@ shot 29_noodle_hover --scene=street --location=noodle --flags=visited_noodle,met
 	--action=hover:rating --wait=2
 shot 30_map --scene=street --location=pachinko --flags=visited_pachinko,met_gonda,knows_auction \
 	--action=map --wait=2
+shot 31_sunny_fight --scene=cyberspace --target=sunny_support \
+	--action="play:PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END" --wait=1 --delay=8
 P=HAMMER:1,DECOY:1,WORM:1,DRILL:2
 shot 17_deck --scene=street --flags=$V --programs=$P --action=deck --wait=2
 shot 18_jack_choose --scene=street --flags=$V --programs=$P --action=jack:bank_ledger \

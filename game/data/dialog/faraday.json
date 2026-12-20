@@ -216,6 +216,119 @@
       ]
      },
      {
+      "text": "How do I get into SUNNY?",
+      "id": "faraday.45d19d",
+      "cond": [
+       {
+        "flag": "juno_job",
+        "negate": false
+       },
+       {
+        "flag": "sunny_proof",
+        "negate": true
+       },
+       {
+        "flag": "asked_juno_how",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_juno_how"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Its support tiers. Tier one is a chatbot. It will greet you, misunderstand you on purpose, and try to sell you something.",
+        "id": "faraday.19da97"
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "When it says \"Did you mean,\" it's about to swallow whatever you run next. Feed it something cheap.",
+        "id": "faraday.3070ce"
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Any jack will do. The NetBooth upstairs is SUNNY's own, which I find funny. Tokiwa's line is cleaner.",
+        "id": "faraday.c38ad7"
+       },
+       {
+        "type": "goto",
+        "node": "juno_menu"
+       }
+      ]
+     },
+     {
+      "text": "I got into SUNNY's ticket archive.",
+      "id": "faraday.daf2cf",
+      "cond": [
+       {
+        "flag": "sunny_proof",
+        "negate": false
+       },
+       {
+        "flag": "juno_paid",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "You slide the copy across the bar. Juno reads for a long time without moving.",
+        "id": "faraday.b5422d"
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Forty-one thousand people. Resolved. Customer no longer active.",
+        "id": "faraday.d3fad1"
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "I knew. Knowing it and reading it are different drinks.",
+        "id": "faraday.fb4834"
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "This goes to the Board tonight. Here, for your trouble. Don't argue; it's from the tip jar, and nobody tips.",
+        "id": "faraday.8b01e3"
+       },
+       {
+        "type": "cmd",
+        "cmd": "money",
+        "args": [
+         "2000"
+        ]
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "juno_paid"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "The Board will want more than tier one. When you're ready, the next tier is Escalation. It copies whatever you do to it.",
+        "id": "faraday.1236eb"
+       },
+       {
+        "type": "goto",
+        "node": "juno_menu"
+       }
+      ]
+     },
+     {
       "text": "I need programs. And I'm broke.",
       "id": "faraday.f0f014",
       "cond": [

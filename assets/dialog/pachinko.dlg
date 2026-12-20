@@ -70,10 +70,13 @@ if !tokiwa_deal
     -> END
 if bank_recovered
     : The booth. The chair is still warm from you, or from somebody else. #id:pachinko.8164c2
-    -> END
-: A folding chair, a clean line, and a set of trodes that have seen things. #id:pachinko.c42d69
-* Jack in to Kawase Mutual. #id:pachinko.2b7aa6
+else
+    : A folding chair, a clean line, and a set of trodes that have seen things. #id:pachinko.c42d69
+* [!bank_recovered] Jack in to Kawase Mutual. #id:pachinko.2b7aa6
     $ jack_in bank_ledger
+* [juno_job] [!sunny_proof] Jack in to SUNNY's customer care archive. #id:pachinko.2436e7
+    : Tokiwa's line is clean. SUNNY will see a stranger, not you. Probably. #id:pachinko.d0ab7f
+    $ jack_in sunny_support
 * Not yet. #id:pachinko.53dc46
 
 === exit

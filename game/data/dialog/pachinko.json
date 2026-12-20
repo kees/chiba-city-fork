@@ -379,19 +379,16 @@
       "speaker": "",
       "text": "The booth. The chair is still warm from you, or from somebody else.",
       "id": "pachinko.8164c2"
-     },
-     {
-      "type": "goto",
-      "node": "END"
      }
     ],
-    "else": []
-   },
-   {
-    "type": "line",
-    "speaker": "",
-    "text": "A folding chair, a clean line, and a set of trodes that have seen things.",
-    "id": "pachinko.c42d69"
+    "else": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "A folding chair, a clean line, and a set of trodes that have seen things.",
+      "id": "pachinko.c42d69"
+     }
+    ]
    },
    {
     "type": "choice",
@@ -399,13 +396,47 @@
      {
       "text": "Jack in to Kawase Mutual.",
       "id": "pachinko.2b7aa6",
-      "cond": null,
+      "cond": [
+       {
+        "flag": "bank_recovered",
+        "negate": true
+       }
+      ],
       "body": [
        {
         "type": "cmd",
         "cmd": "jack_in",
         "args": [
          "bank_ledger"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Jack in to SUNNY's customer care archive.",
+      "id": "pachinko.2436e7",
+      "cond": [
+       {
+        "flag": "juno_job",
+        "negate": false
+       },
+       {
+        "flag": "sunny_proof",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Tokiwa's line is clean. SUNNY will see a stranger, not you. Probably.",
+        "id": "pachinko.d0ab7f"
+       },
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "sunny_support"
         ]
        }
       ]
