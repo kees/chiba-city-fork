@@ -450,10 +450,12 @@ SURFACES = [
     ("clinic:wall", {"set": "white_plaster_02"}),
     ("clinic:tile", {"set": "floor_tiles_08", "desat": 0.8}),
     ("clinic:chair", {"set": "leather_white"}),
-    ("callcenter:wall", {"set": "white_plaster_02"}),
+    # Corporate interiors: clean painted drywall, which no photo set has.
+    ("callcenter:wall", {"micro": "matte"}),
+    ("datacenter:lobby_wall", {"micro": "matte"}),
     ("callcenter:chair", {"set": "jersey_melange", "desat": 1.0, "scale": 2.0}),
     ("callcenter:chair_frame", {"micro": "gloss"}),
-    ("kcf:wall", {"set": "white_plaster_02"}),
+    ("kcf:wall", {"micro": "matte"}),
     ("kcf:floor", {"set": "rubber_tiles", "desat": 1.0}),
     ("pachinko:wall", {"set": "beige_wall_002", "desat": 1.0}),
     ("karaoke:wall", {"set": "decrepit_wallpaper", "desat": 0.8}),
@@ -796,4 +798,9 @@ def finish(scene, args):
     if CHARACTERS and not os.environ.get("CHIBA_COMPOSITE"):
         _render_layers(scene, args)
     else:
+        # Shadow catchers serve the layered renders; in one composite
+        # image they would show as dark squares under each character.
+        for ob in bpy.data.objects:
+            if ob.is_shadow_catcher:
+                ob.hide_render = True
         bpy.ops.render.render(write_still=True)
