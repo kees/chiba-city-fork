@@ -195,11 +195,13 @@ func _show_line(step: Dictionary) -> void:
 
 ## Show the speaker's portrait; narration keeps the previous one hidden.
 func _show_portrait(who: Dictionary) -> void:
-	var path: String = who.get("portrait", "")
+	var ref: String = who.get("portrait", "")
+	var path := Game.resolve_portrait(ref)
 	if path == "" or not ResourceLoader.exists(path):
 		_portrait_frame.visible = false
 		return
 	_portrait.texture = load(path)
+	_portrait.material = Game.copy_material() if ref == "@copy" else null
 	var sb: StyleBoxFlat = _portrait_frame.get_theme_stylebox("panel")
 	sb.border_color = Color(who.get("color", "33d9ff"), 0.8)
 	_portrait_frame.visible = true

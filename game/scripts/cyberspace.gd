@@ -671,7 +671,19 @@ func _finish() -> void:
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(head)
-	v.add_child(body)
+	if combat.won:
+		# The tenant of record, as the registry sees them: you, but not.
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 24)
+		var face := Game.framed_portrait(Game.portrait_path(), Vector2(120, 150),
+			Color(0.55, 0.95, 1.0))
+		face.get_child(0).material = Game.copy_material()
+		row.add_child(face)
+		row.add_child(body)
+		v.add_child(row)
+	else:
+		v.add_child(body)
 	v.add_child(button)
 	button.pressed.connect(func():
 		Audio.play_sfx("jack_out")

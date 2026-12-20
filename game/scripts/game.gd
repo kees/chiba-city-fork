@@ -60,6 +60,24 @@ func portrait_path(index := -1) -> String:
 	return "res://art/portraits/player_%02d.png" % (portrait if index < 0 else index)
 
 
+const GLITCH := preload("res://shaders/glitch.gdshader")
+
+
+## Resolve a cast portrait reference: "@player" is the player's chosen
+## portrait, "@copy" the same portrait as the copy sees itself (glitched;
+## see copy_material()). Anything else is a resource path.
+func resolve_portrait(ref: String) -> String:
+	if ref == "@player" or ref == "@copy":
+		return portrait_path()
+	return ref
+
+
+func copy_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = GLITCH
+	return m
+
+
 ## A portrait in a thin colored frame, for HUDs.
 func framed_portrait(path: String, size: Vector2, border := COLOR_CYAN) -> PanelContainer:
 	var frame := PanelContainer.new()
