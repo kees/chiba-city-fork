@@ -40,8 +40,10 @@ m_steel = lib.mat_basic("steel", (0.5, 0.5, 0.52), rough=0.35, metal=1.0)
 
 
 def container(name, loc, rot_z, color):
-    lib.box(name, loc, (2.44, 6.0, 2.6), lib.mat_stripes(name, color,
-            tuple(c * 0.6 for c in color), scale=30, rough=0.6), rot=(0, 0, rot_z))
+    # Set down by a crane: a few centimeters and a degree or two off.
+    with lib.prop(name, move=0.08, turn=1.5):
+        lib.box(name, loc, (2.44, 6.0, 2.6), lib.mat_stripes(name, color,
+                tuple(c * 0.6 for c in color), scale=30, rough=0.6), rot=(0, 0, rot_z))
 
 
 # ---------------------------------------------------------------- yard
@@ -88,8 +90,9 @@ lib.area_light("cabin_inside", (OX - 0.2, OY - 0.3, 2.5), (1.5, 1.5), (1.0, 0.92
                rot=(0, 0, 0))
 # A stack of stamped forms on the sill.
 for k in range(4):
-    lib.box(f"forms_{k}", (OX - 1.3, OY + 0.4, 1.22 + k * 0.012), (0.2, 0.28, 0.01),
-            lib.mat_basic(f"forms_{k}", (0.9, 0.88, 0.8), rough=0.8))
+    with lib.prop(f"forms_{k}", move=0.01, turn=6.0):
+        lib.box(f"forms_{k}", (OX - 1.3, OY + 0.4, 1.22 + k * 0.012), (0.2, 0.28, 0.01),
+                lib.mat_basic(f"forms_{k}", (0.9, 0.88, 0.8), rough=0.8))
 lib.hotspot("forms", (OX - 1.3, OY + 0.4, 1.24), (0.3, 0.35, 0.1))
 
 # ---------------------------------------------------------------- forklift and kiosk

@@ -7,14 +7,18 @@ resolution without a hand-edited .blend file.
 """
 
 import argparse
+import contextlib
+import fnmatch
+import hashlib
 import json
 import math
 import os
+import random
 import sys
 
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 
 def parse_args():
@@ -423,18 +427,140 @@ def _render_layers(scene, args):
 #                        on materials, by keyword in the material name
 #   CHIBA_COMPOSITE=1    one image with the characters in it, no layers
 
-TEXTURE_KEYWORDS = [
-    (("asphalt", "road"), "asphalt_02", 0.35),
-    (("carpet",), "dirty_carpet", 0.8),
-    (("marble",), "marble_01", 0.5),
-    (("tile",), "floor_tiles_02", 0.8),
-    (("wood", "plank", "podium", "cart"), "dark_wooden_planks", 0.7),
-    (("concrete", "deck", "pillar", "beam", "curb"), "concrete", 0.4),
-    (("corrugated", "door", "shutter", "roller"), "corrugated_iron", 0.6),
-    (("metal", "steel", "cabinet", "desk", "cart", "rack", "frame", "fixture"),
-     "metal_plate", 0.8),
-    (("wall", "plaster", "ceiling", "floor", "room", "back", "side"), "grey_plaster", 0.5),
+# What every material becomes in the textured look. Patterns match
+# "scene:material" (fnmatch), first match wins, so a scene can override a
+# name other scenes share. A spec either names a Poly Haven set
+# (tools/fetch_textures.py fetches every set named here) or asks for a
+# procedural finish:
+#   set     photographed CC0 set, mapped at its real-world size
+#   desat   how far to gray the photo before tinting it with the
+#           material's own color (for sets with a strong color)
+#   bump    height (or normal) strength, default 1
+#   mode    "full" replaces color, roughness, and relief; "finish" keeps
+#           the color and takes only roughness and relief (chrome, copper)
+#   scale   multiplier on the true scale
+#   micro   procedural surface for what no photo set covers: "matte"
+#           (painted or plastic), "gloss" (lacquer, ceramic), "paper"
+#   skip    leave alone: ink, text, glass, screens, photos, liquids
+SURFACES = [
+    # Scene-specific meanings of shared names.
+    ("auction:wall", {"set": "white_plaster_02"}),
+    ("auction:chair", {"set": "poly_wool_herringbone", "desat": 1.0, "scale": 2.0}),
+    ("auction:plinth", {"micro": "matte"}),
+    ("clinic:wall", {"set": "white_plaster_02"}),
+    ("clinic:tile", {"set": "floor_tiles_08", "desat": 0.8}),
+    ("clinic:chair", {"set": "leather_white"}),
+    ("callcenter:wall", {"set": "white_plaster_02"}),
+    ("callcenter:chair", {"set": "jersey_melange", "desat": 1.0, "scale": 2.0}),
+    ("callcenter:chair_frame", {"micro": "gloss"}),
+    ("kcf:wall", {"set": "white_plaster_02"}),
+    ("kcf:floor", {"set": "rubber_tiles", "desat": 1.0}),
+    ("pachinko:wall", {"set": "beige_wall_002", "desat": 1.0}),
+    ("karaoke:wall", {"set": "decrepit_wallpaper", "desat": 0.8}),
+    ("karaoke:floor", {"set": "wood_floor", "desat": 0.3}),
+    ("karaoke:bar_top", {"set": "wood_table_001", "desat": 0.3}),
+    ("karaoke:bar", {"set": "wooden_panels", "desat": 0.3}),
+    ("faraday:floor", {"set": "worn_tile_floor", "desat": 0.6}),
+    ("faraday:wood", {"set": "wood_table", "desat": 0.3}),
+    ("faraday:door", {"set": "rusty_painted_metal", "desat": 0.5}),
+    ("depot:desk", {"set": "wood_table_001", "desat": 0.3}),
+    ("harbor:c_*", {"set": "rusty_corrugated_iron", "desat": 0.7, "scale": 0.5}),
+    ("harbor:paint", {"skip": True}),
+    # Things that are not surfaces: ink, glass, screens, photos, liquids.
+    ("*:*ink*", {"skip": True}),
+    ("*:*text*", {"skip": True}),
+    ("*:*glass*", {"skip": True}),
+    ("*:*window_0*", {"skip": True}),
+    ("*:pod_window*", {"skip": True}),
+    ("*:*photo*", {"skip": True}),
+    ("*:broth", {"skip": True}),
+    ("*:chalk", {"skip": True}),
+    ("*:st_off", {"skip": True}),
+    ("*:fluor_dead", {"skip": True}),
+    ("*:plate_*", {"skip": True}),
+    # Floors and grounds.
+    ("*:carpet", {"set": "dirty_carpet"}),
+    ("*:marble", {"set": "marble_01"}),
+    ("*:tile", {"set": "floor_tiles_02"}),
+    ("*:wet_asphalt", {"set": "asphalt_02"}),
+    ("*:wet_concrete", {"set": "hangar_concrete_floor", "desat": 1.0}),
+    ("*:concrete", {"set": "concrete_wall_008", "desat": 0.8}),
+    ("*:office_floor", {"set": "garage_floor", "desat": 0.6}),
+    ("*:lobby_floor", {"set": "terrazzo_tiles", "desat": 0.7}),
+    ("*:booth_floor", {"set": "rubber_tiles", "desat": 1.0}),
+    ("*:floor", {"set": "concrete_floor_worn_001", "desat": 0.8}),
+    # Walls and ceilings.
+    ("*:copper_mesh*", {"set": "rusty_metal_grid", "mode": "finish", "scale": 3.0}),
+    ("*:ceiling", {"set": "ceiling_interior", "desat": 1.0}),
+    ("*:far_wall", {"set": "concrete_wall_008", "desat": 0.8}),
+    ("*:warehouse_wall", {"set": "concrete_wall_006", "desat": 0.8}),
+    ("*:storage_back", {"set": "plastered_wall_05", "desat": 1.0}),
+    ("*:office_wall", {"set": "plastered_wall_04", "desat": 1.0}),
+    ("*:lobby_wall", {"set": "white_plaster_02"}),
+    ("*:wall_dark", {"set": "plastered_wall_04", "desat": 1.0}),
+    ("*:wall", {"set": "beige_wall_001", "desat": 1.0}),
+    ("*:board", {"set": "painted_concrete_02", "desat": 1.0}),
+    # Metal.
+    ("*:roller_door", {"set": "worn_shutter", "desat": 0.5}),
+    ("*:door", {"set": "blue_metal_plate", "desat": 1.0}),
+    ("*:chrome", {"set": "metal_plate_02", "mode": "finish", "bump": 0.2}),
+    ("*:copper", {"set": "metal_plate_02", "mode": "finish", "bump": 0.3}),
+    ("*:kettle", {"set": "metal_plate_02", "mode": "finish", "bump": 0.2}),
+    ("*:tray", {"set": "metal_plate_02", "mode": "finish", "bump": 0.3}),
+    ("*:steel", {"set": "metal_plate_02", "desat": 1.0}),
+    ("*:cabin", {"set": "rusty_painted_metal", "desat": 0.4}),
+    ("*:forklift", {"set": "rusty_painted_metal", "desat": 0.7}),
+    ("*:*metal*", {"set": "blue_metal_plate", "desat": 1.0}),
+    ("*:*frame*", {"set": "blue_metal_plate", "desat": 1.0}),
+    ("*:rack", {"set": "blue_metal_plate", "desat": 1.0}),
+    ("*:trim", {"set": "blue_metal_plate", "desat": 1.0}),
+    ("*:shelf", {"set": "blue_metal_plate", "desat": 1.0}),
+    ("*:kiosk", {"set": "blue_metal_plate", "desat": 1.0}),
+    ("*:vend", {"set": "blue_metal_plate", "desat": 1.0}),
+    ("*:gate_arm", {"set": "blue_metal_plate", "desat": 1.0}),
+    # Wood.
+    ("*:podium_wood", {"set": "wood_table_001", "desat": 0.3}),
+    ("*:cart_wood_dark", {"set": "worn_planks", "desat": 0.5}),
+    ("*:cart_wood", {"set": "wood_table_worn", "desat": 0.4}),
+    # Fabric and leather.
+    ("*:curtain", {"set": "crepe_georgette", "desat": 1.0}),
+    ("*:noren", {"set": "cotton_jersey", "desat": 1.0, "scale": 2.0}),
+    ("*:divider", {"set": "jersey_melange", "desat": 1.0}),
+    ("*:binder", {"set": "book_pattern", "desat": 0.8}),
+    ("*:leather", {"set": "fabric_leather_01", "desat": 0.6}),
+    ("*:stool_seat*", {"set": "leather_red_03", "desat": 1.0}),
+    ("*:seat", {"set": "leather_red_03", "desat": 1.0}),
+    ("*:stool", {"set": "fabric_leather_01", "desat": 1.0}),
+    ("*:vip_pad", {"set": "fabric_leather_02", "desat": 1.0}),
+    ("*:bench", {"set": "fabric_leather_02", "desat": 1.0}),
+    # No photographed set: plastic, lacquer, ceramic, paper.
+    ("*:cabinet", {"micro": "gloss"}),
+    ("*:bowl", {"micro": "gloss"}),
+    ("*:can_*", {"micro": "gloss"}),
+    ("*:dog", {"micro": "gloss"}),
+    ("*:robot", {"micro": "gloss"}),
+    ("*:pod", {"micro": "gloss"}),
+    ("*:paper", {"micro": "paper"}),
+    ("*:forms_*", {"micro": "paper"}),
+    ("*:tag", {"micro": "paper"}),
+    ("*:poster", {"micro": "paper"}),
+    ("*:sign_board", {"micro": "paper"}),
+    ("*:*", {"micro": "matte"}),
 ]
+
+
+def scene_name():
+    """The location script being run (the first --python argument)."""
+    argv = sys.argv
+    for i, a in enumerate(argv[:-1]):
+        if a == "--python":
+            return os.path.splitext(os.path.basename(argv[i + 1]))[0]
+    return ""
+
+
+def surface_for(scene, material):
+    key = f"{scene}:{material.lower()}"
+    return next((spec for pat, spec in SURFACES if fnmatch.fnmatchcase(key, pat)), {})
 
 
 def _tint_of(nt, sock):
@@ -450,73 +576,212 @@ def _tint_of(nt, sock):
     return tuple(sum(c[k] for c in cols) / len(cols) for k in range(3))
 
 
+def _object_mapping(nt, scale):
+    """Object-space coordinates at `scale` repeats per meter, offset by a
+    per-object random amount so copies of one material do not share a
+    pattern."""
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    info = nt.nodes.new("ShaderNodeObjectInfo")
+    offset = nt.nodes.new("ShaderNodeVectorMath")
+    offset.operation = "SCALE"
+    nt.links.new(info.outputs["Random"], offset.inputs["Scale"])
+    offset.inputs[0].default_value = (13.7, 7.3, 3.1)
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    mapping.inputs["Scale"].default_value = (scale, scale, scale)
+    nt.links.new(coord.outputs["Object"], mapping.inputs["Vector"])
+    nt.links.new(offset.outputs["Vector"], mapping.inputs["Location"])
+    return mapping
+
+
+def _relink(nt, sock, out):
+    for link in list(sock.links):
+        nt.links.remove(link)
+    nt.links.new(out, sock)
+
+
+def _base_source(nt, sock):
+    """What feeds a socket now: (linked output or None, default value)."""
+    return (sock.links[0].from_socket if sock.is_linked else None,
+            tuple(sock.default_value))
+
+
+MICRO = {   # bump scale (per m), bump strength, roughness swing, value swing
+    "matte": (220.0, 0.08, 0.12, 0.08),
+    "gloss": (160.0, 0.035, 0.06, 0.04),
+    "paper": (70.0, 0.18, 0.10, 0.10),
+}
+
+
+def _micro(nt, bsdf, kind):
+    """A procedural surface for what no photo set covers: fine relief,
+    smudged roughness, and a slight unevenness of value."""
+    scale, strength, rswing, vswing = MICRO[kind]
+    mapping = _object_mapping(nt, 1.0)
+    fine = nt.nodes.new("ShaderNodeTexNoise")
+    fine.inputs["Scale"].default_value = scale
+    fine.inputs["Detail"].default_value = 6.0
+    nt.links.new(mapping.outputs["Vector"], fine.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = strength
+    bump.inputs["Distance"].default_value = 0.002
+    nt.links.new(fine.outputs["Fac"], bump.inputs["Height"])
+    _relink(nt, bsdf.inputs["Normal"], bump.outputs["Normal"])
+    smudge = nt.nodes.new("ShaderNodeTexNoise")
+    smudge.inputs["Scale"].default_value = 3.5
+    smudge.inputs["Detail"].default_value = 3.0
+    nt.links.new(mapping.outputs["Vector"], smudge.inputs["Vector"])
+    rsock = bsdf.inputs["Roughness"]
+    if not rsock.is_linked:
+        r0 = rsock.default_value
+        rmap = nt.nodes.new("ShaderNodeMapRange")
+        rmap.inputs["To Min"].default_value = max(0.02, r0 - rswing)
+        rmap.inputs["To Max"].default_value = min(1.0, r0 + rswing)
+        nt.links.new(smudge.outputs["Fac"], rmap.inputs["Value"])
+        _relink(nt, rsock, rmap.outputs["Result"])
+    src, value = _base_source(nt, bsdf.inputs["Base Color"])
+    vmap = nt.nodes.new("ShaderNodeMapRange")
+    vmap.inputs["To Min"].default_value = 1.0 - vswing
+    vmap.inputs["To Max"].default_value = 1.0 + vswing * 0.5
+    nt.links.new(smudge.outputs["Fac"], vmap.inputs["Value"])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    mix.inputs["Factor"].default_value = 1.0
+    if src:
+        nt.links.new(src, mix.inputs["A"])
+    else:
+        mix.inputs["A"].default_value = value
+    nt.links.new(vmap.outputs["Result"], mix.inputs["B"])
+    _relink(nt, bsdf.inputs["Base Color"], mix.outputs["Result"])
+
+
+def _photo(nt, bsdf, folder, spec, name):
+    """A photographed set, box-projected in object space at true scale,
+    grayed by `desat` and tinted so the material keeps its value and hue."""
+    info = json.load(open(os.path.join(folder, "info.json")))
+    dims = info.get("dimensions_mm") or [2000, 2000]
+    scale = 1000.0 / max(1.0, float(dims[0])) * spec.get("scale", 1.0)
+    mapping = _object_mapping(nt, scale)
+
+    def image(kind, color):
+        tex = nt.nodes.new("ShaderNodeTexImage")
+        tex.image = bpy.data.images.load(os.path.join(folder, f"{kind}.jpg"),
+                                         check_existing=True)
+        tex.image.colorspace_settings.name = "sRGB" if color else "Non-Color"
+        tex.projection = "BOX"
+        tex.projection_blend = 0.25
+        nt.links.new(mapping.outputs["Vector"], tex.inputs["Vector"])
+        return tex
+
+    rsock = bsdf.inputs["Roughness"]
+    r0 = 0.6 if rsock.is_linked else rsock.default_value
+    if spec.get("mode", "full") == "full":
+        tint = _tint_of(nt, bsdf.inputs["Base Color"])
+        mean = max(0.02, info.get("mean", 0.3))
+        gain = tuple(min(6.0, c / mean) for c in tint)
+        diff = image("diff", True)
+        hs = nt.nodes.new("ShaderNodeHueSaturation")
+        hs.inputs["Saturation"].default_value = 1.0 - spec.get("desat", 0.0)
+        nt.links.new(diff.outputs["Color"], hs.inputs["Color"])
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.blend_type = "MULTIPLY"
+        mix.inputs["Factor"].default_value = 1.0
+        mix.inputs["B"].default_value = (*gain, 1.0)
+        nt.links.new(hs.outputs["Color"], mix.inputs["A"])
+        _relink(nt, bsdf.inputs["Base Color"], mix.outputs["Result"])
+    # Roughness from the photo, scaled toward the material's own gloss:
+    # wet and polished surfaces stay glossy, matte ones keep the photo's.
+    rough = image("rough", False)
+    k = 0.3 if "wet" in name else (r0 / 0.55 if r0 < 0.45 else 1.0)
+    mul = nt.nodes.new("ShaderNodeMath")
+    mul.operation = "MULTIPLY"
+    mul.use_clamp = True
+    mul.inputs[1].default_value = k
+    nt.links.new(rough.outputs["Color"], mul.inputs[0])
+    _relink(nt, rsock, mul.outputs["Value"])
+    # Relief from the height map through a Bump node, which is right for
+    # box projection (tangent-space normal maps assume UVs); the normal
+    # map stands in when a set has no height map.
+    strength = spec.get("bump", 1.0)
+    if os.path.exists(os.path.join(folder, "disp.jpg")):
+        bump = nt.nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = min(1.0, 0.6 * strength)
+        bump.inputs["Distance"].default_value = 0.01
+        nt.links.new(image("disp", False).outputs["Color"], bump.inputs["Height"])
+        _relink(nt, bsdf.inputs["Normal"], bump.outputs["Normal"])
+    else:
+        nmap = nt.nodes.new("ShaderNodeNormalMap")
+        nmap.inputs["Strength"].default_value = 0.8 * strength
+        nt.links.new(image("nor", False).outputs["Color"], nmap.inputs["Color"])
+        _relink(nt, bsdf.inputs["Normal"], nmap.outputs["Normal"])
+
+
 def apply_textures(tex_dir):
-    """Replace the surface of every textured-looking material with a
-    photographed CC0 set, box-projected in object space, tinted by the
-    material's original color so each scene keeps its palette."""
-    for mat in bpy.data.materials:
-        name = mat.name.lower()
-        if name.startswith("human.") or not mat.use_nodes:
+    """Give every material its SURFACES treatment: a photographed CC0
+    set or a procedural finish, so no surface renders perfectly flat."""
+    scene = scene_name()
+    people = {s.material for coll, _ in CHARACTERS.values()
+              for o in coll.all_objects for s in o.material_slots if s.material}
+    for mat in list(bpy.data.materials):
+        if (mat in people or mat.name.lower().startswith("human.") or not mat.use_nodes
+                or not mat.users):
             continue
         nt = mat.node_tree
         bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
         if bsdf is None or bsdf.inputs["Emission Strength"].default_value > 0.0:
             continue
-        pick = next(((tid, scale) for keys, tid, scale in TEXTURE_KEYWORDS
-                     if any(k in name for k in keys)), None)
-        if pick is None or not os.path.isdir(os.path.join(tex_dir, pick[0])):
+        spec = surface_for(scene, mat.name)
+        if spec.get("skip"):
             continue
-        tid, scale = pick
-        # Wet or polished surfaces keep their gloss: the photographed
-        # roughness map is scaled down for them.
-        rsock = bsdf.inputs["Roughness"]
-        glossy = "wet" in name or "marble" in name or (
-            not rsock.is_linked and rsock.default_value < 0.3)
-        tint = _tint_of(nt, bsdf.inputs["Base Color"])
-        lum = max(0.05, 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2])
-        hue = tuple(min(1.0, c / lum * 0.5) for c in tint)
-        coord = nt.nodes.new("ShaderNodeTexCoord")
-        mapping = nt.nodes.new("ShaderNodeMapping")
-        mapping.inputs["Scale"].default_value = (scale, scale, scale)
-        nt.links.new(coord.outputs["Object"], mapping.inputs["Vector"])
+        if "set" in spec:
+            folder = os.path.join(tex_dir, spec["set"])
+            if os.path.exists(os.path.join(folder, "info.json")):
+                _photo(nt, bsdf, folder, spec, mat.name.lower())
+                continue
+            print(f"textures: {spec['set']} missing, {mat.name} gets a matte finish")
+        _micro(nt, bsdf, spec.get("micro", "matte"))
 
-        def image(kind, color):
-            tex = nt.nodes.new("ShaderNodeTexImage")
-            tex.image = bpy.data.images.load(os.path.join(tex_dir, tid, f"{kind}.jpg"),
-                                             check_existing=True)
-            tex.image.colorspace_settings.name = "sRGB" if color else "Non-Color"
-            tex.projection = "BOX"
-            tex.projection_blend = 0.25
-            nt.links.new(mapping.outputs["Vector"], tex.inputs["Vector"])
-            return tex
-        diff = image("diff", True)
-        mix = nt.nodes.new("ShaderNodeMix")
-        mix.data_type = "RGBA"
-        mix.blend_type = "MULTIPLY"
-        mix.inputs["Factor"].default_value = 0.85
-        mix.inputs["B"].default_value = (*hue, 1.0)
-        nt.links.new(diff.outputs["Color"], mix.inputs["A"])
-        for link in list(bsdf.inputs["Base Color"].links):
-            nt.links.remove(link)
-        nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
-        rough = image("rough", False)
-        for link in list(bsdf.inputs["Roughness"].links):
-            nt.links.remove(link)
-        if glossy:
-            mul = nt.nodes.new("ShaderNodeMath")
-            mul.operation = "MULTIPLY"
-            mul.inputs[1].default_value = 0.3
-            nt.links.new(rough.outputs["Color"], mul.inputs[0])
-            nt.links.new(mul.outputs["Value"], bsdf.inputs["Roughness"])
-        else:
-            nt.links.new(rough.outputs["Color"], bsdf.inputs["Roughness"])
-        nor = image("nor", False)
-        nmap = nt.nodes.new("ShaderNodeNormalMap")
-        nmap.inputs["Strength"].default_value = 0.8
-        nt.links.new(nor.outputs["Color"], nmap.inputs["Color"])
-        for link in list(bsdf.inputs["Normal"].links):
-            nt.links.remove(link)
-        nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+
+# ---------------------------------------------------------------- variation
+
+def _rng(seed):
+    return random.Random(int(hashlib.sha256(seed.encode()).hexdigest()[:12], 16))
+
+
+@contextlib.contextmanager
+def prop(seed, move=0.03, turn=5.0, tilt=0.0, lift=0.0, hang=None):
+    """Place a movable object a little off true: every object created
+    inside the block moves together as one rigid piece, turned up to
+    `turn` degrees about its base, shifted up to `move` m sideways, and
+    tipped up to `tilt` degrees. A hanging thing (a tag, a framed photo)
+    gives `hang`, the axis it faces along ("X" or "Y"), and swings up to
+    `tilt` degrees in its own plane about its top edge instead.
+    Deterministic per `seed`, so renders repeat. For chairs, stools,
+    bowls, papers, stacked crates, and hung frames; fixed fittings
+    (racks, pods, counters) stay square."""
+    before = set(bpy.data.objects)
+    yield
+    made = [o for o in bpy.data.objects if o not in before and o.type != "CAMERA"]
+    if not made:
+        return
+    bpy.context.view_layer.update()
+    pts = [o.matrix_world @ Vector(c) for o in made for c in o.bound_box]
+    lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    pivot = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, hi.z if hang else lo.z))
+    r = _rng(seed)
+    if hang:
+        rot = Matrix.Rotation(math.radians(r.uniform(-tilt, tilt)), 4, hang)
+    else:
+        rot = (Matrix.Rotation(math.radians(r.uniform(-turn, turn)), 4, "Z")
+               @ Matrix.Rotation(math.radians(r.uniform(-tilt, tilt)), 4, "X")
+               @ Matrix.Rotation(math.radians(r.uniform(-tilt, tilt)), 4, "Y"))
+    shift = Vector((r.uniform(-move, move), r.uniform(-move, move), r.uniform(0, lift)))
+    xf = Matrix.Translation(pivot + shift) @ rot @ Matrix.Translation(-pivot)
+    for o in made:
+        if o.parent is None or o.parent not in made:
+            o.matrix_world = xf @ o.matrix_world
 
 
 def finish(scene, args):

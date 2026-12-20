@@ -64,17 +64,19 @@ for j, z in enumerate((1.0, 1.4, 1.8)):
     x = -2.2
     while x < -0.4:
         col = random.choice([(0.85, 0.85, 0.9), (0.3, 0.6, 0.9), (0.9, 0.3, 0.3), (0.95, 0.8, 0.2)])
-        lib.box(f"implant_{j}_{x:.2f}", (x, D - 0.17, z + 0.07), (0.14, 0.18, 0.12),
-                lib.mat_basic(f"implant_{j}_{x:.2f}", col, rough=0.4))
+        with lib.prop(f"implant_{j}_{x:.2f}", move=0.008, turn=3.0):
+            lib.box(f"implant_{j}_{x:.2f}", (x, D - 0.17, z + 0.07), (0.14, 0.18, 0.12),
+                    lib.mat_basic(f"implant_{j}_{x:.2f}", col, rough=0.4))
         x += 0.18
 lib.hotspot("implants", (-1.3, D - 0.15, 1.45), (2.0, 0.3, 1.1))
 
 # ---------------------------------------------------------------- terminal, curtain, door
 TX, TY = 1.6, 2.0
-lib.box("cart", (TX, TY, 0.45), (0.6, 0.45, 0.9), m_steel)
-lib.box("terminal", (TX, TY + 0.1, 1.15), (0.45, 0.04, 0.32), m_dark)
-lib.box("terminal_screen", (TX, TY + 0.08, 1.15), (0.4, 0.01, 0.27), lib.mat_emit(
-    "terminal_screen", (0.5, 1.0, 0.7), 2.5))
+with lib.prop("cart", move=0.04, turn=7.0):
+    lib.box("cart", (TX, TY, 0.45), (0.6, 0.45, 0.9), m_steel)
+    lib.box("terminal", (TX, TY + 0.1, 1.15), (0.45, 0.04, 0.32), m_dark)
+    lib.box("terminal_screen", (TX, TY + 0.08, 1.15), (0.4, 0.01, 0.27), lib.mat_emit(
+        "terminal_screen", (0.5, 1.0, 0.7), 2.5))
 lib.hotspot("terminal", (TX, TY, 0.85), (0.65, 0.5, 0.9))
 lib.cylinder("curtain_track", (1.9, 3.2, H - 0.1), 0.015, 2.4, m_steel, rot=(math.radians(90), 0, 0))
 lib.box("curtain", (1.9, 3.9, 1.3), (0.03, 1.2, 2.2), m_curtain)

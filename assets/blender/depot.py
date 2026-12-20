@@ -59,12 +59,14 @@ for row in range(3):
             x = -4.0 + col * 1.6
             y = D + 2.5 + row * 2.4
             z = 0.55 + level * 1.15
-            lib.box(f"cap_{row}_{col}_{level}", (x, y, z), (1.4, 2.0, 1.05), m_capsule,
-                    bevel=0.08)
             lit = random.random() < 0.55
-            lib.cylinder(f"hatch_{row}_{col}_{level}", (x, y - 1.01, z), 0.32, 0.02,
-                         lib.mat_emit(f"hatch_{row}_{col}_{level}", BLUE, 2.5) if lit else m_dark,
-                         rot=(math.radians(90), 0, 0))
+            # Stacked by forklift, so never quite in line.
+            with lib.prop(f"cap_{row}_{col}_{level}", move=0.05, turn=2.0):
+                lib.box(f"cap_{row}_{col}_{level}", (x, y, z), (1.4, 2.0, 1.05), m_capsule,
+                        bevel=0.08)
+                lib.cylinder(f"hatch_{row}_{col}_{level}", (x, y - 1.01, z), 0.32, 0.02,
+                             lib.mat_emit(f"hatch_{row}_{col}_{level}", BLUE, 2.5)
+                             if lit else m_dark, rot=(math.radians(90), 0, 0))
 lib.area_light("storage_light", (0, D + 5.0, 4.5), (10, 6), BLUE, 120)
 lib.box("storage_floor", (0, D + 6, -0.06), (14, 10, 0.1), m_floor)
 lib.box("storage_back", (0, D + 11, 3), (14, 0.1, 6), lib.mat_basic(
@@ -79,7 +81,9 @@ for dx in (-0.75, 1.15):
 lib.box("desk_modesty", (0.2, DY - 0.42, 0.42), (1.9, 0.03, 0.55), m_desk)
 for k, (px, n) in enumerate(((-0.45, 14), (-0.05, 22), (0.75, 9))):
     for j in range(n):
-        lib.box(f"paper_{k}_{j}", (px, DY + 0.05, 0.76 + j * 0.008), (0.3, 0.4, 0.006), m_paper)
+        with lib.prop(f"paper_{k}_{j}", move=0.008, turn=3.0):
+            lib.box(f"paper_{k}_{j}", (px, DY + 0.05, 0.76 + j * 0.008), (0.3, 0.4, 0.006),
+                    m_paper)
 lib.box("nameplate", (0.2, DY - 0.38, 0.79), (0.45, 0.04, 0.1), m_frame)
 lib.text("nameplate_text", "KURODA", (0.2, DY - 0.405, 0.79), 0.06, m_dark)
 lib.hotspot("desk", (0.2, DY, 0.85), (2.0, 0.9, 0.3))
@@ -89,9 +93,10 @@ lib.hotspot("desk", (0.2, DY, 0.85), (2.0, 0.9, 0.3))
 for k in range(11):
     px = 0.6 + (k % 6) * 0.32
     pz = 2.0 - (k // 6) * 0.42
-    lib.box(f"plaque_{k}", (-W / 2 + 0.02, px, pz), (0.03, 0.26, 0.34), m_frame)
-    lib.box(f"plaque_photo_{k}", (-W / 2 + 0.04, px, pz + 0.04), (0.01, 0.16, 0.18),
-            lib.mat_basic(f"plaque_photo_{k}", (0.35, 0.33, 0.32), rough=0.6))
+    with lib.prop(f"plaque_{k}", move=0.0, tilt=2.5, hang="X"):
+        lib.box(f"plaque_{k}", (-W / 2 + 0.02, px, pz), (0.03, 0.26, 0.34), m_frame)
+        lib.box(f"plaque_photo_{k}", (-W / 2 + 0.04, px, pz + 0.04), (0.01, 0.16, 0.18),
+                lib.mat_basic(f"plaque_photo_{k}", (0.35, 0.33, 0.32), rough=0.6))
 lib.hotspot("plaques", (-W / 2 + 0.03, 1.4, 1.8), (0.06, 2.0, 0.9))
 # Claims terminal and kettle on a side table, right.
 TX, TY = 2.1, 1.6

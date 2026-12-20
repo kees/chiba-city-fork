@@ -55,18 +55,22 @@ lib.box("bar", (-0.3, BY, 0.55), (2.6, 0.6, 1.1), m_bar, bevel=0.03)
 lib.box("bar_top", (-0.3, BY - 0.05, 1.12), (2.75, 0.75, 0.05), m_top)
 lib.box("bar_strip", (-0.3, BY - 0.31, 0.1), (2.6, 0.02, 0.04), lib.mat_emit("bar_strip", PINK, 8.0))
 for k in range(3):
-    lib.cylinder(f"stool_{k}", (-1.2 + k * 0.9, BY - 0.8, 0.38), 0.03, 0.76, m_chrome)
-    lib.cylinder(f"stool_seat_{k}", (-1.2 + k * 0.9, BY - 0.8, 0.78), 0.18, 0.06,
-                 lib.mat_basic(f"stool_seat_{k}", (0.6, 0.05, 0.2), rough=0.4))
+    with lib.prop(f"stool_{k}", move=0.07):
+        lib.cylinder(f"stool_{k}", (-1.2 + k * 0.9, BY - 0.8, 0.38), 0.03, 0.76, m_chrome)
+        lib.cylinder(f"stool_seat_{k}", (-1.2 + k * 0.9, BY - 0.8, 0.78), 0.18, 0.06,
+                     lib.mat_basic(f"stool_seat_{k}", (0.6, 0.05, 0.2), rough=0.4))
 # Shelves of whisky bottles kept for regulars, each with a name tag.
 for j, z in enumerate((1.45, 1.85)):
     lib.box(f"keep_shelf_{j}", (-0.3, D - 0.15, z), (2.6, 0.25, 0.03), m_top)
     x = -1.5
     while x < 0.9:
         col = random.choice([(0.4, 0.2, 0.05), (0.15, 0.25, 0.1), (0.5, 0.35, 0.1)])
-        lib.cylinder(f"keep_{j}_{x:.2f}", (x, D - 0.15, z + 0.15), 0.04, 0.26,
-                     lib.mat_basic(f"keep_{j}_{x:.2f}", col, rough=0.1, emit=col, strength=0.3))
-        lib.box(f"keep_tag_{j}_{x:.2f}", (x, D - 0.2, z + 0.12), (0.06, 0.005, 0.04), m_top)
+        with lib.prop(f"keep_{j}_{x:.2f}", move=0.02, turn=20.0):
+            lib.cylinder(f"keep_{j}_{x:.2f}", (x, D - 0.15, z + 0.15), 0.04, 0.26,
+                         lib.mat_basic(f"keep_{j}_{x:.2f}", col, rough=0.1, emit=col,
+                                       strength=0.3))
+            lib.box(f"keep_tag_{j}_{x:.2f}", (x, D - 0.2, z + 0.12), (0.06, 0.005, 0.04),
+                    m_top)
         x += random.uniform(0.13, 0.2)
 neon = lib.text("neon_encore", "Encore", (-0.3, D - 0.03, 2.4), 0.42,
                 lib.mat_emit("neon_encore", PINK, 14.0), extrude=0.01)

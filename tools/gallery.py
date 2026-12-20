@@ -21,12 +21,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "build" / "gallery"
 W, H = 1280, 720
 LOOKS = [("painted", "Painted (current)",
-          "Cycles render, then the painterly pass: Kuwahara filtering, ink edges, bloom, grade."),
+          "The game's art as it ships: a Cycles render, then the painterly pass (Kuwahara "
+          "filtering, ink edges, bloom, grade)."),
          ("photo", "Photorealistic",
-          "The same scene rendered in Cycles at 768 samples, with no paint pass."),
+          "The scene rendered in Cycles at 768 samples, with no paint pass. Movable things "
+          "(chairs, stools, bottles, papers, stacked crates, hung frames) now sit a little off "
+          "true; fixed fittings such as racks and pods stay square."),
          ("textured", "Photorealistic + textures",
-          "As photorealistic, with CC0 photographed textures (Poly Haven) on floors, walls, "
-          "wood, and metal, tinted to keep each scene's palette.")]
+          "As photorealistic, with every surface given a material: 42 CC0 photographed sets "
+          "from Poly Haven (color, roughness, and height for bump) at true scale, tinted to "
+          "keep each scene's palette, and a procedural finish for plastic, lacquer, and paper.")]
 
 
 def painted(scene):

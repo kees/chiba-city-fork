@@ -33,6 +33,8 @@ m_desk = lib.mat_basic("desk", (0.85, 0.84, 0.8), rough=0.4)
 m_divider = lib.mat_basic("divider", (0.55, 0.5, 0.3), rough=0.8)
 m_dark = lib.mat_basic("dark", (0.03, 0.03, 0.035), rough=0.4)
 m_poster = lib.mat_basic("poster", (0.95, 0.85, 0.3), rough=0.6)
+m_chair = lib.mat_basic("chair", (0.08, 0.09, 0.11), rough=0.8)
+m_chair_frame = lib.mat_basic("chair_frame", (0.04, 0.04, 0.045), rough=0.35, metal=0.3)
 
 W, D, H = 9.0, 9.0, 3.0
 lib.box("floor", (0, D / 2, -0.05), (W, D + 2, 0.1), m_floor)
@@ -53,9 +55,20 @@ for row in range(4):
         x = col * 1.15
         lib.box(f"desk_{row}_{col}", (x, y, 0.72), (1.0, 0.6, 0.04), m_desk)
         lib.box(f"divider_{row}_{col}", (x, y + 0.32, 0.95), (1.05, 0.04, 0.5), m_divider)
-        lib.box(f"monitor_{row}_{col}", (x, y + 0.15, 1.0), (0.45, 0.03, 0.3), m_dark)
-        lib.box(f"screen_{row}_{col}", (x, y + 0.13, 1.0), (0.4, 0.01, 0.25),
-                lib.mat_emit(f"screen_{row}_{col}", GOLD, random.uniform(1.5, 3.0)))
+        glow = random.uniform(1.5, 3.0)
+        with lib.prop(f"monitor_{row}_{col}", move=0.02, turn=4.0):
+            lib.box(f"monitor_{row}_{col}", (x, y + 0.15, 1.0), (0.45, 0.03, 0.3), m_dark)
+            lib.box(f"screen_{row}_{col}", (x, y + 0.13, 1.0), (0.4, 0.01, 0.25),
+                    lib.mat_emit(f"screen_{row}_{col}", GOLD, glow))
+        # A swivel chair, left wherever its last shift pushed it.
+        with lib.prop(f"chair_{row}_{col}", move=0.1, turn=25.0):
+            cy = y - 0.55
+            lib.cylinder(f"chair_base_{row}_{col}", (x, cy, 0.05), 0.27, 0.04, m_chair_frame)
+            lib.cylinder(f"chair_post_{row}_{col}", (x, cy, 0.25), 0.025, 0.36, m_chair_frame)
+            lib.box(f"chair_seat_{row}_{col}", (x, cy, 0.46), (0.48, 0.46, 0.07), m_chair,
+                    bevel=0.02)
+            lib.box(f"chair_back_{row}_{col}", (x, cy - 0.24, 0.8), (0.44, 0.05, 0.5),
+                    m_chair, bevel=0.02)
 lib.hotspot("floor_rows", (0, 5.5, 1.0), (7.5, 5.0, 0.8))
 
 # ---------------------------------------------------------------- the banner

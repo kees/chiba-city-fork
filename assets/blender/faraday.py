@@ -122,13 +122,15 @@ lib.box("bar_top", (bar_cx, BAR_Y - 0.03, 1.07), (bar_w + 0.1, 0.68, 0.06), m_wo
 lib.box("bar_rail", (bar_cx, BAR_Y - 0.33, 0.22), (bar_w, 0.05, 0.05), m_copper, bevel=0.01)
 # A few glasses on the bar
 for gx in (-0.9, 0.95, 1.2):
-    lib.cylinder(f"glass_{gx}", (gx, BAR_Y - 0.15, 1.16), 0.035, 0.12,
-                 lib.mat_basic(f"glass_{gx}", (0.8, 0.6, 0.3), rough=0.05, metal=0.2))
+    with lib.prop(f"glass_{gx}", move=0.04):
+        lib.cylinder(f"glass_{gx}", (gx, BAR_Y - 0.15, 1.16), 0.035, 0.12,
+                     lib.mat_basic(f"glass_{gx}", (0.8, 0.6, 0.3), rough=0.05, metal=0.2))
 # Stools
 for i, sx in enumerate((-0.8, 0.25, 1.3, 2.1)):
-    lib.cylinder(f"stool_pole_{i}", (sx, BAR_Y - 0.75, 0.37), 0.03, 0.74, m_copper)
-    lib.cylinder(f"stool_seat_{i}", (sx, BAR_Y - 0.75, 0.77), 0.19, 0.07, m_leather)
-    lib.cylinder(f"stool_base_{i}", (sx, BAR_Y - 0.75, 0.02), 0.2, 0.03, m_dark)
+    with lib.prop(f"stool_{i}", move=0.08):
+        lib.cylinder(f"stool_pole_{i}", (sx, BAR_Y - 0.75, 0.37), 0.03, 0.74, m_copper)
+        lib.cylinder(f"stool_seat_{i}", (sx, BAR_Y - 0.75, 0.77), 0.19, 0.07, m_leather)
+        lib.cylinder(f"stool_base_{i}", (sx, BAR_Y - 0.75, 0.02), 0.2, 0.03, m_dark)
 # One stool much closer, for depth
 lib.cylinder("near_pole", (-0.75, 1.45, 0.37), 0.03, 0.74, m_copper)
 lib.cylinder("near_seat", (-0.75, 1.45, 0.77), 0.19, 0.07, m_leather)
@@ -147,10 +149,12 @@ for j, z in enumerate((1.3, 1.74)):
         bmat = lib.mat_basic(f"b_{j}_{x:.2f}", col, rough=0.08, metal=0.1,
                              emit=col, strength=0.4)
         body = tall * 0.72
-        lib.cylinder(f"bottle_{j}_{x:.2f}", (x, D - 0.2, z + body / 2 + 0.015),
-                     random.uniform(0.03, 0.045), body, bmat)
-        lib.cylinder(f"neck_{j}_{x:.2f}", (x, D - 0.2, z + body + (tall - body) / 2 + 0.015),
-                     0.013, tall - body, bmat)
+        with lib.prop(f"bottle_{j}_{x:.2f}", move=0.025):
+            lib.cylinder(f"bottle_{j}_{x:.2f}", (x, D - 0.2, z + body / 2 + 0.015),
+                         random.uniform(0.03, 0.045), body, bmat)
+            lib.cylinder(f"neck_{j}_{x:.2f}",
+                         (x, D - 0.2, z + body + (tall - body) / 2 + 0.015),
+                         0.013, tall - body, bmat)
         x += random.uniform(0.1, 0.16)
 lib.area_light("shelf_glow", ((SH_X0 + SH_X1) / 2, D - 0.6, 1.7), (3.2, 1.0), AMBER, 25,
                rot=(math.radians(-90), 0, 0))

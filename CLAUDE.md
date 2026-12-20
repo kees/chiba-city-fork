@@ -213,6 +213,18 @@ Debian packages:
   single threaded, so run batches as `make -j4 characters art` to
   overlap them. Start long renders in the background and wait for the
   notification; never poll them with a foreground sleep loop.
+  Movable props (chairs, stools, bottles, papers, stacked crates, hung
+  frames) are built inside `with lib.prop(seed, ...)`, which sets the
+  whole group a little off true, deterministically; fixed fittings
+  (racks, pods, counters) are built outside it and stay square.
+- Look gallery: `tools/gallery.sh` renders every location photorealistic
+  and photorealistic with textures into `build/gallery/index.html`, next
+  to the shipped painted art (about an hour). The textured look
+  (`CHIBA_TEXTURES`) gives every material a treatment from `SURFACES` in
+  `assets/blender/lib.py`: a Poly Haven CC0 set at true scale with
+  height-map bump, or a procedural finish; `tools/fetch_textures.py`
+  downloads the sets it names. Check new materials with a render: an
+  unlisted name falls through to the matte procedural finish.
 - `characters`: build MakeHuman characters from
   `assets/characters/*.json` and paint their portraits (about 15 seconds
   each). Needs `tools/fetch_mpfb.sh` run once. See

@@ -171,8 +171,9 @@ for j, z in enumerate((1.25, 1.65, 2.05)):
         h = random.uniform(0.1, 0.28)
         col = random.choice([(0.9, 0.2, 0.2), (0.2, 0.4, 0.9), (0.95, 0.8, 0.2),
                              (0.9, 0.9, 0.9), (0.3, 0.8, 0.4), (0.9, 0.4, 0.7)])
-        lib.box(f"prize_{j}_{x:.2f}", (x + w / 2, D + 1.05, z + h / 2 + 0.015), (w, 0.2, h),
-                lib.mat_basic(f"prize_{j}_{x:.2f}", col, rough=0.5))
+        with lib.prop(f"prize_{j}_{x:.2f}", move=0.015, turn=6.0):
+            lib.box(f"prize_{j}_{x:.2f}", (x + w / 2, D + 1.05, z + h / 2 + 0.015),
+                    (w, 0.2, h), lib.mat_basic(f"prize_{j}_{x:.2f}", col, rough=0.5))
         x += w + random.uniform(0.02, 0.06)
 lib.area_light("booth_light", (CX, D + 0.5, H - 0.15), (1.6, 0.8), (1.0, 0.95, 0.85), 60)
 lib.hotspot("prizes", (CX, D + 1.05, 1.7), (1.9, 0.3, 1.0))

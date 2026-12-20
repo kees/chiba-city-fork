@@ -83,10 +83,11 @@ lib.box("roof_front", (0, CY - 0.18, 2.24), (2.7, 0.05, 0.16), m_wood)
 lib.box("back_panel", (0, CY + 0.95, 1.65), (2.3, 0.05, 1.3), m_wood_dark)
 for i, item in enumerate(["\u91a4\u6cb9", "\u5473\u564c", "\u5869", "\u9905\u5b50", "\u30d3\u30fc\u30eb"]):
     tx = -0.95 + i * 0.32
-    lib.box(f"menu_tag_{i}", (tx, CY + 0.92, 1.95), (0.22, 0.02, 0.42), m_sign)
-    t = lib.text(f"menu_ink_{i}", "\n".join(item), (tx, CY + 0.905, 1.95), 0.15,
-                 m_sign_ink, font=JP_FONT)
-    t.data.space_line = 0.85
+    with lib.prop(f"menu_tag_{i}", move=0.0, tilt=3.0, hang="Y"):
+        lib.box(f"menu_tag_{i}", (tx, CY + 0.92, 1.95), (0.22, 0.02, 0.42), m_sign)
+        t = lib.text(f"menu_ink_{i}", "\n".join(item), (tx, CY + 0.905, 1.95), 0.15,
+                     m_sign_ink, font=JP_FONT)
+        t.data.space_line = 0.85
 
 # Curtains across the front of the roof, with the stand's name.
 for i, (glyph) in enumerate(["\u6a29", "\u7530", "\u30e9", "\u30fc", "\u30e1", "\u30f3"]):
@@ -114,9 +115,11 @@ lib.cylinder("broth", (0.7, CY + 0.55, 1.555), 0.22, 0.01,
 lib.point_light("burner_glow", (0.7, CY + 0.3, 1.05), (1.0, 0.4, 0.1), 6, 0.1)
 lib.hotspot("pot", (0.7, CY + 0.55, 1.35), (0.5, 0.5, 0.5))
 for k in range(4):
-    lib.cone(f"bowl_{k}", (-0.85, CY + 0.6, 1.12 + k * 0.07), 0.07, 0.13, 0.07, m_bowl)
+    with lib.prop(f"bowl_{k}", move=0.01):
+        lib.cone(f"bowl_{k}", (-0.85, CY + 0.6, 1.12 + k * 0.07), 0.07, 0.13, 0.07, m_bowl)
 lib.cone("served_bowl", (-0.25, CY + 0.1, 1.11), 0.06, 0.12, 0.07, m_bowl)
-lib.box("chopsticks", (-0.05, CY + 0.08, 1.075), (0.22, 0.012, 0.01), m_wood)
+with lib.prop("chopsticks", move=0.01, turn=12.0):
+    lib.box("chopsticks", (-0.05, CY + 0.08, 1.075), (0.22, 0.012, 0.01), m_wood)
 
 # The rating sign, leaning against the cart.
 # The sign stands upright, turned a little toward the camera; its text
@@ -143,8 +146,9 @@ lib.hotspot("rating", (SX, SY, 0.62), (0.75, 0.15, 1.0))
 
 # Stools on the customer side.
 for i, sx in enumerate((-0.75, 0.0, 0.75)):
-    lib.cylinder(f"stool_leg_{i}", (sx, CY - 0.45, 0.3), 0.03, 0.6, m_steel)
-    lib.cylinder(f"stool_seat_{i}", (sx, CY - 0.45, 0.62), 0.16, 0.05, m_stool)
+    with lib.prop(f"stool_{i}", move=0.08):
+        lib.cylinder(f"stool_leg_{i}", (sx, CY - 0.45, 0.3), 0.03, 0.6, m_steel)
+        lib.cylinder(f"stool_seat_{i}", (sx, CY - 0.45, 0.62), 0.16, 0.05, m_stool)
 
 # ---------------------------------------------------------------- vending machine
 VX = -3.0

@@ -59,10 +59,11 @@ for i, y in enumerate((2.0, 4.5, 7.0)):
 for r, y in enumerate((3.4, 4.3, 5.2)):
     for c in range(5):
         x = -1.6 + c * 0.75
-        lib.box(f"seat_{r}_{c}", (x, y, 0.46), (0.5, 0.48, 0.06), m_chair)
-        lib.box(f"back_{r}_{c}", (x, y + 0.23, 0.75), (0.5, 0.05, 0.55), m_chair)
-        for lx in (-0.2, 0.2):
-            lib.box(f"leg_{r}_{c}_{lx}", (x + lx, y, 0.22), (0.03, 0.4, 0.44), m_chrome)
+        with lib.prop(f"chair_{r}_{c}", move=0.05, turn=6.0):
+            lib.box(f"seat_{r}_{c}", (x, y, 0.46), (0.5, 0.48, 0.06), m_chair)
+            lib.box(f"back_{r}_{c}", (x, y + 0.23, 0.75), (0.5, 0.05, 0.55), m_chair)
+            for lx in (-0.2, 0.2):
+                lib.box(f"leg_{r}_{c}_{lx}", (x + lx, y, 0.22), (0.03, 0.4, 0.44), m_chrome)
 
 # ---------------------------------------------------------------- podium, emblem, screen
 lib.box("stage", (0, D - 1.1, 0.12), (4.0, 2.0, 0.24), m_dark)
