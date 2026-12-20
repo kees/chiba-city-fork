@@ -42,7 +42,9 @@ PRONOUN_TOKENS = {
     "They", "Them", "Their", "Theirs", "Themself",
     "is", "was", "has", "s", "es",
 }
-PLAYER_TOKENS = {"name"}
+# Tokens that contain the player's chosen name; voiced lines may not use
+# them. {copy} is the copy's name, e.g. "Ren (2)".
+PLAYER_TOKENS = {"name", "copy"}
 INDENT = 4
 
 

@@ -103,6 +103,8 @@ func _offers() -> Array:
 	for part in _spec.get("deck", []):
 		if Game.has_flag("bought_" + part["id"]):
 			continue
+		if part.has("requires") and not Game.has_flag(part["requires"]):
+			continue
 		out.append({"label": part["label"], "mem": 0, "desc": part["desc"],
 			"price": int(part["price"]), "buy": _buy_part.bind(part)})
 	return out
@@ -160,8 +162,10 @@ func _upgrade(id: String) -> void:
 
 func _buy_part(part: Dictionary) -> void:
 	Game.set_flag("bought_" + part["id"])
-	Game.deck["memory"] = int(Game.deck["memory"]) + int(part.get("memory", 0))
-	_status.text = "Your deck now has %d memory." % Game.deck["memory"]
+	for stat in ["memory", "integrity", "cycles"]:
+		Game.deck[stat] = int(Game.deck[stat]) + int(part.get(stat, 0))
+	_status.text = "Installed. Deck: %d memory, %d cycles, %d integrity." % [
+		Game.deck["memory"], Game.deck["cycles"], Game.deck["integrity"]]
 
 
 func close() -> void:

@@ -30,16 +30,25 @@ not the original game's walkthroughs.
 
 ## Status
 
-Playable prototype covering most of Act 1 (`design/story.md`, "Act 1
-as built"). Title and character setup; four street locations (the
-Starlight Capsule Inn's 9F corridor, the Faraday in its basement,
-Hoshikuzu Pachinko across the street, and Gonda's noodle stand under the
-expressway, in rain drawn by the game; linked with the dialog command
-`$ goto <location>`); voiced dialog for SUNNY, Mr. Kuroda, Juno, Ms.
-Tokiwa, and Gonda; two turn-based ICE fights in 3D cyberspace (the housing
-registry from the hotel's NetBooth, and the Kawase Mutual bank ledger
-from Tokiwa's booth) whose outcomes change the street; and Tokiwa's
-prize-window shop (`$ shop tokiwa`, stock in `game/data/shops.json`).
+Playable from start to finish: Acts 1 to 3, with the decision about the
+copy, the raid on Kanshin Customer Futures (a chained finale), SUNNY's
+fate, and an epilogue (`game/scripts/ending.gd`). Progression follows
+`design/progression.md` (teach, then branch, then combine); the rest of
+the plot is planned in `design/plot-plan.md`. The opening is confined to
+floor 9 and the Faraday until the first run (the combat tutorial, with
+hints) returns the lease and opens the street map (`$ map`,
+`game/data/map.json`). Ten street locations: the Starlight's 9F
+corridor, the Faraday, Hoshikuzu Pachinko (Tokiwa's shop, `$ shop
+tokiwa`), Gonda's noodle stand, the Mizuchi Auction House (Ebara),
+Harbor Customs (Fuse), Encore karaoke (Mama Sakurai, a singing scene),
+the Mizuchi Repossession Depot (Kuroda's office, three ways to settle
+the claim), and the Makuhari data center (the duel with the copy, end of
+Act 2). Twelve ICE targets in `game/data/ice.json`, each teaching a rule
+(deflect, quizzes, multi-turn locks, seizing, mimicry, the copy
+countering the player's most used program). Items
+(`game/data/items.json`) are flags named `item_ID`, shown in the pause
+menu's ITEMS panel. Voiced dialog for every NPC; the copy speaks in
+text only.
 Characters are MakeHuman people built by the character pipeline
 (`design/characters.md`): Kuroda stands in the corridor as a separate
 layer and leaves when the story says so, speakers have dialog portraits,
@@ -64,18 +73,18 @@ loaded).
 
 Next steps:
 
-1. The rest of the combat growth plan (`design/combat.md`): SUNNY's ICE
-   tiers (Juno's job), copy fights, street consequences of being traced.
-2. Act 2: the Mizuchi auction house (lot 44, `knows_auction`), the
-   clinic, and a street map or hub now that exits list several
-   destinations (each exit node repeats the choices today).
-3. Facial expressions from MakeHuman's `faceunits01` pack
-   (https://files.makehumancommunity.org/functional/faceunits01.zip,
-   sha256 d113107bd7eb59f3af4df6fc0ec29bfcc593f496d0b336aec14f086a80ce7146;
-   needs MPFB 2.0.16+, we pin 2.0.18). Neither the zip nor its asset page
-   states a license; the user judged it follows MakeHuman's CC0, and
-   CREDITS must say exactly that.
-4. Playtest on the user's laptop; tune combat, voices, and music.
+1. Playtest the whole game on the user's laptop; tune combat, prices,
+   voices, and music, and measure playtime against the 5 to 10 hour
+   target.
+2. Street consequences of being traced (`design/combat.md`), and the
+   unbuilt extras in `design/plot-plan.md` (Director Mizuchi, Inspector
+   Wada, the ex's letters).
+3. Keep `make graph` (the puzzle dependency chart) and
+   `design/progression.md` current with every dialog change.
+
+Characters can have facial expressions (`"face"` in their specs) from
+MakeHuman's `faceunits01` pack, which states no license; the user judged
+it follows MakeHuman's CC0, and `assets/CREDITS.md` says exactly that.
 
 Known issues: player_05's top stays blue because tints multiply the
 texture and keep its hue (`design/characters.md`); hair picks up strong
@@ -184,7 +193,11 @@ Debian packages:
   per character), exports hotspot regions and layer rectangles to
   `game/data/locations/<scene>.regions.json`, then paints everything into
   `game/art/bg/`. About four minutes per scene at 1440p. Use
-  `RES=1280x720 SAMPLES=48` for quick layout checks.
+  `RES=1280x720 SAMPLES=48` for quick layout checks. A Cycles render
+  already uses all 128 threads, but scene setup and the paint pass are
+  single threaded, so run batches as `make -j4 characters art` to
+  overlap them. Start long renders in the background and wait for the
+  notification; never poll them with a foreground sleep loop.
 - `characters`: build MakeHuman characters from
   `assets/characters/*.json` and paint their portraits (about 15 seconds
   each). Needs `tools/fetch_mpfb.sh` run once. See

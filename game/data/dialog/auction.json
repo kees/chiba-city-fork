@@ -55,6 +55,19 @@
     "id": "auction.1af44c"
    },
    {
+    "type": "line",
+    "speaker": "ebara",
+    "text": "Storage is the repossession depot next door. Ask for Mr. Kuroda. Everyone eventually does.",
+    "id": "auction.7076b7"
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "knows_depot"
+    ]
+   },
+   {
     "type": "goto",
     "node": "ebara_menu"
    }
@@ -221,6 +234,56 @@
         "speaker": "ebara",
         "text": "You wanted to know where the lot was delivered. Then you asked whether the delivery could be reversed.",
         "id": "auction.7dc40e"
+       },
+       {
+        "type": "goto",
+        "node": "ebara_menu"
+       }
+      ]
+     },
+     {
+      "text": "Customs will want paperwork. Can you help?",
+      "id": "auction.b44302",
+      "cond": [
+       {
+        "flag": "knows_harbor",
+        "negate": false
+       },
+       {
+        "flag": "item_sold_stamp",
+        "negate": true
+       },
+       {
+        "flag": "asked_stamp",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_stamp"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "ebara",
+        "text": "Customs doesn't want paperwork. Customs wants stamps. The night inspector at the harbor collects them.",
+        "id": "auction.5e70fc"
+       },
+       {
+        "type": "line",
+        "speaker": "ebara",
+        "text": "Here. Our SOLD AS IS stamp. Requisitions has sent me four replacements, and I'm tired of this one judging me.",
+        "id": "auction.e9947a"
+       },
+       {
+        "type": "cmd",
+        "cmd": "give",
+        "args": [
+         "sold_stamp"
+        ]
        },
        {
         "type": "goto",

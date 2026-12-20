@@ -1,0 +1,129 @@
+# The Mizuchi Repossession Depot: Kuroda's office. Thread D of Act 2
+# (design/plot-plan.md). The claim on the player can be voided (claims
+# ledger run plus the lot 44 file), withdrawn (convince Kuroda with three
+# pieces of evidence), or stalled (pay the extension fee).
+
+=== intro
+: The depot smells of floor polish and other people's furniture. Through the office window, capsules are stacked three high, some of them glowing. #id:depot.29b48c
+: Each glowing hatch is somebody sleeping off a debt. The office itself is so tidy it looks frightened. #id:depot.b96eee
+
+=== kuroda
+if claim_resolved
+    if !director_called
+        -> director
+    kuroda: Your file is closed. I keep it in the drawer anyway. Some files deserve company. #id:depot.d9d7c0
+    -> kuroda_menu
+if met_depot
+    kuroda: Welcome back. The tea is still terrible. Would you like some? #id:depot.fe78d7
+    -> kuroda_menu
+$ set met_depot
+kuroda: You came to the depot. Most people I serve go the other way, very fast. #id:depot.f9718b
+kuroda: Sit, please. Your notice period is not over. We are, legally, just two people in an office. #id:depot.d627d6
+-> kuroda_menu
+
+=== kuroda_menu
+* [!claim_resolved] [!asked_claim] What would it take to make the claim go away? #id:depot.8d02c8
+    $ set asked_claim
+    kuroda: The claim says the copy is the original and you are its hardware. To void it, the claims ledger must say otherwise, and something must back it up. #id:depot.387284
+    kuroda: Or you could persuade me the claim is wrong. I would then have to withdraw it, which I have done twice in thirty years. #id:depot.488996
+    kuroda: Or you could pay the extension fee, and we could both pretend this conversation is in the future. #id:depot.2d39a4
+    -> kuroda_menu
+* [!claim_resolved] [asked_claim] I can prove the copy isn't the original. #id:depot.2deee9
+    -> evidence
+* [!claim_resolved] [!claim_stalled] [money_3000] I'll pay the extension fee. #id:depot.fdf7f0
+    $ money -3000
+    $ set claim_stalled
+    kuroda: Three thousand. Thank you. I'm writing "pending further review," which is what we write when we want to forget something on purpose. #id:depot.532dd9
+    kuroda: It won't end the claim. It will give the claim something else to do for a while. #id:depot.ee1968
+    -> kuroda_menu
+* [claim_opened] [!claim_resolved] The claims ledger is open. I amended the claim. #id:depot.e3c4e5
+    if item_lot44_file
+        kuroda: Let me see. The ledger says the claimant's backup was sold, in lot forty-four, to Brightside Holdings. And here is the sale record. #id:depot.f0fa57
+        kuroda: Then the claimant does not own the backup it was restored from. The claim has no asset. It is void. #id:depot.9e5a92
+        $ set claim_voided
+        $ set claim_resolved
+        kuroda: You understand, I'm not happy for you. I'm not permitted to be happy for you. But I am filing this very neatly. #id:depot.07c91e
+        -> kuroda_menu
+    kuroda: You changed the ledger. Without the sale record behind it, the change will be reverted by the morning audit. #id:depot.8dec97
+    kuroda: Bring me the lot forty-four file and the amendment will hold. #id:depot.bcd267
+    -> kuroda_menu
+* [!asked_capsules] Who is in the capsules? #id:depot.66cf5a
+    $ set asked_capsules
+    kuroda: Debtors who chose storage over collection. They sleep, their wages are garnished by their dreams, and in two years they wake up even. #id:depot.a2e576
+    kuroda: Mostly even. It is the most humane product we sell. I'm sorry that's true. #id:depot.2a0cef
+    -> kuroda_menu
+* I should go. #id:depot.6b147b
+    kuroda: Mind the step. It has been repossessed twice. #id:depot.f33148
+    -> END
+
+=== evidence
+kuroda: Then show me. I need three things: who bought the backups, proof the other you came looking for itself, and a witness who isn't you. #id:depot.4950e2
+if item_lot44_file
+    : You lay out the lot 44 file. Kuroda reads the buyer line with his finger. #id:depot.b51134
+    kuroda: Brightside Holdings. One. #id:depot.ea5a99
+else
+    kuroda: Who bought lot forty-four? I can't take your word. I take documents. #id:depot.3e1df3
+    -> kuroda_menu
+if copy_was_here
+    : You show him the request log from the auction house: your name, three weeks ago, asking for this same file. #id:depot.4b3895
+    kuroda: The claimant asked for its own sale record before it filed. An original doesn't need to look itself up. Two. #id:depot.40d750
+else
+    kuroda: That's who bought it. Now show me the claimant looking for itself. Records rooms keep logs. #id:depot.5df007
+    -> kuroda_menu
+if gonda_vouch
+    : You tell him Gonda will swear to what he saw: your face, your card, a stranger's appetite. #id:depot.885bd0
+    kuroda: Detective Sergeant Gonda. He arrested my uncle and sent a card every New Year. Three. #id:depot.3b9dd2
+else
+    kuroda: Documents agree with you. Now I need a person. Someone with no reason to lie, who saw the other one. #id:depot.1ee4ea
+    -> kuroda_menu
+: Kuroda squares the three documents into one stack, then squares it again. #id:depot.8a4442
+kuroda: The claim is withdrawn. I will tell the claimant myself. I suspect it already knows. #id:depot.08c73f
+$ set kuroda_convinced
+$ set claim_resolved
+-> kuroda_menu
+
+=== director
+: Kuroda's monitor chimes. He straightens his tie before he looks at it, then straightens it again. #id:depot.c16476
+kuroda: The Director. He has never called this office. I don't think he knows where it is. #id:depot.3cf173
+director: Agent Kuroda. And the asset. Excuse me, the former asset. #id:depot.91efd4
+director: An asset that wins against Mizuchi in its own ledger is an asset worth owning. I'd like to offer you employment. Collections. You'd be very good at finding people. You've had practice finding yourself. #id:depot.ec6437
+* No. #id:depot.678977
+    director: A pity. Agent Kuroda, note that the former asset declined. Be courteous about it. #id:depot.a7c085
+    kuroda: I always am, Director. #id:depot.a001b7
+* What would I be collecting? #id:depot.b47a44
+    director: People who owe more than they are. There are always more of them. That's the beauty of the business. #id:depot.fc38dc
+    : You hang up the call yourself. Kuroda looks at the dark screen for a long moment, and doesn't say anything, and nods. #id:depot.d76653
+$ set director_called
+kuroda: In thirty years he has never offered me anything but a plaque. I think you've made an impression. I'm not sure it's a good one. #id:depot.af0fec
+-> kuroda_menu
+
+=== terminal
+: A claims terminal, green on black, logged in under KURODA. A sticky note on the frame reads PASSWORD IS ON THE OTHER STICKY NOTE. #id:depot.87413c
+if claim_resolved
+    : Your claim number no longer appears in it. #id:depot.8430d0
+    -> END
+if claim_opened
+    : The claim is already open for amendment. It needs evidence now, not more hacking. #id:depot.f03bc2
+    -> END
+* [asked_claim] Jack in to the claims ledger while Kuroda makes tea. #id:depot.691eea
+    : Kuroda turns to the kettle and stays turned toward it for exactly as long as you need. #id:depot.eb03bd
+    $ jack_in claims_ledger
+* Leave it. #id:depot.ed026c
+
+=== desk
+: Paper in three stacks, each squared to the edge of the desk. The middle stack is labeled with your name. It is the tallest. #id:depot.2cfc34
+
+=== plaques
+: Eleven Employee of the Month plaques, all Kuroda, all the same photo. The twelfth hook is empty and has been dusted. #id:depot.99a69b
+
+=== storage
+: Capsules, three high, six across, three deep. A hatch light goes from blue to green as you watch: somebody, somewhere, just finished paying. #id:depot.917269
+
+=== cabinet
+: A filing cabinet. The drawer marked CLOSED is the fullest. The drawer marked WITHDRAWN has two files in it. #id:depot.db35f4
+
+=== door
+: The depot door, and the harbor road. #id:depot.365bb2
+* Out to the street. #id:depot.e16f2a
+    $ map
+* Stay. #id:depot.d7105b

@@ -1,0 +1,66 @@
+# Dr. Imai's clinic, behind a laundromat. Thread B of Act 2
+# (design/plot-plan.md). Imai will not install anything in a patient
+# whose medical record belongs to someone else: the player first takes
+# the record back with a run on the clinic network, from Imai's own
+# records terminal while he pointedly washes his hands. Then the implant
+# shop opens.
+
+=== intro
+: The laundromat's back door opens onto a surgery the size of a closet. Washers turn in the dark behind you like slow, wet planets. #id:clinic.dd1245
+: Everything in here is clean, which is the most alarming thing you have seen all week. #id:clinic.c5475b
+
+=== imai
+if met_imai
+    imai: Ah, my patient. Or my patient's legal duplicate. Sit, sit. #id:clinic.af154b
+    -> imai_menu
+$ set met_imai
+imai: Welcome. Please don't touch the chair. It remembers. #id:clinic.9201a5
+imai: I'm Imai. I install things in people. I'd like to install things in you, but first, a formality. #id:clinic.796d73
+: He looks at his terminal, then at you, then at the terminal again. #id:clinic.b2440f
+imai: According to the clinic network, you were here on Tuesday. You had a full workup. You were in excellent health. You tipped. #id:clinic.f85d65
+imai: I can't operate on someone who doesn't legally exist. Malpractice is for people with files. #id:clinic.6d672f
+$ set knows_medical
+-> imai_menu
+
+=== imai_menu
+* [!medical_recovered] How do I get my file back? #id:clinic.83545d
+    imai: The clinic network. Its security is a triage program: it heals itself faster than most patients. #id:clinic.023580
+    imai: My terminal is right there. I am going to wash my hands, very thoroughly, for several minutes. #id:clinic.392aa4
+    $ set imai_terminal
+    -> imai_menu
+* [medical_recovered] Show me the implants. #id:clinic.62db8d
+    $ shop imai
+    -> imai_menu
+* [!asked_imai_copy] What did the other me have done? #id:clinic.343933
+    $ set asked_imai_copy
+    imai: Nothing installed. It asked me whether a body could be "reassigned" to a different mind, legally. #id:clinic.b3651e
+    imai: I said medically, no. It said it wasn't asking medically. #id:clinic.632f1d
+    -> imai_menu
+* That's all, doctor. #id:clinic.6eb6d5
+    imai: Drink water. Avoid magnets. Don't let anyone rate you. #id:clinic.397286
+    -> END
+
+=== terminal
+if medical_recovered
+    : Patient 0917: you. Allergies: none. Next of kin: you, crossed out, then you again. #id:clinic.e7790d
+    -> END
+if !imai_terminal
+    : The clinic network terminal. Imai is watching you look at it with professional interest. #id:clinic.47d6e2
+    -> END
+: The clinic network, logged in under IMAI. Somewhere behind the login, your medical record believes it belongs to someone else. #id:clinic.d3659a
+* Jack in to the clinic network. #id:clinic.15ccc3
+    : From the sink, Imai hums something with no tune at all, loudly. #id:clinic.6cda4b
+    $ jack_in clinic_network
+* Not yet. #id:clinic.fc5566
+
+=== chair
+: A dentist's chair, reupholstered in teal and patched where people have gripped it. A strap on one arm. Only one. #id:clinic.40a4ab
+
+=== implants
+: Boxes of implants in neat rows, each labeled in Imai's tiny handwriting: BUFFER, SPLITTER, DO NOT, and one simply marked NO. #id:clinic.87343a
+
+=== door
+: The laundromat, and the street beyond it. #id:clinic.2f1995
+* Out to the street. #id:clinic.b20018
+    $ map
+* Stay. #id:clinic.009578

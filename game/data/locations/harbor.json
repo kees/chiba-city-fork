@@ -1,0 +1,23 @@
+{
+ "name": "Harbor Customs \u00b7 Warehouse 6",
+ "background": "res://art/bg/harbor.png",
+ "regions": "res://data/locations/harbor.regions.json",
+ "dialog": "harbor",
+ "music": "res://audio/music/street_night.ogg",
+ "weather": "rain",
+ "intro": "intro",
+ "returned": "returned",
+ "hotspots": [
+  {"id": "warehouse", "label": "Warehouse 6", "node": "warehouse"},
+  {"id": "containers", "label": "Containers", "node": "containers"},
+  {"id": "forms", "label": "Forms", "node": "forms"},
+  {"id": "forklift", "label": "Forklift", "node": "forklift"},
+  {"id": "kiosk", "label": "SUNNY kiosk", "node": "kiosk"},
+  {"id": "gate", "label": "Yard gate", "node": "gate"},
+  {"id": "fuse", "label": "Night inspector", "label_if": {"met_fuse": "Inspector Fuse"},
+   "node": "fuse"}
+ ],
+ "layers": [
+  {"id": "fuse", "image": "res://art/bg/harbor.fuse.png"}
+ ]
+}

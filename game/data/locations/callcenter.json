@@ -1,0 +1,21 @@
+{
+ "name": "Kanshin Customer Care \u00b7 Floor 3",
+ "background": "res://art/bg/callcenter.png",
+ "regions": "res://data/locations/callcenter.regions.json",
+ "dialog": "callcenter",
+ "music": "res://audio/music/street_night.ogg",
+ "intro": "intro",
+ "hotspots": [
+  {"id": "floor_rows", "label": "Agents", "node": "floor_rows"},
+  {"id": "banner", "label": "Banner", "node": "banner"},
+  {"id": "poster", "label": "Poster", "node": "poster"},
+  {"id": "break_room", "label": "Break room", "node": "break_room"},
+  {"id": "kiosk", "label": "Rating kiosk", "node": "kiosk"},
+  {"id": "exit", "label": "Exit", "node": "exit"},
+  {"id": "aoki", "label": "Team lead", "label_if": {"met_aoki": "Aoki"},
+   "node": "aoki"}
+ ],
+ "layers": [
+  {"id": "aoki", "image": "res://art/bg/callcenter.aoki.png"}
+ ]
+}

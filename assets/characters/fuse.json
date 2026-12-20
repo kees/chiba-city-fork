@@ -1,0 +1,27 @@
+{
+ "name": "Inspector Fuse",
+ "human": {
+  "phenotype": {"gender": 1.0, "age": 0.82, "muscle": 0.4, "weight": 0.35,
+                "height": 0.6, "proportions": 0.55,
+                "race": {"asian": 1.0, "caucasian": 0.0, "african": 0.0}},
+  "skin_mhmat": "old_asian_male.mhmat",
+  "skin_material_type": "ENHANCED_SSS",
+  "eyebrows": "eyebrow001.mhclo",
+  "eyelashes": "eyelashes01.mhclo",
+  "hair": "short01.mhclo",
+  "clothes": ["male_elegantsuit01.mhclo", "shoes04.mhclo"]
+ },
+ "pose": "standing02",
+ "eye_color": "grey",
+ "face": {"eyeSquintLeft": 0.3, "eyeSquintRight": 0.3, "mouthPressLeft": 0.3,
+          "mouthPressRight": 0.3, "browDownLeft": 0.15},
+ "bones": {
+  "head": [-3, 0, 0]
+ },
+ "tint": {"male_elegantsuit01": [0.42, 0.45, 0.32]},
+ "skin": {"Brightness": -0.08, "Contrast": 0.12, "Clearcoat": 0.03,
+          "colorMixIn": [0.66, 0.5, 0.36], "colorMixInStrength": 0.2},
+ "portrait": {"key": [1.0, 0.78, 0.5], "rim": [1.0, 0.55, 0.2],
+              "rim2": [0.3, 0.6, 1.0], "fill": [0.35, 0.32, 0.4],
+              "bg": [0.05, 0.045, 0.04]}
+}

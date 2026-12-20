@@ -47,6 +47,17 @@ var deck: Dictionary = STARTING_DECK.duplicate()
 ## Programs owned, {id: level}, and the ids loaded into the deck.
 var programs: Dictionary = STARTING_PROGRAMS.duplicate()
 var loadout: Array = STARTING_PROGRAMS.keys()
+## How often the player has run each program, across all fights. The copy
+## studies this: its COUNTER locks the most used one.
+var program_use: Dictionary = {}
+
+
+func favorite_program() -> String:
+	var best := ""
+	for id in program_use:
+		if id != "PROBE" and (best == "" or program_use[id] > program_use[best]):
+			best = id
+	return best
 
 
 var _shops := {}
@@ -89,6 +100,38 @@ func open_map() -> String:
 	var picked: String = await map.closed
 	layer.queue_free()
 	return picked
+
+
+## The finale's chained runs, in order (data/ice.json "next").
+const FINALE := ["kcf_sandbox", "kcf_core", "sunny_core"]
+## Integrity carried from one chained run into the next; -1 when fresh.
+var carry_integrity := -1
+
+
+## The deck as it goes into a run on target: the decision about the copy
+## changes the finale (partner: +1 cycle; given the name: SUNNY cannot
+## trace someone it cannot rate), and chained runs keep their integrity.
+func run_deck(target: String) -> Dictionary:
+	var d := deck.duplicate()
+	if target in FINALE:
+		if has_flag("copy_partner"):
+			d["cycles"] = int(d["cycles"]) + 1
+		if has_flag("copy_name"):
+			d["no_trace"] = true
+	if carry_integrity >= 0:
+		d["start_integrity"] = carry_integrity
+	return d
+
+
+## Go straight on to the next run of a chain, keeping integrity.
+func chain_to(target: String, integrity: int, pulled := "", skimmed := 0) -> void:
+	money += skimmed
+	if pulled != "" and not programs.has(pulled):
+		programs[pulled] = 1
+	carry_integrity = integrity
+	cyber_target = target
+	Audio.play_sfx("jack_in")
+	goto_scene("res://scenes/cyberspace.tscn")
 
 
 ## Memory the given program ids take up.
@@ -162,6 +205,8 @@ func framed_portrait(path: String, size: Vector2, border := COLOR_CYAN) -> Panel
 func has_flag(flag: String) -> bool:
 	if flag.begins_with("money_"):
 		return money >= int(flag.substr(6))
+	if flag.begins_with("program_"):
+		return programs.has(flag.substr(8))
 	return flags.get(flag, false)
 
 
@@ -226,7 +271,7 @@ func set_flag(flag: String, value := true) -> void:
 ## Replace {name} and pronoun tokens for the chosen pronoun set.
 func format_text(text: String) -> String:
 	var table: Dictionary = PRONOUNS[pronouns]
-	var out := text.replace("{name}", player_name)
+	var out := text.replace("{name}", player_name).replace("{copy}", copy_name())
 	for token in table:
 		var word: String = table[token]
 		out = out.replace("{%s}" % token, word)
@@ -314,6 +359,7 @@ func new_game() -> void:
 	deck = STARTING_DECK.duplicate()
 	programs = STARTING_PROGRAMS.duplicate()
 	loadout = STARTING_PROGRAMS.keys()
+	program_use = {}
 
 
 ## Write the game to a save file (the autosave by default). Manual saves
@@ -326,6 +372,7 @@ func save_game(path := SAVE_PATH) -> void:
 		"player_name": player_name, "pronouns": pronouns, "portrait": portrait,
 		"flags": flags, "money": money, "location": location,
 		"deck": deck, "programs": programs, "loadout": loadout,
+		"program_use": program_use,
 		"saved_at": Time.get_datetime_string_from_system(),
 	}
 	var f := FileAccess.open(path, FileAccess.WRITE)
@@ -355,6 +402,7 @@ func load_game(path := SAVE_PATH) -> bool:
 			programs[id] = int(data.get("programs", STARTING_PROGRAMS)[id])
 	loadout = data.get("loadout", programs.keys()).filter(
 		func(id): return programs.has(id))
+	program_use = data.get("program_use", {})
 	pending_return = false
 	return true
 
@@ -412,8 +460,17 @@ func jack_in(target: String, choose := true) -> void:
 
 ## Leave cyberspace, applying the target's rewards (data/ice.json "win")
 ## after a win.
-func jack_out(won: bool, pulled := "") -> void:
+func jack_out(won: bool, pulled := "", skimmed := 0, traced := false) -> void:
 	set_flag("combat_tutorial")
+	carry_integrity = -1
+	money += skimmed
+	if traced:
+		# Being traced has a street cost: SUNNY bills the connection.
+		var fine := mini(money, 500)
+		money -= fine
+		flags["times_traced"] = int(flags.get("times_traced", 0)) + 1
+		toast("Traced. SUNNY has billed you \u00a5%d for an unauthorized connection." % fine
+			if fine > 0 else "Traced. SUNNY tried to bill you, and found nothing to bill.")
 	if won:
 		var reward: Dictionary = Combat.ice_specs().get(cyber_target, {}).get("win", {})
 		if reward.has("flag"):
@@ -444,6 +501,22 @@ func run_command(cmd: String, args: Array) -> bool:
 			give_item(args[0])
 		"take":
 			take_item(args[0])
+		"program":
+			# Grant a program at level 1 (loaded if it fits).
+			var id: String = args[0]
+			if not programs.has(id):
+				programs[id] = 1
+				if memory_used(loadout) + int(Combat.programs()[id]["size"]) <= int(deck["memory"]):
+					loadout = Combat.programs().keys().filter(
+						func(p): return p in loadout or p == id)
+				toast("New program: %s" % id)
+		"deck":
+			# Raise a deck stat: memory, cycles, or integrity.
+			deck[args[0]] = int(deck[args[0]]) + int(args[1])
+			toast("Deck %s +%s" % [args[0], args[1]])
+		"ending":
+			goto_scene.call_deferred("res://scenes/ending.tscn")
+			return true
 		"jack_in":
 			jack_in.call_deferred(args[0])
 			return true

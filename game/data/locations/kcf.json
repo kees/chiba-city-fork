@@ -1,0 +1,16 @@
+{
+ "name": "Kanshin Customer Futures",
+ "background": "res://art/bg/kcf.png",
+ "regions": "res://data/locations/kcf.regions.json",
+ "dialog": "kcf",
+ "music": "res://audio/music/cyberspace.ogg",
+ "intro": "intro",
+ "returned": "returned",
+ "hotspots": [
+  {"id": "pods", "label": "Pods", "node": "pods"},
+  {"id": "sign", "label": "Rating sign", "node": "sign"},
+  {"id": "reception", "label": "Reception", "node": "reception"},
+  {"id": "console", "label": "Onboarding console", "node": "console"},
+  {"id": "exit", "label": "Exit", "node": "exit"}
+ ]
+}

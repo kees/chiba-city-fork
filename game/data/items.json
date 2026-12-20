@@ -11,6 +11,30 @@
 		"name": "Lot 44 file",
 		"desc": "Mizuchi's sale record for Second Wind's backup lot. Buyer: Brightside Holdings, paid in full. Delivered to Harbor Customs, warehouse 6. One earlier request for this file, by a requester the system lists as you."
 	},
+	"forged_manifest": {
+		"name": "Forged manifest",
+		"desc": "A customs inspection order for warehouse 6, signed by an inspector who retired in 2064. Tokiwa says the paper is real. Only the words are forged."
+	},
+	"sold_stamp": {
+		"name": "SOLD AS IS stamp",
+		"desc": "Mizuchi Auction House's rubber stamp, red ink, slightly worn. Ebara was glad to see it go."
+	},
+	"gonda_badge": {
+		"name": "Gonda's old police ID",
+		"desc": "Detective Sergeant Gonda Tetsuo, Chiba Prefectural Police. Expired. The photo is younger, thinner, and just as unimpressed."
+	},
+	"maintenance_badge": {
+		"name": "Maintenance badge",
+		"desc": "Makuhari Digital Harbor, facilities contractor, level 2. The photo is of a man with a mustache. Tokiwa says nobody looks at the photo."
+	},
+	"staff_badge": {
+		"name": "Kanshin staff badge",
+		"desc": "Customer Care, floor 3, late shift. The photo slot holds a smiley-face sticker. Valid for any desk."
+	},
+	"board_warrant": {
+		"name": "Board inspection warrant",
+		"desc": "Consumer Protection Board, inspection of Kanshin properties, member of the public accompanying. Signed by Inspector Wada in fountain pen."
+	},
 	"sunny_archive": {
 		"name": "SUNNY ticket archive",
 		"desc": "41,207 support tickets marked RESOLVED: CUSTOMER NO LONGER ACTIVE."

@@ -48,7 +48,12 @@ one path?"
 | Hoshikuzu Pachinko | street | street map (across the street) |
 | Gonda's noodle stand | street | street map ("noodle cart under the expressway") |
 | Mizuchi Auction House | `knows_auction` | street map, once known |
-| Harbor Customs | `knows_harbor` | not built yet (the lot 44 file points there) |
+| Harbor Customs | `knows_harbor` | street map, from the lot 44 file |
+| Encore karaoke | `knows_encore` | street map, from Gonda or Tokiwa |
+| Repossession depot | `knows_depot` | street map, from Kuroda or Ebara |
+| Kanshin call center | `knows_callcenter` | street map, from Juno or the hotel's vending machine |
+| Dr. Imai's clinic | `knows_clinic` | street map, from Tokiwa or Juno |
+| Makuhari data center | `knows_datacenter` | street map, from the harbor manifest or the Encore laundry |
 
 ## Items
 
@@ -77,6 +82,123 @@ Customs, and that the copy asked for the file first) needs:
 
 So a talker, a spender, and a fighter each have a way through, and most
 players will mix them.
+
+## The harbor gate (thread A)
+
+Manifest 44-B at Harbor Customs, warehouse 6 (`knows_harbor`, from the
+lot 44 file) needs:
+
+- **a reason to be there:** the operator license (`license_recovered`,
+  the licensing bureau run) or Tokiwa's forged inspection order (1200
+  yen, once the harbor is known), and
+- **the manifest:** Mizuchi's SOLD AS IS stamp for Inspector Fuse's
+  collection (Ebara gives it away once the harbor is known) or a run on
+  the customs INSPECTOR through the yard's SUNNY kiosk.
+
+It reveals Kanshin Customer Futures (`knows_kcf`, Act 3) and the data
+center (`knows_datacenter`).
+
+## The Encore gate (thread C)
+
+Encore (`knows_encore`, from Gonda's question about the copy's money or
+Tokiwa's about what it bought) hides the laundering node behind its back
+room, opened by singing "Last Ferry" well (two good lines of three;
+retries allowed), Gonda's old police ID (Gonda lends it with the
+lead), or the VIP room (2000 yen). The run on LAUNDRY reveals the data
+center a second way, the copy's contact handle, and pays 1500 yen.
+
+## The depot (thread D)
+
+The Mizuchi Repossession Depot (`knows_depot`, from Kuroda or Ebara) is
+where the claim on the player is settled, three ways:
+
+- **Void it:** a run on the REPOSSESSOR (claims ledger, from Kuroda's
+  terminal while he makes tea) opens the claim (`claim_opened`); it holds
+  only with the lot 44 file as evidence (`claim_voided`).
+- **Persuade Kuroda:** the lot 44 file, the auction's request log
+  (`copy_was_here`, read in the file), and Gonda's word (`gonda_vouch`,
+  asked once Kuroda has explained the claim) make him withdraw it
+  (`kuroda_convinced`).
+- **Stall:** 3000 yen buys "pending further review" (`claim_stalled`),
+  which does not end it.
+
+Kuroda's ending in Act 3 depends on which (`design/plot-plan.md`).
+
+## The clinic (thread B)
+
+Dr. Imai's clinic (`knows_clinic`, from Tokiwa or Juno) will not install
+anything in a patient whose medical record names someone else. A run on
+the clinic network's TRIAGE (from Imai's terminal; it heals itself, so
+damage over time such as WORM pays off) takes the record back
+(`medical_recovered`) and opens his implant shop: NEURAL BUFFER (+4
+integrity) and, with the operator license as well, CYCLE SPLITTER (+1
+cycle every turn). The splitter is the reason to do the licensing bureau
+before the hardest fights.
+
+## Act 2 end: the data center
+
+The data center (`knows_datacenter`) is reachable from either the harbor
+manifest or the Encore laundry, so threads A and C each lead there.
+Past its turnstile takes an invitation (`copy_invite`: message the
+copy's handle from Encore's back room, after the laundry run) or a
+maintenance badge (Tokiwa, 4000 yen, once the data center is known).
+The duel with the copy starts at the maintenance console. The copy
+fights with your old habits: READ makes its next hit stronger, and
+COUNTER locks the program you have run most across the whole game
+(`Game.program_use`), so players who leaned on one trick must adapt.
+Winning ends Act 2 (`act2_done`) and reveals Kanshin Customer Futures
+(`knows_kcf`, also from the harbor manifest).
+
+## Act 3
+
+1. **The decision** (`copy_decided`), with Juno at the Faraday once Act
+   2 is over: delete the copy (`copy_delete`: +2 memory, +4 integrity),
+   merge (`copy_merge`: the FORK program), partner (`copy_partner`: +1
+   cycle in the finale, and the copy opens Kanshin's doors), or give it
+   the name (`copy_name`: you raid as nobody, and SUNNY's trace stands
+   still in the finale).
+2. **The last registry:** the civil REGISTRAR, from either jack
+   (`identity_recovered`), unless the copy has the name.
+3. **Kanshin Customer Futures** (on the map after the decision). Its
+   onboarding console needs a way in (a Kanshin staff badge, Aoki's
+   trust, the copy as partner, or Inspector Wada's Board warrant, given
+   at the Faraday once Juno's case has the escalations queue) and a name
+   to walk in with (your recovered identity) or none (the copy has it).
+4. **The finale** is the game's only chained run: ONBOARDING, then
+   CUSTOMER FUTURES, then SUNNY, integrity carried between them.
+5. **SUNNY's fate:** shut it down; retrain it (needs Juno's case,
+   `juno_paid2`); or make it rate itself (needs REDIRECT, pulled from
+   tier one). Then the epilogue, one card each for the copy, SUNNY,
+   Kuroda's claim, Juno, and the sleepers.
+
+## Side threads and consequences
+
+- **Haru's letters:** the mail slot on 0917 (after the lease) holds the
+  copy's apology letters to the player's ex, Haru, and Haru's reply,
+  appearing as the story advances (`knows_auction`, `act2_done`).
+  Reading all three (`read_letters`) adds an epilogue card.
+- **Director Mizuchi** calls Kuroda's office once the claim is settled
+  and offers the player a job in collections (flavor; `director_called`).
+- **Being traced** costs money: SUNNY bills up to 500 yen per traced
+  run (`times_traced` counts them).
+
+The chart (`make graph`, `design/progression.svg`) shows all of this
+except the finale's "your name or no name" check, which is an either-or
+the extractor cannot draw.
+
+## SUNNY, in parallel (thread E)
+
+Tier one (DEFLECT) and tier two (ESCALATION's MIMIC, which turns your
+last program of the turn back on you) are offered from either jack once
+Juno asks; each pays and moves Juno's case forward. Tiers three
+(RETENTION: no damage, but HOLD disables jacking out) and four (LEGAL:
+terms that lock programs for three turns) are reached only from the
+Kanshin call center (`knows_callcenter`, from Juno after tier one or
+from the hotel's SUNNY vending machine), at Team Lead Aoki's desk. The
+desk needs Aoki's trust (show her the ticket archive, where she is
+pending resolution) or a staff badge (the break room empties during a
+fire drill, which SUNNY calls when someone rates the building one star
+at the lobby kiosk).
 
 ## Leads
 

@@ -1,0 +1,23 @@
+{
+ "name": "Encore",
+ "background": "res://art/bg/karaoke.png",
+ "regions": "res://data/locations/karaoke.regions.json",
+ "dialog": "karaoke",
+ "music": "res://audio/music/faraday_lounge.ogg",
+ "intro": "intro",
+ "returned": "returned",
+ "hotspots": [
+  {"id": "bottles", "label": "Kept bottles", "node": "bottles"},
+  {"id": "rooms", "label": "Private rooms", "node": "rooms"},
+  {"id": "screen", "label": "Lyric screen", "node": "screen"},
+  {"id": "catalog", "label": "Song catalog", "node": "catalog"},
+  {"id": "vip", "label": "VIP door", "label_if": {"encore_backroom": "Back room"},
+   "node": "vip"},
+  {"id": "exit", "label": "Stairs up", "node": "exit"},
+  {"id": "sakurai", "label": "Hostess", "label_if": {"met_sakurai": "Mama Sakurai"},
+   "node": "sakurai"}
+ ],
+ "layers": [
+  {"id": "sakurai", "image": "res://art/bg/karaoke.sakurai.png"}
+ ]
+}

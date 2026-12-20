@@ -10,6 +10,8 @@ if lease_recovered
     sunny: Is there anything else I can help you with today? #id:hotel.1b12b8
     * Have you always been this cheerful? #id:hotel.f54471
         sunny: I'm built on four billion customer interactions. So yes. Always. It's never not been this. #id:hotel.d3db79
+    * Check the mail slot. #id:hotel.831bff
+        -> mail
     * No. Goodnight. #id:hotel.87e4f7
         sunny: Goodnight! Please remember to rate your stay. #id:hotel.586ef1
     -> END
@@ -91,6 +93,11 @@ kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #i
     kuroda: It doesn't close my file. But I'll make a note. #id:hotel.eefd93
     kuroda: "Subject is resourceful. {They} {has} been informed of {their} options." #id:hotel.ab1798
     -> kuroda_menu
+* [!knows_depot] Where can I find you, if I need to talk about the claim? #id:hotel.e0acf7
+    $ set knows_depot
+    kuroda: The repossession depot, on the harbor side, next to the auction house. My office overlooks storage. #id:hotel.2fbc6a
+    kuroda: Come during the notice period. After it, I'm afraid I come to you. #id:hotel.83db91
+    -> kuroda_menu
 * Goodnight, Mr. Kuroda. #id:hotel.415f2c
     kuroda: Goodnight. Please don't leave the city. It makes the paperwork very sad. #id:hotel.e94dac
     if lease_recovered
@@ -111,11 +118,41 @@ $ set knows_license
 * [juno_job] [!sunny_proof] Jack in to SUNNY's customer care archive. #id:hotel.fcabcc
     : It is a SUNNY-brand booth. Before it connects you, it asks you to rate your intrusion in advance. #id:hotel.761f3c
     $ jack_in sunny_support
+* [juno_job2] [!sunny_proof2] Jack in to SUNNY's escalations queue. #id:hotel.85e4a4
+    : The booth's screen asks whether your call may be recorded for quality purposes. #id:hotel.ec1481
+    $ jack_in sunny_escalation
 * [lease_recovered] [knows_license] [!license_recovered] Jack in to the licensing bureau. #id:hotel.9dea28
     : The bureau's examiner is famous for failing people. You crack your knuckles anyway. #id:hotel.a62aba
     $ jack_in licensing_bureau
+* [copy_decided] [!copy_name] [!identity_recovered] Jack in to the civil identity registry. #id:hotel.0da593
+    : The last record. The one with your name on it, or the copy's. #id:hotel.cd3664
+    $ jack_in civil_registry
 * Not now. #id:hotel.bc4daa
     -> END
+
+=== mail
+: The mail slot on 0917. Paper mail still comes here, because the copy changed every address except this one. #id:hotel.1fbeee
+if !read_letter_1
+    : A letter in your own handwriting, addressed to Haru, returned for insufficient postage. You did not write it. #id:hotel.7a52e2
+    : "Haru. I'm sorry about the umbrella, and the train, and the whole year after the train. I was scared, and I made you carry it. You were right. I hope you still keep plants." #id:hotel.6779e5
+    : You never apologized for the umbrella. You never apologized for any of it. #id:hotel.79fedc
+    $ set read_letter_1
+    -> END
+if knows_auction
+    if !read_letter_2
+        : A letter from Haru, to you. The envelope smells faintly of soil. #id:hotel.736f7c
+        : "I didn't think you could write a letter like that. It sounds like you finally grew up. I still keep plants. Come see them, if you're brave." #id:hotel.f5c835
+        : It was not addressed to the one who wrote it. It was addressed to the name on the door. #id:hotel.abe580
+        $ set read_letter_2
+        -> END
+if act2_done
+    if !read_letter_3
+        : One last letter in your handwriting, posted the night the rack went dark. Addressed to Haru, but left here, unsent. #id:hotel.c30838
+        : "If someone with my face comes to see the plants, be kind to them. They don't know yet that they're the lucky one. They got to keep the year after the train." #id:hotel.fd05fe
+        $ set read_letter_3
+        $ set read_letters
+        -> END
+: Nothing new. A flyer from SUNNY offering a discount on happiness. #id:hotel.6e5806
 
 === vending
 : A SUNNY-brand vending machine. It is the only thing on this floor that is glad to see you. #id:hotel.5110ea
@@ -124,6 +161,9 @@ sunny: Hi again! Can I interest you in an ice-cold Hydra-Lyte? Now with fifteen 
     sunny: Oh no! Your payment account belongs to someone else. Have you tried being them? #id:hotel.96ca14
 * No, thanks. #id:hotel.84259d
     sunny: Okay! I'll be right here. I'm always right here. #id:hotel.3b8cbc
+* [lease_recovered] [!knows_callcenter] Who runs you, anyway? #id:hotel.561cbc
+    sunny: My amazing human team at Kanshin Customer Care, floor three! They're always hiring. They're always, always hiring. #id:hotel.0661de
+    $ set knows_callcenter
 
 === stairs
 : The stairwell door has a sign. EMERGENCY EXIT. EMERGENCIES BY APPOINTMENT. #id:hotel.80ccd2

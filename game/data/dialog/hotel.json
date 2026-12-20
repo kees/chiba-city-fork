@@ -51,6 +51,17 @@
         ]
        },
        {
+        "text": "Check the mail slot.",
+        "id": "hotel.831bff",
+        "cond": null,
+        "body": [
+         {
+          "type": "goto",
+          "node": "mail"
+         }
+        ]
+       },
+       {
         "text": "No. Goodnight.",
         "id": "hotel.87e4f7",
         "cond": null,
@@ -577,6 +588,41 @@
       ]
      },
      {
+      "text": "Where can I find you, if I need to talk about the claim?",
+      "id": "hotel.e0acf7",
+      "cond": [
+       {
+        "flag": "knows_depot",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "knows_depot"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "The repossession depot, on the harbor side, next to the auction house. My office overlooks storage.",
+        "id": "hotel.2fbc6a"
+       },
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "Come during the notice period. After it, I'm afraid I come to you.",
+        "id": "hotel.83db91"
+       },
+       {
+        "type": "goto",
+        "node": "kuroda_menu"
+       }
+      ]
+     },
+     {
       "text": "Goodnight, Mr. Kuroda.",
       "id": "hotel.415f2c",
       "cond": null,
@@ -714,6 +760,35 @@
       ]
      },
      {
+      "text": "Jack in to SUNNY's escalations queue.",
+      "id": "hotel.85e4a4",
+      "cond": [
+       {
+        "flag": "juno_job2",
+        "negate": false
+       },
+       {
+        "flag": "sunny_proof2",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "The booth's screen asks whether your call may be recorded for quality purposes.",
+        "id": "hotel.ec1481"
+       },
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "sunny_escalation"
+        ]
+       }
+      ]
+     },
+     {
       "text": "Jack in to the licensing bureau.",
       "id": "hotel.9dea28",
       "cond": [
@@ -747,6 +822,39 @@
       ]
      },
      {
+      "text": "Jack in to the civil identity registry.",
+      "id": "hotel.0da593",
+      "cond": [
+       {
+        "flag": "copy_decided",
+        "negate": false
+       },
+       {
+        "flag": "copy_name",
+        "negate": true
+       },
+       {
+        "flag": "identity_recovered",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "The last record. The one with your name on it, or the copy's.",
+        "id": "hotel.cd3664"
+       },
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "civil_registry"
+        ]
+       }
+      ]
+     },
+     {
       "text": "Not now.",
       "id": "hotel.bc4daa",
       "cond": null,
@@ -758,6 +866,158 @@
       ]
      }
     ]
+   }
+  ],
+  "mail": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The mail slot on 0917. Paper mail still comes here, because the copy changed every address except this one.",
+    "id": "hotel.1fbeee"
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "read_letter_1",
+     "negate": true
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "A letter in your own handwriting, addressed to Haru, returned for insufficient postage. You did not write it.",
+      "id": "hotel.7a52e2"
+     },
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "\"Haru. I'm sorry about the umbrella, and the train, and the whole year after the train. I was scared, and I made you carry it. You were right. I hope you still keep plants.\"",
+      "id": "hotel.6779e5"
+     },
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "You never apologized for the umbrella. You never apologized for any of it.",
+      "id": "hotel.79fedc"
+     },
+     {
+      "type": "cmd",
+      "cmd": "set",
+      "args": [
+       "read_letter_1"
+      ]
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "knows_auction",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "read_letter_2",
+       "negate": true
+      },
+      "then": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "A letter from Haru, to you. The envelope smells faintly of soil.",
+        "id": "hotel.736f7c"
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "\"I didn't think you could write a letter like that. It sounds like you finally grew up. I still keep plants. Come see them, if you're brave.\"",
+        "id": "hotel.f5c835"
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "It was not addressed to the one who wrote it. It was addressed to the name on the door.",
+        "id": "hotel.abe580"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "read_letter_2"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ],
+      "else": []
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "act2_done",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "read_letter_3",
+       "negate": true
+      },
+      "then": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "One last letter in your handwriting, posted the night the rack went dark. Addressed to Haru, but left here, unsent.",
+        "id": "hotel.c30838"
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "\"If someone with my face comes to see the plants, be kind to them. They don't know yet that they're the lucky one. They got to keep the year after the train.\"",
+        "id": "hotel.fd05fe"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "read_letter_3"
+        ]
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "read_letters"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ],
+      "else": []
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Nothing new. A flyer from SUNNY offering a discount on happiness.",
+    "id": "hotel.6e5806"
    }
   ],
   "vending": [
@@ -799,6 +1059,35 @@
         "speaker": "sunny",
         "text": "Okay! I'll be right here. I'm always right here.",
         "id": "hotel.3b8cbc"
+       }
+      ]
+     },
+     {
+      "text": "Who runs you, anyway?",
+      "id": "hotel.561cbc",
+      "cond": [
+       {
+        "flag": "lease_recovered",
+        "negate": false
+       },
+       {
+        "flag": "knows_callcenter",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "My amazing human team at Kanshin Customer Care, floor three! They're always hiring. They're always, always hiring.",
+        "id": "hotel.0661de"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "knows_callcenter"
+        ]
        }
       ]
      }

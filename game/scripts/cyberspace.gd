@@ -60,9 +60,12 @@ var _intro_done := false
 
 func _ready() -> void:
 	var target := Game.cyber_target if Game.cyber_target != "" else "housing_registry"
-	combat = Combat.new(target, Game.deck, Game.programs, Game.loadout)
+	combat = Combat.new(target, Game.run_deck(target), Game.programs, Game.loadout)
 	if combat.color != "":
 		ice_color = Color(combat.color)
+	# The copy is named after the player, and knows the player's habits.
+	combat.ice_name = combat.ice_name.replace("{copy}", Game.copy_name().to_upper())
+	combat.habit = Game.favorite_program()
 	# Hints teach whichever fight comes first (usually the housing registry,
 	# but Juno's SUNNY job can be reached before it).
 	tutorial = not Game.has_flag("combat_tutorial") and not Game.test_args.has("no_hints")
@@ -481,8 +484,12 @@ func _refresh() -> void:
 			% [c.intent()["desc"], c.intent(1)["desc"]]
 	else:
 		lbl_intent.text = "[color=#8b9bab]NEXT: [color=#ff6b8f]??? [/color]\nRun PROBE to read its intent.[/color]"
-	for p in c.loadout:
+	for p in program_buttons:
 		var b: Button = program_buttons[p]
+		# Seized programs leave the bar until RECLAIM brings them back.
+		b.visible = p in c.loadout
+		if not b.visible:
+			continue
 		var cost := "\u25c6".repeat(c.cost(p))
 		var extra := ""
 		if c.charges.has(p):
@@ -492,7 +499,8 @@ func _refresh() -> void:
 		b.text = "%s\n%s%s" % [Combat.display_name(p, c.levels[p]), cost, extra]
 		b.disabled = busy or not c.can_run(p)
 	btn_end.disabled = busy or c.over
-	btn_out.disabled = busy
+	btn_out.disabled = busy or (c.retained and not c.over)
+	btn_out.text = "ON HOLD" if c.retained and not c.over else "JACK OUT"
 	_update_hint()
 
 
@@ -570,7 +578,7 @@ func _on_jack_out() -> void:
 	busy = true
 	Audio.play_sfx("jack_out")
 	await _fade_out()
-	Game.jack_out(combat.won, combat.pulled)
+	Game.jack_out(combat.won, combat.pulled, combat.skimmed, combat.trace >= 100)
 
 
 func _beam(color: Color, width := 0.08) -> void:
@@ -633,6 +641,7 @@ func _play_events() -> void:
 		match kind:
 			"program":
 				var p: String = info["name"]
+				Game.program_use[p] = int(Game.program_use.get(p, 0)) + 1
 				Audio.play_sfx(SFX.get(p, p.to_lower()))
 				_log("> run %s" % Combat.display_name(p, combat.levels[p]), Game.COLOR_CYAN)
 				if BEAMS.has(p):
@@ -649,6 +658,34 @@ func _play_events() -> void:
 			"deflected":
 				_log("Deflected. %s does nothing." % info["name"], Color(1.0, 0.45, 0.6))
 				_ice_flash()
+			"retained":
+				_log("Please hold. Your call is important to us. JACK OUT disabled.",
+					Color(1.0, 0.45, 0.6))
+			"released":
+				_log("Unsubscribed. JACK OUT is available.", Game.COLOR_CYAN)
+			"read_you":
+				_log("It reads you. Its next hit does +50%.", Color(1.0, 0.45, 0.6))
+			"countered":
+				_log("It knows you lean on %s. Locked for %d turns." % [info["name"],
+					info["turns"]], Color(1.0, 0.45, 0.6))
+			"mimic":
+				if info["name"] == "":
+					_log("ESCALATION has nothing of yours to copy.", Game.COLOR_DIM)
+				else:
+					_log("ESCALATION copies %s: %s." % [info["name"], info["effect"]],
+						Color(1.0, 0.45, 0.6))
+			"echo":
+				_log("ECHO runs %s again." % info["name"], Game.COLOR_CYAN)
+			"seized":
+				_log("%s repossessed for the rest of the run." % info["name"],
+					Color(1.0, 0.45, 0.6))
+				_screen_flash(Color(0.2, 0.9, 0.8), 0.2)
+			"reclaimed":
+				_log("RECLAIM takes back %s." % info["name"], Game.COLOR_CYAN)
+			"skimmed":
+				_log("Skimmed \u00a5%d." % info["amount"], Game.COLOR_GOLD)
+			"unlocked":
+				_log("%s is unlocked." % info["name"], Game.COLOR_CYAN)
 			"quiz_pass":
 				_log("Correct answer: %s. The EXAMINER marks itself down." % info["name"],
 					Game.COLOR_CYAN)
@@ -727,7 +764,9 @@ func _play_events() -> void:
 					_log("Ward absorbed %d." % info["blocked"])
 				await get_tree().create_timer(0.4).timeout
 			"locked":
-				_log("%s is locked for a turn." % info["name"], Color(1.0, 0.45, 0.6))
+				var turns: int = info.get("turns", 1)
+				_log("%s is locked for %s." % [info["name"],
+					"a turn" if turns == 1 else "%d turns" % turns], Color(1.0, 0.45, 0.6))
 			"trace_warn":
 				Audio.play_sfx("trace_warn")
 				_log("Trace above 70%.", Color(1.0, 0.3, 0.3))
@@ -808,10 +847,15 @@ func _finish() -> void:
 		pulled.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(pulled)
 	v.add_child(button)
+	var next: String = Combat.ice_specs().get(combat.target_id, {}).get("next", "")
 	button.pressed.connect(func():
-		Audio.play_sfx("jack_out")
 		await _fade_out()
-		Game.jack_out(combat.won, combat.pulled))
+		if combat.won and next != "":
+			# A chained run: straight on to the next node, integrity kept.
+			Game.chain_to(next, combat.integrity, combat.pulled, combat.skimmed)
+		else:
+			Audio.play_sfx("jack_out")
+			Game.jack_out(combat.won, combat.pulled, combat.skimmed, combat.trace >= 100))
 
 
 func _fade_out() -> void:

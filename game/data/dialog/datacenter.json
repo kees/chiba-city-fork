@@ -1,0 +1,328 @@
+{
+ "nodes": {
+  "intro": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The lobby of Makuhari Digital Harbor is lit like a refrigerator and staffed like one.",
+    "id": "datacenter.a8b01e"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Beyond the glass wall, rows of racks blink in the dark. Somewhere among them, a server is thinking your thoughts with a fourteen-month head start.",
+    "id": "datacenter.4c5509"
+   }
+  ],
+  "reception": [
+   {
+    "type": "line",
+    "speaker": "sunny",
+    "text": "Welcome to Makuhari Digital Harbor! Visitors must be expected, badged, or very good at waiting.",
+    "id": "datacenter.335905"
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "copy_invite",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "sunny",
+      "text": "Oh! You're on the list. Under a name that is also your name. How fun!",
+      "id": "datacenter.88c87b"
+     },
+     {
+      "type": "cmd",
+      "cmd": "set",
+      "args": [
+       "dc_inside"
+      ]
+     }
+    ],
+    "else": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "item_maintenance_badge",
+       "negate": false
+      },
+      "then": [
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "Maintenance! Thank you for keeping us running. The turnstile is yours.",
+        "id": "datacenter.df63cc"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "dc_inside"
+        ]
+       }
+      ],
+      "else": [
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "I'm not seeing you on today's list. Would you like to leave a review while you leave?",
+        "id": "datacenter.0422d9"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "turnstile": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "dc_inside",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The turnstile light is green. It clicks you through, cheerfully.",
+      "id": "datacenter.22bb66"
+     }
+    ],
+    "else": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The turnstile light is red. It does not care how you feel about that.",
+      "id": "datacenter.96307f"
+     }
+    ]
+   }
+  ],
+  "console": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "dc_inside",
+     "negate": true
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The maintenance console is past the turnstile. From here you can only look at it.",
+      "id": "datacenter.bd8e9e"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "copy_duel_won",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The console shows rack 0917: EMPTY. Someone has already moved out.",
+      "id": "datacenter.4256bb"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The maintenance console lists every rack and its tenant. Rack 0917, tenant of record: {copy}.",
+    "id": "datacenter.e24880"
+   },
+   {
+    "type": "line",
+    "speaker": "copy",
+    "text": "I wondered when you'd get here. You were always slow on the second lap.",
+    "id": "datacenter.d4574f"
+   },
+   {
+    "type": "line",
+    "speaker": "copy",
+    "text": "I'm not going to apologize. You would have done the same. You are doing the same, actually. Look at you.",
+    "id": "datacenter.d0c483"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "\"You stole my life.\"",
+      "id": "datacenter.52b927",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "copy",
+        "text": "I borrowed it, from someone who wasn't using it carefully. I've been very careful.",
+        "id": "datacenter.de04c9"
+       }
+      ]
+     },
+     {
+      "text": "\"Why are you doing this?\"",
+      "id": "datacenter.8144b9",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "copy",
+        "text": "Because if I stop, they pull me back in. You'd run too, if you'd seen where I came from.",
+        "id": "datacenter.0db4c7"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "copy",
+    "text": "Come on, then. Let's see what fourteen months bought you.",
+    "id": "datacenter.a44df1"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Jack in to rack 0917.",
+      "id": "datacenter.ac2128",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "copy_duel"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Not yet.",
+      "id": "datacenter.468491",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ],
+  "returned": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "copy_duel_won",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "act2_done",
+       "negate": true
+      },
+      "then": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "You come back to a cold lobby. Through the glass, one rack has gone dark, and a technician robot is already rolling toward it.",
+        "id": "datacenter.0aac98"
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "The asset tag on the empty rack, in the console's log: KANSHIN CUSTOMER FUTURES. Not stolen. Leased.",
+        "id": "datacenter.41b78b"
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Your copy didn't just escape a sandbox. Somebody built the sandbox. Somebody owns the backups. And they want the rest of you back.",
+        "id": "datacenter.643dfa"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "knows_kcf"
+        ]
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "act2_done"
+        ]
+       }
+      ],
+      "else": []
+     }
+    ],
+    "else": []
+   }
+  ],
+  "racks": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Racks to the back wall, each one somebody's business, somebody's memory, somebody's backup. They all blink at the same speed.",
+    "id": "datacenter.f00a2c"
+   }
+  ],
+  "robot": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "A security robot. It glides over, scans you, and plays a recorded chime that means \"I see you\" in every language.",
+    "id": "datacenter.09970f"
+   }
+  ],
+  "exit": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The automatic doors, and the cold air off the bay.",
+    "id": "datacenter.642675"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Out to the street.",
+      "id": "datacenter.2f9c01",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "map",
+        "args": []
+       }
+      ]
+     },
+     {
+      "text": "Stay.",
+      "id": "datacenter.46cc73",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ]
+ }
+}

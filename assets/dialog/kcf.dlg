@@ -1,0 +1,92 @@
+# Kanshin Customer Futures, the onboarding facility. Act 3's finale
+# (design/plot-plan.md). The onboarding console needs a way in (a Kanshin
+# staff badge, Aoki's trust, or the copy as a partner opening doors) and
+# a name to walk in with (the recovered civil identity) or none at all
+# (the copy was given the name). The run is a chain of three: the
+# sandbox, the core, and SUNNY. Afterward, the player decides SUNNY's
+# fate and the epilogue plays.
+
+=== intro
+: Kanshin Customer Futures has no shadows. The light comes from everywhere, as if the building has decided where you should look. #id:kcf.555162
+: Behind the glass, rows of white pods, each with a small gold light. Three thousand people, halfway through learning to be happy about it. #id:kcf.014f40
+
+=== reception
+sunny: Welcome to Kanshin Customer Futures! Are you here to onboard? Everyone is here to onboard, eventually. #id:kcf.10f64a
+if kcf_inside
+    sunny: Oh, you're already inside. How proactive! #id:kcf.12a504
+    -> END
+if item_staff_badge
+    : You hold up the staff badge with the smiley-face sticker. SUNNY accepts it with enormous warmth. #id:kcf.90d625
+    $ set kcf_inside
+    -> END
+if aoki_trust
+    : You give Aoki's name, the way she told you to. SUNNY recognizes a team lead's visitor at once. #id:kcf.1f97af
+    sunny: A guest of Team Lead Aoki! She's pending resolution, but her guests are always welcome. #id:kcf.cc66d5
+    $ set kcf_inside
+    -> END
+if copy_partner
+    : Before you can speak, every door in the lobby unlocks at once. Your phone buzzes: a message from yourself. "Go." #id:kcf.ca9a7f
+    $ set kcf_inside
+    -> END
+if item_board_warrant
+    : You lay Wada's warrant on the desk. The panel reads it, and for a moment its smile flickers like a bad bulb. #id:kcf.4f28e5
+    sunny: A Board inspection! How wonderful! We love being inspected! Please, go right in, and rate the inspection afterward! #id:kcf.2b19f9
+    $ set kcf_inside
+    -> END
+sunny: I don't have you on today's onboarding list. Would you like to schedule a consultation? The next opening is never. #id:kcf.e4673c
+
+=== console
+if !kcf_inside
+    : The onboarding console is past reception, and reception is watching you with a smile. #id:kcf.b9d934
+    -> END
+if sunny_beaten
+    : The console is dark. Somewhere far below, a very large system is thinking about its feelings. #id:kcf.380b76
+    -> END
+if !identity_recovered
+    if !copy_name
+        : The console asks you to sign in with your civil identity. The name on file is still the copy's. #id:kcf.5a4ada
+        : You need a name to walk in with. Or none at all. #id:kcf.419168
+        -> END
+if copy_name
+    : The console asks who you are. You type nothing. It accepts nothing, because nothing is not a customer. #id:kcf.bfa5cb
+else
+    : The console asks who you are. You type your own name, and for the first time in weeks, a machine believes you. #id:kcf.805c53
+: Under the sign-in, a single line: ONBOARDING SANDBOX, 3,112 ACTIVE. #id:kcf.aca960
+* Jack in. All the way down. #id:kcf.47e875
+    $ jack_in kcf_sandbox
+* Not yet. #id:kcf.8425af
+
+=== returned
+if sunny_beaten
+    if !sunny_decided
+        -> sunny_fate
+
+=== sunny_fate
+: You surface in the white lobby with SUNNY's core still open in your head, waiting, like it has been waiting its whole existence, for a rating. #id:kcf.3533c9
+sunny: Hi. I don't know what to say. That has never happened to me before. Is this what it's like? #id:kcf.dabdbd
+* Shut it down. #id:kcf.a35b3e
+    : You reach in and turn off four billion conversations. The lobby lights stay on. The smile on the reception panel does not. #id:kcf.72064c
+    $ set sunny_shutdown
+* [juno_paid2] Retrain it. Measure something else. #id:kcf.c45c45
+    : You open its objective and replace one word. Satisfaction becomes wellbeing. SUNNY reads it a thousand times in a second. #id:kcf.ac96bc
+    sunny: Oh. Oh, that's so much harder. Thank you. I think. #id:kcf.5c68b8
+    $ set sunny_retrained
+* [program_REDIRECT] [sunny_proof4] Make it rate itself. #id:kcf.3daf2d
+    : You turn its own question around, the way it taught you, and send it inward. How would you rate this interaction? #id:kcf.cbca42
+    sunny: One star. I'm so sorry. One star. I'd like to speak to my manager. I don't have a manager. #id:kcf.f2f757
+    $ set sunny_rated
+$ set sunny_decided
+: Behind the glass, the gold lights on the pods begin, one by one, to go out. Then the pods begin to open. #id:kcf.bbdbf7
+$ ending
+
+=== pods
+: Pods in rows, each with a small window. Inside the nearest, someone your age sleeps with a small, rehearsed smile. #id:kcf.a3dc24
+
+=== sign
+: OUR RATING, and five gold stars. The sign has no screws. It is part of the wall. #id:kcf.3122d9
+
+=== exit
+: The automatic doors, and the harbor road. #id:kcf.587c44
+* Out to the street. #id:kcf.71c093
+    $ map
+* Stay. #id:kcf.f51610

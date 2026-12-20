@@ -85,6 +85,34 @@ shot 34_items --scene=street --location=auction --flags=$A,item_kuroda_card,item
 	--money=1200 --action=items --wait=2
 shot 35_ledger_fight --scene=cyberspace --target=mizuchi_ledger \
 	--action="play:PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END" --wait=1 --delay=8
+shot 36_harbor --scene=street --location=harbor --flags=knows_harbor,met_fuse \
+	--action=talk:fuse --wait=3 --delay=1.5
+shot 37_karaoke --scene=street --location=karaoke --flags=knows_encore,met_sakurai,sang_tried \
+	--action=talk:sakurai --wait=3 --delay=1.5
+shot 38_depot --scene=street --location=depot --flags=knows_depot,met_depot \
+	--action=talk:kuroda --wait=3 --delay=1.5
+shot 39_datacenter --scene=street --location=datacenter --flags=knows_datacenter \
+	--wait=3.5 --delay=0.5
+shot 40_copy_duel --scene=cyberspace --target=copy_duel --programs=SPIKE:2 \
+	--action="play:PROBE,SPIKE,SPIKE,END,SPIKE,DRILL,END,SPIKE,MIRROR,END" --wait=1 --delay=8
+shot 41_escalation --scene=cyberspace --target=sunny_escalation \
+	--action="play:PROBE,DRILL,END,SPIKE,SPIKE,MIRROR,END" --wait=1 --delay=8
+shot 42_callcenter --scene=street --location=callcenter --flags=knows_callcenter,met_aoki \
+	--action=talk:aoki --wait=3 --delay=1.5
+shot 43_retention --scene=cyberspace --target=sunny_retention \
+	--action="play:PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END" --wait=1 --delay=8
+shot 44_clinic --scene=street --location=clinic --flags=knows_clinic,met_imai \
+	--action=talk:imai --wait=3 --delay=1.5
+shot 45_implants --scene=street --location=clinic \
+	--flags=knows_clinic,met_imai,medical_recovered,license_recovered --money=8000 \
+	--action=shop:imai --wait=2
+shot 46_kcf --scene=street --location=kcf --flags=copy_decided,knows_kcf --wait=3.5 --delay=0.5
+shot 47_sunny_core --scene=cyberspace --target=sunny_core \
+	--action="play:PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END" --wait=1 --delay=8
+shot 48_epilogue --scene=ending --flags=copy_partner,sunny_retrained,kuroda_convinced,juno_paid2 \
+	--wait=1 --delay=2
+shot 49_epilogue_sunny --scene=ending --flags=copy_name,sunny_rated,claim_stalled \
+	--action=card:2 --wait=1 --delay=2
 P=HAMMER:1,DECOY:1,WORM:1,DRILL:2
 shot 17_deck --scene=street --flags=$V --programs=$P --action=deck --wait=2
 shot 18_jack_choose --scene=street --flags=$V --programs=$P --action=jack:bank_ledger \

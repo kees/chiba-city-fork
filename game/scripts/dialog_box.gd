@@ -191,7 +191,7 @@ func _show_line(step: Dictionary) -> void:
 	var who: Dictionary = _cast.get(step["speaker"], {})
 	var said := Game.format_text(step["text"])
 	_speaker.visible = step["speaker"] != ""
-	_speaker.text = who.get("name", "")
+	_speaker.text = Game.format_text(who.get("name", ""))
 	_speaker.add_theme_color_override("font_color",
 		Color(who.get("color", "33d9ff")))
 	_show_portrait(who)

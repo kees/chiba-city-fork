@@ -1,0 +1,100 @@
+# Harbor Customs, warehouse 6. Thread A of Act 2 (design/plot-plan.md).
+# Manifest 44-B needs a reason to be here (the operator license or
+# Tokiwa's forged order) and then Fuse's cooperation (a stamp he lacks)
+# or a run on the customs ledger through the yard's SUNNY kiosk.
+
+=== intro
+: Harbor Customs after midnight. Sodium light turns the rain orange. Containers stand in stacks like a city that gave up on windows. #id:harbor.46d2e7
+: Warehouse 6 is exactly where the file said it would be. A portable office sits beside it, lit, with a man inside who is already looking at you. #id:harbor.2300e7
+
+=== fuse
+if met_fuse
+    fuse: You again. Paperwork, or a story? #id:harbor.966804
+    -> fuse_menu
+$ set met_fuse
+fuse: Bonded area. State your business, your paperwork, and your reason for existing, in that order. #id:harbor.e2f952
+-> fuse_menu
+
+=== fuse_menu
+* [!fuse_reason] I'm here about warehouse 6. #id:harbor.2c1cf7
+    if license_recovered
+        : You show him your operator license. He reads the number twice and the expiry date three times. #id:harbor.2375b3
+        fuse: A licensed operator. Then you have business. State it. #id:harbor.8f26e4
+        $ set fuse_reason
+        -> fuse_menu
+    if item_forged_manifest
+        : You hand over Tokiwa's inspection order. Fuse holds it to the light. #id:harbor.9a167a
+        fuse: Signed by Inspector Hirata. Hirata retired four years ago. Hirata also never spelled "inspection" correctly in his life. #id:harbor.ff020a
+        fuse: But the form is the correct form, and the correct form is the correct form. Proceed. #id:harbor.7bf1de
+        $ take forged_manifest
+        $ set fuse_reason
+        -> fuse_menu
+    fuse: No license. No order. Only a reason, and reasons are not documents. #id:harbor.1ddc3f
+    : Somebody with a deck license, or with paper that says you belong here, would get further. #id:harbor.2c066e
+    -> fuse_menu
+* [fuse_reason] [!manifest_found] I need to see manifest 44-B. #id:harbor.112e5a
+    if item_sold_stamp
+        : You set Mizuchi's SOLD AS IS stamp on the sill. Fuse goes very still. #id:harbor.978e9c
+        fuse: The old die. Red ink. The S is cracked; they replaced it in the spring. I have every Mizuchi stamp but this one. #id:harbor.62de68
+        fuse: Manifests are confidential. Gifts are not. I'll read it aloud, to myself, while you stand there. #id:harbor.dae836
+        $ take sold_stamp
+        $ set manifest_found
+        -> manifest_read
+    fuse: Manifests are confidential. I could be persuaded by a stamp I don't own. I own most stamps. #id:harbor.fe8b99
+    : The SUNNY kiosk in the yard blinks. It is wired into everything here, including, presumably, customs. #id:harbor.c58f2e
+    $ set kiosk_hint
+    -> fuse_menu
+* [!asked_fuse_stamps] You collect stamps? #id:harbor.ae0d59
+    $ set asked_fuse_stamps
+    fuse: Every agency in Chiba has a stamp, and every stamp has a story. Mostly the story is "someone was told no." #id:harbor.e22b2f
+    fuse: Auction houses have the best ones. Final, red, and legally binding on everybody except the auction house. #id:harbor.988152
+    -> fuse_menu
+* That's all. #id:harbor.6abad5
+    fuse: Stay inside the painted lines. The forklift reports people. #id:harbor.438992
+    -> END
+
+=== manifest_read
+: Manifest 44-B. Received from Mizuchi Auction House: 3,112 units, Second Wind Continuity backups. #id:harbor.9b6963
+: Forwarded the same night to Kanshin Customer Futures, onboarding facility. Signed for by Brightside Holdings, which shares a fax number with Kanshin. #id:harbor.2e3e7a
+: Twelve units went somewhere else: rack space, a data center in Makuhari. One of those twelve is you. Was you. #id:harbor.19743c
+$ set knows_kcf
+$ set knows_datacenter
+-> END
+
+=== returned
+if manifest_found
+    if !knows_kcf
+        -> manifest_read
+
+=== kiosk
+: A SUNNY kiosk, for drivers waiting on clearance. It offers weather, directions, and the chance to rate your customs experience. #id:harbor.cd353b
+if !fuse_reason
+    : Its maintenance port is behind a panel. Fuse is watching you look at it. #id:harbor.f25425
+    -> END
+if manifest_found
+    : It wants to know how your night is going. It is going fine. #id:harbor.e156b4
+    -> END
+if kiosk_hint
+    : The maintenance port is wired straight into the customs network. #id:harbor.1feab9
+* [kiosk_hint] Jack in to the customs manifests through the kiosk. #id:harbor.00a185
+    : You crouch as if to tie a shoe and press the trodes to the port. The kiosk thanks you for your patience. #id:harbor.bb63ed
+    $ jack_in customs_ledger
+* Leave it. #id:harbor.ec80e4
+
+=== warehouse
+: Warehouse 6. The roller door is down and chained. The painted 6 is taller than you are, and newer than the building. #id:harbor.f98183
+
+=== containers
+: Containers from six shipping lines, stacked four high. One is labeled PERSONAL EFFECTS, ESTATE OF, and nothing else. #id:harbor.898008
+
+=== forms
+: A stack of forms on the window sill, each one stamped, initialed, and stamped again. #id:harbor.5206b4
+
+=== forklift
+: A parked forklift with a SUNNY screen. It has rated the yard two stars, citing "unpredictable pedestrians." #id:harbor.2afd1e
+
+=== gate
+: The yard gate, and the harbor road back into the city. #id:harbor.90f140
+* Back to the street. #id:harbor.f7c048
+    $ map
+* Stay. #id:harbor.66f6d8

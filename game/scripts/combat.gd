@@ -71,6 +71,7 @@ var loadout: Array = []
 var levels := {}
 var charges := {}
 var locked := ""
+var locked_turns := 0
 var decoy := false
 var worm_damage := 0
 var worm_turns := 0
@@ -100,6 +101,16 @@ var deflect_next := false
 ## The player's REDIRECT: the ICE's next damage this round hits its core.
 var reflect := false
 var color := ""
+## RETENTION's hold: while set, the player cannot jack out.
+var retained := false
+## The copy's tells: the player's most used program (set by the scene),
+## which COUNTER locks, and READ, which makes its next hit 50% stronger.
+var habit := ""
+var player_read := false
+## Programs the REPOSSESSOR has taken for the rest of the run.
+var seized: Array = []
+## Yen skimmed by SKIM during this run, paid out on jacking out.
+var skimmed := 0
 ## Programs run this turn, for the EXAMINER's quizzes.
 var ran_this_turn: Array = []
 
@@ -129,7 +140,9 @@ func _init(target: String, deck := {}, owned := {}, load_ids := [], seed := 917)
 	max_cycles = int(deck.get("cycles", 3))
 	cycles = max_cycles
 	max_integrity = int(deck.get("integrity", 20))
-	integrity = max_integrity
+	integrity = mini(int(deck.get("start_integrity", max_integrity)), max_integrity)
+	if deck.get("no_trace", false):
+		trace_per_round = 0
 	var own := owned.duplicate()
 	if own.is_empty():
 		for id in ["PROBE", "DRILL", "SPIKE", "MIRROR", "PATCH", "GHOST"]:
@@ -163,7 +176,7 @@ func exposed() -> bool:
 
 
 func can_run(id: String) -> bool:
-	if over or id == locked or not levels.has(id):
+	if over or id == locked or not levels.has(id) or not id in loadout:
 		return false
 	if charges.has(id) and charges[id] <= 0:
 		return false
@@ -209,6 +222,7 @@ func run(id: String) -> void:
 		changed.emit()
 		return
 	var lv := level_spec(id, levels[id])
+	var core_before := core
 	if lv.has("expose"):
 		revealed = true
 		exposed_turns = int(lv["expose"])
@@ -243,11 +257,76 @@ func run(id: String) -> void:
 		event.emit("reflect_ready", {})
 	if lv.has("cycles"):
 		cycles += int(lv["cycles"])
+	if lv.has("skim") and core < core_before:
+		var got := (core_before - core) * int(lv["skim"])
+		skimmed += got
+		event.emit("skimmed", {"amount": got})
+	if lv.has("release") and retained:
+		retained = false
+		event.emit("released", {})
+	if lv.has("echo"):
+		# Repeat the previous program this turn, free (charges still apply).
+		var prev := ""
+		for i in range(ran_this_turn.size() - 2, -1, -1):
+			if ran_this_turn[i] != "ECHO":
+				prev = ran_this_turn[i]
+				break
+		if prev != "" and (not charges.has(prev) or charges[prev] > 0):
+			event.emit("echo", {"name": prev})
+			cycles += cost(prev)
+			run(prev)
+		else:
+			event.emit("no_effect", {"name": "ECHO"})
+	if lv.has("reclaim"):
+		cycles += 2
+		if not seized.is_empty():
+			var back: String = seized.pop_back()
+			loadout = programs().keys().filter(func(p): return p in loadout or p == back)
+			event.emit("reclaimed", {"name": back})
+	if lv.has("unlock") and locked != "":
+		event.emit("unlocked", {"name": locked})
+		locked = ""
+		locked_turns = 0
 	if lv.has("worm"):
 		worm_damage = int(lv["worm"])
 		worm_turns = int(lv["turns"])
 		event.emit("worm", {"turns": worm_turns})
 	changed.emit()
+
+
+## ESCALATION's MIMIC: the player's last program this turn, turned around.
+## Attacks hit the player, defenses and heals help the ICE, and trace
+## reducers raise the trace. With nothing run, nothing happens.
+func _mimic() -> void:
+	var last := ""
+	for i in range(ran_this_turn.size() - 1, -1, -1):
+		if ran_this_turn[i] != "ECHO":
+			last = ran_this_turn[i]
+			break
+	if last == "":
+		event.emit("mimic", {"name": "", "effect": "nothing to copy"})
+		return
+	var lv := level_spec(last, levels.get(last, 1))
+	var effect := ""
+	var dmg := int(lv.get("damage", lv.get("core", lv.get("core_only", lv.get("shell_only", 0)))))
+	if dmg > 0:
+		var blocked := mini(ward, dmg)
+		integrity = maxi(integrity - (dmg - blocked), 0)
+		effect = "%d damage" % (dmg - blocked)
+		event.emit("player_hit", {"amount": dmg - blocked, "blocked": blocked})
+	elif lv.has("ward"):
+		shell += int(lv["ward"])
+		max_shell = maxi(max_shell, shell)
+		effect = "+%d shell" % int(lv["ward"])
+	elif lv.has("heal"):
+		core = mini(core + int(lv["heal"]), max_core)
+		effect = "+%d core" % int(lv["heal"])
+	elif lv.has("trace"):
+		trace = mini(trace + int(lv["trace"]), 100)
+		effect = "+%d trace" % int(lv["trace"])
+	else:
+		effect = "no effect"
+	event.emit("mimic", {"name": last, "effect": effect})
 
 
 ## The ICE acts, trace rises, and a new player turn begins.
@@ -275,6 +354,9 @@ func end_turn() -> void:
 			decoy = false
 			event.emit("decoyed", {"amount": dmg})
 		else:
+			if player_read:
+				player_read = false
+				dmg = int(dmg * EXPOSED_FACTOR)
 			var blocked := 0 if act.has("pierce") else mini(ward, dmg)
 			dmg -= blocked
 			integrity = maxi(integrity - dmg, 0)
@@ -288,6 +370,23 @@ func end_turn() -> void:
 	if act.has("deflect"):
 		deflect_next = true
 		event.emit("deflect_set", {})
+	if act.has("retain"):
+		retained = true
+		event.emit("retained", {})
+	if act.has("read"):
+		player_read = true
+		event.emit("read_you", {})
+	if act.has("counter") and habit != "" and habit in loadout:
+		locked = habit
+		locked_turns = int(act["counter"]) + 1     # survives this turn's countdown
+		event.emit("countered", {"name": habit, "turns": int(act["counter"])})
+	if act.has("mimic"):
+		_mimic()
+		if integrity == 0:
+			over = true
+			event.emit("flatline", {})
+			changed.emit()
+			return
 	if act.has("quiz"):
 		# Answered by running the named program this turn: the ICE takes
 		# core damage. Unanswered: trace rises.
@@ -303,12 +402,29 @@ func end_turn() -> void:
 	elif act.has("trace"):
 		trace = mini(trace + int(act["trace"]), 100)
 		event.emit("trace_up", {"amount": act["trace"]})
-	locked = ""
+	# A lock lasts "lock" player turns (usually one).
+	if locked_turns > 0:
+		locked_turns -= 1
+	if locked_turns == 0:
+		locked = ""
 	if act.has("lock"):
-		var options := loadout.filter(func(p): return p != "PROBE")
+		# Never PROBE, and never the program that lifts locks.
+		var options := loadout.filter(func(p): return p != "PROBE" \
+			and not level_spec(p, levels[p]).has("unlock"))
 		if not options.is_empty():
 			locked = options[_rng.randi() % options.size()]
-			event.emit("locked", {"name": locked})
+			locked_turns = int(act["lock"])
+			event.emit("locked", {"name": locked, "turns": locked_turns})
+	if act.has("seize"):
+		# Takes the most expensive program still loaded, for the rest of
+		# the run (RECLAIM can take it back).
+		var options := loadout.filter(func(p): return p != "PROBE" \
+			and not level_spec(p, levels[p]).has("reclaim"))
+		if not options.is_empty():
+			options.sort_custom(func(a, b): return cost(a) > cost(b))
+			seized.append(options[0])
+			loadout.erase(options[0])
+			event.emit("seized", {"name": options[0]})
 	intent_index += 1
 	decoy = false
 	reflect = false

@@ -1,11 +1,26 @@
 {
+	"imai": {
+		"name": "DR. IMAI // IMPLANTS",
+		"greeting": "Everything is installed under local anesthetic and local regret.",
+		"programs": [],
+		"upgrades": false,
+		"deck": [
+			{"id": "neural_buffer", "label": "NEURAL BUFFER", "integrity": 4, "price": 2500,
+				"desc": "A buffer behind the trodes that soaks feedback. +4 integrity in every run."},
+			{"id": "cycle_splitter", "label": "CYCLE SPLITTER", "cycles": 1, "price": 5000,
+				"requires": "license_recovered",
+				"desc": "Regulated. Splits your attention into a fourth thread. +1 cycle every turn. Needs a valid operator license."}
+		]
+	},
 	"tokiwa": {
 		"name": "PRIZE WINDOW",
 		"greeting": "Nothing here is for sale. Everything here has a price.",
 		"programs": ["HAMMER", "DECOY", "WORM", "SCRUB"],
 		"upgrades": true,
 		"items": [
-			{"id": "bidder_paddle", "price": 800, "show_if": "knows_auction"}
+			{"id": "bidder_paddle", "price": 800, "show_if": "knows_auction"},
+			{"id": "forged_manifest", "price": 1200, "show_if": "knows_harbor"},
+			{"id": "maintenance_badge", "price": 4000, "show_if": "knows_datacenter"}
 		],
 		"deck": [
 			{"id": "memory_1", "label": "MEMORY EXPANSION", "memory": 2, "price": 1500,

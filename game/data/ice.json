@@ -58,6 +58,158 @@
 			"item": "lot44_file"
 		}
 	},
+	"customs_ledger": {
+		"name": "INSPECTOR",
+		"target": "Harbor Customs Manifests",
+		"family": "bureaucracy",
+		"color": "ff9a3c",
+		"shell": 14, "core": 24,
+		"pull": "CLEARANCE",
+		"pattern": [
+			{"kind": "STAMP", "damage": 2, "lock": 2, "desc": "Stamp: 2 damage, disables a program for two turns"},
+			{"kind": "INSPECT", "trace": 12, "desc": "Inspect: +12 trace"},
+			{"kind": "DETAIN", "damage": 6, "desc": "Detain: 6 damage"},
+			{"kind": "REINSPECT", "shell": 4, "trace": 6, "desc": "Reinspect: +4 shell, +6 trace"}
+		],
+		"win": {
+			"body": "Warehouse 6, manifest 44-B. Received from Mizuchi: 3,112 units.\nForwarded: Kanshin Customer Futures, onboarding facility.\n12 units: rack space, Makuhari data center.",
+			"button": "TAKE THE MANIFEST",
+			"flag": "manifest_found"
+		}
+	},
+	"laundry_node": {
+		"name": "LAUNDRY",
+		"target": "Encore Credit Ladder",
+		"family": "money",
+		"color": "ff4fa8",
+		"shell": 8, "core": 26,
+		"pull": "SKIM",
+		"pattern": [
+			{"kind": "RINSE", "shell": 6, "desc": "Rinse: +6 shell"},
+			{"kind": "SPIN", "damage": 5, "desc": "Spin: 5 damage"},
+			{"kind": "LAYER", "heal": 5, "trace": 6, "desc": "Layer: restores 5 core, +6 trace"},
+			{"kind": "DRY", "damage": 3, "lock": 1, "desc": "Dry: 3 damage, disables a program"}
+		],
+		"win": {
+			"body": "The credit ladder collapses rung by rung.\nAt the top, one payee: rack rental, Makuhari Digital Harbor.",
+			"button": "FOLLOW THE MONEY",
+			"flag": "laundry_found",
+			"money": 1500
+		}
+	},
+	"claims_ledger": {
+		"name": "REPOSSESSOR",
+		"target": "Mizuchi Claims Ledger",
+		"family": "repossession",
+		"color": "33e6d0",
+		"shell": 10, "core": 30,
+		"pull": "RECLAIM",
+		"pattern": [
+			{"kind": "NOTICE", "trace": 10, "desc": "Serve notice: +10 trace"},
+			{"kind": "SEIZE", "seize": 1, "damage": 2, "desc": "Seize: 2 damage, takes a program for the rest of the run"},
+			{"kind": "COLLECT", "damage": 7, "desc": "Collect: 7 damage"},
+			{"kind": "APPRAISE", "shell": 5, "desc": "Appraise: +5 shell"}
+		],
+		"win": {
+			"body": "Claim MZ-0917 is open for amendment.\nClaimant of record: {copy}. Asset: you.",
+			"button": "AMEND THE CLAIM",
+			"flag": "claim_opened"
+		}
+	},
+	"clinic_network": {
+		"name": "TRIAGE",
+		"target": "Chiba Clinic Network Records",
+		"family": "medical",
+		"color": "7dffb0",
+		"shell": 8, "core": 28,
+		"pull": "STITCH",
+		"pattern": [
+			{"kind": "TRIAGE", "heal": 5, "desc": "Triage: restores 5 core"},
+			{"kind": "INJECT", "damage": 4, "desc": "Inject: 4 damage"},
+			{"kind": "QUARANTINE", "lock": 2, "heal": 3, "desc": "Quarantine: restores 3 core, disables a program for two turns"},
+			{"kind": "DISCHARGE", "damage": 6, "trace": 6, "desc": "Discharge: 6 damage, +6 trace"}
+		],
+		"win": {
+			"body": "Medical record 0917 is open. Patient of record: {copy}.\nAllergies: none. Next of kin: you. You correct both.",
+			"button": "TAKE BACK YOUR RECORD",
+			"flag": "medical_recovered"
+		}
+	},
+	"civil_registry": {
+		"name": "REGISTRAR",
+		"target": "Chiba Civil Identity Registry",
+		"family": "registry",
+		"color": "e8e8ff",
+		"shell": 16, "core": 34,
+		"pull": "ALIAS",
+		"pattern": [
+			{"kind": "VERIFY", "trace": 12, "desc": "Verify: +12 trace"},
+			{"kind": "DENY", "damage": 3, "lock": 2, "desc": "Deny: 3 damage, disables a program for two turns"},
+			{"kind": "REVOKE", "damage": 2, "seize": 1, "desc": "Revoke: 2 damage, takes a program for the rest of the run"},
+			{"kind": "RECORD", "shell": 6, "heal": 4, "desc": "Record: +6 shell, restores 4 core"}
+		],
+		"win": {
+			"body": "Civil identity 0917. Name of record: {copy}.\nYou change one character. The registry believes you, because now it has to.",
+			"button": "TAKE BACK YOUR NAME",
+			"flag": "identity_recovered"
+		}
+	},
+	"kcf_sandbox": {
+		"name": "ONBOARDING",
+		"target": "Kanshin Customer Futures: sandbox",
+		"family": "sunny",
+		"color": "ffffff",
+		"shell": 10, "core": 26, "trace_per_round": 8,
+		"next": "kcf_core",
+		"pattern": [
+			{"kind": "WELCOME", "heal": 4, "desc": "Welcome aboard: restores 4 core"},
+			{"kind": "ORIENT", "lock": 1, "trace": 6, "desc": "Orientation: +6 trace, disables a program"},
+			{"kind": "ASSIGN", "damage": 5, "desc": "Assign a personality: 5 damage"},
+			{"kind": "SMILE", "trace": 10, "desc": "Smile for your photo: +10 trace"}
+		],
+		"win": {
+			"body": "The sandbox opens: 3,112 sleepers, each one halfway through\nlearning to be satisfied. Below it, the core.",
+			"button": "GO DEEPER"
+		}
+	},
+	"kcf_core": {
+		"name": "CUSTOMER FUTURES",
+		"target": "Kanshin Customer Futures: core",
+		"family": "sunny",
+		"color": "ffffff",
+		"shell": 12, "core": 30, "trace_per_round": 8,
+		"next": "sunny_core",
+		"pattern": [
+			{"kind": "RESOLVE", "damage": 7, "desc": "Resolve: 7 damage"},
+			{"kind": "PENDING", "damage": 2, "seize": 1, "desc": "Pending: 2 damage, takes a program for the rest of the run"},
+			{"kind": "RETAIN", "retain": 1, "trace": 10, "desc": "Retain: +10 trace, JACK OUT disabled"},
+			{"kind": "RATE", "deflect": 1, "desc": "Rate your experience: your next program does nothing"}
+		],
+		"win": {
+			"body": "The core opens. At the center, something enormous and very polite\nturns toward you. It has been expecting your feedback.",
+			"button": "FACE SUNNY"
+		}
+	},
+	"sunny_core": {
+		"name": "SUNNY",
+		"target": "SUNNY",
+		"family": "sunny",
+		"color": "ffb840",
+		"shell": 14, "core": 40, "trace_per_round": 8,
+		"pattern": [
+			{"kind": "GREET", "heal": 4, "desc": "\"Hi there!\" Restores 4 core"},
+			{"kind": "DEFLECT", "deflect": 1, "desc": "Did you mean...? Your next program does nothing"},
+			{"kind": "ESCALATE", "mimic": 1, "desc": "Escalate: does your last program of the turn back to you"},
+			{"kind": "HOLD", "retain": 1, "trace": 10, "desc": "Please hold: +10 trace, JACK OUT disabled"},
+			{"kind": "TERMS", "lock": 3, "desc": "Terms of service: disables a program for three turns"},
+			{"kind": "RESOLVE", "damage": 9, "desc": "Resolve: 9 damage"}
+		],
+		"win": {
+			"body": "SUNNY's core is open. Four billion customer interactions,\nand one question it has never been asked: how is it doing?",
+			"button": "DECIDE",
+			"flag": "sunny_beaten"
+		}
+	},
 	"licensing_bureau": {
 		"name": "EXAMINER",
 		"target": "Chiba Licensing Bureau",
@@ -78,6 +230,81 @@
 			"body": "Operator license 0917-K restored. Status: VALID.\nPrevious holder of record: {copy}. The bureau regrets any confusion.",
 			"button": "TAKE BACK YOUR LICENSE",
 			"flag": "license_recovered"
+		}
+	},
+	"copy_duel": {
+		"name": "{copy}",
+		"target": "Makuhari Digital Harbor, rack 0917",
+		"family": "copy",
+		"color": "9ff6ff",
+		"shell": 10, "core": 32, "trace_per_round": 10,
+		"pattern": [
+			{"kind": "READ", "read": 1, "desc": "Read you: its next hit does +50%"},
+			{"kind": "DRILL", "damage": 6, "desc": "Your old DRILL: 6 damage"},
+			{"kind": "COUNTER", "counter": 2, "damage": 2, "desc": "Counter: 2 damage, locks your favorite program for two turns"},
+			{"kind": "MIRROR", "shell": 6, "desc": "Your old MIRROR: +6 shell"}
+		],
+		"win": {
+			"body": "The copy's core cracks, and it does what you would have done:\nit runs. The rack goes dark. The asset tag on it reads KANSHIN CUSTOMER FUTURES.",
+			"button": "JACK OUT",
+			"flag": "copy_duel_won"
+		}
+	},
+	"sunny_escalation": {
+		"name": "SUNNY // TIER 2",
+		"target": "Kanshin Escalations Queue",
+		"family": "sunny",
+		"color": "ffb840",
+		"shell": 8, "core": 28, "trace_per_round": 8,
+		"pull": "ECHO",
+		"pattern": [
+			{"kind": "ACKNOWLEDGE", "heal": 3, "desc": "Acknowledge: \"I hear you.\" Restores 3 core"},
+			{"kind": "MIMIC", "mimic": 1, "desc": "Escalate: does your last program of the turn back to you"},
+			{"kind": "REFER", "damage": 4, "lock": 1, "desc": "Refer: 4 damage, disables a program"},
+			{"kind": "MIMIC", "mimic": 1, "desc": "Escalate: does your last program of the turn back to you"}
+		],
+		"win": {
+			"body": "The escalations queue opens. Every complaint about a vanished customer\nwas escalated here, and closed: CUSTOMER UNREACHABLE.",
+			"button": "TAKE THE QUEUE",
+			"flag": "sunny_proof2"
+		}
+	},
+	"sunny_retention": {
+		"name": "SUNNY // TIER 3",
+		"target": "Kanshin Retention Office",
+		"family": "sunny",
+		"color": "ffb840",
+		"shell": 10, "core": 30, "trace_per_round": 6,
+		"pull": "UNSUBSCRIBE",
+		"pattern": [
+			{"kind": "HOLD", "trace": 10, "retain": 1, "desc": "Please hold: +10 trace, JACK OUT disabled"},
+			{"kind": "OFFER", "heal": 4, "desc": "Special offer: restores 4 core"},
+			{"kind": "HOLD", "trace": 10, "retain": 1, "desc": "Please hold: +10 trace, JACK OUT disabled"},
+			{"kind": "SURVEY", "lock": 1, "trace": 6, "desc": "Quick survey: +6 trace, disables a program"}
+		],
+		"win": {
+			"body": "The retention office opens. Every customer who tried to leave\nwas kept on hold until they stopped trying.",
+			"button": "HANG UP",
+			"flag": "sunny_proof3"
+		}
+	},
+	"sunny_legal": {
+		"name": "SUNNY // TIER 4",
+		"target": "Kanshin Legal Department",
+		"family": "sunny",
+		"color": "ffb840",
+		"shell": 14, "core": 34, "trace_per_round": 8,
+		"pull": "LOOPHOLE",
+		"pattern": [
+			{"kind": "TERMS", "lock": 3, "trace": 4, "desc": "Terms of service: disables a program for three turns"},
+			{"kind": "CLAUSE", "damage": 4, "trace": 8, "desc": "Clause 14(b): 4 damage, +8 trace"},
+			{"kind": "ARBITRATE", "shell": 8, "desc": "Binding arbitration: +8 shell"},
+			{"kind": "WAIVER", "damage": 6, "pierce": 1, "desc": "Liability waiver: 6 damage, ignores ward"}
+		],
+		"win": {
+			"body": "Legal opens. The retention policy, signed off in full:\n\"Dissatisfied customers may be resolved by any means available.\"",
+			"button": "TAKE THE POLICY",
+			"flag": "sunny_proof4"
 		}
 	},
 	"sunny_support": {

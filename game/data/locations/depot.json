@@ -1,0 +1,20 @@
+{
+ "name": "Mizuchi Repossession Depot",
+ "background": "res://art/bg/depot.png",
+ "regions": "res://data/locations/depot.regions.json",
+ "dialog": "depot",
+ "music": "res://audio/music/street_night.ogg",
+ "intro": "intro",
+ "hotspots": [
+  {"id": "desk", "label": "Desk", "node": "desk"},
+  {"id": "plaques", "label": "Plaques", "node": "plaques"},
+  {"id": "storage", "label": "Storage floor", "node": "storage"},
+  {"id": "cabinet", "label": "Filing cabinet", "node": "cabinet"},
+  {"id": "terminal", "label": "Claims terminal", "node": "terminal"},
+  {"id": "door", "label": "Door", "node": "door"},
+  {"id": "kuroda", "label": "Mr. Kuroda", "node": "kuroda"}
+ ],
+ "layers": [
+  {"id": "kuroda", "image": "res://art/bg/depot.kuroda.png"}
+ ]
+}

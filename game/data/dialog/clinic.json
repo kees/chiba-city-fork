@@ -1,0 +1,331 @@
+{
+ "nodes": {
+  "intro": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The laundromat's back door opens onto a surgery the size of a closet. Washers turn in the dark behind you like slow, wet planets.",
+    "id": "clinic.dd1245"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Everything in here is clean, which is the most alarming thing you have seen all week.",
+    "id": "clinic.c5475b"
+   }
+  ],
+  "imai": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "met_imai",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "imai",
+      "text": "Ah, my patient. Or my patient's legal duplicate. Sit, sit.",
+      "id": "clinic.af154b"
+     },
+     {
+      "type": "goto",
+      "node": "imai_menu"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "met_imai"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "imai",
+    "text": "Welcome. Please don't touch the chair. It remembers.",
+    "id": "clinic.9201a5"
+   },
+   {
+    "type": "line",
+    "speaker": "imai",
+    "text": "I'm Imai. I install things in people. I'd like to install things in you, but first, a formality.",
+    "id": "clinic.796d73"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "He looks at his terminal, then at you, then at the terminal again.",
+    "id": "clinic.b2440f"
+   },
+   {
+    "type": "line",
+    "speaker": "imai",
+    "text": "According to the clinic network, you were here on Tuesday. You had a full workup. You were in excellent health. You tipped.",
+    "id": "clinic.f85d65"
+   },
+   {
+    "type": "line",
+    "speaker": "imai",
+    "text": "I can't operate on someone who doesn't legally exist. Malpractice is for people with files.",
+    "id": "clinic.6d672f"
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "knows_medical"
+    ]
+   },
+   {
+    "type": "goto",
+    "node": "imai_menu"
+   }
+  ],
+  "imai_menu": [
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "How do I get my file back?",
+      "id": "clinic.83545d",
+      "cond": [
+       {
+        "flag": "medical_recovered",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "imai",
+        "text": "The clinic network. Its security is a triage program: it heals itself faster than most patients.",
+        "id": "clinic.023580"
+       },
+       {
+        "type": "line",
+        "speaker": "imai",
+        "text": "My terminal is right there. I am going to wash my hands, very thoroughly, for several minutes.",
+        "id": "clinic.392aa4"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "imai_terminal"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "imai_menu"
+       }
+      ]
+     },
+     {
+      "text": "Show me the implants.",
+      "id": "clinic.62db8d",
+      "cond": [
+       {
+        "flag": "medical_recovered",
+        "negate": false
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "shop",
+        "args": [
+         "imai"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "imai_menu"
+       }
+      ]
+     },
+     {
+      "text": "What did the other me have done?",
+      "id": "clinic.343933",
+      "cond": [
+       {
+        "flag": "asked_imai_copy",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_imai_copy"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "imai",
+        "text": "Nothing installed. It asked me whether a body could be \"reassigned\" to a different mind, legally.",
+        "id": "clinic.b3651e"
+       },
+       {
+        "type": "line",
+        "speaker": "imai",
+        "text": "I said medically, no. It said it wasn't asking medically.",
+        "id": "clinic.632f1d"
+       },
+       {
+        "type": "goto",
+        "node": "imai_menu"
+       }
+      ]
+     },
+     {
+      "text": "That's all, doctor.",
+      "id": "clinic.6eb6d5",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "imai",
+        "text": "Drink water. Avoid magnets. Don't let anyone rate you.",
+        "id": "clinic.397286"
+       },
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "terminal": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "medical_recovered",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Patient 0917: you. Allergies: none. Next of kin: you, crossed out, then you again.",
+      "id": "clinic.e7790d"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "imai_terminal",
+     "negate": true
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The clinic network terminal. Imai is watching you look at it with professional interest.",
+      "id": "clinic.47d6e2"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The clinic network, logged in under IMAI. Somewhere behind the login, your medical record believes it belongs to someone else.",
+    "id": "clinic.d3659a"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Jack in to the clinic network.",
+      "id": "clinic.15ccc3",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "From the sink, Imai hums something with no tune at all, loudly.",
+        "id": "clinic.6cda4b"
+       },
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "clinic_network"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Not yet.",
+      "id": "clinic.fc5566",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ],
+  "chair": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "A dentist's chair, reupholstered in teal and patched where people have gripped it. A strap on one arm. Only one.",
+    "id": "clinic.40a4ab"
+   }
+  ],
+  "implants": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Boxes of implants in neat rows, each labeled in Imai's tiny handwriting: BUFFER, SPLITTER, DO NOT, and one simply marked NO.",
+    "id": "clinic.87343a"
+   }
+  ],
+  "door": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The laundromat, and the street beyond it.",
+    "id": "clinic.2f1995"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Out to the street.",
+      "id": "clinic.b20018",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "map",
+        "args": []
+       }
+      ]
+     },
+     {
+      "text": "Stay.",
+      "id": "clinic.009578",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ]
+ }
+}

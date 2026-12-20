@@ -17,6 +17,27 @@
 			"location": "noodle", "pos": [700, 460], "note": "Under the expressway, two blocks down."},
 		{"id": "auction", "label": "Mizuchi Auction House", "location": "auction",
 			"pos": [1240, 640], "show_if": "knows_auction",
-			"note": "Harbor side. Lot 44 was sold here."}
+			"note": "Harbor side. Lot 44 was sold here."},
+		{"id": "depot", "label": "Mizuchi Repossession Depot", "location": "depot",
+			"pos": [1240, 470], "show_if": "knows_depot",
+			"note": "Kuroda's office. Where repossessed things wait."},
+		{"id": "karaoke", "label": "Encore karaoke", "location": "karaoke",
+			"pos": [980, 220], "show_if": "knows_encore",
+			"note": "Two streets over. Mama Sakurai's."},
+		{"id": "clinic", "label": "Laundromat (clinic)", "location": "clinic",
+			"pos": [420, 640], "show_if": "knows_clinic",
+			"note": "Dr. Imai's surgery, through the back of a laundromat."},
+		{"id": "callcenter", "label": "Kanshin call center", "location": "callcenter",
+			"pos": [980, 640], "show_if": "knows_callcenter",
+			"note": "SUNNY's human staff. Always hiring."},
+		{"id": "datacenter", "label": "Makuhari Digital Harbor", "location": "datacenter",
+			"pos": [1440, 300], "show_if": "knows_datacenter",
+			"note": "The data center where the copy runs."},
+		{"id": "kcf", "label": "Kanshin Customer Futures", "location": "kcf",
+			"pos": [1440, 640], "show_if": "copy_decided",
+			"note": "The onboarding facility. Where lot 44 went."},
+		{"id": "harbor", "label": "Harbor Customs, warehouse 6", "location": "harbor",
+			"pos": [1240, 800], "show_if": "knows_harbor",
+			"note": "Where lot 44 was delivered."}
 	]
 }

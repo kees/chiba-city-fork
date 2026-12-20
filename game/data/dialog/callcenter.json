@@ -1,0 +1,514 @@
+{
+ "nodes": {
+  "intro": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Two hundred people smile into headsets under a banner that counts the day's five-star reviews. The smiles do not move. The banner does.",
+    "id": "callcenter.492333"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Nobody looks up. Looking up is not on the script.",
+    "id": "callcenter.794b8f"
+   }
+  ],
+  "aoki": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "aoki_trust",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "aoki",
+      "text": "You're back. Please don't smile at me. It's how I know someone is about to rate me.",
+      "id": "callcenter.2250e7"
+     },
+     {
+      "type": "goto",
+      "node": "aoki_menu"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "met_aoki",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "aoki",
+      "text": "Hi again! How can I make your visit five stars?",
+      "id": "callcenter.8ad170"
+     },
+     {
+      "type": "goto",
+      "node": "aoki_menu"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "met_aoki"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "aoki",
+    "text": "Hi there! I'm Aoki, team lead, late shift. Are you here for an interview? You have such a great smile for this!",
+    "id": "callcenter.39e504"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Her own smile does not move when she talks. It looks like it hurts.",
+    "id": "callcenter.4d57f2"
+   },
+   {
+    "type": "goto",
+    "node": "aoki_menu"
+   }
+  ],
+  "aoki_menu": [
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Look at this. Your name is in it.",
+      "id": "callcenter.4ca91b",
+      "cond": [
+       {
+        "flag": "item_sunny_archive",
+        "negate": false
+       },
+       {
+        "flag": "aoki_trust",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "You show her the ticket archive, open to the resolution queue. Pending resolution, next batch: AOKI, MIKA, TEAM LEAD.",
+        "id": "callcenter.3e34ab"
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "For the first time, the smile stops. What is left underneath is very young and very tired.",
+        "id": "callcenter.1ab693"
+       },
+       {
+        "type": "line",
+        "speaker": "aoki",
+        "text": "Pending. That's what we call it right before a customer becomes \"no longer active.\" I wrote that status. I wrote it.",
+        "id": "callcenter.448e3b"
+       },
+       {
+        "type": "line",
+        "speaker": "aoki",
+        "text": "What do you need? The internal tiers, right? Retention and Legal. Use my desk. My login doesn't expire until they resolve me.",
+        "id": "callcenter.4ead3c"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "aoki_trust"
+        ]
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "callcenter_access"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "aoki_menu"
+       }
+      ]
+     },
+     {
+      "text": "What's the banner counting?",
+      "id": "callcenter.50c44f",
+      "cond": [
+       {
+        "flag": "asked_aoki_banner",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_aoki_banner"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "aoki",
+        "text": "Five-star reviews today. If it hits fifty thousand, we all get a pizza party. It has never hit fifty thousand.",
+        "id": "callcenter.7d82e2"
+       },
+       {
+        "type": "line",
+        "speaker": "aoki",
+        "text": "Corporate moves the target every time we get close. They say it keeps us hungry. We are mostly hungry.",
+        "id": "callcenter.a24462"
+       },
+       {
+        "type": "goto",
+        "node": "aoki_menu"
+       }
+      ]
+     },
+     {
+      "text": "Can I use your desk?",
+      "id": "callcenter.1662f2",
+      "cond": [
+       {
+        "flag": "callcenter_access",
+        "negate": false
+       }
+      ],
+      "body": [
+       {
+        "type": "goto",
+        "node": "lead_desk"
+       }
+      ]
+     },
+     {
+      "text": "That's all.",
+      "id": "callcenter.782572",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "aoki",
+        "text": "Thank you for visiting Kanshin! Please rate your visit on your way out. Please.",
+        "id": "callcenter.f80c0b"
+       },
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "lead_desk": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Aoki's terminal, logged in as TEAM LEAD. SUNNY's internal tiers are a click away, which is the scariest sentence you have thought today.",
+    "id": "callcenter.4999ab"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Jack in to SUNNY's retention office.",
+      "id": "callcenter.2e864d",
+      "cond": [
+       {
+        "flag": "sunny_proof3",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Aoki turns her chair to face the room and smiles at it, guarding you with her teeth.",
+        "id": "callcenter.75febe"
+       },
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "sunny_retention"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Jack in to SUNNY's legal department.",
+      "id": "callcenter.aebc19",
+      "cond": [
+       {
+        "flag": "sunny_proof3",
+        "negate": false
+       },
+       {
+        "flag": "sunny_proof4",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Aoki whispers: \"Legal never loses. It just takes very long to win.\"",
+        "id": "callcenter.89b286"
+       },
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "sunny_legal"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Not now.",
+      "id": "callcenter.e6a933",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ],
+  "kiosk": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "A kiosk by the entrance: RATE THIS BUILDING. Five large stars. One small exit button.",
+    "id": "callcenter.240f4c"
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "fire_drill",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "It is flashing red now and does not want your opinion anymore.",
+      "id": "callcenter.0bf7a6"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Rate the building one star.",
+      "id": "callcenter.2c331a",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "You press one star. The kiosk thinks about it, then the whole floor's lights turn red.",
+        "id": "callcenter.6e5eb4"
+       },
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "Oh no! A one-star review on site is a safety event. Everyone please proceed calmly to the stairs and think about what you did!",
+        "id": "callcenter.fe19c9"
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Two hundred headsets come off at once. The floor empties toward the stairwell. The break room door swings open behind them.",
+        "id": "callcenter.2601c4"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "fire_drill"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Rate it five stars.",
+      "id": "callcenter.6c4c24",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "Thank you! You are a valued visitor.",
+        "id": "callcenter.6a3d01"
+       }
+      ]
+     },
+     {
+      "text": "Leave it.",
+      "id": "callcenter.22444b",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ],
+  "break_room": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "item_staff_badge",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The break room. A coffee machine, a sad orchid, and a poster about breathing exercises.",
+      "id": "callcenter.e68ebd"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "fire_drill",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The break room is empty. Lanyards hang on hooks by the door, one per shift. Nobody counts them.",
+      "id": "callcenter.15cdb0"
+     },
+     {
+      "type": "choice",
+      "options": [
+       {
+        "text": "Take a staff badge.",
+        "id": "callcenter.764596",
+        "cond": null,
+        "body": [
+         {
+          "type": "cmd",
+          "cmd": "give",
+          "args": [
+           "staff_badge"
+          ]
+         },
+         {
+          "type": "cmd",
+          "cmd": "set",
+          "args": [
+           "callcenter_access"
+          ]
+         },
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "Somewhere a supervisor will notice in three to five business days.",
+          "id": "callcenter.912df3"
+         }
+        ]
+       },
+       {
+        "text": "Leave them.",
+        "id": "callcenter.0e1416",
+        "cond": null,
+        "body": []
+       }
+      ]
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The break room door is shut. Through the glass, ten people eat in silence, smiling at their noodles.",
+    "id": "callcenter.9e1c8b"
+   }
+  ],
+  "floor_rows": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Desk after desk. Every screen shows the same customer satisfaction gauge, and every agent's face matches it.",
+    "id": "callcenter.a73e61"
+   }
+  ],
+  "banner": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "TODAY'S FIVE-STAR REVIEWS: 41,207. The number ticks up as you watch. Someone on the floor sighs with relief.",
+    "id": "callcenter.1e00bc"
+   }
+  ],
+  "poster": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "SMILE: THEY CAN HEAR IT. Underneath, smaller: Your smile is monitored for quality and training purposes.",
+    "id": "callcenter.c45005"
+   }
+  ],
+  "exit": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The lobby doors, and the quiet of the street after the noise of two hundred voices saying the same thing.",
+    "id": "callcenter.1804f6"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Out to the street.",
+      "id": "callcenter.620e1e",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "map",
+        "args": []
+       }
+      ]
+     },
+     {
+      "text": "Stay.",
+      "id": "callcenter.c90aa3",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ]
+ }
+}

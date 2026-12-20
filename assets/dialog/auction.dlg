@@ -13,6 +13,8 @@ if met_ebara
 $ set met_ebara
 ebara: Mizuchi Auction House. The next sale is Thursday. Today is not Thursday. #id:auction.5b2b85
 ebara: If you're here to collect a relative, they're in storage, not here. If you're here to bid on one, also Thursday. #id:auction.1af44c
+ebara: Storage is the repossession depot next door. Ask for Mr. Kuroda. Everyone eventually does. #id:auction.7076b7
+$ set knows_depot
 -> ebara_menu
 
 === ebara_menu
@@ -38,6 +40,12 @@ ebara: If you're here to collect a relative, they're in storage, not here. If yo
     $ set asked_requester
     ebara: You did. Three weeks ago. Same face, but you were more polite. You thanked me by name. Nobody thanks me by name. #id:auction.f8bf26
     ebara: You wanted to know where the lot was delivered. Then you asked whether the delivery could be reversed. #id:auction.7dc40e
+    -> ebara_menu
+* [knows_harbor] [!item_sold_stamp] [!asked_stamp] Customs will want paperwork. Can you help? #id:auction.b44302
+    $ set asked_stamp
+    ebara: Customs doesn't want paperwork. Customs wants stamps. The night inspector at the harbor collects them. #id:auction.5e70fc
+    ebara: Here. Our SOLD AS IS stamp. Requisitions has sent me four replacements, and I'm tired of this one judging me. #id:auction.e9947a
+    $ give sold_stamp
     -> ebara_menu
 * That's all. #id:auction.e3bea4
     ebara: Have a Thursday. #id:auction.31e0c1

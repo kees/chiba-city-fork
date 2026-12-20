@@ -279,6 +279,108 @@
       ]
      },
      {
+      "text": "Would you tell Kuroda what you saw?",
+      "id": "noodle.79fc0a",
+      "cond": [
+       {
+        "flag": "asked_face",
+        "negate": false
+       },
+       {
+        "flag": "asked_claim",
+        "negate": false
+       },
+       {
+        "flag": "gonda_vouch",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "gonda_vouch"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "That a stranger with your face ate here on your card and tipped like it had never paid for anything? Gladly.",
+        "id": "noodle.4205b6"
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "Kuroda knows me. He'll believe me, and he'll hate that he does. Tell him I'll sign whatever he puts in front of me.",
+        "id": "noodle.86c6ee"
+       },
+       {
+        "type": "goto",
+        "node": "gonda_menu"
+       }
+      ]
+     },
+     {
+      "text": "Where would the other me hide money?",
+      "id": "noodle.63ce41",
+      "cond": [
+       {
+        "flag": "asked_face",
+        "negate": false
+       },
+       {
+        "flag": "asked_money",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_money"
+        ]
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "knows_encore"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "Somewhere it can launder small sums through a lot of nobodies. In this ward, that means Encore. Karaoke bar, two streets over. Mama Sakurai.",
+        "id": "noodle.636550"
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "She won't talk to you. She talked to me, once, on the way to the station.",
+        "id": "noodle.2c6c6b"
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "Here. It's expired, but Mama doesn't check dates. She checks faces.",
+        "id": "noodle.de24ed"
+       },
+       {
+        "type": "cmd",
+        "cmd": "give",
+        "args": [
+         "gonda_badge"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "gonda_menu"
+       }
+      ]
+     },
+     {
       "text": "Thanks for the noodles.",
       "id": "noodle.adf731",
       "cond": null,

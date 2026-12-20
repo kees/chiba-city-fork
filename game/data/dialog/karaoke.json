@@ -1,0 +1,823 @@
+{
+ "nodes": {
+  "intro": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Encore is the size of a closet with ambitions. Behind three glass doors, three rooms of strangers sing three different songs badly.",
+    "id": "karaoke.5ae99a"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Behind the bar, a woman in red wine velvet is polishing a glass that is already clean, and listening to all three rooms at once.",
+    "id": "karaoke.0f6e6a"
+   }
+  ],
+  "sakurai": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "met_sakurai",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "sakurai",
+      "text": "Back again, darling. Singing or drinking?",
+      "id": "karaoke.b60d97"
+     },
+     {
+      "type": "goto",
+      "node": "sakurai_menu"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "met_sakurai"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "sakurai",
+    "text": "Welcome to Encore. I'm Mama. Everyone calls me Mama, including my mother.",
+    "id": "karaoke.761553"
+   },
+   {
+    "type": "line",
+    "speaker": "sakurai",
+    "text": "You have the face of someone who came here to ask a question. People who come to ask questions have to sing first. House rule.",
+    "id": "karaoke.b68d65"
+   },
+   {
+    "type": "goto",
+    "node": "sakurai_menu"
+   }
+  ],
+  "sakurai_menu": [
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "I'm looking for whoever moves money through here.",
+      "id": "karaoke.f73703",
+      "cond": [
+       {
+        "flag": "encore_backroom",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "sakurai",
+        "text": "Money doesn't move through here, darling. Songs move through here. Sometimes a song is very expensive.",
+        "id": "karaoke.d345fd"
+       },
+       {
+        "type": "if",
+        "cond": {
+         "flag": "item_gonda_badge",
+         "negate": false
+        },
+        "then": [
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "You put Gonda's old police ID on the bar. Mama looks at it for a long moment, then laughs.",
+          "id": "karaoke.87937e"
+         },
+         {
+          "type": "line",
+          "speaker": "sakurai",
+          "text": "Gonda. He arrested me in '58 and apologized the whole way to the station. Tell him the room is his anytime.",
+          "id": "karaoke.03f293"
+         },
+         {
+          "type": "line",
+          "speaker": "sakurai",
+          "text": "The back room. Don't touch the machine with the red tape on it. Or do; it's yours now.",
+          "id": "karaoke.039ba7"
+         },
+         {
+          "type": "cmd",
+          "cmd": "set",
+          "args": [
+           "encore_backroom"
+          ]
+         },
+         {
+          "type": "goto",
+          "node": "sakurai_menu"
+         }
+        ],
+        "else": []
+       },
+       {
+        "type": "line",
+        "speaker": "sakurai",
+        "text": "Sing for me. If you can carry \"Last Ferry,\" you can carry a secret.",
+        "id": "karaoke.51bf7f"
+       },
+       {
+        "type": "goto",
+        "node": "sakurai_menu"
+       }
+      ]
+     },
+     {
+      "text": "Sing \"Last Ferry.\"",
+      "id": "karaoke.340f24",
+      "cond": [
+       {
+        "flag": "encore_backroom",
+        "negate": true
+       },
+       {
+        "flag": "sang_tried",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "sang_tried"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "song"
+       }
+      ]
+     },
+     {
+      "text": "Try \"Last Ferry\" again.",
+      "id": "karaoke.b43398",
+      "cond": [
+       {
+        "flag": "encore_backroom",
+        "negate": true
+       },
+       {
+        "flag": "sang_tried",
+        "negate": false
+       },
+       {
+        "flag": "sang_passed",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "clear",
+        "args": [
+         "song_1"
+        ]
+       },
+       {
+        "type": "cmd",
+        "cmd": "clear",
+        "args": [
+         "song_2"
+        ]
+       },
+       {
+        "type": "cmd",
+        "cmd": "clear",
+        "args": [
+         "song_3"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "song"
+       }
+      ]
+     },
+     {
+      "text": "Book the VIP room.",
+      "id": "karaoke.09ebb9",
+      "cond": [
+       {
+        "flag": "encore_backroom",
+        "negate": true
+       },
+       {
+        "flag": "money_2000",
+        "negate": false
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "money",
+        "args": [
+         "-2000"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "sakurai",
+        "text": "Two thousand. The VIP room has a better microphone and a door that locks from the inside. Enjoy both.",
+        "id": "karaoke.d2187c"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "encore_backroom"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "sakurai_menu"
+       }
+      ]
+     },
+     {
+      "text": "Who comes to the back room?",
+      "id": "karaoke.0a72cd",
+      "cond": [
+       {
+        "flag": "encore_backroom",
+        "negate": false
+       },
+       {
+        "flag": "asked_mules",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_mules"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "sakurai",
+        "text": "Students. Lovely children. Someone pays them in karaoke credit to carry little sums from one account to the next.",
+        "id": "karaoke.4efec8"
+       },
+       {
+        "type": "line",
+        "speaker": "sakurai",
+        "text": "The someone has your face and better manners. It sends flowers on my birthday. Nobody sends flowers on my birthday.",
+        "id": "karaoke.87bea1"
+       },
+       {
+        "type": "goto",
+        "node": "sakurai_menu"
+       }
+      ]
+     },
+     {
+      "text": "That's all, Mama.",
+      "id": "karaoke.8fb612",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "sakurai",
+        "text": "Come back and sing, darling. Everyone sounds better after midnight.",
+        "id": "karaoke.3eda0b"
+       },
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "song": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The screen turns blue. A ferry horn, a slow guitar. LAST FERRY. The first line scrolls up: \"The harbor lights are going out one by one...\"",
+    "id": "karaoke.bf2699"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "\"...and nobody is waiting on the pier.\"",
+      "id": "karaoke.3b62a9",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "song_1"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "\"...so let's all dance until the sun comes up!\"",
+      "id": "karaoke.bc76e2",
+      "cond": null,
+      "body": []
+     },
+     {
+      "text": "\"...thank you for choosing harbor lights.\"",
+      "id": "karaoke.d2d1ba",
+      "cond": null,
+      "body": []
+     }
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Mama nods along without looking up. The second line: \"I left my coat, I left my name, I left...\"",
+    "id": "karaoke.84b1cf"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "\"...a very positive review.\"",
+      "id": "karaoke.720a43",
+      "cond": null,
+      "body": []
+     },
+     {
+      "text": "\"...the only key that ever fit your door.\"",
+      "id": "karaoke.dc2896",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "song_2"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "\"...at nine, and I'll be back by ten.\"",
+      "id": "karaoke.63dd32",
+      "cond": null,
+      "body": []
+     }
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The guitar slows. The last line: \"If the last ferry comes, don't wake me, let me...\"",
+    "id": "karaoke.7b8920"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "\"...sleep where the water still remembers me.\"",
+      "id": "karaoke.3bfa79",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "song_3"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "\"...know your estimated time of arrival.\"",
+      "id": "karaoke.61fe00",
+      "cond": null,
+      "body": []
+     },
+     {
+      "text": "\"...win this round of karaoke night.\"",
+      "id": "karaoke.9f047d",
+      "cond": null,
+      "body": []
+     }
+    ]
+   },
+   {
+    "type": "goto",
+    "node": "song_score"
+   }
+  ],
+  "song_score": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "song_1",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "song_2",
+       "negate": false
+      },
+      "then": [
+       {
+        "type": "goto",
+        "node": "song_pass"
+       }
+      ],
+      "else": []
+     },
+     {
+      "type": "if",
+      "cond": {
+       "flag": "song_3",
+       "negate": false
+      },
+      "then": [
+       {
+        "type": "goto",
+        "node": "song_pass"
+       }
+      ],
+      "else": []
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "song_2",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "song_3",
+       "negate": false
+      },
+      "then": [
+       {
+        "type": "goto",
+        "node": "song_pass"
+       }
+      ],
+      "else": []
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "line",
+    "speaker": "sakurai",
+    "text": "You sang every word, darling. Not all of them were the right words. Have a drink and try again.",
+    "id": "karaoke.310847"
+   },
+   {
+    "type": "goto",
+    "node": "sakurai_menu"
+   }
+  ],
+  "song_pass": [
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "sang_passed"
+    ]
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "encore_backroom"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The room is quiet. Somewhere a glass is set down very carefully.",
+    "id": "karaoke.650d00"
+   },
+   {
+    "type": "line",
+    "speaker": "sakurai",
+    "text": "Nobody sings that song right anymore. They sing it like it's about a ferry.",
+    "id": "karaoke.cc7245"
+   },
+   {
+    "type": "line",
+    "speaker": "sakurai",
+    "text": "The back room's open. The machine with the red tape on it is the one you want.",
+    "id": "karaoke.58ca8d"
+   },
+   {
+    "type": "goto",
+    "node": "sakurai_menu"
+   }
+  ],
+  "backroom": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "encore_backroom",
+     "negate": true
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "A door marked STAFF, padded like the VIP room and locked like a bank.",
+      "id": "karaoke.a93dc1"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "laundry_found",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The back room. The machine with the red tape is quiet now.",
+      "id": "karaoke.01206d"
+     },
+     {
+      "type": "if",
+      "cond": {
+       "flag": "copy_handle",
+       "negate": false
+      },
+      "then": [
+       {
+        "type": "if",
+        "cond": {
+         "flag": "copy_invite",
+         "negate": true
+        },
+        "then": [
+         {
+          "type": "goto",
+          "node": "message_copy"
+         }
+        ],
+        "else": []
+       }
+      ],
+      "else": []
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "A small room with a sofa, a karaoke machine wrapped in red tape, and a network port nobody has dusted.",
+    "id": "karaoke.b9d7e9"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Jack in through the karaoke machine.",
+      "id": "karaoke.739460",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "The machine asks you to pick a song first. You pick one at random and plug in during the intro.",
+        "id": "karaoke.da2b1b"
+       },
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "laundry_node"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Not yet.",
+      "id": "karaoke.cbdcfd",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ],
+  "message_copy": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The machine still has a line to the copy's contact handle, SECOND_WIND_RESTORE_0917.",
+    "id": "karaoke.74c0d5"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Send it a message.",
+      "id": "karaoke.49c496",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "You type with two fingers: I know where you are.",
+        "id": "karaoke.719456"
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "The answer comes before you finish sending. It always typed faster.",
+        "id": "karaoke.7de5ce"
+       },
+       {
+        "type": "line",
+        "speaker": "copy",
+        "text": "Of course you do. I left the receipts where you would look. Come to Makuhari. I'll put you on the list.",
+        "id": "karaoke.9c1a5f"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "copy_invite"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Leave it.",
+      "id": "karaoke.d65ee5",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ],
+  "returned": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "laundry_found",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "copy_handle",
+       "negate": true
+      },
+      "then": [
+       {
+        "type": "goto",
+        "node": "laundry_read"
+       }
+      ],
+      "else": []
+     }
+    ],
+    "else": []
+   }
+  ],
+  "laundry_read": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The laundry is a ladder: forty accounts deep, each one a student's karaoke credit, each step a little cleaner.",
+    "id": "karaoke.6bb33e"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "At the top, one payee, every month: rack rental, Makuhari Digital Harbor data center. Contact handle: SECOND_WIND_RESTORE_0917.",
+    "id": "karaoke.fe2233"
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "copy_handle"
+    ]
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "knows_datacenter"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "sakurai",
+    "text": "Found what you wanted, darling? You look like you heard your own song.",
+    "id": "karaoke.46cc11"
+   }
+  ],
+  "bottles": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Bottles of whisky kept for regulars, each with a name tag. One tag has your name on it. The bottle is nearly finished.",
+    "id": "karaoke.543322"
+   }
+  ],
+  "rooms": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Three private rooms. In 01, a salaryman is singing to his reflection. In 02, nobody, but the song plays anyway. In 03, a student counts banknotes between verses.",
+    "id": "karaoke.64add6"
+   }
+  ],
+  "screen": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "LAST FERRY, waiting on the big screen. The lyric scroll is stuck on the first line, which seems right.",
+    "id": "karaoke.6d6dcf"
+   }
+  ],
+  "catalog": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The song catalog, eleven thousand songs, laminated. Someone has circled \"Last Ferry\" in red so many times the page has worn through.",
+    "id": "karaoke.bc078f"
+   }
+  ],
+  "vip": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The VIP door, padded and buttoned in red. Past it is the back room.",
+    "id": "karaoke.8ed764"
+   },
+   {
+    "type": "goto",
+    "node": "backroom"
+   }
+  ],
+  "exit": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The stairs up to the street.",
+    "id": "karaoke.19b684"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Out to the street.",
+      "id": "karaoke.ef31ea",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "map",
+        "args": []
+       }
+      ]
+     },
+     {
+      "text": "Stay.",
+      "id": "karaoke.738c35",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ]
+ }
+}

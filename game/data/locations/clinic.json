@@ -1,0 +1,19 @@
+{
+ "name": "Dr. Imai's clinic",
+ "background": "res://art/bg/clinic.png",
+ "regions": "res://data/locations/clinic.regions.json",
+ "dialog": "clinic",
+ "music": "res://audio/music/faraday_lounge.ogg",
+ "intro": "intro",
+ "hotspots": [
+  {"id": "chair", "label": "Chair", "node": "chair"},
+  {"id": "implants", "label": "Implants", "node": "implants"},
+  {"id": "terminal", "label": "Records terminal", "node": "terminal"},
+  {"id": "door", "label": "Laundromat", "node": "door"},
+  {"id": "imai", "label": "Doctor", "label_if": {"met_imai": "Dr. Imai"},
+   "node": "imai"}
+ ],
+ "layers": [
+  {"id": "imai", "image": "res://art/bg/clinic.imai.png"}
+ ]
+}

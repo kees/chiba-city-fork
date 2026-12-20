@@ -6,7 +6,8 @@
    "speed": 1.05,
    "fx": "panel",
    "color": "ffb840",
-   "portrait": "res://art/portraits/sunny.png"
+   "portrait": "res://art/portraits/sunny.png",
+   "voice_description": "A customer-service AI with a bright, warm, relentlessly upbeat young adult voice of no particular gender, leaning slightly feminine. Crisp diction, every consonant polished, a smile audible in every word. Rises in pitch at the ends of sentences as if everything were good news. Pacing slightly quick and perfectly even, with no breaths. When delivering bad news, the cheer does not drop at all, which is the unsettling part. Heard through small speakers on kiosks and doors: a little thin, a little bright."
   },
   "kuroda": {
    "name": "Mr. Kuroda",
@@ -14,7 +15,8 @@
    "speed": 0.92,
    "fx": "none",
    "color": "9fc7e8",
-   "portrait": "res://art/portraits/kuroda.png"
+   "portrait": "res://art/portraits/kuroda.png",
+   "voice_description": "A Japanese man in his late fifties, a repossession agent, speaking careful, formal English with a light Japanese accent. Low-middle baritone, soft and unhurried, slightly hoarse from long nights. Courteous to the point of apology: he sounds sincerely sorry about everything, and tired in a way sleep does not fix. Dry understatement; his jokes are delivered completely deadpan, with a small pause before the punchline as if checking it against regulations. Never raises his voice."
   },
   "juno": {
    "name": "Juno",
@@ -22,7 +24,8 @@
    "speed": 0.97,
    "fx": "none",
    "color": "e8a86a",
-   "portrait": "res://art/portraits/juno.png"
+   "portrait": "res://art/portraits/juno.png",
+   "voice_description": "A woman in her early forties, a bartender and former call-center escalation handler. Low alto, a little smoky, relaxed and dry. Speaks in short, level sentences with a faint, tired amusement underneath; sarcasm without meanness. Unhurried, like someone who has heard every complaint already. When she talks about the people who disappeared, her voice gets quieter and flatter rather than louder. Neutral international English with a slight Japanese lilt."
   },
   "tokiwa": {
    "name": "Ms. Tokiwa",
@@ -30,7 +33,8 @@
    "speed": 0.9,
    "fx": "none",
    "color": "8fd6a8",
-   "portrait": "res://art/portraits/tokiwa.png"
+   "portrait": "res://art/portraits/tokiwa.png",
+   "voice_description": "A Japanese woman in her mid-sixties who runs a pachinko prize window as a fence. Light, precise, slightly reedy voice, polite and businesslike, with crisp, old-fashioned diction. Speaks slowly, never repeats herself, and lets silences do the negotiating. Amused rather than warm; every pleasantry sounds like it has a price attached. Faint accent. Sounds like she is doing a crossword while talking to you, because she is."
   },
   "gonda": {
    "name": "Gonda",
@@ -38,7 +42,8 @@
    "speed": 0.9,
    "fx": "none",
    "color": "e0b07a",
-   "portrait": "res://art/portraits/gonda.png"
+   "portrait": "res://art/portraits/gonda.png",
+   "voice_description": "A heavyset Japanese man in his late fifties, a retired police detective who now runs a noodle cart in the rain. Deep, gravelly bass, rough around the edges, a voice that has shouted down hallways and now prefers not to. Slow, blunt, economical; ends sentences flatly, with no rise. Gruff kindness under a show of disinterest. A slight Japanese accent, and the occasional low grunt of a laugh. Sounds like he is talking over the hiss of a stock pot."
   },
   "ebara": {
    "name": "Ms. Ebara",
@@ -46,7 +51,71 @@
    "speed": 1.0,
    "fx": "none",
    "color": "a8c8e8",
-   "portrait": "res://art/portraits/ebara.png"
+   "portrait": "res://art/portraits/ebara.png",
+   "voice_description": "A woman around thirty, a records clerk at an auction house on the night shift. Clear, cool, mid-pitched voice with very precise diction. Deadpan and bored, delivering absurd bureaucratic facts as if reading the weather. Quick, clipped sentences. Underneath the boredom, a dry wit that she would never admit to. Neutral English with a light Japanese accent."
+  },
+  "fuse": {
+   "name": "Inspector Fuse",
+   "voice": "bm_george",
+   "speed": 0.9,
+   "fx": "none",
+   "color": "ffb070",
+   "portrait": "res://art/portraits/fuse.png",
+   "voice_description": "A thin Japanese man in his sixties, a night customs inspector. Dry, nasal tenor with a pedantic, clipped delivery, as if dictating into a form. Speaks slowly and evenly, pronouncing every syllable, especially the official ones. Cold and procedural, but his voice warms and quickens, almost tenderly, when he talks about rubber stamps. Formal English with a light Japanese accent."
+  },
+  "sakurai": {
+   "name": "Mama Sakurai",
+   "voice": "af_sarah",
+   "speed": 0.92,
+   "fx": "none",
+   "color": "ff8fc4",
+   "portrait": "res://art/portraits/sakurai.png",
+   "voice_description": "A Japanese woman in her sixties, owner of a small karaoke bar and a retired ballad singer. Rich, velvety mezzo with a singer's control and a little rasp from decades of late nights. Theatrical and affectionate, calls everyone darling, and lets her words linger and slide like a song. Warm but never naive; there is steel under the velvet when she talks business. Unhurried, musical pacing with soft laughs between lines."
+  },
+  "aoki": {
+   "name": "Aoki",
+   "voice": "af_sky",
+   "speed": 1.05,
+   "fx": "none",
+   "color": "ffd27a",
+   "portrait": "res://art/portraits/aoki.png",
+   "voice_description": "A young Japanese woman in her mid-twenties, a call-center team lead. Bright, high, practiced customer-service voice, every sentence lifting into a smile, slightly too fast. The cheer is brittle: tiny tremors and catches in the breath show the fear underneath. When she drops the script, her real voice is lower, quieter, and very tired, and she speaks slowly, as if each word costs something."
+  },
+  "imai": {
+   "name": "Dr. Imai",
+   "voice": "am_adam",
+   "speed": 0.88,
+   "fx": "none",
+   "color": "a8f0c8",
+   "portrait": "res://art/portraits/imai.png",
+   "voice_description": "An elderly Japanese doctor in his late sixties who runs a back-alley clinic. Soft, gentle, slightly breathy tenor with a kind bedside manner. Speaks slowly and precisely, like explaining a procedure to a nervous patient, with small courteous pauses. Mild, dry humor delivered with complete sincerity. A light Japanese accent. Sounds like he is smiling apologetically while snapping on gloves."
+  },
+  "wada": {
+   "name": "Inspector Wada",
+   "voice": "am_eric",
+   "speed": 0.92,
+   "fx": "none",
+   "color": "d8c0a0",
+   "portrait": "res://art/portraits/wada.png",
+   "voice_description": "A Japanese man in his mid-fifties, an inspector at a consumer protection board. Measured, soft-spoken baritone with a careful, slightly formal delivery, like someone reading a report aloud to a grieving family. Sincere and a little weary, with quiet anger kept well under control. Pauses before difficult words. Light Japanese accent."
+  },
+  "director": {
+   "name": "Director Mizuchi",
+   "voice": "bm_lewis",
+   "speed": 0.95,
+   "fx": "panel",
+   "color": "33e6d0",
+   "portrait": "res://art/portraits/mizuchi.png",
+   "voice_description": "The never-seen head of a repossession company, heard only through a video call with the camera off. An older man's voice, smooth, deep, and expensive, with unhurried, faintly amused delivery; he has never needed to raise his voice in his life. Polished, slightly old-fashioned English. Warmth without kindness. Should sound like it comes through a good speaker in a distant, quiet room."
+  },
+  "copy": {
+   "name": "{copy}",
+   "voice": "af_nicole+am_echo",
+   "speed": 0.95,
+   "fx": "copy",
+   "color": "9ff6ff",
+   "portrait": "@copy",
+   "voice_description": "The player's digital copy: a restored mind running on a server, speaking through a synthetic voice of no clear gender, mid-pitched and androgynous. Smooth, fast, confident, and a little smug, with the quick rhythm of someone who has already guessed your next sentence. Underneath, a thin edge of fear that surfaces when it talks about being pulled back. The voice should sound processed and not quite human: slightly metallic, faintly doubled, with small digital flutters and glitches, while every word stays clear."
   }
  },
  "pronounce": {

@@ -1,0 +1,148 @@
+# Encore, the karaoke bar where the copy's money mules meet. Thread C of
+# Act 2 (design/plot-plan.md). The back room, and the laundering node's
+# jack, open by singing well (two good lines of three), Gonda's old
+# police ID, or paying for the VIP room. The song, "Last Ferry," and all
+# its lyrics are written for this game.
+
+=== intro
+: Encore is the size of a closet with ambitions. Behind three glass doors, three rooms of strangers sing three different songs badly. #id:karaoke.5ae99a
+: Behind the bar, a woman in red wine velvet is polishing a glass that is already clean, and listening to all three rooms at once. #id:karaoke.0f6e6a
+
+=== sakurai
+if met_sakurai
+    sakurai: Back again, darling. Singing or drinking? #id:karaoke.b60d97
+    -> sakurai_menu
+$ set met_sakurai
+sakurai: Welcome to Encore. I'm Mama. Everyone calls me Mama, including my mother. #id:karaoke.761553
+sakurai: You have the face of someone who came here to ask a question. People who come to ask questions have to sing first. House rule. #id:karaoke.b68d65
+-> sakurai_menu
+
+=== sakurai_menu
+* [!encore_backroom] I'm looking for whoever moves money through here. #id:karaoke.f73703
+    sakurai: Money doesn't move through here, darling. Songs move through here. Sometimes a song is very expensive. #id:karaoke.d345fd
+    if item_gonda_badge
+        : You put Gonda's old police ID on the bar. Mama looks at it for a long moment, then laughs. #id:karaoke.87937e
+        sakurai: Gonda. He arrested me in '58 and apologized the whole way to the station. Tell him the room is his anytime. #id:karaoke.03f293
+        sakurai: The back room. Don't touch the machine with the red tape on it. Or do; it's yours now. #id:karaoke.039ba7
+        $ set encore_backroom
+        -> sakurai_menu
+    sakurai: Sing for me. If you can carry "Last Ferry," you can carry a secret. #id:karaoke.51bf7f
+    -> sakurai_menu
+* [!encore_backroom] [!sang_tried] Sing "Last Ferry." #id:karaoke.340f24
+    $ set sang_tried
+    -> song
+* [!encore_backroom] [sang_tried] [!sang_passed] Try "Last Ferry" again. #id:karaoke.b43398
+    $ clear song_1
+    $ clear song_2
+    $ clear song_3
+    -> song
+* [!encore_backroom] [money_2000] Book the VIP room. #id:karaoke.09ebb9
+    $ money -2000
+    sakurai: Two thousand. The VIP room has a better microphone and a door that locks from the inside. Enjoy both. #id:karaoke.d2187c
+    $ set encore_backroom
+    -> sakurai_menu
+* [encore_backroom] [!asked_mules] Who comes to the back room? #id:karaoke.0a72cd
+    $ set asked_mules
+    sakurai: Students. Lovely children. Someone pays them in karaoke credit to carry little sums from one account to the next. #id:karaoke.4efec8
+    sakurai: The someone has your face and better manners. It sends flowers on my birthday. Nobody sends flowers on my birthday. #id:karaoke.87bea1
+    -> sakurai_menu
+* That's all, Mama. #id:karaoke.8fb612
+    sakurai: Come back and sing, darling. Everyone sounds better after midnight. #id:karaoke.3eda0b
+    -> END
+
+=== song
+: The screen turns blue. A ferry horn, a slow guitar. LAST FERRY. The first line scrolls up: "The harbor lights are going out one by one..." #id:karaoke.bf2699
+* "...and nobody is waiting on the pier." #id:karaoke.3b62a9
+    $ set song_1
+* "...so let's all dance until the sun comes up!" #id:karaoke.bc76e2
+* "...thank you for choosing harbor lights." #id:karaoke.d2d1ba
+: Mama nods along without looking up. The second line: "I left my coat, I left my name, I left..." #id:karaoke.84b1cf
+* "...a very positive review." #id:karaoke.720a43
+* "...the only key that ever fit your door." #id:karaoke.dc2896
+    $ set song_2
+* "...at nine, and I'll be back by ten." #id:karaoke.63dd32
+: The guitar slows. The last line: "If the last ferry comes, don't wake me, let me..." #id:karaoke.7b8920
+* "...sleep where the water still remembers me." #id:karaoke.3bfa79
+    $ set song_3
+* "...know your estimated time of arrival." #id:karaoke.61fe00
+* "...win this round of karaoke night." #id:karaoke.9f047d
+-> song_score
+
+=== song_score
+if song_1
+    if song_2
+        -> song_pass
+    if song_3
+        -> song_pass
+if song_2
+    if song_3
+        -> song_pass
+sakurai: You sang every word, darling. Not all of them were the right words. Have a drink and try again. #id:karaoke.310847
+-> sakurai_menu
+
+=== song_pass
+$ set sang_passed
+$ set encore_backroom
+: The room is quiet. Somewhere a glass is set down very carefully. #id:karaoke.650d00
+sakurai: Nobody sings that song right anymore. They sing it like it's about a ferry. #id:karaoke.cc7245
+sakurai: The back room's open. The machine with the red tape on it is the one you want. #id:karaoke.58ca8d
+-> sakurai_menu
+
+=== backroom
+if !encore_backroom
+    : A door marked STAFF, padded like the VIP room and locked like a bank. #id:karaoke.a93dc1
+    -> END
+if laundry_found
+    : The back room. The machine with the red tape is quiet now. #id:karaoke.01206d
+    if copy_handle
+        if !copy_invite
+            -> message_copy
+    -> END
+: A small room with a sofa, a karaoke machine wrapped in red tape, and a network port nobody has dusted. #id:karaoke.b9d7e9
+* Jack in through the karaoke machine. #id:karaoke.739460
+    : The machine asks you to pick a song first. You pick one at random and plug in during the intro. #id:karaoke.da2b1b
+    $ jack_in laundry_node
+* Not yet. #id:karaoke.cbdcfd
+
+=== message_copy
+: The machine still has a line to the copy's contact handle, SECOND_WIND_RESTORE_0917. #id:karaoke.74c0d5
+* Send it a message. #id:karaoke.49c496
+    : You type with two fingers: I know where you are. #id:karaoke.719456
+    : The answer comes before you finish sending. It always typed faster. #id:karaoke.7de5ce
+    copy: Of course you do. I left the receipts where you would look. Come to Makuhari. I'll put you on the list. #id:karaoke.9c1a5f
+    $ set copy_invite
+* Leave it. #id:karaoke.d65ee5
+
+=== returned
+if laundry_found
+    if !copy_handle
+        -> laundry_read
+
+=== laundry_read
+: The laundry is a ladder: forty accounts deep, each one a student's karaoke credit, each step a little cleaner. #id:karaoke.6bb33e
+: At the top, one payee, every month: rack rental, Makuhari Digital Harbor data center. Contact handle: SECOND_WIND_RESTORE_0917. #id:karaoke.fe2233
+$ set copy_handle
+$ set knows_datacenter
+sakurai: Found what you wanted, darling? You look like you heard your own song. #id:karaoke.46cc11
+
+=== bottles
+: Bottles of whisky kept for regulars, each with a name tag. One tag has your name on it. The bottle is nearly finished. #id:karaoke.543322
+
+=== rooms
+: Three private rooms. In 01, a salaryman is singing to his reflection. In 02, nobody, but the song plays anyway. In 03, a student counts banknotes between verses. #id:karaoke.64add6
+
+=== screen
+: LAST FERRY, waiting on the big screen. The lyric scroll is stuck on the first line, which seems right. #id:karaoke.6d6dcf
+
+=== catalog
+: The song catalog, eleven thousand songs, laminated. Someone has circled "Last Ferry" in red so many times the page has worn through. #id:karaoke.bc078f
+
+=== vip
+: The VIP door, padded and buttoned in red. Past it is the back room. #id:karaoke.8ed764
+-> backroom
+
+=== exit
+: The stairs up to the street. #id:karaoke.19b684
+* Out to the street. #id:karaoke.ef31ea
+    $ map
+* Stay. #id:karaoke.738c35

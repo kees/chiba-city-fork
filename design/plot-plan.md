@@ -181,13 +181,18 @@ apology letters (the ex's thread).
 
 ## Build order
 
-1. Harbor Customs (thread A) and the forged manifest and stamp items,
-   since the lot 44 file points there now.
-2. Licensing bureau run (no street art needed) and the license's
-   effects on shops and the customs gate.
-3. Karaoke bar and the laundering node.
-4. Repossession depot and Kuroda's three resolutions.
-5. Call center and SUNNY tiers 2 and 3.
-6. Data center and the first copy duel (end of Act 2).
-7. Clinic and implants (can slot in anywhere after 2).
-8. Act 3.
+All built (2026-12-20): Harbor Customs, the licensing bureau, Encore and
+the laundry, the depot, the call center and SUNNY tiers 2 to 4, the data
+center and the copy duel, the clinic and implants, and Act 3 (the
+decision, the civil registry, Kanshin Customer Futures, the chained
+finale, SUNNY's fate, and the epilogue). `design/progression.md` is the
+as-built reference; this file stays the design intent.
+
+Also built: Director Mizuchi on video (the depot), Inspector Wada and
+his Board warrant (the Faraday, a fourth way into Kanshin), the ex's
+letters (the Starlight's mail slot; the ex is named Haru), and a street
+cost for being traced (SUNNY's fine).
+
+Not built from this plan: the karaoke laundry's "splits into two cores"
+mechanic (LAUNDRY rinses and layers instead), and the copy's
+biometrics item for Imai (the clinic network run covers that need).

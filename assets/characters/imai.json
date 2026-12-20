@@ -1,0 +1,26 @@
+{
+ "name": "Dr. Imai",
+ "human": {
+  "phenotype": {"gender": 1.0, "age": 0.84, "muscle": 0.3, "weight": 0.4,
+                "height": 0.45, "proportions": 0.5,
+                "race": {"asian": 1.0, "caucasian": 0.0, "african": 0.0}},
+  "skin_mhmat": "old_asian_male.mhmat",
+  "skin_material_type": "ENHANCED_SSS",
+  "eyebrows": "eyebrow005.mhclo",
+  "eyelashes": "eyelashes01.mhclo",
+  "hair": "short03.mhclo",
+  "clothes": ["male_worksuit01.mhclo", "shoes04.mhclo"]
+ },
+ "pose": "standing02",
+ "eye_color": "grey",
+ "face": {"browInnerUp": 0.3, "mouthSmileLeft": 0.15, "mouthSmileRight": 0.15},
+ "bones": {
+  "head": [-4, 0, 3]
+ },
+ "tint": {"male_worksuit01": [0.95, 0.95, 0.97]},
+ "skin": {"Brightness": -0.05, "Contrast": 0.1, "Clearcoat": 0.03,
+          "colorMixIn": [0.7, 0.55, 0.42], "colorMixInStrength": 0.2},
+ "portrait": {"key": [0.9, 1.0, 0.95], "rim": [0.4, 1.0, 0.6],
+              "rim2": [1.0, 0.4, 0.4], "fill": [0.35, 0.4, 0.4],
+              "bg": [0.04, 0.06, 0.05]}
+}

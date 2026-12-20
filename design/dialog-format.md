@@ -52,3 +52,11 @@ line's text keeps its ID and regenerates its voice.
 `assets/dialog/cast.json` lists each speaker's display name, color, and
 voice (an official Kokoro voice, speed, and effect chain). Its
 `pronounce` table maps hard words to IPA for the TTS engine.
+
+Each speaker also has a `voice_description`: a prose description of how
+the voice should sound (age, timbre, pace, accent, emotional color, and
+how it changes under pressure), for TTS models that take a description
+instead of a preset voice. Describe the character's voice in its own
+terms; never name or imitate a real person. A voice may be an even blend
+of official Kokoro voices (`"af_nicole+am_echo"`, the copy's), and the
+`copy` effect chain makes it sound synthetic.

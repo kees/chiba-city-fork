@@ -72,6 +72,60 @@
 			{"damage": 12, "desc": "Pulled from a Tenancy Warden. Deal 12 damage, shell first. One charge per run."}
 		]
 	},
+	"ALIAS": {
+		"size": 1, "cost": 1, "charges": 2, "pulled": true,
+		"levels": [
+			{"decoy": 1, "desc": "Pulled from the civil REGISTRAR. The ICE's next damaging action this round hits a borrowed name instead of you. Two charges per run."}
+		]
+	},
+	"FORK": {
+		"size": 2, "cost": 0, "charges": 2, "pulled": true,
+		"levels": [
+			{"echo": 1, "desc": "From the copy, merged into you. Run the previous program of this turn again, for free. Two charges per run."}
+		]
+	},
+	"STITCH": {
+		"size": 1, "cost": 2, "pulled": true,
+		"levels": [
+			{"heal": 4, "ward": 4, "desc": "Pulled from the clinic network's TRIAGE. Restore 4 integrity and gain 4 ward."}
+		]
+	},
+	"LOOPHOLE": {
+		"size": 1, "cost": 1, "charges": 2, "pulled": true,
+		"levels": [
+			{"unlock": 1, "core_only": 3, "desc": "Pulled from SUNNY's legal tier. Lift any lock and deal 3 damage straight to the core. Two charges per run."}
+		]
+	},
+	"UNSUBSCRIBE": {
+		"size": 1, "cost": 1, "charges": 1, "pulled": true,
+		"levels": [
+			{"trace": 15, "release": 1, "desc": "Pulled from SUNNY's tier three. Release any hold on JACK OUT and reduce trace by 15. One charge per run."}
+		]
+	},
+	"ECHO": {
+		"size": 1, "cost": 0, "charges": 1, "pulled": true,
+		"levels": [
+			{"echo": 1, "desc": "Pulled from SUNNY's tier two. Run the previous program of this turn again, for free. One charge per run."}
+		]
+	},
+	"RECLAIM": {
+		"size": 1, "cost": 1, "charges": 1, "pulled": true,
+		"levels": [
+			{"reclaim": 1, "desc": "Pulled from Mizuchi's REPOSSESSOR. Take back a seized program, and gain 2 cycles this turn. One charge per run."}
+		]
+	},
+	"SKIM": {
+		"size": 1, "cost": 2, "pulled": true,
+		"levels": [
+			{"core": 3, "shell": 1, "skim": 100, "desc": "Pulled from Encore's LAUNDRY. Hit like SPIKE, and skim 100 yen for every point of core damage it deals."}
+		]
+	},
+	"CLEARANCE": {
+		"size": 1, "cost": 1, "pulled": true,
+		"levels": [
+			{"unlock": 1, "ward": 3, "desc": "Pulled from the customs INSPECTOR. Lift any lock on your programs and gain 3 ward."}
+		]
+	},
 	"OVERCLOCK": {
 		"size": 1, "cost": 0, "charges": 1, "pulled": true,
 		"levels": [

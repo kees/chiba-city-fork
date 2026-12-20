@@ -56,9 +56,18 @@ FX = {
     "none": "",
     "panel": "highpass=f=280,lowpass=f=7000,"
              "aecho=0.8:0.6:9|17:0.18|0.10,acompressor=threshold=0.1:ratio=3",
+    # The copy: audible but not human. Pitched down a little (Kokoro
+    # renders at 24 kHz), flanged into a metallic double, a short slapback
+    # echo, light bit crushing, and a fast flutter like a bad signal.
+    "copy": "asetrate=24000*0.93,aresample=24000,atempo=1/0.93,"
+            "flanger=delay=3:depth=4:regen=40:width=60:speed=0.6,"
+            "aecho=0.75:0.6:28|61:0.32|0.16,"
+            "acrusher=bits=9:mix=0.22:mode=log,"
+            "tremolo=f=11:d=0.22,"
+            "highpass=f=160,acompressor=threshold=0.1:ratio=4",
 }
 LOUDNORM = "loudnorm=I=-18:TP=-2:LRA=9"
-FX_VERSION = 1
+FX_VERSION = 2
 TOKEN_RE = re.compile(r"\{([A-Za-z_]+)\}")
 
 
@@ -100,9 +109,11 @@ def jobs_for(dialog_dir, cast, lexicon):
                 who = cast.get(line["speaker"])
                 if not who or not who.get("voice"):
                     continue
-                if who["voice"] not in OFFICIAL_VOICES:
-                    sys.exit(f"error: {line['speaker']} uses unofficial voice "
-                             f"{who['voice']}")
+                # A voice may be an even blend of official voices, "a+b".
+                for part in who["voice"].split("+"):
+                    if part not in OFFICIAL_VOICES:
+                        sys.exit(f"error: {line['speaker']} uses unofficial voice "
+                                 f"{part}")
                 text = line["text"].replace("*", "")
                 variants = (PRONOUNS if TOKEN_RE.search(text) else [None])
                 for pron in variants:

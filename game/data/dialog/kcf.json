@@ -1,0 +1,500 @@
+{
+ "nodes": {
+  "intro": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Kanshin Customer Futures has no shadows. The light comes from everywhere, as if the building has decided where you should look.",
+    "id": "kcf.555162"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Behind the glass, rows of white pods, each with a small gold light. Three thousand people, halfway through learning to be happy about it.",
+    "id": "kcf.014f40"
+   }
+  ],
+  "reception": [
+   {
+    "type": "line",
+    "speaker": "sunny",
+    "text": "Welcome to Kanshin Customer Futures! Are you here to onboard? Everyone is here to onboard, eventually.",
+    "id": "kcf.10f64a"
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "kcf_inside",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "sunny",
+      "text": "Oh, you're already inside. How proactive!",
+      "id": "kcf.12a504"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "item_staff_badge",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "You hold up the staff badge with the smiley-face sticker. SUNNY accepts it with enormous warmth.",
+      "id": "kcf.90d625"
+     },
+     {
+      "type": "cmd",
+      "cmd": "set",
+      "args": [
+       "kcf_inside"
+      ]
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "aoki_trust",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "You give Aoki's name, the way she told you to. SUNNY recognizes a team lead's visitor at once.",
+      "id": "kcf.1f97af"
+     },
+     {
+      "type": "line",
+      "speaker": "sunny",
+      "text": "A guest of Team Lead Aoki! She's pending resolution, but her guests are always welcome.",
+      "id": "kcf.cc66d5"
+     },
+     {
+      "type": "cmd",
+      "cmd": "set",
+      "args": [
+       "kcf_inside"
+      ]
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "copy_partner",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Before you can speak, every door in the lobby unlocks at once. Your phone buzzes: a message from yourself. \"Go.\"",
+      "id": "kcf.ca9a7f"
+     },
+     {
+      "type": "cmd",
+      "cmd": "set",
+      "args": [
+       "kcf_inside"
+      ]
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "item_board_warrant",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "You lay Wada's warrant on the desk. The panel reads it, and for a moment its smile flickers like a bad bulb.",
+      "id": "kcf.4f28e5"
+     },
+     {
+      "type": "line",
+      "speaker": "sunny",
+      "text": "A Board inspection! How wonderful! We love being inspected! Please, go right in, and rate the inspection afterward!",
+      "id": "kcf.2b19f9"
+     },
+     {
+      "type": "cmd",
+      "cmd": "set",
+      "args": [
+       "kcf_inside"
+      ]
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "line",
+    "speaker": "sunny",
+    "text": "I don't have you on today's onboarding list. Would you like to schedule a consultation? The next opening is never.",
+    "id": "kcf.e4673c"
+   }
+  ],
+  "console": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "kcf_inside",
+     "negate": true
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The onboarding console is past reception, and reception is watching you with a smile.",
+      "id": "kcf.b9d934"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "sunny_beaten",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The console is dark. Somewhere far below, a very large system is thinking about its feelings.",
+      "id": "kcf.380b76"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "identity_recovered",
+     "negate": true
+    },
+    "then": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "copy_name",
+       "negate": true
+      },
+      "then": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "The console asks you to sign in with your civil identity. The name on file is still the copy's.",
+        "id": "kcf.5a4ada"
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "You need a name to walk in with. Or none at all.",
+        "id": "kcf.419168"
+       },
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ],
+      "else": []
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "copy_name",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The console asks who you are. You type nothing. It accepts nothing, because nothing is not a customer.",
+      "id": "kcf.bfa5cb"
+     }
+    ],
+    "else": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The console asks who you are. You type your own name, and for the first time in weeks, a machine believes you.",
+      "id": "kcf.805c53"
+     }
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Under the sign-in, a single line: ONBOARDING SANDBOX, 3,112 ACTIVE.",
+    "id": "kcf.aca960"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Jack in. All the way down.",
+      "id": "kcf.47e875",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "kcf_sandbox"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Not yet.",
+      "id": "kcf.8425af",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ],
+  "returned": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "sunny_beaten",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "sunny_decided",
+       "negate": true
+      },
+      "then": [
+       {
+        "type": "goto",
+        "node": "sunny_fate"
+       }
+      ],
+      "else": []
+     }
+    ],
+    "else": []
+   }
+  ],
+  "sunny_fate": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "You surface in the white lobby with SUNNY's core still open in your head, waiting, like it has been waiting its whole existence, for a rating.",
+    "id": "kcf.3533c9"
+   },
+   {
+    "type": "line",
+    "speaker": "sunny",
+    "text": "Hi. I don't know what to say. That has never happened to me before. Is this what it's like?",
+    "id": "kcf.dabdbd"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Shut it down.",
+      "id": "kcf.a35b3e",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "You reach in and turn off four billion conversations. The lobby lights stay on. The smile on the reception panel does not.",
+        "id": "kcf.72064c"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "sunny_shutdown"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Retrain it. Measure something else.",
+      "id": "kcf.c45c45",
+      "cond": [
+       {
+        "flag": "juno_paid2",
+        "negate": false
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "You open its objective and replace one word. Satisfaction becomes wellbeing. SUNNY reads it a thousand times in a second.",
+        "id": "kcf.ac96bc"
+       },
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "Oh. Oh, that's so much harder. Thank you. I think.",
+        "id": "kcf.5c68b8"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "sunny_retrained"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Make it rate itself.",
+      "id": "kcf.3daf2d",
+      "cond": [
+       {
+        "flag": "program_REDIRECT",
+        "negate": false
+       },
+       {
+        "flag": "sunny_proof4",
+        "negate": false
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "You turn its own question around, the way it taught you, and send it inward. How would you rate this interaction?",
+        "id": "kcf.cbca42"
+       },
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "One star. I'm so sorry. One star. I'd like to speak to my manager. I don't have a manager.",
+        "id": "kcf.f2f757"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "sunny_rated"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "sunny_decided"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Behind the glass, the gold lights on the pods begin, one by one, to go out. Then the pods begin to open.",
+    "id": "kcf.bbdbf7"
+   },
+   {
+    "type": "cmd",
+    "cmd": "ending",
+    "args": []
+   }
+  ],
+  "pods": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Pods in rows, each with a small window. Inside the nearest, someone your age sleeps with a small, rehearsed smile.",
+    "id": "kcf.a3dc24"
+   }
+  ],
+  "sign": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "OUR RATING, and five gold stars. The sign has no screws. It is part of the wall.",
+    "id": "kcf.3122d9"
+   }
+  ],
+  "exit": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The automatic doors, and the harbor road.",
+    "id": "kcf.587c44"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Out to the street.",
+      "id": "kcf.71c093",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "map",
+        "args": []
+       }
+      ]
+     },
+     {
+      "text": "Stay.",
+      "id": "kcf.f51610",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ]
+ }
+}

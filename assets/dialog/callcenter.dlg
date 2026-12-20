@@ -1,0 +1,95 @@
+# The Kanshin call center: SUNNY's human staff. Thread E of Act 2
+# (design/plot-plan.md). A jack into SUNNY's internal tiers (3, Retention;
+# 4, Legal) needs Team Lead Aoki's trust (show her the ticket archive,
+# where her own name is pending resolution) or a staff badge from the
+# break room (empty during a fire drill, which SUNNY calls when someone
+# rates the building one star).
+
+=== intro
+: Two hundred people smile into headsets under a banner that counts the day's five-star reviews. The smiles do not move. The banner does. #id:callcenter.492333
+: Nobody looks up. Looking up is not on the script. #id:callcenter.794b8f
+
+=== aoki
+if aoki_trust
+    aoki: You're back. Please don't smile at me. It's how I know someone is about to rate me. #id:callcenter.2250e7
+    -> aoki_menu
+if met_aoki
+    aoki: Hi again! How can I make your visit five stars? #id:callcenter.8ad170
+    -> aoki_menu
+$ set met_aoki
+aoki: Hi there! I'm Aoki, team lead, late shift. Are you here for an interview? You have such a great smile for this! #id:callcenter.39e504
+: Her own smile does not move when she talks. It looks like it hurts. #id:callcenter.4d57f2
+-> aoki_menu
+
+=== aoki_menu
+* [item_sunny_archive] [!aoki_trust] Look at this. Your name is in it. #id:callcenter.4ca91b
+    : You show her the ticket archive, open to the resolution queue. Pending resolution, next batch: AOKI, MIKA, TEAM LEAD. #id:callcenter.3e34ab
+    : For the first time, the smile stops. What is left underneath is very young and very tired. #id:callcenter.1ab693
+    aoki: Pending. That's what we call it right before a customer becomes "no longer active." I wrote that status. I wrote it. #id:callcenter.448e3b
+    aoki: What do you need? The internal tiers, right? Retention and Legal. Use my desk. My login doesn't expire until they resolve me. #id:callcenter.4ead3c
+    $ set aoki_trust
+    $ set callcenter_access
+    -> aoki_menu
+* [!asked_aoki_banner] What's the banner counting? #id:callcenter.50c44f
+    $ set asked_aoki_banner
+    aoki: Five-star reviews today. If it hits fifty thousand, we all get a pizza party. It has never hit fifty thousand. #id:callcenter.7d82e2
+    aoki: Corporate moves the target every time we get close. They say it keeps us hungry. We are mostly hungry. #id:callcenter.a24462
+    -> aoki_menu
+* [callcenter_access] Can I use your desk? #id:callcenter.1662f2
+    -> lead_desk
+* That's all. #id:callcenter.782572
+    aoki: Thank you for visiting Kanshin! Please rate your visit on your way out. Please. #id:callcenter.f80c0b
+    -> END
+
+=== lead_desk
+: Aoki's terminal, logged in as TEAM LEAD. SUNNY's internal tiers are a click away, which is the scariest sentence you have thought today. #id:callcenter.4999ab
+* [!sunny_proof3] Jack in to SUNNY's retention office. #id:callcenter.2e864d
+    : Aoki turns her chair to face the room and smiles at it, guarding you with her teeth. #id:callcenter.75febe
+    $ jack_in sunny_retention
+* [sunny_proof3] [!sunny_proof4] Jack in to SUNNY's legal department. #id:callcenter.aebc19
+    : Aoki whispers: "Legal never loses. It just takes very long to win." #id:callcenter.89b286
+    $ jack_in sunny_legal
+* Not now. #id:callcenter.e6a933
+
+=== kiosk
+: A kiosk by the entrance: RATE THIS BUILDING. Five large stars. One small exit button. #id:callcenter.240f4c
+if fire_drill
+    : It is flashing red now and does not want your opinion anymore. #id:callcenter.0bf7a6
+    -> END
+* Rate the building one star. #id:callcenter.2c331a
+    : You press one star. The kiosk thinks about it, then the whole floor's lights turn red. #id:callcenter.6e5eb4
+    sunny: Oh no! A one-star review on site is a safety event. Everyone please proceed calmly to the stairs and think about what you did! #id:callcenter.fe19c9
+    : Two hundred headsets come off at once. The floor empties toward the stairwell. The break room door swings open behind them. #id:callcenter.2601c4
+    $ set fire_drill
+* Rate it five stars. #id:callcenter.6c4c24
+    sunny: Thank you! You are a valued visitor. #id:callcenter.6a3d01
+* Leave it. #id:callcenter.22444b
+
+=== break_room
+if item_staff_badge
+    : The break room. A coffee machine, a sad orchid, and a poster about breathing exercises. #id:callcenter.e68ebd
+    -> END
+if fire_drill
+    : The break room is empty. Lanyards hang on hooks by the door, one per shift. Nobody counts them. #id:callcenter.15cdb0
+    * Take a staff badge. #id:callcenter.764596
+        $ give staff_badge
+        $ set callcenter_access
+        : Somewhere a supervisor will notice in three to five business days. #id:callcenter.912df3
+    * Leave them. #id:callcenter.0e1416
+    -> END
+: The break room door is shut. Through the glass, ten people eat in silence, smiling at their noodles. #id:callcenter.9e1c8b
+
+=== floor_rows
+: Desk after desk. Every screen shows the same customer satisfaction gauge, and every agent's face matches it. #id:callcenter.a73e61
+
+=== banner
+: TODAY'S FIVE-STAR REVIEWS: 41,207. The number ticks up as you watch. Someone on the floor sighs with relief. #id:callcenter.1e00bc
+
+=== poster
+: SMILE: THEY CAN HEAR IT. Underneath, smaller: Your smile is monitored for quality and training purposes. #id:callcenter.c45005
+
+=== exit
+: The lobby doors, and the quiet of the street after the noise of two hundred voices saying the same thing. #id:callcenter.1804f6
+* Out to the street. #id:callcenter.620e1e
+    $ map
+* Stay. #id:callcenter.c90aa3

@@ -149,6 +149,35 @@
       ]
      },
      {
+      "text": "Do you sell implants?",
+      "id": "pachinko.808337",
+      "cond": [
+       {
+        "flag": "knows_clinic",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "tokiwa",
+        "text": "Implants aren't prizes. They're surgery. Go to Imai, behind the coin laundry on the south side. He's the only doctor I'd let near my teeth.",
+        "id": "pachinko.02aa69"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "knows_clinic"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "tokiwa_menu"
+       }
+      ]
+     },
+     {
       "text": "My bank account is frozen. Someone moved my money.",
       "id": "pachinko.301ad2",
       "cond": [
@@ -241,6 +270,19 @@
         "speaker": "tokiwa",
         "text": "And it asked whether I buy identities. I said I only buy prizes. It said it would be back with a big one.",
         "id": "pachinko.8f423b"
+       },
+       {
+        "type": "line",
+        "speaker": "tokiwa",
+        "text": "It paid partly in karaoke credit from Encore, two streets over. I didn't ask. Nobody pays in karaoke credit unless it's laundered.",
+        "id": "pachinko.c4c6e8"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "knows_encore"
+        ]
        },
        {
         "type": "goto",
@@ -442,6 +484,35 @@
       ]
      },
      {
+      "text": "Jack in to SUNNY's escalations queue.",
+      "id": "pachinko.bc0b05",
+      "cond": [
+       {
+        "flag": "juno_job2",
+        "negate": false
+       },
+       {
+        "flag": "sunny_proof2",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Tokiwa, without looking up from her crossword: \"Escalations. Hang up first if it starts saying your name.\"",
+        "id": "pachinko.da8068"
+       },
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "sunny_escalation"
+        ]
+       }
+      ]
+     },
+     {
       "text": "Jack in to the licensing bureau.",
       "id": "pachinko.f06ce0",
       "cond": [
@@ -466,6 +537,39 @@
         "cmd": "jack_in",
         "args": [
          "licensing_bureau"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Jack in to the civil identity registry.",
+      "id": "pachinko.c09b95",
+      "cond": [
+       {
+        "flag": "copy_decided",
+        "negate": false
+       },
+       {
+        "flag": "copy_name",
+        "negate": true
+       },
+       {
+        "flag": "identity_recovered",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Tokiwa, without looking up: \"Names are the one prize I never buy. Too much paperwork after.\"",
+        "id": "pachinko.3dce61"
+       },
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "civil_registry"
         ]
        }
       ]

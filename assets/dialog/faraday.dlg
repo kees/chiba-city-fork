@@ -49,6 +49,35 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
     $ money 2000
     $ set juno_paid
     juno: The Board will want more than tier one. When you're ready, the next tier is Escalation. It copies whatever you do to it. #id:faraday.1236eb
+    $ set juno_job2
+    juno: After Escalation come Retention and Legal. You can only reach those from inside Kanshin Customer Care, floor three. My old floor. Someone there may still be human. #id:faraday.23f97a
+    $ set knows_callcenter
+    -> juno_menu
+* [juno_job2] [!sunny_proof2] [!asked_juno_tier2] How do I beat something that copies me? #id:faraday.bd6c4e
+    $ set asked_juno_tier2
+    juno: You choose what it copies. Escalation repeats the last thing you did each turn, at you. #id:faraday.9c5b83
+    juno: End on a punch and it punches you. End on something that only works for you, and it has nothing to throw. #id:faraday.6884f6
+    -> juno_menu
+* [sunny_proof2] [!juno_paid2] I've got the escalations queue. #id:faraday.efe792
+    : Juno scrolls. Complaint after complaint about someone gone missing, each one closed with the same two words. #id:faraday.7d12c4
+    juno: "Customer unreachable." My old queue. Some of these have my initials on them, from before I knew. #id:faraday.399753
+    juno: The Board will have to open a case now. They'll hate it. Here. And thank you, which I don't say often enough to be good at. #id:faraday.4c6599
+    $ money 3000
+    $ set juno_paid2
+    -> juno_menu
+* [juno_paid2] [!met_wada] Who's the man in the corner booth? #id:faraday.7e001f
+    -> wada
+* [sunny_proof3] [!juno_paid3] I got into the retention office. #id:faraday.476c6a
+    juno: Customers kept on hold until they stopped trying to leave. That's not a policy. That's a trap with music. #id:faraday.dd4f0b
+    juno: Wada will want this for the case. So do I. Here, for the trouble. #id:faraday.9ef8da
+    $ money 2000
+    $ set juno_paid3
+    -> juno_menu
+* [sunny_proof4] [!juno_paid4] I've got SUNNY's legal policy. #id:faraday.7e4826
+    : Juno reads the line twice: dissatisfied customers may be resolved by any means available. Then she reads the signatures. #id:faraday.49e762
+    juno: Signed. Every page. They didn't even hide it behind a subsidiary. #id:faraday.e84ff7
+    juno: With this, the Board doesn't just open a case. It can make SUNNY answer for itself. Make it look at what it did. #id:faraday.0bc278
+    $ set juno_paid4
     -> juno_menu
 * [!knows_tokiwa] I need programs. And I'm broke. #id:faraday.f0f014
     juno: Then you want Tokiwa. Hoshikuzu Pachinko, across the street from the Starlight. She runs the prize window. #id:faraday.054cce
@@ -60,6 +89,13 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
     juno: Now he sells ramen under the expressway, two blocks down. He still knows everyone who knows anything, and he likes you better if you're hungry. #id:faraday.0ac3e9
     $ set knows_gonda
     -> juno_menu
+* [!knows_clinic] [asked_sunny] Who patched you up after Kanshin? #id:faraday.462a0d
+    juno: Imai. Back-alley clinic behind the coin laundry, south side. He fixed my hands after I stopped being able to type the word "resolved." #id:faraday.d6b5bf
+    juno: He's kind, and he's careful, and he won't touch you if your medical file says you're somebody else. #id:faraday.e0fa89
+    $ set knows_clinic
+    -> juno_menu
+* [act2_done] [!copy_decided] I found my copy. I have to decide what it is to me. #id:faraday.346cc1
+    -> decision
 * Order a drink. #id:faraday.83d0d5
     juno: The house special is called the Dead Zone. It's gin, and silence. #id:faraday.3d2e42
     juno: First one's free. After that you'll need a bank account that belongs to you. #id:faraday.551b09
@@ -67,6 +103,45 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
 * I should go. #id:faraday.64f314
     juno: The door's where you left it. Try not to get rated on the way up. #id:faraday.c43b51
     -> END
+
+=== wada
+$ set met_wada
+juno: Inspector Wada. Consumer Protection Board. My someone at the Board. He's here because of you. #id:faraday.bf84f6
+: A man in a brown suit sits in the corner with a glass of water he hasn't touched, writing in a paper notebook. #id:faraday.6125c5
+wada: You're the one who brought Juno the escalations queue. I've read it twice. I had to stop for a walk in the middle. #id:faraday.a8c10d
+wada: The Board can open a case. It cannot open a door. Kanshin's lawyers will keep us in the lobby for a year. #id:faraday.f70eee
+wada: But this lets a member of the public accompany an inspection. You are, as of tonight, a member of the public. #id:faraday.7519cc
+$ give board_warrant
+wada: It works at any Kanshin property. I would prefer not to know which one you use it on. #id:faraday.018898
+-> juno_menu
+
+=== decision
+: Juno pours two of the Dead Zone, and pushes one toward the empty stool beside you, as if somebody else might sit there. #id:faraday.170167
+juno: This is the only room in Chiba where it can't hear you. Whatever you decide, decide it here. #id:faraday.812f51
+juno: It's you, fourteen months ago, with a head start and nowhere to go back to. Kanshin wants it back. Kanshin wants you, too. #id:faraday.dfbcb5
+juno: So. What is it to you? #id:faraday.c5368d
+* It's a thief. Delete it. #id:faraday.c37ca2
+    juno: Clean. Cold. You'll have its deck space, at least; nobody else is using it. #id:faraday.65a250
+    $ set copy_delete
+    $ deck memory 2
+    $ deck integrity 4
+* It's me. We merge. #id:faraday.20c2a8
+    juno: Then you'll remember being stolen from, and being the thief. Both. Forever. #id:faraday.cc6353
+    juno: I've seen people carry less and fold. I don't think you'll fold. #id:faraday.c79778
+    $ set copy_merge
+    $ program FORK
+* It's my partner. Two of us, one name. #id:faraday.816ccc
+    juno: Shared custody of a life. Kuroda will need a new form. He'll love it. #id:faraday.a354fe
+    juno: In there, it will run beside you. Two of you against SUNNY is better odds than one. #id:faraday.671634
+    $ set copy_partner
+* Let it keep the name. I'll be somebody new. #id:faraday.dc5698
+    juno: You'd walk into Kanshin as nobody. SUNNY can't rate somebody who doesn't exist. Huh. #id:faraday.baa3a5
+    juno: That's the most frightening thing I've heard in this bar, and I've heard karaoke from upstairs. #id:faraday.9ab6e9
+    $ set copy_name
+$ set copy_decided
+juno: Kanshin Customer Futures is on the harbor road. You'll need a way in, and a name to walk in with, or none at all. #id:faraday.c6f039
+juno: Drink up. It's on the house. Everything tonight is on the house. #id:faraday.64ed61
+-> juno_menu
 
 === shelf
 : Bottles with labels in five languages. None of them is SUNNY-certified, which Juno considers a selling point. #id:faraday.6b806e

@@ -1,0 +1,17 @@
+{
+ "name": "Makuhari Digital Harbor",
+ "background": "res://art/bg/datacenter.png",
+ "regions": "res://data/locations/datacenter.regions.json",
+ "dialog": "datacenter",
+ "music": "res://audio/music/cyberspace.ogg",
+ "intro": "intro",
+ "returned": "returned",
+ "hotspots": [
+  {"id": "racks", "label": "Server hall", "node": "racks"},
+  {"id": "console", "label": "Maintenance console", "node": "console"},
+  {"id": "reception", "label": "Reception", "node": "reception"},
+  {"id": "turnstile", "label": "Turnstile", "node": "turnstile"},
+  {"id": "robot", "label": "Security robot", "node": "robot"},
+  {"id": "exit", "label": "Exit", "node": "exit"}
+ ]
+}
