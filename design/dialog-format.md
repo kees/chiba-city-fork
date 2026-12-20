@@ -59,4 +59,7 @@ how it changes under pressure), for TTS models that take a description
 instead of a preset voice. Describe the character's voice in its own
 terms; never name or imitate a real person. A voice may be an even blend
 of official Kokoro voices (`"af_nicole+am_echo"`, the copy's), and the
-`copy` effect chain makes it sound synthetic.
+`copy` effect chain makes it sound synthetic. When an effect chain does
+the processing, an optional `voice_design` gives the plain voice for
+description-based TTS to generate (`tools/voxcpm_voices.py` prefers it),
+so the sound is not processed twice.

@@ -115,6 +115,7 @@
    "fx": "copy",
    "color": "9ff6ff",
    "portrait": "@copy",
+   "voice_design": "An androgynous adult voice of no clear gender, mid-pitched, clean, and close to the microphone. Smooth, quick, confident, and a little smug, with the brisk rhythm of someone who has already guessed your next sentence.",
    "voice_description": "The player's digital copy: a restored mind running on a server, speaking through a synthetic voice of no clear gender, mid-pitched and androgynous. Smooth, fast, confident, and a little smug, with the quick rhythm of someone who has already guessed your next sentence. Underneath, a thin edge of fear that surfaces when it talks about being pulled back. The voice should sound processed and not quite human: slightly metallic, faintly doubled, with small digital flutters and glitches, while every word stays clear."
   }
  },

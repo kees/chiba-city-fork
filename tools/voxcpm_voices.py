@@ -8,13 +8,18 @@ per character.
 
 Run tools/fetch_voxcpm.sh first. Consistency comes from cloning, not
 from the description: `refs` designs one reference clip per character
-from its cast.json voice_description, reading a neutral calibration
-passage (best of three seeds, chosen by how exactly Whisper hears the
-passage, since cloning needs the reference's transcript), and saves it as
-assets/voices/CHAR.wav with CHAR.json. `render` then clones that reference
-for every line, so every quote comes from the same voice; the existing
-effect chains (tools/voice.py FX: the speaker panel, the copy's synthetic
-filter) and loudness normalization are applied after. Output goes to
+from its cast.json voice_design, or else its voice_description (a
+character whose effect chain does the processing, like the copy, gets a
+plain voice_design so it is not distorted twice), reading a neutral
+calibration passage (best of three seeds, chosen by how exactly Whisper
+hears the passage, since cloning needs the reference's transcript), and
+saves it as assets/voices/CHAR.wav with CHAR.json. `render` then clones
+that reference for every line, so every quote comes from the same voice.
+Each sentence is rendered alone and joined with a pause, since VoxCPM
+runs sentences together. The existing effect chains (tools/voice.py FX:
+the speaker panel, the copy's synthetic filter, resampled first to the
+24 kHz they were tuned for) and loudness normalization are applied
+after. Output goes to
 build/voices_voxcpm/ID.ogg (and ID.PRONOUN.ogg for pronoun variants),
 named like the game's own voice files. Lines already rendered from the
 same reference and text are skipped.
@@ -115,12 +120,59 @@ def wer(ref, hyp):
     return d[len(h)] / max(1, len(r))
 
 
-def generate(path, seed, **kw):
-    import soundfile as sf
+def synth(seed, **kw):
     import torch
     torch.manual_seed(seed)
-    wav = tts().generate(cfg_value=CFG, inference_timesteps=STEPS, **kw)
-    sf.write(path, wav, tts().tts_model.sample_rate)
+    return tts().generate(cfg_value=CFG, inference_timesteps=STEPS, **kw)
+
+
+def generate(path, seed, **kw):
+    import soundfile as sf
+    sf.write(path, synth(seed, **kw), tts().tts_model.sample_rate)
+
+
+def design_text(who):
+    """What the model is asked to sound like. A cast entry whose effect
+    chain does the processing (the copy) gives a plain voice_design, so
+    the model does not bake in a second layer of distortion."""
+    return who.get("voice_design") or who["voice_description"]
+
+
+# Sentence breaks: VoxCPM runs sentences together with almost no pause
+# (median 0.14 s), so each sentence is rendered alone and they are joined
+# with a pause. Titles like "Mr." do not end a sentence, and fragments of
+# under three words stay with their neighbor (one-word renders wander).
+BREAK = re.compile(r"(?:(?<=[.!?…])|(?<=[.!?…][\"']))"
+                   r"(?<!\bMr\.)(?<!\bMs\.)(?<!\bMrs\.)(?<!\bDr\.)(?<!\bNo\.)"
+                   r"\s+(?=[\"'(A-Z0-9])")
+PAUSE = 0.38
+RENDER_VERSION = 2
+
+
+def sentences(text):
+    parts = []
+    for m in BREAK.split(text):
+        m = m.strip()
+        if parts and (len(m.split()) < 3 or len(parts[-1].split()) < 3):
+            parts[-1] += " " + m
+        elif m:
+            parts.append(m)
+    return parts
+
+
+def trim(wav, sr, floor_db=-40, pad=0.04):
+    """Cut leading and trailing silence, keeping a short pad."""
+    import numpy as np
+    frame = sr // 100
+    n = len(wav) // frame
+    if n == 0:
+        return wav
+    rms = np.sqrt(np.mean(wav[:n * frame].reshape(n, frame) ** 2, axis=1)) + 1e-9
+    loud = np.nonzero(20 * np.log10(rms / rms.max()) > floor_db)[0]
+    if len(loud) == 0:
+        return wav
+    p = int(pad * sr)
+    return wav[max(0, loud[0] * frame - p):min(len(wav), (loud[-1] + 1) * frame + p)]
 
 
 # ------------------------------------------------------------------ refs
@@ -135,7 +187,7 @@ def make_refs(only):
         best = None
         for seed in (1, 2, 3):
             path = REFS / f"{cid}.seed{seed}.wav"
-            generate(path, seed, text=f"({who['voice_description']}){CALIB}")
+            generate(path, seed, text=f"({design_text(who)}){CALIB}")
             heard = asr().transcribe(str(path), language="en", fp16=False)["text"].strip()
             score = wer(CALIB, heard)
             print(f"{cid} seed {seed}: word error {score:.2f}", flush=True)
@@ -146,7 +198,7 @@ def make_refs(only):
             (REFS / f"{cid}.seed{seed}.wav").unlink(missing_ok=True)
         (REFS / f"{cid}.json").write_text(json.dumps({
             "calibration": CALIB, "seed": best[1], "word_error": round(best[0], 3),
-            "description": who["voice_description"], "cfg": CFG, "steps": STEPS,
+            "description": design_text(who), "cfg": CFG, "steps": STEPS,
         }, indent=1) + "\n")
         print(f"{cid}: reference seed {best[1]}", flush=True)
 
@@ -157,20 +209,34 @@ def digest(speaker, text):
     ref = (REFS / f"{speaker}.wav").read_bytes()
     fx = cast()[speaker].get("fx", "none")
     key = json.dumps([hashlib.sha256(ref).hexdigest(), text, fx, CFG, STEPS,
-                      voice.FX.get(fx, ""), voice.LOUDNORM])
+                      voice.FX.get(fx, ""), voice.LOUDNORM, RENDER_VERSION, PAUSE])
     return hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
 def render_one(job):
     name, speaker, text = job
+    import numpy as np
+    import soundfile as sf
     import torch
     torch.set_num_threads(int(os.environ.get("VOXCPM_THREADS", "16")))
     ref = REFS / f"{speaker}.wav"
     fx = cast()[speaker].get("fx", "none")
+    sr = tts().tts_model.sample_rate
+    pieces = []
+    for i, sentence in enumerate(sentences(text)):
+        if pieces:
+            pieces.append(np.zeros(int(PAUSE * sr), np.float32))
+        pieces.append(trim(synth(1 + i, text=sentence, prompt_wav_path=str(ref),
+                                 prompt_text=CALIB, reference_wav_path=str(ref)), sr))
     with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
-        generate(tmp.name, 1, text=text, prompt_wav_path=str(ref), prompt_text=CALIB,
-                 reference_wav_path=str(ref))
-        filters = ",".join(f for f in (voice.FX.get(fx, ""), voice.LOUDNORM) if f)
+        sf.write(tmp.name, np.concatenate(pieces), sr)
+        chain = voice.FX.get(fx, "")
+        # The effect chains were tuned on Kokoro's 24 kHz output, and the
+        # copy's pitch shift (asetrate) assumes that rate: at VoxCPM's
+        # 48 kHz it would halve the speed and drop an octave.
+        if chain:
+            chain = "aresample=24000," + chain
+        filters = ",".join(f for f in (chain, voice.LOUDNORM) if f)
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp.name, "-af", filters,
                         "-ar", "44100", "-ac", "1", "-c:a", "libvorbis", "-q:a", "5",
                         str(OUT / name)], check=True)
