@@ -139,7 +139,8 @@ person you used to be.
 ## Locations (draft, 12)
 
 1. **Your coffin hotel.** SUNNY-managed. You are locked out early.
-2. **The Faraday.** Juno's dead-zone bar; the safe hub.
+2. **The Faraday.** Juno's dead-zone bar in the Starlight's basement,
+   lined with copper mesh; the safe hub. (Built.)
 3. **Noodle stand.** Run by a retired cop who sells information with
    the broth.
 4. **Pachinko parlor.** Front for a fence who sells unlicensed decks.
@@ -185,7 +186,8 @@ playable and adjust content, not the target.
 
 - **Ren (2).** The copy. Smug, fast, frightened underneath.
 - **Mr. Kuroda.** Repo agent. Courteous, tired, correct.
-- **Juno Arai.** Ex-SUNNY handler, owner of the Faraday.
+- **Juno Arai.** Ex-SUNNY handler, owner of the Faraday. She/her, early
+  forties, dry. Gives the SUNNY job (flag `juno_job`).
 - **SUNNY.** Wants you to have a great day.
 - **The ex.** Has been receiving very good apology letters from the copy.
 - **The fence**, **the clinic doctor**, and **the noodle-stand ex-cop**,

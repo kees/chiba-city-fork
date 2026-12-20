@@ -191,6 +191,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().root.add_child(PauseMenu.new())
 
 
+## Walk to another street location.
+func travel(to_location: String) -> void:
+	location = to_location
+	save_game()
+	Audio.play_sfx("click")
+	goto_scene("res://scenes/street.tscn")
+
+
 func jack_in(target: String) -> void:
 	cyber_target = target
 	Audio.play_sfx("jack_in")
@@ -216,6 +224,9 @@ func run_command(cmd: String, args: Array) -> bool:
 			money += int(args[0])
 		"jack_in":
 			jack_in.call_deferred(args[0])
+			return true
+		"goto":
+			travel.call_deferred(args[0])
 			return true
 		_:
 			push_error("unknown dialog command: %s" % cmd)
@@ -290,6 +301,8 @@ func _parse_test_args() -> void:
 		pronouns = test_args["pronouns"]
 	if test_args.has("portrait"):
 		portrait = int(test_args["portrait"])
+	if test_args.has("location"):
+		location = test_args["location"]
 	if test_args.has("scene"):
 		if test_args.has("target"):
 			cyber_target = test_args["target"]

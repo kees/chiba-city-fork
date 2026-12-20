@@ -108,7 +108,11 @@ sunny: Hi again! Can I interest you in an ice-cold Hydra-Lyte? Now with fifteen 
 
 === stairs
 : The stairwell door has a sign. EMERGENCY EXIT. EMERGENCIES BY APPOINTMENT. #id:hotel.80ccd2
-: The rest of Chiba City will have to wait for the next build. #id:hotel.5d0a03
+if !visited_faraday
+    : Below the sign, someone has scratched an arrow pointing down, and one word: QUIET. #id:hotel.43b2c9
+* Take the stairs down. #id:hotel.61867e
+    $ goto faraday
+* Not now. #id:hotel.151d99
 
 === returned
 if lease_recovered

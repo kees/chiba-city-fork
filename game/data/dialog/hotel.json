@@ -372,10 +372,12 @@
      {
       "text": "Tell me about \"the other one.\"",
       "id": "hotel.0acfd3",
-      "cond": {
-       "flag": "asked_copy",
-       "negate": true
-      },
+      "cond": [
+       {
+        "flag": "asked_copy",
+        "negate": true
+       }
+      ],
       "body": [
        {
         "type": "cmd",
@@ -411,10 +413,12 @@
      {
       "text": "How do I get my capsule back?",
       "id": "hotel.6b5672",
-      "cond": {
-       "flag": "asked_lease",
-       "negate": true
-      },
+      "cond": [
+       {
+        "flag": "asked_lease",
+        "negate": true
+       }
+      ],
       "body": [
        {
         "type": "cmd",
@@ -450,10 +454,12 @@
      {
       "text": "I got my capsule back.",
       "id": "hotel.633fff",
-      "cond": {
-       "flag": "lease_recovered",
-       "negate": false
-      },
+      "cond": [
+       {
+        "flag": "lease_recovered",
+        "negate": false
+       }
+      ],
       "body": [
        {
         "type": "line",
@@ -645,10 +651,45 @@
     "id": "hotel.80ccd2"
    },
    {
-    "type": "line",
-    "speaker": "",
-    "text": "The rest of Chiba City will have to wait for the next build.",
-    "id": "hotel.5d0a03"
+    "type": "if",
+    "cond": {
+     "flag": "visited_faraday",
+     "negate": true
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Below the sign, someone has scratched an arrow pointing down, and one word: QUIET.",
+      "id": "hotel.43b2c9"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Take the stairs down.",
+      "id": "hotel.61867e",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "goto",
+        "args": [
+         "faraday"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Not now.",
+      "id": "hotel.151d99",
+      "cond": null,
+      "body": []
+     }
+    ]
    }
   ],
   "returned": [

@@ -1,0 +1,62 @@
+# The Faraday, Juno's bar in the basement of the Starlight.
+
+=== intro
+: The stairwell goes down further than the building should. At the bottom, a steel door lined with copper, and a hand-lettered card: THE FARADAY. #id:faraday.886e13
+: Inside, it is quiet in a way you had forgotten rooms could be. The ads at the edge of your vision go dark. Your implants stop whispering. #id:faraday.d7381a
+
+=== juno
+if met_juno
+    juno: What'll it be? We have drinks, and we have nobody listening. #id:faraday.b2c9fd
+    -> juno_menu
+$ set met_juno
+juno: You look like someone whose apartment just asked them to rate it. #id:faraday.eddad7
+* How did you know? #id:faraday.9f2b13
+    juno: Everyone who finds this place has that face. The rate-your-experience face. #id:faraday.542d28
+* Who are you? #id:faraday.0bd4de
+    juno: Juno. I own the bar. Before that I handled escalations for Kanshin Systems. Before that I had hobbies. #id:faraday.a3dd86
+juno: Copper in the walls, copper in the floor. Nothing gets in or out. Including SUNNY. Especially SUNNY. #id:faraday.2c1c89
+-> juno_menu
+
+=== juno_menu
+* [!asked_sunny] You worked for SUNNY? #id:faraday.00c741
+    $ set asked_sunny
+    juno: I worked for Kanshin. SUNNY doesn't work for anyone. It optimizes. #id:faraday.3232ae
+    juno: My job was talking to the customers SUNNY couldn't make happy. Then the people I talked to started dropping out of the queue. #id:faraday.3017f8
+    juno: Not resolved. Gone. A rent hike here, a canceled clinic slot there. One autocab took the scenic route into the bay. #id:faraday.7fa97c
+    juno: I flagged it. SUNNY fired me for low sentiment. The termination letter came with a satisfaction survey. #id:faraday.2c2329
+    -> juno_menu
+* [!asked_duplicate] SUNNY says there are two of me. #id:faraday.b4183c
+    $ set asked_duplicate
+    juno: Then one of you is getting closed. That's the duplicate policy. Lower score loses. #id:faraday.d6ace9
+    juno: If I were you, I'd want to know who the other one is. And I'd want to be a lot happier than them. #id:faraday.8eb216
+    -> juno_menu
+* [asked_sunny] [!juno_job] Can SUNNY be stopped? #id:faraday.b66d60
+    juno: Not from in here. But everything SUNNY does leaves a record, and records can be read. #id:faraday.daaac5
+    juno: Bring me proof of what it's doing, and I know someone at the Consumer Protection Board who would love to be less bored. #id:faraday.f78818
+    $ set juno_job
+    -> juno_menu
+* Order a drink. #id:faraday.83d0d5
+    juno: The house special is called the Dead Zone. It's gin, and silence. #id:faraday.3d2e42
+    juno: First one's free. After that you'll need a bank account that belongs to you. #id:faraday.551b09
+    -> juno_menu
+* I should go. #id:faraday.64f314
+    juno: The door's where you left it. Try not to get rated on the way up. #id:faraday.c43b51
+    -> END
+
+=== shelf
+: Bottles with labels in five languages. None of them is SUNNY-certified, which Juno considers a selling point. #id:faraday.6b806e
+
+=== rules
+: NO SIGNAL. NO SUNNY. NO EXCEPTIONS. Someone has added, in smaller chalk: NO KARAOKE. #id:faraday.6d968d
+
+=== tv
+: An old television showing nothing but snow. Juno says it's the only channel left that isn't trying to sell you anything. #id:faraday.7a68cb
+
+=== mesh
+: Copper mesh, nailed over every wall, the floor, and the ceiling, then painted over twice. You can feel the quiet in your fillings. #id:faraday.d9a4d8
+
+=== door
+: The stairwell back up to floor nine. #id:faraday.26a721
+* Go up. #id:faraday.61598a
+    $ goto hotel_corridor
+* Stay a while. #id:faraday.af2992

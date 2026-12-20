@@ -15,6 +15,14 @@
    "fx": "none",
    "color": "9fc7e8",
    "portrait": "res://art/portraits/kuroda.png"
+  },
+  "juno": {
+   "name": "Juno",
+   "voice": "af_bella",
+   "speed": 0.97,
+   "fx": "none",
+   "color": "e8a86a",
+   "portrait": "res://art/portraits/juno.png"
   }
  },
  "pronounce": {

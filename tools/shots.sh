@@ -41,5 +41,11 @@ shot 08_street_after --scene=street --flags=$V,lease_recovered,met_kuroda \
 shot 09_street_kuroda_left --scene=street --flags=$V,lease_recovered,met_kuroda,kuroda_left \
 	--wait=2
 shot 10_pause --scene=street --flags=$V --action=pause --wait=2
+shot 13_faraday_intro --scene=street --location=faraday --wait=3.5 --delay=0.5
+shot 14_faraday_juno --scene=street --location=faraday --flags=visited_faraday \
+	--action=talk:juno --wait=2 --delay=2.5
+shot 15_faraday_hover --scene=street --location=faraday --flags=visited_faraday,met_juno \
+	--action=hover:juno --wait=2
+shot 16_travel --scene=street --flags=$V --action=goto:faraday --wait=1.5 --delay=3.5
 shot 11_settings --action=settings --wait=1.5
 exit $fail

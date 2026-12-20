@@ -215,6 +215,8 @@ func _update_hud() -> void:
 
 
 func _on_hover(h: Hotspot, on: bool) -> void:
+	if hover_label == null:   # the pointer can rest on a hotspot during _ready
+		return
 	hover_label.visible = on and not busy
 	if on:
 		hover_label.text = h.label()
@@ -276,6 +278,8 @@ func test_action(action: String) -> void:
 			get_tree().root.add_child(PauseMenu.new())
 		"save":
 			Game.save_game()
+		"goto":
+			Game.travel(parts[1])
 		"settings":
 			var menu := PauseMenu.new()
 			get_tree().root.add_child(menu)

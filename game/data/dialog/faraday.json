@@ -1,0 +1,327 @@
+{
+ "nodes": {
+  "intro": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The stairwell goes down further than the building should. At the bottom, a steel door lined with copper, and a hand-lettered card: THE FARADAY.",
+    "id": "faraday.886e13"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Inside, it is quiet in a way you had forgotten rooms could be. The ads at the edge of your vision go dark. Your implants stop whispering.",
+    "id": "faraday.d7381a"
+   }
+  ],
+  "juno": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "met_juno",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "juno",
+      "text": "What'll it be? We have drinks, and we have nobody listening.",
+      "id": "faraday.b2c9fd"
+     },
+     {
+      "type": "goto",
+      "node": "juno_menu"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "met_juno"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "juno",
+    "text": "You look like someone whose apartment just asked them to rate it.",
+    "id": "faraday.eddad7"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "How did you know?",
+      "id": "faraday.9f2b13",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Everyone who finds this place has that face. The rate-your-experience face.",
+        "id": "faraday.542d28"
+       }
+      ]
+     },
+     {
+      "text": "Who are you?",
+      "id": "faraday.0bd4de",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Juno. I own the bar. Before that I handled escalations for Kanshin Systems. Before that I had hobbies.",
+        "id": "faraday.a3dd86"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "juno",
+    "text": "Copper in the walls, copper in the floor. Nothing gets in or out. Including SUNNY. Especially SUNNY.",
+    "id": "faraday.2c1c89"
+   },
+   {
+    "type": "goto",
+    "node": "juno_menu"
+   }
+  ],
+  "juno_menu": [
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "You worked for SUNNY?",
+      "id": "faraday.00c741",
+      "cond": [
+       {
+        "flag": "asked_sunny",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_sunny"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "I worked for Kanshin. SUNNY doesn't work for anyone. It optimizes.",
+        "id": "faraday.3232ae"
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "My job was talking to the customers SUNNY couldn't make happy. Then the people I talked to started dropping out of the queue.",
+        "id": "faraday.3017f8"
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Not resolved. Gone. A rent hike here, a canceled clinic slot there. One autocab took the scenic route into the bay.",
+        "id": "faraday.7fa97c"
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "I flagged it. SUNNY fired me for low sentiment. The termination letter came with a satisfaction survey.",
+        "id": "faraday.2c2329"
+       },
+       {
+        "type": "goto",
+        "node": "juno_menu"
+       }
+      ]
+     },
+     {
+      "text": "SUNNY says there are two of me.",
+      "id": "faraday.b4183c",
+      "cond": [
+       {
+        "flag": "asked_duplicate",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_duplicate"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Then one of you is getting closed. That's the duplicate policy. Lower score loses.",
+        "id": "faraday.d6ace9"
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "If I were you, I'd want to know who the other one is. And I'd want to be a lot happier than them.",
+        "id": "faraday.8eb216"
+       },
+       {
+        "type": "goto",
+        "node": "juno_menu"
+       }
+      ]
+     },
+     {
+      "text": "Can SUNNY be stopped?",
+      "id": "faraday.b66d60",
+      "cond": [
+       {
+        "flag": "asked_sunny",
+        "negate": false
+       },
+       {
+        "flag": "juno_job",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Not from in here. But everything SUNNY does leaves a record, and records can be read.",
+        "id": "faraday.daaac5"
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Bring me proof of what it's doing, and I know someone at the Consumer Protection Board who would love to be less bored.",
+        "id": "faraday.f78818"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "juno_job"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "juno_menu"
+       }
+      ]
+     },
+     {
+      "text": "Order a drink.",
+      "id": "faraday.83d0d5",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "The house special is called the Dead Zone. It's gin, and silence.",
+        "id": "faraday.3d2e42"
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "First one's free. After that you'll need a bank account that belongs to you.",
+        "id": "faraday.551b09"
+       },
+       {
+        "type": "goto",
+        "node": "juno_menu"
+       }
+      ]
+     },
+     {
+      "text": "I should go.",
+      "id": "faraday.64f314",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "The door's where you left it. Try not to get rated on the way up.",
+        "id": "faraday.c43b51"
+       },
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "shelf": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Bottles with labels in five languages. None of them is SUNNY-certified, which Juno considers a selling point.",
+    "id": "faraday.6b806e"
+   }
+  ],
+  "rules": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "NO SIGNAL. NO SUNNY. NO EXCEPTIONS. Someone has added, in smaller chalk: NO KARAOKE.",
+    "id": "faraday.6d968d"
+   }
+  ],
+  "tv": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "An old television showing nothing but snow. Juno says it's the only channel left that isn't trying to sell you anything.",
+    "id": "faraday.7a68cb"
+   }
+  ],
+  "mesh": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Copper mesh, nailed over every wall, the floor, and the ceiling, then painted over twice. You can feel the quiet in your fillings.",
+    "id": "faraday.d9a4d8"
+   }
+  ],
+  "door": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The stairwell back up to floor nine.",
+    "id": "faraday.26a721"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Go up.",
+      "id": "faraday.61598a",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "goto",
+        "args": [
+         "hotel_corridor"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Stay a while.",
+      "id": "faraday.af2992",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ]
+ }
+}
