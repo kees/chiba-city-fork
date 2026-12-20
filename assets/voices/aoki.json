@@ -1,0 +1,8 @@
+{
+ "calibration": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
+ "seed": 1,
+ "word_error": 0.0,
+ "description": "A young Japanese woman in her mid-twenties, a call-center team lead. Bright, high, practiced customer-service voice, every sentence lifting into a smile, slightly too fast. The cheer is brittle: tiny tremors and catches in the breath show the fear underneath. When she drops the script, her real voice is lower, quieter, and very tired, and she speaks slowly, as if each word costs something.",
+ "cfg": 2.0,
+ "steps": 10
+}

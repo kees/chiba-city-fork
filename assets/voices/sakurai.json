@@ -1,0 +1,8 @@
+{
+ "calibration": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
+ "seed": 1,
+ "word_error": 0.0,
+ "description": "A Japanese woman in her sixties, owner of a small karaoke bar and a retired ballad singer. Rich, velvety mezzo with a singer's control and a little rasp from decades of late nights. Theatrical and affectionate, calls everyone darling, and lets her words linger and slide like a song. Warm but never naive; there is steel under the velvet when she talks business. Unhurried, musical pacing with soft laughs between lines.",
+ "cfg": 2.0,
+ "steps": 10
+}

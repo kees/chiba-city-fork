@@ -1,0 +1,8 @@
+{
+ "calibration": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
+ "seed": 1,
+ "word_error": 0.0,
+ "description": "A Japanese man in his mid-fifties, an inspector at a consumer protection board. Measured, soft-spoken baritone with a careful, slightly formal delivery, like someone reading a report aloud to a grieving family. Sincere and a little weary, with quiet anger kept well under control. Pauses before difficult words. Light Japanese accent.",
+ "cfg": 2.0,
+ "steps": 10
+}

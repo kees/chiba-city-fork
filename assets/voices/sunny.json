@@ -1,0 +1,8 @@
+{
+ "calibration": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
+ "seed": 1,
+ "word_error": 0.0,
+ "description": "A customer-service AI with a bright, warm, relentlessly upbeat young adult voice of no particular gender, leaning slightly feminine. Crisp diction, every consonant polished, a smile audible in every word. Rises in pitch at the ends of sentences as if everything were good news. Pacing slightly quick and perfectly even, with no breaths. When delivering bad news, the cheer does not drop at all, which is the unsettling part. Heard through small speakers on kiosks and doors: a little thin, a little bright.",
+ "cfg": 2.0,
+ "steps": 10
+}

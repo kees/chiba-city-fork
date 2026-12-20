@@ -1,0 +1,8 @@
+{
+ "calibration": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
+ "seed": 1,
+ "word_error": 0.0,
+ "description": "A thin Japanese man in his sixties, a night customs inspector. Dry, nasal tenor with a pedantic, clipped delivery, as if dictating into a form. Speaks slowly and evenly, pronouncing every syllable, especially the official ones. Cold and procedural, but his voice warms and quickens, almost tenderly, when he talks about rubber stamps. Formal English with a light Japanese accent.",
+ "cfg": 2.0,
+ "steps": 10
+}

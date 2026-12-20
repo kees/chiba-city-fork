@@ -1,0 +1,8 @@
+{
+ "calibration": "The weather has been strange this week. I keep an umbrella by the door, just in case, and I check the trains before I leave.",
+ "seed": 1,
+ "word_error": 0.0,
+ "description": "A woman around thirty, a records clerk at an auction house on the night shift. Clear, cool, mid-pitched voice with very precise diction. Deadpan and bored, delivering absurd bureaucratic facts as if reading the weather. Quick, clipped sentences. Underneath the boredom, a dry wit that she would never admit to. Neutral English with a light Japanese accent.",
+ "cfg": 2.0,
+ "steps": 10
+}
