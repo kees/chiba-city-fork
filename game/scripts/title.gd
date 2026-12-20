@@ -96,14 +96,19 @@ func _ready() -> void:
 			Audio.play_sfx("click")
 			Game.continue_game())
 		row2.add_child(cont)
+		var load_button := Button.new()
+		load_button.text = "LOAD"
+		load_button.custom_minimum_size = Vector2(160, 52)
+		load_button.pressed.connect(_open_load)
+		row2.add_child(load_button)
 	var settings := Button.new()
 	settings.text = "SETTINGS"
-	settings.custom_minimum_size = Vector2(255, 52)
+	settings.custom_minimum_size = Vector2(200, 52)
 	settings.pressed.connect(_open_settings)
 	row2.add_child(settings)
 
 	var note := Label.new()
-	note.text = "PROTOTYPE  //  one location, one conversation, one run"
+	note.text = "PROTOTYPE  //  work in progress"
 	note.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	note.offset_left = 140
 	note.offset_top = -70
@@ -175,6 +180,15 @@ func _caption(text: String) -> Label:
 
 
 func _open_settings() -> void:
+	_overlay(SettingsPanel.new())
+
+
+func _open_load() -> void:
+	_overlay(SavePanel.new(false))
+
+
+## Show a panel over a dimmed title screen until it closes.
+func _overlay(panel: Control) -> void:
 	Audio.play_sfx("click")
 	var layer := CanvasLayer.new()
 	layer.layer = 50
@@ -183,7 +197,6 @@ func _open_settings() -> void:
 	dim.color = Color(0, 0, 0, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(dim)
-	var panel := SettingsPanel.new()
 	layer.add_child(panel)
 	panel.closed.connect(layer.queue_free)
 
@@ -191,6 +204,8 @@ func _open_settings() -> void:
 func test_action(action: String) -> void:
 	if action == "settings":
 		_open_settings()
+	elif action == "load":
+		_open_load()
 	elif action == "continue":
 		Game.continue_game()
 

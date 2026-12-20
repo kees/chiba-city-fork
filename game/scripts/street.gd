@@ -290,6 +290,12 @@ func test_action(action: String) -> void:
 			menu._open_deck()
 		"jack":
 			Game.jack_in(parts[1])
+		"saveslot":
+			Game.save_game(Game.slot_path(int(parts[1])))
+		"saves":
+			var menu := PauseMenu.new()
+			get_tree().root.add_child(menu)
+			menu._open_saves(parts[1] == "save")
 		"hover":
 			for h in hotspots:
 				if h.spec["id"] == parts[1]:

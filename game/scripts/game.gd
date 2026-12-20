@@ -139,15 +139,70 @@ func goto_scene(path: String) -> void:
 
 # ------------------------------------------------------------------ saving
 
+## The autosave; manual slots are slot_path(1..SAVE_SLOTS).
 const SAVE_PATH := "user://save.json"
+const SAVE_SLOTS := 3
 ## Version 2 added deck, programs, and loadout.
 const SAVE_VERSION := 2
 ## Automated screenshot runs do not save unless given --save.
 var saving_enabled := true
 
 
+func slot_path(slot: int) -> String:
+	return SAVE_PATH if slot == 0 else "user://slot%d.json" % slot
+
+
+## Every save path: the autosave first, then the manual slots.
+func save_paths() -> Array:
+	var out := []
+	for slot in SAVE_SLOTS + 1:
+		out.append(slot_path(slot))
+	return out
+
+
 func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+	return save_paths().any(func(p): return FileAccess.file_exists(p))
+
+
+## The most recently written save, or "" if there is none.
+func latest_save() -> String:
+	var best := ""
+	var best_time := ""
+	for p in save_paths():
+		var info := save_info(p)
+		if not info.is_empty() and str(info.get("saved_at", "")) > best_time:
+			best = p
+			best_time = str(info.get("saved_at", ""))
+	return best
+
+
+func _read_save(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return {}
+	var data = JSON.parse_string(f.get_as_text())
+	if not data is Dictionary or int(data.get("version", 0)) > SAVE_VERSION:
+		push_error("%s is unreadable or from a newer version" % path)
+		return {}
+	return data
+
+
+## A save's summary for the slot list: player_name, location name, money,
+## saved_at. Empty if the slot is unused or unreadable.
+func save_info(path: String) -> Dictionary:
+	var data := _read_save(path)
+	if data.is_empty():
+		return {}
+	var loc := str(data.get("location", ""))
+	var place := loc
+	var f := FileAccess.open("res://data/locations/%s.json" % loc, FileAccess.READ)
+	if f:
+		var spec = JSON.parse_string(f.get_as_text())
+		if spec is Dictionary:
+			place = spec.get("name", loc)
+	return {"player_name": data.get("player_name", ""), "location": place,
+		"money": int(data.get("money", 0)), "saved_at": data.get("saved_at", ""),
+		"portrait": int(data.get("portrait", 1))}
 
 
 func new_game() -> void:
@@ -160,8 +215,10 @@ func new_game() -> void:
 	loadout = STARTING_PROGRAMS.keys()
 
 
-func save_game() -> void:
-	if not saving_enabled:
+## Write the game to a save file (the autosave by default). Manual saves
+## are written even in screenshot runs so the slot list can be checked.
+func save_game(path := SAVE_PATH) -> void:
+	if not saving_enabled and path == SAVE_PATH:
 		return
 	var data := {
 		"version": SAVE_VERSION,
@@ -170,21 +227,18 @@ func save_game() -> void:
 		"deck": deck, "programs": programs, "loadout": loadout,
 		"saved_at": Time.get_datetime_string_from_system(),
 	}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		push_error("cannot write save: %s" % FileAccess.get_open_error())
 		return
 	f.store_string(JSON.stringify(data, " "))
 
 
-## Load the autosave. Returns false if there is none or it is unreadable.
-func load_game() -> bool:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if f == null:
-		return false
-	var data = JSON.parse_string(f.get_as_text())
-	if not data is Dictionary or int(data.get("version", 0)) > SAVE_VERSION:
-		push_error("save file is unreadable or from a newer version")
+## Load a save (the autosave by default). Returns false if there is none
+## or it is unreadable.
+func load_game(path := SAVE_PATH) -> bool:
+	var data := _read_save(path)
+	if data.is_empty():
 		return false
 	player_name = data.get("player_name", player_name)
 	pronouns = data.get("pronouns", pronouns)
@@ -204,8 +258,11 @@ func load_game() -> bool:
 	return true
 
 
-func continue_game() -> void:
-	if load_game():
+## Load a save and go to its location; with no path, the latest save.
+func continue_game(path := "") -> void:
+	if path == "":
+		path = latest_save()
+	if path != "" and load_game(path):
 		goto_scene("res://scenes/street.tscn")
 
 

@@ -36,6 +36,8 @@ func _ready() -> void:
 	var first := _button(v, "RESUME", close)
 	if not in_run:
 		_button(v, "DECK", _open_deck)
+		_button(v, "SAVE GAME", _open_saves.bind(true))
+	_button(v, "LOAD GAME", _open_saves.bind(false))
 	_button(v, "SETTINGS", _open_settings)
 	_button(v, "ABANDON RUN, EXIT TO TITLE" if in_run else "SAVE AND EXIT TO TITLE",
 		_exit_to_title)
@@ -63,6 +65,13 @@ func close() -> void:
 func _open_settings() -> void:
 	_panel.hide()
 	var s := SettingsPanel.new()
+	add_child(s)
+	s.closed.connect(_panel.show)
+
+
+func _open_saves(save_mode: bool) -> void:
+	_panel.hide()
+	var s := SavePanel.new(save_mode)
 	add_child(s)
 	s.closed.connect(_panel.show)
 

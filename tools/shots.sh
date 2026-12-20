@@ -55,6 +55,9 @@ shot 15_faraday_hover --scene=street --location=faraday --flags=visited_faraday,
 	--action=hover:juno --wait=2
 shot 16_travel --scene=street --flags=$V --action=goto:faraday --wait=1.5 --delay=3.5
 shot 11_settings --action=settings --wait=1.5
+shot 20_save_slots --scene=street --location=faraday --flags=visited_faraday --money=3000 \
+	--action="saveslot:2;saves:save" --wait=2
+shot 21_title_load --action=load --wait=1.5
 P=HAMMER:1,DECOY:1,WORM:1,DRILL:2
 shot 17_deck --scene=street --flags=$V --programs=$P --action=deck --wait=2
 shot 18_jack_choose --scene=street --flags=$V --programs=$P --action=jack:bank_ledger \
