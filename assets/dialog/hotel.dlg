@@ -74,6 +74,12 @@ kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #i
     kuroda: Our auction house, on the harbor side. Lot forty-four, all the Second Wind customers, sold in one lot. #id:hotel.0fae50
     kuroda: I'm not supposed to tell you the lot number. I have just noticed that I told you the lot number. #id:hotel.f72adb
     -> kuroda_menu
+* [knows_auction] [!item_kuroda_card] I need to see the records for lot 44. #id:hotel.037b2f
+    kuroda: The records room only opens for staff, bidders, and clients of staff. #id:hotel.ad88a5
+    kuroda: You are, technically, a client of mine. You are the client. Here. #id:hotel.90115e
+    $ give kuroda_card
+    kuroda: Please don't do anything with it that I would have to write down. #id:hotel.8bf9a2
+    -> kuroda_menu
 * [!asked_lease] How do I get my capsule back? #id:hotel.6b5672
     $ set asked_lease
     kuroda: The lease is a record. Records live in the housing registry. #id:hotel.2718ef

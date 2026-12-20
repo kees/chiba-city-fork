@@ -1,0 +1,114 @@
+# The Mizuchi Auction House lobby, harbor side. Act 2 opens here.
+# The lot 44 file needs access (Kuroda's card or a bidder paddle) and
+# then either the records fee or a run on the records ledger.
+
+=== intro
+: The Mizuchi Auction House is open the way a bank vault is open: lights on, nobody home, everything for sale. #id:auction.c3a967
+: Rows of empty chairs face a podium. On the plinths, other people's lives wait for Thursday. #id:auction.83996f
+
+=== ebara
+if met_ebara
+    ebara: Records. How can I decline to help you? #id:auction.3c81d7
+    -> ebara_menu
+$ set met_ebara
+ebara: Mizuchi Auction House. The next sale is Thursday. Today is not Thursday. #id:auction.5b2b85
+ebara: If you're here to collect a relative, they're in storage, not here. If you're here to bid on one, also Thursday. #id:auction.1af44c
+-> ebara_menu
+
+=== ebara_menu
+* [knows_auction] [!item_lot44_file] I need the sale record for lot 44. #id:auction.12e6b7
+    if item_kuroda_card
+        : You slide Kuroda's card under the glass. Ebara reads the back twice. #id:auction.3730d9
+        ebara: A client of Mr. Kuroda. He's never sent anyone before. He must like you, or pity you. With him it's the same form. #id:auction.702643
+        -> records_access
+    if item_bidder_paddle
+        : You hold up paddle number 88. Ebara types its number and frowns at the screen. #id:auction.4b84ce
+        ebara: Registered bidder. Registered in 2061, to a company that no longer exists. The system says valid, so it's valid. #id:auction.e2f9a9
+        -> records_access
+    ebara: Sale records are for staff, registered bidders, and clients of staff. You look like none of those. #id:auction.e4c426
+    ebara: Not an insult. Most people look like none of those. #id:auction.972f11
+    $ set records_refused
+    -> ebara_menu
+* [!asked_lots] What's for sale on Thursday? #id:auction.a6c216
+    $ set asked_lots
+    ebara: Estate lots. A robot dog that still thinks it lives in Makuhari. A capsule from a hotel that went bankrupt with a guest inside. #id:auction.e8bf97
+    ebara: The guest was fine. The guest is lot forty-seven, actually. No, I'm joking. Mostly. #id:auction.3884ea
+    -> ebara_menu
+* [item_lot44_file] [!asked_requester] The file says I requested it before. #id:auction.514d49
+    $ set asked_requester
+    ebara: You did. Three weeks ago. Same face, but you were more polite. You thanked me by name. Nobody thanks me by name. #id:auction.f8bf26
+    ebara: You wanted to know where the lot was delivered. Then you asked whether the delivery could be reversed. #id:auction.7dc40e
+    -> ebara_menu
+* That's all. #id:auction.e3bea4
+    ebara: Have a Thursday. #id:auction.31e0c1
+    -> END
+
+=== records_access
+ebara: Records retrieval is fifteen hundred yen. Processing takes three to five business days. #id:auction.8692f5
+* [money_1500] Pay the fee. #id:auction.320883
+    $ money -1500
+    : Ebara types for a moment, stops, and slides a printout under the glass. #id:auction.59708c
+    ebara: Done. It's always done instantly. The days are there to make the fee feel reasonable. #id:auction.feb225
+    $ give lot44_file
+    $ set lot44_found
+    -> lot44_read
+* [!money_1500] I can't pay that. #id:auction.7b6425
+    ebara: Then I can't retrieve it. The catalog terminal is open to bidders, though. Its records section is locked, which is a technical term for "please don't." #id:auction.d3037a
+    $ set terminal_allowed
+    -> ebara_menu
+* Three to five days? #id:auction.fc5811
+    ebara: Or you could use the catalog terminal. Bidders may browse. The records section is locked, which is a technical term for "please don't." #id:auction.db06e4
+    $ set terminal_allowed
+    -> ebara_menu
+
+=== lot44_read
+: Lot 44. Second Wind Continuity customer backups, 3,112 units, sold as is. #id:auction.4220b1
+: Buyer: Brightside Holdings, paid in full the morning of the sale. Delivered to Harbor Customs, warehouse 6. #id:auction.fd397e
+: At the bottom, a request log. One earlier request for this file, three weeks ago. The requester's name is yours. #id:auction.24a321
+$ set knows_harbor
+$ set copy_was_here
+-> ebara_menu
+
+=== terminal
+if item_lot44_file
+    : The catalog terminal, showing Thursday's lots. You already have what you came for. #id:auction.46c96d
+    -> END
+if !terminal_allowed
+    : The catalog terminal shows Thursday's lots in loving detail. The records section asks for a bidder login. #id:auction.4a8e73
+    if item_bidder_paddle
+        : Paddle 88's number works as a login. The records section stays locked behind it, but the line is open. #id:auction.541f0e
+        $ set terminal_allowed
+    else
+        -> END
+: The records section is locked behind Mizuchi's ICE. The terminal's line runs straight into it. #id:auction.c54ed2
+* Jack in to Mizuchi's auction records. #id:auction.346220
+    : You lean on the terminal like a bidder browsing, and plug in under the counter's line of sight. #id:auction.c9128c
+    $ jack_in mizuchi_ledger
+* Not now. #id:auction.719634
+
+=== returned
+if lot44_found
+    if !knows_harbor
+        : You come back to the lobby with lot 44's file in your head and on your deck. #id:auction.4f6b93
+        -> lot44_read
+
+=== podium
+: The auctioneer's podium. A sign taped to the microphone says PLEASE DO NOT BID ON YOURSELF. #id:auction.c9d068
+
+=== screen
+: NEXT SALE: THURSDAY. ESTATE LOTS 45 TO 60. ALL ITEMS SOLD AS IS. #id:auction.6e7dd8
+
+=== lots
+: A robot dog, sitting very straight, with a tag reading LOT 52. Behind it, a whole capsule from a capsule hotel, LOT 47, its hatch light still red. #id:auction.4d57a6
+: It looks a lot like yours did this morning. #id:auction.9bfa2a
+
+=== placard
+: LOT 44. SECOND WIND CONTINUITY. CUSTOMER BACKUPS. SOLD. #id:auction.491252
+: Somewhere in that lot, fourteen months ago, was you. #id:auction.be5d66
+$ set knows_second_wind
+
+=== exit
+: Glass doors onto the harbor road. #id:auction.bd51c3
+* Out to the street. #id:auction.156575
+    $ map
+* Stay. #id:auction.62b721

@@ -70,6 +70,12 @@
 			{"damage": 12, "desc": "Pulled from a Tenancy Warden. Deal 12 damage, shell first. One charge per run."}
 		]
 	},
+	"DEPRECIATE": {
+		"size": 1, "cost": 2, "pulled": true,
+		"levels": [
+			{"core_only": 5, "desc": "Pulled from Mizuchi's APPRAISER. Deal 5 damage straight to the core, ignoring the shell."}
+		]
+	},
 	"REDIRECT": {
 		"size": 1, "cost": 2, "charges": 1, "pulled": true,
 		"levels": [

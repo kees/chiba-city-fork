@@ -88,6 +88,16 @@ func _offers() -> Array:
 			out.append({"label": "%s \u2192 %s" % [Combat.display_name(id, level),
 				Combat.display_name(id, level + 1)], "mem": 0, "desc": next["desc"],
 				"price": int(next["price"]), "buy": _upgrade.bind(id)})
+	for item in _spec.get("items", []):
+		if Game.has_flag("item_" + item["id"]):
+			continue
+		if item.has("show_if") and not Game.has_flag(item["show_if"]):
+			continue
+		var ispec: Dictionary = Game.item_specs()[item["id"]]
+		out.append({"label": ispec["name"].to_upper(), "mem": 0, "desc": ispec["desc"],
+			"price": int(item["price"]), "buy": func():
+				Game.set_flag("item_" + item["id"])
+				_status.text = "%s is yours." % ispec["name"]})
 	for part in _spec.get("deck", []):
 		if Game.has_flag("bought_" + part["id"]):
 			continue

@@ -38,6 +38,26 @@
 			"show_copy": true
 		}
 	},
+	"mizuchi_ledger": {
+		"name": "APPRAISER",
+		"target": "Mizuchi Auction Records",
+		"family": "repossession",
+		"color": "33e6d0",
+		"shell": 10, "core": 26,
+		"pull": "DEPRECIATE",
+		"pattern": [
+			{"kind": "APPRAISE", "trace": 10, "desc": "Appraise: +10 trace"},
+			{"kind": "LIEN", "damage": 3, "lock": 1, "desc": "Lien: 3 damage, disables a program"},
+			{"kind": "DEPRECIATE", "damage": 5, "pierce": 1, "desc": "Depreciate: 5 damage, ignores ward"},
+			{"kind": "REPOSSESS", "damage": 8, "desc": "Repossess: 8 damage"}
+		],
+		"win": {
+			"body": "Lot 44's file opens. Buyer: Brightside Holdings, paid in full.\nDelivered to Harbor Customs, warehouse 6.",
+			"button": "TAKE THE FILE",
+			"flag": "lot44_found",
+			"item": "lot44_file"
+		}
+	},
 	"sunny_support": {
 		"name": "SUNNY // TIER 1",
 		"target": "Kanshin Customer Care Archive",
@@ -54,7 +74,8 @@
 		"win": {
 			"body": "The ticket archive is open. 41,207 tickets marked RESOLVED:\nCUSTOMER NO LONGER ACTIVE. You copy every one.",
 			"button": "TAKE THE ARCHIVE",
-			"flag": "sunny_proof"
+			"flag": "sunny_proof",
+			"item": "sunny_archive"
 		}
 	}
 }

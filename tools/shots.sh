@@ -77,6 +77,14 @@ shot 30_map --scene=street --location=pachinko --flags=visited_pachinko,met_gond
 	--action=map --wait=2
 shot 31_sunny_fight --scene=cyberspace --target=sunny_support \
 	--action="play:PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END" --wait=1 --delay=8
+A=knows_auction,knows_second_wind,lease_recovered,visited_auction,met_ebara
+shot 32_auction_intro --scene=street --location=auction --flags=knows_auction --wait=3.5 --delay=0.5
+shot 33_ebara_refused --scene=street --location=auction --flags=$A \
+	--action=talk:ebara --wait=2 --delay=1.5
+shot 34_items --scene=street --location=auction --flags=$A,item_kuroda_card,item_bidder_paddle \
+	--money=1200 --action=items --wait=2
+shot 35_ledger_fight --scene=cyberspace --target=mizuchi_ledger \
+	--action="play:PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END" --wait=1 --delay=8
 P=HAMMER:1,DECOY:1,WORM:1,DRILL:2
 shot 17_deck --scene=street --flags=$V --programs=$P --action=deck --wait=2
 shot 18_jack_choose --scene=street --flags=$V --programs=$P --action=jack:bank_ledger \

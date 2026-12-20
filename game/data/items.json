@@ -1,0 +1,18 @@
+{
+	"kuroda_card": {
+		"name": "Kuroda's business card",
+		"desc": "Mizuchi Asset Recovery, Collections Division. KURODA, Senior Agent. On the back, in neat pen: \"Client of mine. Please extend every courtesy.\""
+	},
+	"bidder_paddle": {
+		"name": "Bidder paddle No. 88",
+		"desc": "A Mizuchi Auction House bidder paddle, registered to a company that dissolved in 2061. The registration never expired. Tokiwa sold it as a souvenir."
+	},
+	"lot44_file": {
+		"name": "Lot 44 file",
+		"desc": "Mizuchi's sale record for Second Wind's backup lot. Buyer: Brightside Holdings, paid in full. Delivered to Harbor Customs, warehouse 6. One earlier request for this file, by a requester the system lists as you."
+	},
+	"sunny_archive": {
+		"name": "SUNNY ticket archive",
+		"desc": "41,207 support tickets marked RESOLVED: CUSTOMER NO LONGER ACTIVE."
+	}
+}

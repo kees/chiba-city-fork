@@ -217,6 +217,8 @@ func run(id: String) -> void:
 			_damage_ice(int(lv["shell"]))
 		else:
 			_damage_ice(int(lv["core"]), true)
+	if lv.has("core_only"):
+		_damage_ice(int(lv["core_only"]), true)
 	if lv.has("shell_only"):
 		if shell > 0:
 			_damage_ice(int(lv["shell_only"]), false, true)
@@ -268,7 +270,7 @@ func end_turn() -> void:
 			decoy = false
 			event.emit("decoyed", {"amount": dmg})
 		else:
-			var blocked := mini(ward, dmg)
+			var blocked := 0 if act.has("pierce") else mini(ward, dmg)
 			dmg -= blocked
 			integrity = maxi(integrity - dmg, 0)
 			event.emit("player_hit", {"amount": dmg, "blocked": blocked})

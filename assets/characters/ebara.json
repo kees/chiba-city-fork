@@ -1,0 +1,25 @@
+{
+ "name": "Ms. Ebara",
+ "human": {
+  "phenotype": {"gender": 0.0, "age": 0.55, "muscle": 0.4, "weight": 0.42,
+                "height": 0.55, "proportions": 0.6,
+                "race": {"asian": 0.9, "caucasian": 0.1, "african": 0.0}},
+  "skin_mhmat": "young_asian_female.mhmat",
+  "skin_material_type": "ENHANCED_SSS",
+  "eyebrows": "eyebrow009.mhclo",
+  "eyelashes": "eyelashes03.mhclo",
+  "hair": "ponytail01.mhclo",
+  "clothes": ["female_elegantsuit01.mhclo", "shoes02.mhclo"]
+ },
+ "pose": "standing02",
+ "eye_color": "brownlight",
+ "bones": {
+  "head": [-2, 0, 3]
+ },
+ "tint": {"female_elegantsuit01": [0.22, 0.24, 0.38]},
+ "skin": {"Brightness": -0.04, "Contrast": 0.1, "Clearcoat": 0.03,
+          "colorMixIn": [0.75, 0.58, 0.45], "colorMixInStrength": 0.15},
+ "portrait": {"key": [0.9, 0.95, 1.0], "rim": [0.3, 0.9, 0.85],
+              "rim2": [1.0, 0.35, 0.3], "fill": [0.35, 0.35, 0.5],
+              "bg": [0.04, 0.05, 0.06]}
+}

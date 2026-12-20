@@ -327,6 +327,10 @@ func test_action(action: String) -> void:
 			Game.open_shop(parts[1])
 		"map":
 			Game.open_map()
+		"items":
+			var menu := PauseMenu.new()
+			get_tree().root.add_child(menu)
+			menu._open_items()
 		"saveslot":
 			Game.save_game(Game.slot_path(int(parts[1])))
 		"saves":

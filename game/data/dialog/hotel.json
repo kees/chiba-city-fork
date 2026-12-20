@@ -457,6 +457,51 @@
       ]
      },
      {
+      "text": "I need to see the records for lot 44.",
+      "id": "hotel.037b2f",
+      "cond": [
+       {
+        "flag": "knows_auction",
+        "negate": false
+       },
+       {
+        "flag": "item_kuroda_card",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "The records room only opens for staff, bidders, and clients of staff.",
+        "id": "hotel.ad88a5"
+       },
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "You are, technically, a client of mine. You are the client. Here.",
+        "id": "hotel.90115e"
+       },
+       {
+        "type": "cmd",
+        "cmd": "give",
+        "args": [
+         "kuroda_card"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "Please don't do anything with it that I would have to write down.",
+        "id": "hotel.8bf9a2"
+       },
+       {
+        "type": "goto",
+        "node": "kuroda_menu"
+       }
+      ]
+     },
+     {
       "text": "How do I get my capsule back?",
       "id": "hotel.6b5672",
       "cond": [

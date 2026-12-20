@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: Apache-2.0
+## The items the player holds: key items and evidence, with descriptions.
+class_name ItemsPanel
+extends PanelContainer
+
+signal closed
+
+
+func _ready() -> void:
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_BOTH
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var sb: StyleBoxFlat = Game.theme.get_stylebox("panel", "PanelContainer").duplicate()
+	sb.bg_color = Color(0.02, 0.025, 0.04, 0.97)
+	sb.content_margin_left = 48
+	sb.content_margin_right = 48
+	sb.content_margin_top = 32
+	sb.content_margin_bottom = 32
+	add_theme_stylebox_override("panel", sb)
+
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	add_child(v)
+	var top := HBoxContainer.new()
+	v.add_child(top)
+	var head := _label("ITEMS", 40, Game.COLOR_CYAN, Game.FONT_HEAD)
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(head)
+	top.add_child(_label("\u00a5%d" % Game.money, 26, Game.COLOR_GOLD, Game.FONT_MONO))
+	var held := Game.held_items()
+	if held.is_empty():
+		v.add_child(_label("Your pockets: lint, a transit card with nothing on it, and you.",
+			22, Game.COLOR_DIM, Game.FONT_BODY))
+	for id in held:
+		var spec: Dictionary = Game.item_specs()[id]
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 2)
+		box.add_child(_label(spec["name"], 26, Game.COLOR_TEXT, Game.FONT_HEAD))
+		var desc := _label(spec["desc"], 20, Game.COLOR_DIM, Game.FONT_BODY)
+		desc.custom_minimum_size = Vector2(900, 0)
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(desc)
+		v.add_child(box)
+	var back := Button.new()
+	back.text = "BACK"
+	back.custom_minimum_size = Vector2(220, 56)
+	back.pressed.connect(close)
+	v.add_child(back)
+	back.grab_focus.call_deferred()
+
+
+func _label(text: String, size: int, color: Color, font: Font) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", font)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+func close() -> void:
+	Audio.play_sfx("click")
+	closed.emit()
+	queue_free()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close()

@@ -106,4 +106,21 @@ func _initialize() -> void:
 	else:
 		print("ok   REDIRECT reflects ESCALATE: core %d" % c.core)
 
+	# Mizuchi's APPRAISER: DEPRECIATE ignores ward.
+	c = Combat.new("mizuchi_ledger", {"cycles": 3, "integrity": 20}, {"MIRROR": 1})
+	c.intent_index = 2          # DEPRECIATE comes next
+	c.run("MIRROR")
+	c.end_turn()
+	if c.integrity != 15:
+		print("FAIL DEPRECIATE should pierce ward: integrity %d" % c.integrity)
+		failures += 1
+	else:
+		print("ok   DEPRECIATE ignores ward")
+	# A sensible run with an upgraded DRILL, the kind of deck a player has
+	# by Act 2, wins.
+	var act2 := {"PROBE": 1, "DRILL": 2, "SPIKE": 1, "MIRROR": 1, "PATCH": 1, "GHOST": 1}
+	var ledger := "PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END,PROBE,DRILL,END,MIRROR,PATCH,END," \
+		+ "PROBE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE,END,PROBE,SPIKE,SPIKE"
+	expect("ledger, Act 2 deck", play("mizuchi_ledger", ledger, act2), true)
+
 	quit(1 if failures > 0 else 0)

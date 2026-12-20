@@ -35,6 +35,7 @@ func _ready() -> void:
 	var in_run := get_tree().current_scene.name == "Cyberspace"
 	var first := _button(v, "RESUME", close)
 	if not in_run:
+		_button(v, "ITEMS", _open_items)
 		_button(v, "DECK", _open_deck)
 		_button(v, "SAVE GAME", _open_saves.bind(true))
 	_button(v, "LOAD GAME", _open_saves.bind(false))
@@ -67,6 +68,13 @@ func _open_settings() -> void:
 	var s := SettingsPanel.new()
 	add_child(s)
 	s.closed.connect(_panel.show)
+
+
+func _open_items() -> void:
+	_panel.hide()
+	var p := ItemsPanel.new()
+	add_child(p)
+	p.closed.connect(_panel.show)
 
 
 func _open_saves(save_mode: bool) -> void:

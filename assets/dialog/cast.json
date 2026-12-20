@@ -39,6 +39,14 @@
    "fx": "none",
    "color": "e0b07a",
    "portrait": "res://art/portraits/gonda.png"
+  },
+  "ebara": {
+   "name": "Ms. Ebara",
+   "voice": "af_nicole",
+   "speed": 1.0,
+   "fx": "none",
+   "color": "a8c8e8",
+   "portrait": "res://art/portraits/ebara.png"
   }
  },
  "pronounce": {

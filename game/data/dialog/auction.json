@@ -1,0 +1,622 @@
+{
+ "nodes": {
+  "intro": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The Mizuchi Auction House is open the way a bank vault is open: lights on, nobody home, everything for sale.",
+    "id": "auction.c3a967"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Rows of empty chairs face a podium. On the plinths, other people's lives wait for Thursday.",
+    "id": "auction.83996f"
+   }
+  ],
+  "ebara": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "met_ebara",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "ebara",
+      "text": "Records. How can I decline to help you?",
+      "id": "auction.3c81d7"
+     },
+     {
+      "type": "goto",
+      "node": "ebara_menu"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "met_ebara"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "ebara",
+    "text": "Mizuchi Auction House. The next sale is Thursday. Today is not Thursday.",
+    "id": "auction.5b2b85"
+   },
+   {
+    "type": "line",
+    "speaker": "ebara",
+    "text": "If you're here to collect a relative, they're in storage, not here. If you're here to bid on one, also Thursday.",
+    "id": "auction.1af44c"
+   },
+   {
+    "type": "goto",
+    "node": "ebara_menu"
+   }
+  ],
+  "ebara_menu": [
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "I need the sale record for lot 44.",
+      "id": "auction.12e6b7",
+      "cond": [
+       {
+        "flag": "knows_auction",
+        "negate": false
+       },
+       {
+        "flag": "item_lot44_file",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "if",
+        "cond": {
+         "flag": "item_kuroda_card",
+         "negate": false
+        },
+        "then": [
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "You slide Kuroda's card under the glass. Ebara reads the back twice.",
+          "id": "auction.3730d9"
+         },
+         {
+          "type": "line",
+          "speaker": "ebara",
+          "text": "A client of Mr. Kuroda. He's never sent anyone before. He must like you, or pity you. With him it's the same form.",
+          "id": "auction.702643"
+         },
+         {
+          "type": "goto",
+          "node": "records_access"
+         }
+        ],
+        "else": []
+       },
+       {
+        "type": "if",
+        "cond": {
+         "flag": "item_bidder_paddle",
+         "negate": false
+        },
+        "then": [
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "You hold up paddle number 88. Ebara types its number and frowns at the screen.",
+          "id": "auction.4b84ce"
+         },
+         {
+          "type": "line",
+          "speaker": "ebara",
+          "text": "Registered bidder. Registered in 2061, to a company that no longer exists. The system says valid, so it's valid.",
+          "id": "auction.e2f9a9"
+         },
+         {
+          "type": "goto",
+          "node": "records_access"
+         }
+        ],
+        "else": []
+       },
+       {
+        "type": "line",
+        "speaker": "ebara",
+        "text": "Sale records are for staff, registered bidders, and clients of staff. You look like none of those.",
+        "id": "auction.e4c426"
+       },
+       {
+        "type": "line",
+        "speaker": "ebara",
+        "text": "Not an insult. Most people look like none of those.",
+        "id": "auction.972f11"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "records_refused"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "ebara_menu"
+       }
+      ]
+     },
+     {
+      "text": "What's for sale on Thursday?",
+      "id": "auction.a6c216",
+      "cond": [
+       {
+        "flag": "asked_lots",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_lots"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "ebara",
+        "text": "Estate lots. A robot dog that still thinks it lives in Makuhari. A capsule from a hotel that went bankrupt with a guest inside.",
+        "id": "auction.e8bf97"
+       },
+       {
+        "type": "line",
+        "speaker": "ebara",
+        "text": "The guest was fine. The guest is lot forty-seven, actually. No, I'm joking. Mostly.",
+        "id": "auction.3884ea"
+       },
+       {
+        "type": "goto",
+        "node": "ebara_menu"
+       }
+      ]
+     },
+     {
+      "text": "The file says I requested it before.",
+      "id": "auction.514d49",
+      "cond": [
+       {
+        "flag": "item_lot44_file",
+        "negate": false
+       },
+       {
+        "flag": "asked_requester",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_requester"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "ebara",
+        "text": "You did. Three weeks ago. Same face, but you were more polite. You thanked me by name. Nobody thanks me by name.",
+        "id": "auction.f8bf26"
+       },
+       {
+        "type": "line",
+        "speaker": "ebara",
+        "text": "You wanted to know where the lot was delivered. Then you asked whether the delivery could be reversed.",
+        "id": "auction.7dc40e"
+       },
+       {
+        "type": "goto",
+        "node": "ebara_menu"
+       }
+      ]
+     },
+     {
+      "text": "That's all.",
+      "id": "auction.e3bea4",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "ebara",
+        "text": "Have a Thursday.",
+        "id": "auction.31e0c1"
+       },
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "records_access": [
+   {
+    "type": "line",
+    "speaker": "ebara",
+    "text": "Records retrieval is fifteen hundred yen. Processing takes three to five business days.",
+    "id": "auction.8692f5"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Pay the fee.",
+      "id": "auction.320883",
+      "cond": [
+       {
+        "flag": "money_1500",
+        "negate": false
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "money",
+        "args": [
+         "-1500"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Ebara types for a moment, stops, and slides a printout under the glass.",
+        "id": "auction.59708c"
+       },
+       {
+        "type": "line",
+        "speaker": "ebara",
+        "text": "Done. It's always done instantly. The days are there to make the fee feel reasonable.",
+        "id": "auction.feb225"
+       },
+       {
+        "type": "cmd",
+        "cmd": "give",
+        "args": [
+         "lot44_file"
+        ]
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "lot44_found"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "lot44_read"
+       }
+      ]
+     },
+     {
+      "text": "I can't pay that.",
+      "id": "auction.7b6425",
+      "cond": [
+       {
+        "flag": "money_1500",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "ebara",
+        "text": "Then I can't retrieve it. The catalog terminal is open to bidders, though. Its records section is locked, which is a technical term for \"please don't.\"",
+        "id": "auction.d3037a"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "terminal_allowed"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "ebara_menu"
+       }
+      ]
+     },
+     {
+      "text": "Three to five days?",
+      "id": "auction.fc5811",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "ebara",
+        "text": "Or you could use the catalog terminal. Bidders may browse. The records section is locked, which is a technical term for \"please don't.\"",
+        "id": "auction.db06e4"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "terminal_allowed"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "ebara_menu"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "lot44_read": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Lot 44. Second Wind Continuity customer backups, 3,112 units, sold as is.",
+    "id": "auction.4220b1"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Buyer: Brightside Holdings, paid in full the morning of the sale. Delivered to Harbor Customs, warehouse 6.",
+    "id": "auction.fd397e"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "At the bottom, a request log. One earlier request for this file, three weeks ago. The requester's name is yours.",
+    "id": "auction.24a321"
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "knows_harbor"
+    ]
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "copy_was_here"
+    ]
+   },
+   {
+    "type": "goto",
+    "node": "ebara_menu"
+   }
+  ],
+  "terminal": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "item_lot44_file",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The catalog terminal, showing Thursday's lots. You already have what you came for.",
+      "id": "auction.46c96d"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "terminal_allowed",
+     "negate": true
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The catalog terminal shows Thursday's lots in loving detail. The records section asks for a bidder login.",
+      "id": "auction.4a8e73"
+     },
+     {
+      "type": "if",
+      "cond": {
+       "flag": "item_bidder_paddle",
+       "negate": false
+      },
+      "then": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Paddle 88's number works as a login. The records section stays locked behind it, but the line is open.",
+        "id": "auction.541f0e"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "terminal_allowed"
+        ]
+       }
+      ],
+      "else": [
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ]
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The records section is locked behind Mizuchi's ICE. The terminal's line runs straight into it.",
+    "id": "auction.c54ed2"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Jack in to Mizuchi's auction records.",
+      "id": "auction.346220",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "You lean on the terminal like a bidder browsing, and plug in under the counter's line of sight.",
+        "id": "auction.c9128c"
+       },
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "mizuchi_ledger"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Not now.",
+      "id": "auction.719634",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ],
+  "returned": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "lot44_found",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "knows_harbor",
+       "negate": true
+      },
+      "then": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "You come back to the lobby with lot 44's file in your head and on your deck.",
+        "id": "auction.4f6b93"
+       },
+       {
+        "type": "goto",
+        "node": "lot44_read"
+       }
+      ],
+      "else": []
+     }
+    ],
+    "else": []
+   }
+  ],
+  "podium": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The auctioneer's podium. A sign taped to the microphone says PLEASE DO NOT BID ON YOURSELF.",
+    "id": "auction.c9d068"
+   }
+  ],
+  "screen": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "NEXT SALE: THURSDAY. ESTATE LOTS 45 TO 60. ALL ITEMS SOLD AS IS.",
+    "id": "auction.6e7dd8"
+   }
+  ],
+  "lots": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "A robot dog, sitting very straight, with a tag reading LOT 52. Behind it, a whole capsule from a capsule hotel, LOT 47, its hatch light still red.",
+    "id": "auction.4d57a6"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "It looks a lot like yours did this morning.",
+    "id": "auction.9bfa2a"
+   }
+  ],
+  "placard": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "LOT 44. SECOND WIND CONTINUITY. CUSTOMER BACKUPS. SOLD.",
+    "id": "auction.491252"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Somewhere in that lot, fourteen months ago, was you.",
+    "id": "auction.be5d66"
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "knows_second_wind"
+    ]
+   }
+  ],
+  "exit": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Glass doors onto the harbor road.",
+    "id": "auction.bd51c3"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Out to the street.",
+      "id": "auction.156575",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "map",
+        "args": []
+       }
+      ]
+     },
+     {
+      "text": "Stay.",
+      "id": "auction.62b721",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ]
+ }
+}

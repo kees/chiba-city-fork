@@ -156,8 +156,67 @@ func framed_portrait(path: String, size: Vector2, border := COLOR_CYAN) -> Panel
 	return frame
 
 
+## Story flags, plus two kinds of computed flag for dialog conditions:
+## "money_N" (the player has at least N yen) and "item_ID" (the player
+## holds an item; items are stored as flags themselves).
 func has_flag(flag: String) -> bool:
+	if flag.begins_with("money_"):
+		return money >= int(flag.substr(6))
 	return flags.get(flag, false)
+
+
+var _items := {}
+
+
+## Item definitions from data/items.json: {id: {name, desc}}.
+func item_specs() -> Dictionary:
+	if _items.is_empty():
+		var f := FileAccess.open("res://data/items.json", FileAccess.READ)
+		if f:
+			var parsed = JSON.parse_string(f.get_as_text())
+			if parsed is Dictionary:
+				_items = parsed
+	return _items
+
+
+## Item ids the player holds, in definition order.
+func held_items() -> Array:
+	return item_specs().keys().filter(func(id): return has_flag("item_" + id))
+
+
+func give_item(id: String) -> void:
+	if not item_specs().has(id):
+		push_error("unknown item: %s" % id)
+		return
+	set_flag("item_" + id)
+	toast("Received: %s" % item_specs()[id]["name"])
+
+
+func take_item(id: String) -> void:
+	set_flag("item_" + id, false)
+
+
+## A short notice at the top of the screen.
+func toast(text: String) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 45
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", FONT_HEAD)
+	l.add_theme_font_size_override("font_size", 28)
+	l.add_theme_color_override("font_color", COLOR_GOLD)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 8)
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	l.offset_top = 110
+	layer.add_child(l)
+	get_tree().root.add_child(layer)
+	Audio.play_sfx("click")
+	var tw := create_tween()
+	tw.tween_interval(2.2)
+	tw.tween_property(l, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(layer.queue_free)
 
 
 func set_flag(flag: String, value := true) -> void:
@@ -360,6 +419,8 @@ func jack_out(won: bool, pulled := "") -> void:
 		if reward.has("flag"):
 			set_flag(reward["flag"])
 		money += int(reward.get("money", 0))
+		if reward.has("item"):
+			set_flag("item_" + reward["item"])
 	if pulled != "" and not programs.has(pulled):
 		programs[pulled] = 1
 		if memory_used(loadout) + int(Combat.programs()[pulled]["size"]) <= int(deck["memory"]):
@@ -379,6 +440,10 @@ func run_command(cmd: String, args: Array) -> bool:
 			set_flag(args[0], false)
 		"money":
 			money += int(args[0])
+		"give":
+			give_item(args[0])
+		"take":
+			take_item(args[0])
 		"jack_in":
 			jack_in.call_deferred(args[0])
 			return true

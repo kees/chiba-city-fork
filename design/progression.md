@@ -7,6 +7,25 @@ uncover the plot in different orders. Keep this file in step with the
 dialog; it is the checklist for "can a player get stuck or forced down
 one path?"
 
+## Shape (user direction, 2026-12-20)
+
+1. **Teach first.** The opening introduces one mechanic at a time,
+   inside the plot. Floor 9 and the Faraday only, because SUNNY's street
+   door opens for residents: hotspots and narration (the corridor),
+   conversation and choices (SUNNY at the door), a goal and a hint
+   (Kuroda), a safe hub (the Faraday). The NetBooth run on the housing
+   registry is the combat tutorial, with hints that follow the fight.
+   Winning it returns the lease and opens the street.
+2. **Then branch.** With the street open, the pachinko parlor, the noodle
+   stand, and the Faraday can be visited in any order. Each introduces
+   its own mechanic: money and the shop (Tokiwa), the deck loadout (the
+   first purchase that does not fit), gathering information (Gonda),
+   and a side job (Juno and SUNNY's ICE).
+3. **Then combine.** Later paths open only when the player has gathered
+   the right pieces: knowledge (flags), items (the ITEMS panel), money,
+   and combat. The auction house is the first such gate; later ones
+   follow the same pattern.
+
 ## Rules of thumb
 
 - **Places are not locked; knowledge is.** The street map shows anything
@@ -25,9 +44,39 @@ one path?"
 |---|---|---|
 | Starlight 9F corridor | start | start location |
 | The Faraday (B1) | start | hotel stairwell; its scratched arrow points there |
-| Hoshikuzu Pachinko | start | street map (across the street) |
-| Gonda's noodle stand | start | street map ("noodle cart under the expressway") |
+| The street map | `lease_recovered` | SUNNY's street door opens for residents |
+| Hoshikuzu Pachinko | street | street map (across the street) |
+| Gonda's noodle stand | street | street map ("noodle cart under the expressway") |
 | Mizuchi Auction House | `knows_auction` | street map, once known |
+| Harbor Customs | `knows_harbor` | not built yet (the lot 44 file points there) |
+
+## Items
+
+Held items are flags named `item_<id>` (`game/data/items.json`); the
+dialog gives them with `$ give ID` and takes them with `$ take ID`, and
+conditions test them like any flag. `[money_1500]` tests for at least
+1500 yen. The pause menu's ITEMS panel lists what the player holds.
+
+| Item | Sources |
+|---|---|
+| `kuroda_card` | Kuroda, once the player knows about the auction |
+| `bidder_paddle` | Tokiwa's shop (800 yen), once the player knows about the auction |
+| `lot44_file` | the auction records, by fee or by a run on Mizuchi's ledger |
+| `sunny_archive` | winning the run on SUNNY's tier one |
+
+## The auction house gate
+
+The lot 44 file (which reveals the buyer, the delivery to Harbor
+Customs, and that the copy asked for the file first) needs:
+
+- **the lead:** `knows_auction` (Gonda, Kuroda, or the lease record), and
+- **access:** Kuroda's card (talk) or bidder paddle 88 (money), and
+- **the file itself:** the 1500 yen records fee (money) or a run on
+  Mizuchi's APPRAISER from the catalog terminal (combat; the paddle
+  doubles as the terminal's login, or Ebara points the player to it).
+
+So a talker, a spender, and a fighter each have a way through, and most
+players will mix them.
 
 ## Leads
 
