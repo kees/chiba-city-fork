@@ -9,7 +9,11 @@ const ICE_SHADER := preload("res://shaders/ice.gdshader")
 const CYAN := Color(0.2, 0.85, 1.0)
 const GOLD := Color(1.0, 0.7, 0.25)
 const ICE_RED := Color(1.0, 0.15, 0.4)
-const ORDER := ["PROBE", "DRILL", "SPIKE", "MIRROR", "PATCH", "GHOST"]
+## Programs without their own sound borrow one.
+const SFX := {"HAMMER": "drill", "DECOY": "mirror", "WORM": "spike", "SCRUB": "ghost"}
+## Programs that fire a beam at the ICE: color and width.
+const BEAMS := {"DRILL": [Color("33d9ff"), 0.12], "SPIKE": [Color("ffb840"), 0.05],
+	"HAMMER": [Color("33d9ff"), 0.2], "WORM": [Color(0.4, 1.0, 0.5), 0.04]}
 
 var combat: Combat
 var camera: Camera3D
@@ -50,7 +54,7 @@ var _intro_done := false
 
 func _ready() -> void:
 	var target := Game.cyber_target if Game.cyber_target != "" else "housing_registry"
-	combat = Combat.new(target)
+	combat = Combat.new(target, Game.deck, Game.programs, Game.loadout)
 	combat.event.connect(func(kind, info): events.append([kind, info]))
 	_build_world()
 	_build_hud()
@@ -375,10 +379,11 @@ func _build_hud() -> void:
 	bottom.offset_bottom = -40
 	bottom.add_theme_constant_override("separation", 12)
 	root.add_child(bottom)
-	for p in ORDER:
+	var width := 190 if combat.loadout.size() <= 6 else 150
+	for p in combat.loadout:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(190, 120)
-		b.tooltip_text = Combat.PROGRAMS[p]["desc"]
+		b.custom_minimum_size = Vector2(width, 120)
+		b.tooltip_text = combat.desc(p)
 		b.pressed.connect(_on_program.bind(p))
 		b.mouse_entered.connect(func(): Audio.play_sfx("hover"))
 		bottom.add_child(b)
@@ -422,7 +427,7 @@ func _refresh() -> void:
 	bar_integrity.max_value = c.max_integrity
 	bar_integrity.value = c.integrity
 	lbl_cycles.text = "CYCLES  " + "\u25c6".repeat(c.cycles) \
-		+ "\u25c7".repeat(Combat.MAX_CYCLES - c.cycles)
+		+ "\u25c7".repeat(c.max_cycles - c.cycles)
 	lbl_ward.text = "WARD  %d" % c.ward if c.ward > 0 else " "
 	lbl_shell.text = "SHELL  %d / %d" % [c.shell, c.max_shell]
 	bar_shell.max_value = c.max_shell
@@ -430,22 +435,28 @@ func _refresh() -> void:
 	lbl_core.text = "CORE  %d / %d" % [c.core, c.max_core]
 	bar_core.max_value = c.max_core
 	bar_core.value = c.core
-	lbl_status.text = "EXPOSED" if c.exposed() else " "
+	var status := []
+	if c.exposed():
+		status.append("EXPOSED")
+	if c.worm_turns > 0:
+		status.append("WORM x%d" % c.worm_turns)
+	if c.decoy:
+		status.append("DECOY READY")
+	lbl_status.text = "  ".join(status) if not status.is_empty() else " "
 	if c.revealed:
 		lbl_intent.text = "[color=#8b9bab]NEXT:[/color] [color=#ff6b8f]%s[/color]\n[color=#8b9bab]THEN: %s[/color]" \
 			% [c.intent()["desc"], c.intent(1)["desc"]]
 	else:
 		lbl_intent.text = "[color=#8b9bab]NEXT: [color=#ff6b8f]??? [/color]\nRun PROBE to read its intent.[/color]"
-	for p in ORDER:
+	for p in c.loadout:
 		var b: Button = program_buttons[p]
-		var spec: Dictionary = Combat.PROGRAMS[p]
-		var cost := "\u25c6".repeat(spec["cost"])
+		var cost := "\u25c6".repeat(c.cost(p))
 		var extra := ""
 		if c.charges.has(p):
 			extra = "  x%d" % c.charges[p]
 		if p == c.locked:
 			extra = "  LOCKED"
-		b.text = "%s\n%s%s" % [p, cost, extra]
+		b.text = "%s\n%s%s" % [Combat.display_name(p, c.levels[p]), cost, extra]
 		b.disabled = busy or not c.can_run(p)
 	btn_end.disabled = busy or c.over
 	btn_out.disabled = busy
@@ -558,16 +569,29 @@ func _play_events() -> void:
 		match kind:
 			"program":
 				var p: String = info["name"]
-				Audio.play_sfx(p.to_lower())
-				_log("> run %s" % p, Game.COLOR_CYAN)
-				if p in ["DRILL", "SPIKE"]:
-					_beam(Game.COLOR_CYAN if p == "DRILL" else Game.COLOR_GOLD,
-						0.12 if p == "DRILL" else 0.05)
+				Audio.play_sfx(SFX.get(p, p.to_lower()))
+				_log("> run %s" % Combat.display_name(p, combat.levels[p]), Game.COLOR_CYAN)
+				if BEAMS.has(p):
+					_beam(BEAMS[p][0], BEAMS[p][1])
 					await get_tree().create_timer(0.15).timeout
-				elif p == "MIRROR":
+				elif p in ["MIRROR", "DECOY"]:
 					_screen_flash(Game.COLOR_CYAN, 0.15)
 				elif p == "PATCH":
 					_screen_flash(Color(0.3, 1.0, 0.6), 0.15)
+				elif p in ["GHOST", "SCRUB"]:
+					_screen_flash(Color(0.6, 0.6, 1.0), 0.12)
+			"no_effect":
+				_log("No shell left for %s to break." % info["name"])
+			"worm":
+				_log("Worm planted for %d turns." % info["turns"], Color(0.4, 1.0, 0.5))
+			"worm_tick":
+				_log("The worm eats into the core.", Color(0.4, 1.0, 0.5))
+				await get_tree().create_timer(0.2).timeout
+			"decoyed":
+				Audio.play_sfx("mirror", 0.6)
+				_log("The decoy takes %d for you." % info["amount"], Game.COLOR_CYAN)
+			"trace_up":
+				_log("Trace +%d." % info["amount"], Color(1.0, 0.45, 0.45))
 			"exposed":
 				_log("ICE exposed. Intents decoded.", Game.COLOR_GOLD)
 				var core_mat: StandardMaterial3D = ice_core.material_override
@@ -657,22 +681,24 @@ func _finish() -> void:
 	if combat.won:
 		Audio.play_sfx("win")
 		head = _label("ICE DOWN", 52, Game.COLOR_GOLD, Game.FONT_HEAD)
-		body = _label("Lease record 0917 is open for editing.\nThe tenant of record is currently: %s." \
-			% Game.copy_name(), 24)
-		button.text = "RESTORE YOUR LEASE"
+		var w := combat.win
+		body = _label(str(w.get("body", "%s is open." % combat.target_name)) \
+			.replace("{copy}", Game.copy_name()) \
+			.replace("{money}", str(int(w.get("money", 0)))), 24)
+		button.text = w.get("button", "JACK OUT")
 	else:
 		Audio.play_sfx("lose")
 		var traced := combat.trace >= 100
 		head = _label("TRACED" if traced else "FLATLINED", 52, Color(1.0, 0.3, 0.3),
 			Game.FONT_HEAD)
-		body = _label("The registry dumps you back into your skull." if not traced \
+		body = _label("%s dumps you back into your skull." % combat.ice_name if not traced \
 			else "Somewhere, a SUNNY-brand terminal logs your location.", 24)
 		button.text = "JACK OUT"
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(head)
-	if combat.won:
-		# The tenant of record, as the registry sees them: you, but not.
+	if combat.won and combat.win.get("show_copy", false):
+		# The holder of record, as the registry sees them: you, but not.
 		var row := HBoxContainer.new()
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
 		row.add_theme_constant_override("separation", 24)

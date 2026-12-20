@@ -9,9 +9,11 @@ mkdir -p "$out"
 GODOT=${GODOT:-godot}
 fail=0
 
+# ONLY=regex limits the run to matching shot names, e.g. ONLY='^0[5-7]'.
 shot() {
 	local name=$1
 	shift
+	[[ $name =~ ${ONLY:-.} ]] || return 0
 	xvfb-run -a -s "-screen 0 1920x1080x24" \
 		"$GODOT" --path game --resolution 1920x1080 --audio-driver Dummy \
 		-- --shot="$PWD/$out/$name.png" "$@" > "$out/$name.log" 2>&1
@@ -35,6 +37,11 @@ shot 06_cyber_fight --scene=cyberspace --target=housing_registry \
 	--action="play:PROBE,DRILL,END,DRILL,SPIKE" --wait=1 --delay=8
 shot 07_cyber_win --scene=cyberspace --target=housing_registry \
 	--action="play:PROBE,DRILL,END,DRILL,SPIKE,END,PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE,END,SPIKE,SPIKE" \
+	--wait=1 --delay=30
+shot 07b_bank_fight --scene=cyberspace --target=bank_ledger \
+	--action="play:PROBE,SPIKE,SPIKE,END,DRILL,SPIKE" --wait=1 --delay=8
+shot 07c_bank_win --scene=cyberspace --target=bank_ledger \
+	--action="play:PROBE,SPIKE,SPIKE,END,DRILL,SPIKE,END,PROBE,DRILL,END,SPIKE,SPIKE,GHOST,END,SPIKE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE" \
 	--wait=1 --delay=30
 shot 08_street_after --scene=street --flags=$V,lease_recovered,met_kuroda \
 	--action=hover:door --wait=2

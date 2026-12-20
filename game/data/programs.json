@@ -1,0 +1,67 @@
+{
+	"PROBE": {
+		"size": 1, "cost": 1,
+		"levels": [
+			{"expose": 2, "desc": "Scan the ICE. Reveals its intents and exposes it until the end of your next turn (+50% damage)."}
+		]
+	},
+	"DRILL": {
+		"size": 2, "cost": 2,
+		"levels": [
+			{"damage": 5, "desc": "Deal 5 damage. Hits the shell first; the excess carries into the core."},
+			{"damage": 7, "price": 900, "desc": "Deal 7 damage. Hits the shell first; the excess carries into the core."}
+		]
+	},
+	"SPIKE": {
+		"size": 1, "cost": 1,
+		"levels": [
+			{"core": 3, "shell": 1, "desc": "Deal 3 damage to the core, or 1 to the shell while any shell remains."},
+			{"core": 4, "shell": 1, "price": 700, "desc": "Deal 4 damage to the core, or 1 to the shell while any shell remains."}
+		]
+	},
+	"MIRROR": {
+		"size": 1, "cost": 1,
+		"levels": [
+			{"ward": 5, "desc": "Gain 5 ward. Ward absorbs damage until your next turn."},
+			{"ward": 7, "price": 600, "desc": "Gain 7 ward. Ward absorbs damage until your next turn."}
+		]
+	},
+	"PATCH": {
+		"size": 2, "cost": 2, "charges": 2,
+		"levels": [
+			{"heal": 6, "desc": "Restore 6 integrity. Two charges per run."},
+			{"heal": 9, "price": 800, "desc": "Restore 9 integrity. Two charges per run."}
+		]
+	},
+	"GHOST": {
+		"size": 1, "cost": 1, "charges": 1,
+		"levels": [
+			{"trace": 20, "desc": "Reduce trace by 20. One charge per run."},
+			{"trace": 20, "charges": 2, "price": 1000, "desc": "Reduce trace by 20. Two charges per run."}
+		]
+	},
+	"HAMMER": {
+		"size": 2, "cost": 2,
+		"levels": [
+			{"shell_only": 9, "price": 1200, "desc": "Deal 9 damage to the shell only. Built for registries, which are mostly shell."}
+		]
+	},
+	"DECOY": {
+		"size": 1, "cost": 1,
+		"levels": [
+			{"decoy": 1, "price": 900, "desc": "The ICE's next damaging action this round hits a decoy instead of you."}
+		]
+	},
+	"WORM": {
+		"size": 2, "cost": 1,
+		"levels": [
+			{"worm": 2, "turns": 3, "price": 1500, "desc": "Plant a worm in the core: 2 core damage at the start of each of your next 3 turns. Ignores the shell."}
+		]
+	},
+	"SCRUB": {
+		"size": 1, "cost": 2,
+		"levels": [
+			{"trace": 12, "price": 1100, "desc": "Reduce trace by 12. No charge limit; slow but tireless."}
+		]
+	}
+}

@@ -1,0 +1,39 @@
+{
+	"housing_registry": {
+		"name": "TENANCY WARDEN",
+		"target": "Chiba Housing Registry",
+		"family": "registry",
+		"shell": 8, "core": 24,
+		"pattern": [
+			{"kind": "AUDIT", "damage": 4, "desc": "Audit: 4 damage"},
+			{"kind": "REINFORCE", "shell": 5, "desc": "Reinforce: +5 shell"},
+			{"kind": "LOCK", "damage": 2, "lock": 1, "desc": "Lock: 2 damage, disables a program"},
+			{"kind": "EVICT", "damage": 8, "desc": "Evict: 8 damage"}
+		],
+		"win": {
+			"body": "Lease record 0917 is open for editing.\nThe tenant of record is currently: {copy}.",
+			"button": "RESTORE YOUR LEASE",
+			"flag": "lease_recovered",
+			"show_copy": true
+		}
+	},
+	"bank_ledger": {
+		"name": "KNOW-YOUR-CUSTOMER",
+		"target": "Kawase Mutual Ledger",
+		"family": "bank",
+		"shell": 6, "core": 26, "trace_per_round": 12,
+		"pattern": [
+			{"kind": "VERIFY", "trace": 14, "desc": "Verify identity: +14 trace"},
+			{"kind": "FLAG", "damage": 3, "trace": 6, "desc": "Flag account: 3 damage, +6 trace"},
+			{"kind": "FREEZE", "damage": 2, "lock": 1, "desc": "Freeze: 2 damage, disables a program"},
+			{"kind": "ESCALATE", "damage": 5, "trace": 8, "desc": "Escalate: 5 damage, +8 trace"}
+		],
+		"win": {
+			"body": "Account 4471-0917 is open.\nThe holder of record is currently: {copy}.\nYou move ¥{money} back before it notices.",
+			"button": "TAKE YOUR MONEY BACK",
+			"flag": "bank_recovered",
+			"money": 3000,
+			"show_copy": true
+		}
+	}
+}

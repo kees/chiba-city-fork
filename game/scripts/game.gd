@@ -39,6 +39,23 @@ var pending_return := false
 ## Settings for the current cyberspace run.
 var cyber_target := ""
 
+## The player's deck: memory slots, cycles per turn, and integrity.
+const STARTING_DECK := {"name": "TANUKI MK2", "memory": 8, "cycles": 3, "integrity": 20}
+const STARTING_PROGRAMS := {"PROBE": 1, "DRILL": 1, "SPIKE": 1, "MIRROR": 1,
+	"PATCH": 1, "GHOST": 1}
+var deck: Dictionary = STARTING_DECK.duplicate()
+## Programs owned, {id: level}, and the ids loaded into the deck.
+var programs: Dictionary = STARTING_PROGRAMS.duplicate()
+var loadout: Array = STARTING_PROGRAMS.keys()
+
+
+## Memory the given program ids take up.
+func memory_used(ids: Array) -> int:
+	var total := 0
+	for id in ids:
+		total += int(Combat.programs()[id]["size"])
+	return total
+
 var theme: Theme
 
 
@@ -123,7 +140,8 @@ func goto_scene(path: String) -> void:
 # ------------------------------------------------------------------ saving
 
 const SAVE_PATH := "user://save.json"
-const SAVE_VERSION := 1
+## Version 2 added deck, programs, and loadout.
+const SAVE_VERSION := 2
 ## Automated screenshot runs do not save unless given --save.
 var saving_enabled := true
 
@@ -137,6 +155,9 @@ func new_game() -> void:
 	money = 0
 	location = "hotel_corridor"
 	pending_return = false
+	deck = STARTING_DECK.duplicate()
+	programs = STARTING_PROGRAMS.duplicate()
+	loadout = STARTING_PROGRAMS.keys()
 
 
 func save_game() -> void:
@@ -146,6 +167,7 @@ func save_game() -> void:
 		"version": SAVE_VERSION,
 		"player_name": player_name, "pronouns": pronouns, "portrait": portrait,
 		"flags": flags, "money": money, "location": location,
+		"deck": deck, "programs": programs, "loadout": loadout,
 		"saved_at": Time.get_datetime_string_from_system(),
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -170,6 +192,14 @@ func load_game() -> bool:
 	flags = data.get("flags", {})
 	money = int(data.get("money", 0))
 	location = data.get("location", location)
+	deck = STARTING_DECK.duplicate()
+	deck.merge(data.get("deck", {}), true)
+	programs = {}
+	for id in data.get("programs", STARTING_PROGRAMS):
+		if Combat.programs().has(id):
+			programs[id] = int(data.get("programs", STARTING_PROGRAMS)[id])
+	loadout = data.get("loadout", programs.keys()).filter(
+		func(id): return programs.has(id))
 	pending_return = false
 	return true
 
@@ -205,9 +235,14 @@ func jack_in(target: String) -> void:
 	goto_scene("res://scenes/cyberspace.tscn")
 
 
+## Leave cyberspace, applying the target's rewards (data/ice.json "win")
+## after a win.
 func jack_out(won: bool) -> void:
-	if won and cyber_target == "housing_registry":
-		set_flag("lease_recovered")
+	if won:
+		var reward: Dictionary = Combat.ice_specs().get(cyber_target, {}).get("win", {})
+		if reward.has("flag"):
+			set_flag(reward["flag"])
+		money += int(reward.get("money", 0))
 	save_game()
 	pending_return = true
 	goto_scene("res://scenes/street.tscn")

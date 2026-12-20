@@ -1,52 +1,85 @@
 # SPDX-License-Identifier: Apache-2.0
 ## Turn-based ICE combat rules, independent of presentation.
 ##
-## Each turn the player spends cycles on programs; then the ICE carries
-## out the intent it telegraphed. Trace rises every round; at 100 the
-## run is traced and fails. Breaking the ICE's core wins.
+## Each turn the player spends cycles on the programs loaded in their
+## deck; then the ICE carries out the intent it telegraphed. Trace rises
+## every round; at 100 the run is traced and fails. Breaking the ICE's
+## core wins. Programs come from data/programs.json and ICE from
+## data/ice.json; see design/combat.md.
 class_name Combat
 extends RefCounted
 
 signal changed
 signal event(kind: String, info: Dictionary)
 
-const PROGRAMS := {
-	"PROBE": {"cost": 1, "desc": "Scan the ICE. Reveals its intents and exposes it until the end of your next turn (+50% damage)."},
-	"DRILL": {"cost": 2, "desc": "Deal 5 damage. Hits the shell first; the excess carries into the core."},
-	"SPIKE": {"cost": 1, "desc": "Deal 3 damage to the core, or 1 to the shell while any shell remains."},
-	"MIRROR": {"cost": 1, "desc": "Gain 5 ward. Ward absorbs damage until your next turn."},
-	"PATCH": {"cost": 2, "charges": 2, "desc": "Restore 6 integrity."},
-	"GHOST": {"cost": 1, "charges": 1, "desc": "Reduce trace by 20."},
-}
-
-const ICE := {
-	"housing_registry": {
-		"name": "TENANCY WARDEN",
-		"target": "Chiba Housing Registry",
-		"shell": 8, "core": 24,
-		"pattern": [
-			{"kind": "AUDIT", "damage": 4, "desc": "Audit: 4 damage"},
-			{"kind": "REINFORCE", "shell": 5, "desc": "Reinforce: +5 shell"},
-			{"kind": "LOCK", "damage": 2, "desc": "Lock: 2 damage, disables a program"},
-			{"kind": "EVICT", "damage": 8, "desc": "Evict: 8 damage"},
-		],
-	},
-}
-
-const MAX_CYCLES := 3
 const TRACE_PER_ROUND := 10
+const EXPOSED_FACTOR := 1.5
+
+static var _programs := {}
+static var _ice := {}
+
+
+static func _load(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("cannot open %s" % path)
+		return {}
+	var parsed = JSON.parse_string(f.get_as_text())
+	return parsed if parsed is Dictionary else {}
+
+
+## Every program, keyed by id, in display order.
+static func programs() -> Dictionary:
+	if _programs.is_empty():
+		_programs = _load("res://data/programs.json")
+	return _programs
+
+
+static func ice_specs() -> Dictionary:
+	if _ice.is_empty():
+		_ice = _load("res://data/ice.json")
+	return _ice
+
+
+## The parameters of a program at a level (1-based), clamped to the levels
+## that exist.
+static func level_spec(id: String, level: int) -> Dictionary:
+	var levels: Array = programs()[id]["levels"]
+	return levels[clampi(level, 1, levels.size()) - 1]
+
+
+static func max_level(id: String) -> int:
+	return programs()[id]["levels"].size()
+
+
+## Display name: "DRILL", "DRILL II", ...
+static func display_name(id: String, level: int) -> String:
+	const NUMERALS := ["", "", " II", " III", " IV"]
+	return id + NUMERALS[clampi(level, 1, 4)]
+
 
 var integrity := 20
 var max_integrity := 20
-var cycles := MAX_CYCLES
+var max_cycles := 3
+var cycles := 3
 var ward := 0
 var trace := 0
+var trace_per_round := TRACE_PER_ROUND
 var round_number := 1
+## Programs in the deck, in display order, and their levels.
+var loadout: Array = []
+var levels := {}
 var charges := {}
 var locked := ""
+var decoy := false
+var worm_damage := 0
+var worm_turns := 0
 
+var target_id := ""
 var ice_name := ""
 var target_name := ""
+var family := ""
+var win: Dictionary = {}
 var shell := 0
 var max_shell := 0
 var core := 0
@@ -61,19 +94,47 @@ var won := false
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(target: String, seed := 917) -> void:
+## deck: {"cycles", "integrity"}; owned: {id: level}; loadout: ids to load.
+## With no loadout, every owned program is loaded.
+func _init(target: String, deck := {}, owned := {}, load_ids := [], seed := 917) -> void:
 	_rng.seed = seed
-	var spec: Dictionary = ICE[target]
+	target_id = target
+	var spec: Dictionary = ice_specs()[target]
 	ice_name = spec["name"]
 	target_name = spec["target"]
-	shell = spec["shell"]
+	family = spec.get("family", "")
+	win = spec.get("win", {})
+	shell = int(spec["shell"])
 	max_shell = shell
-	core = spec["core"]
+	core = int(spec["core"])
 	max_core = core
 	pattern = spec["pattern"]
-	for p in PROGRAMS:
-		if PROGRAMS[p].has("charges"):
-			charges[p] = PROGRAMS[p]["charges"]
+	trace_per_round = int(spec.get("trace_per_round", TRACE_PER_ROUND))
+	max_cycles = int(deck.get("cycles", 3))
+	cycles = max_cycles
+	max_integrity = int(deck.get("integrity", 20))
+	integrity = max_integrity
+	var own := owned.duplicate()
+	if own.is_empty():
+		for id in ["PROBE", "DRILL", "SPIKE", "MIRROR", "PATCH", "GHOST"]:
+			own[id] = 1
+	var ids: Array = load_ids if not load_ids.is_empty() else own.keys()
+	for id in programs():
+		if id in ids and own.has(id):
+			loadout.append(id)
+			levels[id] = int(own[id])
+			var p: Dictionary = programs()[id]
+			var lv := level_spec(id, levels[id])
+			if lv.has("charges") or p.has("charges"):
+				charges[id] = int(lv.get("charges", p.get("charges", 0)))
+
+
+func cost(id: String) -> int:
+	return int(programs()[id]["cost"])
+
+
+func desc(id: String) -> String:
+	return level_spec(id, levels.get(id, 1))["desc"]
 
 
 func intent(offset := 0) -> Dictionary:
@@ -84,17 +145,17 @@ func exposed() -> bool:
 	return exposed_turns > 0
 
 
-func can_run(program: String) -> bool:
-	if over or program == locked:
+func can_run(id: String) -> bool:
+	if over or id == locked or not levels.has(id):
 		return false
-	if charges.has(program) and charges[program] <= 0:
+	if charges.has(id) and charges[id] <= 0:
 		return false
-	return PROGRAMS[program]["cost"] <= cycles
+	return cost(id) <= cycles
 
 
-func _damage_ice(amount: int, core_only := false) -> void:
+func _damage_ice(amount: int, core_only := false, shell_only := false) -> void:
 	if exposed():
-		amount = int(amount * 1.5)
+		amount = int(amount * EXPOSED_FACTOR)
 	if not core_only and shell > 0:
 		var absorbed := mini(shell, amount)
 		shell -= absorbed
@@ -102,6 +163,8 @@ func _damage_ice(amount: int, core_only := false) -> void:
 		event.emit("shell_hit", {"amount": absorbed})
 		if shell == 0:
 			event.emit("shell_break", {})
+	if shell_only:
+		return
 	if amount > 0:
 		core = maxi(core - amount, 0)
 		event.emit("core_hit", {"amount": amount})
@@ -111,31 +174,42 @@ func _damage_ice(amount: int, core_only := false) -> void:
 		event.emit("ice_down", {})
 
 
-func run(program: String) -> void:
-	if not can_run(program):
+func run(id: String) -> void:
+	if not can_run(id):
 		return
-	cycles -= PROGRAMS[program]["cost"]
-	if charges.has(program):
-		charges[program] -= 1
-	event.emit("program", {"name": program})
-	match program:
-		"PROBE":
-			revealed = true
-			exposed_turns = 2
-			event.emit("exposed", {})
-		"DRILL":
-			_damage_ice(5)
-		"SPIKE":
-			if shell > 0:
-				_damage_ice(1)
-			else:
-				_damage_ice(3, true)
-		"MIRROR":
-			ward += 5
-		"PATCH":
-			integrity = mini(integrity + 6, max_integrity)
-		"GHOST":
-			trace = maxi(trace - 20, 0)
+	cycles -= cost(id)
+	if charges.has(id):
+		charges[id] -= 1
+	event.emit("program", {"name": id})
+	var lv := level_spec(id, levels[id])
+	if lv.has("expose"):
+		revealed = true
+		exposed_turns = int(lv["expose"])
+		event.emit("exposed", {})
+	if lv.has("damage"):
+		_damage_ice(int(lv["damage"]))
+	if lv.has("core"):
+		if shell > 0:
+			_damage_ice(int(lv["shell"]))
+		else:
+			_damage_ice(int(lv["core"]), true)
+	if lv.has("shell_only"):
+		if shell > 0:
+			_damage_ice(int(lv["shell_only"]), false, true)
+		else:
+			event.emit("no_effect", {"name": id})
+	if lv.has("ward"):
+		ward += int(lv["ward"])
+	if lv.has("heal"):
+		integrity = mini(integrity + int(lv["heal"]), max_integrity)
+	if lv.has("trace"):
+		trace = maxi(trace - int(lv["trace"]), 0)
+	if lv.has("decoy"):
+		decoy = true
+	if lv.has("worm"):
+		worm_damage = int(lv["worm"])
+		worm_turns = int(lv["turns"])
+		event.emit("worm", {"turns": worm_turns})
 	changed.emit()
 
 
@@ -147,25 +221,36 @@ func end_turn() -> void:
 	event.emit("ice_act", act)
 	if act.has("damage"):
 		var dmg: int = act["damage"]
-		var blocked := mini(ward, dmg)
-		dmg -= blocked
-		integrity = maxi(integrity - dmg, 0)
-		event.emit("player_hit", {"amount": dmg, "blocked": blocked})
+		if decoy:
+			decoy = false
+			event.emit("decoyed", {"amount": dmg})
+		else:
+			var blocked := mini(ward, dmg)
+			dmg -= blocked
+			integrity = maxi(integrity - dmg, 0)
+			event.emit("player_hit", {"amount": dmg, "blocked": blocked})
 	if act.has("shell"):
-		shell = mini(shell + act["shell"], max_shell + 4)
+		shell = mini(shell + int(act["shell"]), max_shell + 4)
 		max_shell = maxi(max_shell, shell)
+	if act.has("heal"):
+		core = mini(core + int(act["heal"]), max_core)
+	if act.has("trace"):
+		trace = mini(trace + int(act["trace"]), 100)
+		event.emit("trace_up", {"amount": act["trace"]})
 	locked = ""
-	if act["kind"] == "LOCK":
-		var options := PROGRAMS.keys().filter(func(p): return p != "PROBE")
-		locked = options[_rng.randi() % options.size()]
-		event.emit("locked", {"name": locked})
+	if act.has("lock"):
+		var options := loadout.filter(func(p): return p != "PROBE")
+		if not options.is_empty():
+			locked = options[_rng.randi() % options.size()]
+			event.emit("locked", {"name": locked})
 	intent_index += 1
+	decoy = false
 	if integrity == 0:
 		over = true
 		event.emit("flatline", {})
 		changed.emit()
 		return
-	trace = mini(trace + TRACE_PER_ROUND, 100)
+	trace = mini(trace + trace_per_round, 100)
 	if trace >= 100:
 		over = true
 		event.emit("traced", {})
@@ -175,6 +260,10 @@ func end_turn() -> void:
 		event.emit("trace_warn", {})
 	exposed_turns = maxi(exposed_turns - 1, 0)
 	ward = 0
-	cycles = MAX_CYCLES
+	cycles = max_cycles
 	round_number += 1
+	if worm_turns > 0:
+		worm_turns -= 1
+		event.emit("worm_tick", {"left": worm_turns})
+		_damage_ice(worm_damage, true)
 	changed.emit()
