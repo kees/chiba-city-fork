@@ -1,0 +1,21 @@
+{
+ "name": "Under the Expressway",
+ "background": "res://art/bg/noodle.png",
+ "regions": "res://data/locations/noodle.regions.json",
+ "dialog": "noodle",
+ "music": "res://audio/music/street_night.ogg",
+ "weather": "rain",
+ "intro": "intro",
+ "hotspots": [
+  {"id": "pot", "label": "Stock pot", "node": "pot"},
+  {"id": "rating", "label": "Sign", "node": "rating"},
+  {"id": "lanterns", "label": "Lantern", "node": "lanterns"},
+  {"id": "vending", "label": "Vending machine", "node": "vending"},
+  {"id": "street", "label": "The street", "node": "street"},
+  {"id": "gonda", "label": "Noodle cook", "label_if": {"met_gonda": "Gonda"},
+   "node": "gonda"}
+ ],
+ "layers": [
+  {"id": "gonda", "image": "res://art/bg/noodle.gonda.png"}
+ ]
+}

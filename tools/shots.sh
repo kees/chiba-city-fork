@@ -68,6 +68,11 @@ shot 25_tokiwa_cut --scene=street --location=pachinko \
 	--action=talk:tokiwa --wait=2 --delay=2.5
 shot 26_pachinko_hover --scene=street --location=pachinko --flags=visited_pachinko,met_tokiwa \
 	--action=hover:booth --wait=2
+shot 27_noodle_intro --scene=street --location=noodle --wait=3.5 --delay=0.5
+shot 28_gonda --scene=street --location=noodle --flags=visited_noodle,met_gonda,asked_face \
+	--action=talk:gonda --wait=2 --delay=1.5
+shot 29_noodle_hover --scene=street --location=noodle --flags=visited_noodle,met_gonda \
+	--action=hover:rating --wait=2
 P=HAMMER:1,DECOY:1,WORM:1,DRILL:2
 shot 17_deck --scene=street --flags=$V --programs=$P --action=deck --wait=2
 shot 18_jack_choose --scene=street --flags=$V --programs=$P --action=jack:bank_ledger \

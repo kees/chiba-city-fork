@@ -251,6 +251,45 @@
       ]
      },
      {
+      "text": "How do I find out where the other me came from?",
+      "id": "faraday.fe8979",
+      "cond": [
+       {
+        "flag": "bank_recovered",
+        "negate": false
+       },
+       {
+        "flag": "knows_gonda",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Ask Gonda. He was a detective until the department replaced its detectives with a subscription.",
+        "id": "faraday.9b0d1b"
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Now he sells ramen under the expressway, two blocks down. He still knows everyone who knows anything, and he likes you better if you're hungry.",
+        "id": "faraday.0ac3e9"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "knows_gonda"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "juno_menu"
+       }
+      ]
+     },
+     {
       "text": "Order a drink.",
       "id": "faraday.83d0d5",
       "cond": null,

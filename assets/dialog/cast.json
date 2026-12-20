@@ -31,6 +31,14 @@
    "fx": "none",
    "color": "8fd6a8",
    "portrait": "res://art/portraits/tokiwa.png"
+  },
+  "gonda": {
+   "name": "Gonda",
+   "voice": "am_onyx",
+   "speed": 0.9,
+   "fx": "none",
+   "color": "e0b07a",
+   "portrait": "res://art/portraits/gonda.png"
   }
  },
  "pronounce": {

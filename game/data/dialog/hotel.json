@@ -703,6 +703,25 @@
       ]
      },
      {
+      "text": "Go out to the street, to Gonda's noodle stand.",
+      "id": "hotel.dfcaf9",
+      "cond": [
+       {
+        "flag": "knows_gonda",
+        "negate": false
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "goto",
+        "args": [
+         "noodle"
+        ]
+       }
+      ]
+     },
+     {
       "text": "Not now.",
       "id": "hotel.151d99",
       "cond": null,

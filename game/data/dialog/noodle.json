@@ -1,0 +1,374 @@
+{
+ "nodes": {
+  "intro": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Under the expressway the rain comes down in sheets off the edge of the deck, and the traffic overhead sounds like the sea.",
+    "id": "noodle.c5a80b"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "A wooden noodle cart glows under two red lanterns. The man behind the counter has a ladle, a cop's eyes, and no visible interest in you.",
+    "id": "noodle.6e781a"
+   }
+  ],
+  "gonda": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "met_gonda",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "gonda",
+      "text": "Sit. Eat. Ask.",
+      "id": "noodle.4d7ff7"
+     },
+     {
+      "type": "goto",
+      "node": "gonda_menu"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "met_gonda"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "gonda",
+    "text": "Sit down before the rain decides you're a customer of its own.",
+    "id": "noodle.654c3f"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Juno sent me.",
+      "id": "noodle.8353bd",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "Then you're in trouble and you can't afford it. First bowl's on the house. Retired detectives are suckers for a hard-luck story.",
+        "id": "noodle.7f7223"
+       }
+      ]
+     },
+     {
+      "text": "Are you Gonda?",
+      "id": "noodle.df02f8",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "Depends who's asking. You look like you can't afford to be anybody, so yes.",
+        "id": "noodle.55bfb3"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "A bowl appears in front of you. The broth is so dark you can't see the bottom.",
+    "id": "noodle.96d54f"
+   },
+   {
+    "type": "line",
+    "speaker": "gonda",
+    "text": "Eighteen hours, that broth. Answers come free with it. That's the business model.",
+    "id": "noodle.881871"
+   },
+   {
+    "type": "goto",
+    "node": "gonda_menu"
+   }
+  ],
+  "gonda_menu": [
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Have you seen anyone who looks like me?",
+      "id": "noodle.4b86ad",
+      "cond": [
+       {
+        "flag": "asked_face",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_face"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "Two nights ago. Same face, cleaner coat. Ordered extra everything and ate it like it was the first meal of its life.",
+        "id": "noodle.00d13a"
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "Paid with your card, too. I remember because it tipped thirty percent, and nobody in this city tips.",
+        "id": "noodle.7d430e"
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "It asked me about Second Wind Continuity. Wanted to know who bought what.",
+        "id": "noodle.393d8b"
+       },
+       {
+        "type": "goto",
+        "node": "gonda_menu"
+       }
+      ]
+     },
+     {
+      "text": "What happened to Second Wind?",
+      "id": "noodle.36f4fc",
+      "cond": [
+       {
+        "flag": "asked_face",
+        "negate": false
+       },
+       {
+        "flag": "knows_auction",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "Went bust last spring. Mizuchi Asset Recovery auctioned off what was left. Furniture, servers, and the customers.",
+        "id": "noodle.e97a02"
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "The backups went as one lot. Lot forty-four. A few thousand sleeping people, sold as is, no warranty.",
+        "id": "noodle.d77d1e"
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "The buyer paid through a shell, and the shell paid through another shell. The auction house knows who it was. Auction houses always know.",
+        "id": "noodle.c9f865"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "knows_auction"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Lot forty-four. Somewhere in it, you, fourteen months ago, woke up.",
+        "id": "noodle.82a516"
+       },
+       {
+        "type": "goto",
+        "node": "gonda_menu"
+       }
+      ]
+     },
+     {
+      "text": "Why advertise a one-star rating?",
+      "id": "noodle.920166",
+      "cond": [
+       {
+        "flag": "asked_rating",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_rating"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "SUNNY asked me why the broth takes eighteen hours. I told it. It recommended I stop wasting customers' time.",
+        "id": "noodle.7f0ccd"
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "Gave me one star for \"process inefficiency.\" I painted it on a sign. Business doubled.",
+        "id": "noodle.165a1f"
+       },
+       {
+        "type": "goto",
+        "node": "gonda_menu"
+       }
+      ]
+     },
+     {
+      "text": "Do you know a repo agent named Kuroda?",
+      "id": "noodle.d5a5dd",
+      "cond": [
+       {
+        "flag": "met_kuroda",
+        "negate": false
+       },
+       {
+        "flag": "asked_kuroda",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_kuroda"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "Kuroda. Honest, which in his line of work is a medical condition. If he's after you, he has the paperwork right.",
+        "id": "noodle.c7b185"
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "Don't run from him. He never runs, and he always arrives.",
+        "id": "noodle.5b9607"
+       },
+       {
+        "type": "goto",
+        "node": "gonda_menu"
+       }
+      ]
+     },
+     {
+      "text": "Thanks for the noodles.",
+      "id": "noodle.adf731",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "Come back when you know something. Or when you're hungry. Usually it's both.",
+        "id": "noodle.06b679"
+       },
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "pot": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The stock pot, older than some buildings on this street. It smells like pork bones, patience, and something you decide not to ask about.",
+    "id": "noodle.aecd8e"
+   }
+  ],
+  "rating": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "A hand-painted sign. SUNNY RATING, one gold star out of five, and underneath: ASK ME WHY.",
+    "id": "noodle.929991"
+   }
+  ],
+  "lanterns": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Red paper lanterns, rain-spotted, painted with the stand's name. One of them flickers in time with the traffic overhead.",
+    "id": "noodle.5c11a2"
+   }
+  ],
+  "vending": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "A vending machine selling hot coffee in cans, cold coffee in cans, and something called PERSEVERANCE in a can. It is sold out of PERSEVERANCE.",
+    "id": "noodle.28301f"
+   }
+  ],
+  "street": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The road back toward the Starlight, shining with rain.",
+    "id": "noodle.9e3b74"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Walk back to the Starlight.",
+      "id": "noodle.6be19a",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "goto",
+        "args": [
+         "hotel_corridor"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Go to Hoshikuzu Pachinko.",
+      "id": "noodle.9830c6",
+      "cond": [
+       {
+        "flag": "knows_tokiwa",
+        "negate": false
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "goto",
+        "args": [
+         "pachinko"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Stay a while.",
+      "id": "noodle.5890a3",
+      "cond": null,
+      "body": []
+     }
+    ]
+   }
+  ]
+ }
+}

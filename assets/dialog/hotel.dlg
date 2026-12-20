@@ -114,6 +114,8 @@ if !visited_faraday
     $ goto faraday
 * [knows_tokiwa] Go out to the street, to Hoshikuzu Pachinko. #id:hotel.a7d973
     $ goto pachinko
+* [knows_gonda] Go out to the street, to Gonda's noodle stand. #id:hotel.dfcaf9
+    $ goto noodle
 * Not now. #id:hotel.151d99
 
 === returned

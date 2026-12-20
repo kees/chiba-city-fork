@@ -45,6 +45,8 @@ func _ready() -> void:
 		_add_layer(spec)
 	for spec in data.get("lights", []):
 		_add_light(spec)
+	if data.get("weather", "") == "rain":
+		_add_rain()
 	for spec in data["hotspots"]:
 		_add_hotspot(spec)
 	_build_hud()
@@ -97,6 +99,37 @@ func _present(spec: Dictionary) -> bool:
 	if spec.has("show_if") and not Game.has_flag(spec["show_if"]):
 		return false
 	return true
+
+
+## Falling rain over the painted scene: two particle sheets, a faint far
+## one and a brighter near one, slanted a little by the wind.
+func _add_rain() -> void:
+	for near in [false, true]:
+		var rain := CPUParticles2D.new()
+		rain.amount = 500 if near else 900
+		rain.lifetime = 0.6 if near else 1.1
+		rain.preprocess = 1.2
+		rain.position = Vector2(1060, -60)
+		rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		rain.emission_rect_extents = Vector2(1200, 10)
+		rain.direction = Vector2(-0.12, 1)
+		rain.spread = 2
+		rain.gravity = Vector2.ZERO
+		rain.initial_velocity_min = 1900.0 if near else 1100.0
+		rain.initial_velocity_max = 2300.0 if near else 1400.0
+		var streak := GradientTexture2D.new()
+		streak.width = 2 if near else 1
+		streak.height = 34 if near else 20
+		streak.fill_from = Vector2(0, 0)
+		streak.fill_to = Vector2(0, 1)
+		var g := Gradient.new()
+		g.set_color(0, Color(0.75, 0.85, 1.0, 0.0))
+		g.set_color(1, Color(0.75, 0.85, 1.0, 0.55 if near else 0.3))
+		streak.gradient = g
+		rain.texture = streak
+		rain.rotation = -0.12
+		rain.local_coords = false
+		stage.add_child(rain)
 
 
 ## A character or prop rendered as its own transparent layer.

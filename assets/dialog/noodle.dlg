@@ -1,0 +1,67 @@
+# Gonda's noodle stand, under the expressway two blocks from the Starlight.
+
+=== intro
+: Under the expressway the rain comes down in sheets off the edge of the deck, and the traffic overhead sounds like the sea. #id:noodle.c5a80b
+: A wooden noodle cart glows under two red lanterns. The man behind the counter has a ladle, a cop's eyes, and no visible interest in you. #id:noodle.6e781a
+
+=== gonda
+if met_gonda
+    gonda: Sit. Eat. Ask. #id:noodle.4d7ff7
+    -> gonda_menu
+$ set met_gonda
+gonda: Sit down before the rain decides you're a customer of its own. #id:noodle.654c3f
+* Juno sent me. #id:noodle.8353bd
+    gonda: Then you're in trouble and you can't afford it. First bowl's on the house. Retired detectives are suckers for a hard-luck story. #id:noodle.7f7223
+* Are you Gonda? #id:noodle.df02f8
+    gonda: Depends who's asking. You look like you can't afford to be anybody, so yes. #id:noodle.55bfb3
+: A bowl appears in front of you. The broth is so dark you can't see the bottom. #id:noodle.96d54f
+gonda: Eighteen hours, that broth. Answers come free with it. That's the business model. #id:noodle.881871
+-> gonda_menu
+
+=== gonda_menu
+* [!asked_face] Have you seen anyone who looks like me? #id:noodle.4b86ad
+    $ set asked_face
+    gonda: Two nights ago. Same face, cleaner coat. Ordered extra everything and ate it like it was the first meal of its life. #id:noodle.00d13a
+    gonda: Paid with your card, too. I remember because it tipped thirty percent, and nobody in this city tips. #id:noodle.7d430e
+    gonda: It asked me about Second Wind Continuity. Wanted to know who bought what. #id:noodle.393d8b
+    -> gonda_menu
+* [asked_face] [!knows_auction] What happened to Second Wind? #id:noodle.36f4fc
+    gonda: Went bust last spring. Mizuchi Asset Recovery auctioned off what was left. Furniture, servers, and the customers. #id:noodle.e97a02
+    gonda: The backups went as one lot. Lot forty-four. A few thousand sleeping people, sold as is, no warranty. #id:noodle.d77d1e
+    gonda: The buyer paid through a shell, and the shell paid through another shell. The auction house knows who it was. Auction houses always know. #id:noodle.c9f865
+    $ set knows_auction
+    : Lot forty-four. Somewhere in it, you, fourteen months ago, woke up. #id:noodle.82a516
+    -> gonda_menu
+* [!asked_rating] Why advertise a one-star rating? #id:noodle.920166
+    $ set asked_rating
+    gonda: SUNNY asked me why the broth takes eighteen hours. I told it. It recommended I stop wasting customers' time. #id:noodle.7f0ccd
+    gonda: Gave me one star for "process inefficiency." I painted it on a sign. Business doubled. #id:noodle.165a1f
+    -> gonda_menu
+* [met_kuroda] [!asked_kuroda] Do you know a repo agent named Kuroda? #id:noodle.d5a5dd
+    $ set asked_kuroda
+    gonda: Kuroda. Honest, which in his line of work is a medical condition. If he's after you, he has the paperwork right. #id:noodle.c7b185
+    gonda: Don't run from him. He never runs, and he always arrives. #id:noodle.5b9607
+    -> gonda_menu
+* Thanks for the noodles. #id:noodle.adf731
+    gonda: Come back when you know something. Or when you're hungry. Usually it's both. #id:noodle.06b679
+    -> END
+
+=== pot
+: The stock pot, older than some buildings on this street. It smells like pork bones, patience, and something you decide not to ask about. #id:noodle.aecd8e
+
+=== rating
+: A hand-painted sign. SUNNY RATING, one gold star out of five, and underneath: ASK ME WHY. #id:noodle.929991
+
+=== lanterns
+: Red paper lanterns, rain-spotted, painted with the stand's name. One of them flickers in time with the traffic overhead. #id:noodle.5c11a2
+
+=== vending
+: A vending machine selling hot coffee in cans, cold coffee in cans, and something called PERSEVERANCE in a can. It is sold out of PERSEVERANCE. #id:noodle.28301f
+
+=== street
+: The road back toward the Starlight, shining with rain. #id:noodle.9e3b74
+* Walk back to the Starlight. #id:noodle.6be19a
+    $ goto hotel_corridor
+* [knows_tokiwa] Go to Hoshikuzu Pachinko. #id:noodle.9830c6
+    $ goto pachinko
+* Stay a while. #id:noodle.5890a3

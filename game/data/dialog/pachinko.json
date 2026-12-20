@@ -444,6 +444,25 @@
       ]
      },
      {
+      "text": "Walk down to Gonda's noodle stand.",
+      "id": "pachinko.0ba653",
+      "cond": [
+       {
+        "flag": "knows_gonda",
+        "negate": false
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "goto",
+        "args": [
+         "noodle"
+        ]
+       }
+      ]
+     },
+     {
       "text": "Stay.",
       "id": "pachinko.40d3a1",
       "cond": null,

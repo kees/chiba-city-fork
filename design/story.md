@@ -141,8 +141,11 @@ person you used to be.
 1. **Your coffin hotel.** SUNNY-managed. You are locked out early.
 2. **The Faraday.** Juno's dead-zone bar in the Starlight's basement,
    lined with copper mesh; the safe hub. (Built.)
-3. **Noodle stand.** Run by a retired cop who sells information with
-   the broth.
+3. **Gonda's noodle stand.** A wooden cart under the expressway, two
+   blocks from the Starlight, in the rain. Gonda, a retired detective,
+   gives answers free with eighteen-hour broth. He saw the copy, and he
+   tells you about Second Wind's lot 44 and the Mizuchi auction
+   (`knows_auction`, the Act 2 lead). (Built.)
 4. **Hoshikuzu Pachinko.** Across the street from the Starlight. Ms.
    Tokiwa's prize-exchange window fronts a fence who sells programs and
    deck parts ("prizes"), and her back booth has a clean line, rented
@@ -196,8 +199,10 @@ playable and adjust content, not the target.
 - **Ms. Tokiwa.** The fence at Hoshikuzu's prize window. Sixties, green
   jacket, crossword in ink. Polite, unhurried, and charges thirty percent
   of everything. Met the copy before she met you and liked it better.
-- **The clinic doctor** and **the noodle-stand ex-cop**, who sell
-  implants and secrets.
+- **Gonda.** Retired detective who runs the noodle stand. Late fifties,
+  heavy, unhurried. The department replaced its detectives with a
+  subscription. His SUNNY rating is one star, which he advertises.
+- **The clinic doctor**, who sells implants.
 
 ## Act 1 as built
 
@@ -205,4 +210,7 @@ Hotel corridor (locked out; Kuroda; the NetBooth run on the housing
 registry) → the Faraday (Juno points to Tokiwa, `knows_tokiwa`) → the
 stairwell to the street → Hoshikuzu (Tokiwa, `tokiwa_deal`) → her booth's
 run on the Kawase Mutual ledger (`bank_recovered`, ¥3000) → Tokiwa takes
-¥900 (`tokiwa_paid`) → the prize window shop.
+¥900 (`tokiwa_paid`) → the prize window shop → Juno points to Gonda
+(`knows_gonda`, after `bank_recovered`) → the noodle stand, where Gonda
+names lot 44 and the Mizuchi auction (`knows_auction`). Act 2 starts
+there; the auction house is not built yet.

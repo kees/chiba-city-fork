@@ -58,6 +58,12 @@ every eye a clear coat for a wet highlight; MPFB's default matte brown
 eye reads as a black hole at portrait size. Portraits are painted at
 radius 4 so the eyes survive the paint pass.
 
+Tints multiply the garment's texture, so they darken and shift color but
+keep its hue: a blue denim texture stays blue at any tint short of
+near-black. Some garments are one material for several pieces
+(`male_worksuit01` is a white shirt and blue overalls together). To get
+a different hue, pick a garment whose texture is near-neutral.
+
 Poses: `standing02` is a natural neutral stance with arms at the sides.
 Keep bone tweaks on top of a pose small (a few degrees). Large arm
 rotations either pull the hands together in front or, from the rest

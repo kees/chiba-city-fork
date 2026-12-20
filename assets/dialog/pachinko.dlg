@@ -80,4 +80,6 @@ if bank_recovered
 : Glass doors onto the street, and the Starlight's sign across the way. #id:pachinko.ce01e5
 * Cross back to the Starlight. #id:pachinko.2ac3a8
     $ goto hotel_corridor
+* [knows_gonda] Walk down to Gonda's noodle stand. #id:pachinko.0ba653
+    $ goto noodle
 * Stay. #id:pachinko.40d3a1

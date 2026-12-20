@@ -31,11 +31,12 @@ not the original game's walkthroughs.
 ## Status
 
 Playable prototype covering most of Act 1 (`design/story.md`, "Act 1
-as built"). Title and character setup; three street locations (the
-Starlight Capsule Inn's 9F corridor, the Faraday in its basement, and
-Hoshikuzu Pachinko across the street, linked with the dialog command
-`$ goto <location>`); voiced dialog for SUNNY, Mr. Kuroda, Juno, and Ms.
-Tokiwa; two turn-based ICE fights in 3D cyberspace (the housing
+as built"). Title and character setup; four street locations (the
+Starlight Capsule Inn's 9F corridor, the Faraday in its basement,
+Hoshikuzu Pachinko across the street, and Gonda's noodle stand under the
+expressway, in rain drawn by the game; linked with the dialog command
+`$ goto <location>`); voiced dialog for SUNNY, Mr. Kuroda, Juno, Ms.
+Tokiwa, and Gonda; two turn-based ICE fights in 3D cyberspace (the housing
 registry from the hotel's NetBooth, and the Kawase Mutual bank ledger
 from Tokiwa's booth) whose outcomes change the street; and Tokiwa's
 prize-window shop (`$ shop tokiwa`, stock in `game/data/shops.json`).
@@ -63,17 +64,23 @@ loaded).
 
 Next steps:
 
-1. The rest of the combat growth plan (`design/combat.md`): pulling
-   programs from beaten ICE, SUNNY's ICE tiers, street consequences of
-   being traced.
-2. Next locations from `design/story.md` (noodle stand, clinic), and a
-   street hub once there are enough exterior destinations.
-3. Facial expressions from MakeHuman's `faceunits01` pack (the user
-   says its license follows MakeHuman's CC0; verify when fetching).
+1. The rest of the combat growth plan (`design/combat.md`): SUNNY's ICE
+   tiers (Juno's job), copy fights, street consequences of being traced.
+2. Act 2: the Mizuchi auction house (lot 44, `knows_auction`), the
+   clinic, and a street map or hub now that exits list several
+   destinations (each exit node repeats the choices today).
+3. Facial expressions from MakeHuman's `faceunits01` pack
+   (https://files.makehumancommunity.org/functional/faceunits01.zip,
+   sha256 d113107bd7eb59f3af4df6fc0ec29bfcc593f496d0b336aec14f086a80ce7146;
+   needs MPFB 2.0.16+, we pin 2.0.18). Neither the zip nor its asset page
+   states a license; the user judged it follows MakeHuman's CC0, and
+   CREDITS must say exactly that.
 4. Playtest on the user's laptop; tune combat, voices, and music.
 
-Known issues: player_05's top stays bright blue despite its tint;
-hair picks up strong rim colors in some portraits.
+Known issues: player_05's top stays blue because tints multiply the
+texture and keep its hue (`design/characters.md`); hair picks up strong
+rim colors in some portraits; small neon and kanji signs blur at game
+resolution.
 
 ## Decisions
 
