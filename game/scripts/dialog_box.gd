@@ -189,7 +189,9 @@ func _show_line(step: Dictionary) -> void:
 	if _tween:
 		_tween.kill()
 	_tween = create_tween()
-	_tween.tween_property(_text, "visible_ratio", 1.0, said.length() / CHARS_PER_SEC)
+	var duration := 0.0 if Settings.text_speed >= 3.9 \
+		else said.length() / (CHARS_PER_SEC * Settings.text_speed)
+	_tween.tween_property(_text, "visible_ratio", 1.0, duration)
 	await advanced
 
 

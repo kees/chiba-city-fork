@@ -120,6 +120,77 @@ func goto_scene(path: String) -> void:
 	get_tree().change_scene_to_file(path)
 
 
+# ------------------------------------------------------------------ saving
+
+const SAVE_PATH := "user://save.json"
+const SAVE_VERSION := 1
+## Automated screenshot runs do not save unless given --save.
+var saving_enabled := true
+
+
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
+func new_game() -> void:
+	flags = {}
+	money = 0
+	location = "hotel_corridor"
+	pending_return = false
+
+
+func save_game() -> void:
+	if not saving_enabled:
+		return
+	var data := {
+		"version": SAVE_VERSION,
+		"player_name": player_name, "pronouns": pronouns, "portrait": portrait,
+		"flags": flags, "money": money, "location": location,
+		"saved_at": Time.get_datetime_string_from_system(),
+	}
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		push_error("cannot write save: %s" % FileAccess.get_open_error())
+		return
+	f.store_string(JSON.stringify(data, " "))
+
+
+## Load the autosave. Returns false if there is none or it is unreadable.
+func load_game() -> bool:
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if f == null:
+		return false
+	var data = JSON.parse_string(f.get_as_text())
+	if not data is Dictionary or int(data.get("version", 0)) > SAVE_VERSION:
+		push_error("save file is unreadable or from a newer version")
+		return false
+	player_name = data.get("player_name", player_name)
+	pronouns = data.get("pronouns", pronouns)
+	portrait = int(data.get("portrait", portrait))
+	flags = data.get("flags", {})
+	money = int(data.get("money", 0))
+	location = data.get("location", location)
+	pending_return = false
+	return true
+
+
+func continue_game() -> void:
+	if load_game():
+		goto_scene("res://scenes/street.tscn")
+
+
+# ------------------------------------------------------------------ pause
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	var scene := get_tree().current_scene
+	if scene and scene.has_method("pausable") and scene.pausable() \
+			and not get_tree().paused:
+		get_viewport().set_input_as_handled()
+		get_tree().root.add_child(PauseMenu.new())
+
+
 func jack_in(target: String) -> void:
 	cyber_target = target
 	Audio.play_sfx("jack_in")
@@ -129,6 +200,7 @@ func jack_in(target: String) -> void:
 func jack_out(won: bool) -> void:
 	if won and cyber_target == "housing_registry":
 		set_flag("lease_recovered")
+	save_game()
 	pending_return = true
 	goto_scene("res://scenes/street.tscn")
 
@@ -223,6 +295,7 @@ func _parse_test_args() -> void:
 			cyber_target = test_args["target"]
 		goto_scene.call_deferred("res://scenes/%s.tscn" % test_args["scene"])
 	if test_args.has("shot"):
+		saving_enabled = test_args.has("save")
 		_test_drive.call_deferred()
 
 

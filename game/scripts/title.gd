@@ -80,11 +80,27 @@ func _ready() -> void:
 	gap2.custom_minimum_size = Vector2(0, 24)
 	col.add_child(gap2)
 	var start := Button.new()
-	start.text = "BEGIN"
+	start.text = "NEW GAME"
 	start.custom_minimum_size = Vector2(260, 68)
 	start.add_theme_font_size_override("font_size", 30)
 	start.pressed.connect(_begin)
 	col.add_child(start)
+	var row2 := HBoxContainer.new()
+	row2.add_theme_constant_override("separation", 10)
+	col.add_child(row2)
+	if Game.has_save():
+		var cont := Button.new()
+		cont.text = "CONTINUE"
+		cont.custom_minimum_size = Vector2(255, 52)
+		cont.pressed.connect(func():
+			Audio.play_sfx("click")
+			Game.continue_game())
+		row2.add_child(cont)
+	var settings := Button.new()
+	settings.text = "SETTINGS"
+	settings.custom_minimum_size = Vector2(255, 52)
+	settings.pressed.connect(_open_settings)
+	row2.add_child(settings)
 
 	var note := Label.new()
 	note.text = "PROTOTYPE  //  one location, one conversation, one run"
@@ -158,7 +174,29 @@ func _caption(text: String) -> Label:
 	return l
 
 
+func _open_settings() -> void:
+	Audio.play_sfx("click")
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(dim)
+	var panel := SettingsPanel.new()
+	layer.add_child(panel)
+	panel.closed.connect(layer.queue_free)
+
+
+func test_action(action: String) -> void:
+	if action == "settings":
+		_open_settings()
+	elif action == "continue":
+		Game.continue_game()
+
+
 func _begin() -> void:
+	Game.new_game()
 	var n := name_edit.text.strip_edges()
 	if n != "":
 		Game.player_name = n

@@ -698,6 +698,10 @@ func _fade_out() -> void:
 	await tw.finished
 
 
+func pausable() -> bool:
+	return true
+
+
 # ------------------------------------------------------------------ testing
 
 ## "play:PROBE,DRILL,END,..." runs programs and ends turns without waiting

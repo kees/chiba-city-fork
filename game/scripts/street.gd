@@ -260,6 +260,11 @@ func _talk(node: String) -> void:
 		h.visible = _present(h.spec)
 		h.mouse_filter = Control.MOUSE_FILTER_STOP
 	busy = false
+	Game.save_game()   # autosave after every conversation
+
+
+func pausable() -> bool:
+	return true
 
 
 # ------------------------------------------------------------------ testing
@@ -267,6 +272,14 @@ func _talk(node: String) -> void:
 func test_action(action: String) -> void:
 	var parts := action.split(":", true, 1)
 	match parts[0]:
+		"pause":
+			get_tree().root.add_child(PauseMenu.new())
+		"save":
+			Game.save_game()
+		"settings":
+			var menu := PauseMenu.new()
+			get_tree().root.add_child(menu)
+			menu._open_settings()
 		"hover":
 			for h in hotspots:
 				if h.spec["id"] == parts[1]:

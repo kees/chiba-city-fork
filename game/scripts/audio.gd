@@ -14,16 +14,20 @@ var _sfx: Array[AudioStreamPlayer] = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Buses come from the Settings autoload, which loads first.
 	for i in 2:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = -80.0
+		p.bus = "Music"
 		add_child(p)
 		_music.append(p)
 	_voice = AudioStreamPlayer.new()
+	_voice.bus = "Voice"
 	add_child(_voice)
 	for i in 6:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = SFX_DB
+		p.bus = "SFX"
 		add_child(p)
 		_sfx.append(p)
 
