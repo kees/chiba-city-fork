@@ -25,6 +25,8 @@ def parse_args():
     ap.add_argument("--res", default="2560x1440")
     ap.add_argument("--samples", type=int, default=256)
     ap.add_argument("--save-blend", help="also save the generated .blend here")
+    ap.add_argument("--no-render", action="store_true",
+                    help="only export hotspot regions (fast iteration)")
     return ap.parse_args(argv)
 
 
@@ -302,10 +304,11 @@ def _mesh_points(objects):
     return pts
 
 
-def add_character(char_id, loc, facing=(0, -1), hotspot_id=None):
+def add_character(char_id, loc, facing=(0, -1), hotspot_id=None, hotspot_min_z=None):
     """Append a character built by tools/character.sh, standing at loc and
     facing the given direction. It renders as its own layer, so the game
-    can show or hide it. Its hotspot follows its posed body."""
+    can show or hide it. Its hotspot follows its posed body, clipped below
+    hotspot_min_z when furniture (a bar counter) hides the lower body."""
     path = os.path.join(BUILD_DIR, "characters", f"{char_id}.blend")
     with bpy.data.libraries.load(path, link=False) as (src, dst):
         dst.collections = [f"char_{char_id}"]
@@ -323,9 +326,13 @@ def add_character(char_id, loc, facing=(0, -1), hotspot_id=None):
         c.objects.unlink(catcher)
     coll.objects.link(catcher)
     CHARACTERS[char_id] = (coll, rig)
-    HOTSPOTS.append((hotspot_id or char_id,
-                     lambda: _mesh_points([o for o in coll.objects
-                                           if not o.is_shadow_catcher])))
+    def points():
+        pts = _mesh_points([o for o in coll.objects if not o.is_shadow_catcher])
+        if hotspot_min_z is not None:
+            for p in pts:
+                p.z = max(p.z, hotspot_min_z)
+        return pts
+    HOTSPOTS.append((hotspot_id or char_id, points))
     return rig
 
 
@@ -414,6 +421,8 @@ def finish(scene, args):
         export_hotspots(scene, args.hotspots)
     if args.save_blend:
         bpy.ops.wm.save_as_mainfile(filepath=args.save_blend)
+    if args.no_render:
+        return
     if CHARACTERS:
         _render_layers(scene, args)
     else:

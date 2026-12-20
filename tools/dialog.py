@@ -172,11 +172,12 @@ class Parser:
             self.pos += 1
             if body.startswith("* "):
                 opt_text, line_id = self.take_id(n, body[2:])
-                cond = None
-                m = re.match(r"\[(!?[A-Za-z0-9_]+)\]\s*(.*)", opt_text)
-                if m:
-                    cond = parse_condition(m.group(1))
+                # Any number of leading [flag] / [!flag] conditions, all required.
+                conds = []
+                while m := re.match(r"\[(!?[A-Za-z0-9_]+)\]\s*(.*)", opt_text):
+                    conds.append(parse_condition(m.group(1)))
                     opt_text = m.group(2)
+                cond = conds or None
                 self.check_text(n, opt_text, None)
                 option = {"text": opt_text, "id": line_id, "cond": cond,
                           "body": self.block(depth + 1)}

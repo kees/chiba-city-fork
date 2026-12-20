@@ -161,9 +161,13 @@ func _exec(steps: Array) -> String:
 	return ""
 
 
+## A condition is null (always true), one {flag, negate} dictionary, or an
+## array of them that must all hold.
 func _check(cond) -> bool:
 	if cond == null:
 		return true
+	if cond is Array:
+		return cond.all(_check)
 	return Game.has_flag(cond["flag"]) != cond["negate"]
 
 
