@@ -4,6 +4,8 @@ extends Control
 
 var name_edit: LineEdit
 var pronoun_buttons := {}
+var portrait_rect: TextureRect
+var portrait_label: Label
 
 
 func _ready() -> void:
@@ -94,7 +96,57 @@ func _ready() -> void:
 	note.add_theme_color_override("font_color", Game.COLOR_DIM)
 	add_child(note)
 
+	_build_portrait_picker()
 	Audio.play_music("res://audio/music/street_night.ogg", 2.0)
+
+
+## Right side: the chosen face, large, with arrows to cycle presets.
+func _build_portrait_picker() -> void:
+	var col := VBoxContainer.new()
+	col.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	col.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	col.offset_right = -180
+	col.offset_left = -180
+	col.offset_top = -330
+	col.add_theme_constant_override("separation", 14)
+	add_child(col)
+	col.add_child(_caption("APPEARANCE"))
+	var frame := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0, 0, 0, 0.7)
+	sb.border_color = Color(Game.COLOR_CYAN, 0.6)
+	sb.set_border_width_all(2)
+	frame.add_theme_stylebox_override("panel", sb)
+	col.add_child(frame)
+	portrait_rect = TextureRect.new()
+	portrait_rect.custom_minimum_size = Vector2(384, 480)
+	portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	frame.add_child(portrait_rect)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 18)
+	col.add_child(row)
+	for step in [-1, 1]:
+		var b := Button.new()
+		b.text = "\u25c0" if step < 0 else "\u25b6"
+		b.custom_minimum_size = Vector2(72, 52)
+		b.pressed.connect(_cycle_portrait.bind(step))
+		row.add_child(b)
+		if step < 0:
+			portrait_label = _caption("")
+			portrait_label.custom_minimum_size = Vector2(120, 0)
+			portrait_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			row.add_child(portrait_label)
+	_cycle_portrait(0)
+
+
+func _cycle_portrait(step: int) -> void:
+	Game.portrait = posmod(Game.portrait - 1 + step, Game.PORTRAIT_COUNT) + 1
+	portrait_rect.texture = load(Game.portrait_path())
+	portrait_label.text = "%d / %d" % [Game.portrait, Game.PORTRAIT_COUNT]
+	if step != 0:
+		Audio.play_sfx("click")
 
 
 func _caption(text: String) -> Label:

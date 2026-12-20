@@ -491,6 +491,29 @@
         "id": "hotel.e94dac"
        },
        {
+        "type": "if",
+        "cond": {
+         "flag": "lease_recovered",
+         "negate": false
+        },
+        "then": [
+         {
+          "type": "cmd",
+          "cmd": "set",
+          "args": [
+           "kuroda_left"
+          ]
+         },
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "He nods, straightens his tie, and walks to the elevator like a man with eleven more of you to visit tonight.",
+          "id": "hotel.1cea9d"
+         }
+        ],
+        "else": []
+       },
+       {
         "type": "goto",
         "node": "END"
        }

@@ -27,6 +27,9 @@ const COLOR_PANEL := Color(0.03, 0.04, 0.06, 0.86)
 
 var player_name := "Ren Takagi"
 var pronouns := "they"
+## Index into the player portrait presets (art/portraits/player_NN.png).
+var portrait := 7
+const PORTRAIT_COUNT := 8
 var flags := {}
 var money := 0
 var location := "hotel_corridor"
@@ -51,6 +54,29 @@ func first_name() -> String:
 
 func copy_name() -> String:
 	return "%s (2)" % first_name()
+
+
+func portrait_path(index := -1) -> String:
+	return "res://art/portraits/player_%02d.png" % (portrait if index < 0 else index)
+
+
+## A portrait in a thin colored frame, for HUDs.
+func framed_portrait(path: String, size: Vector2, border := COLOR_CYAN) -> PanelContainer:
+	var frame := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0, 0, 0, 0.6)
+	sb.border_color = Color(border, 0.7)
+	sb.set_border_width_all(2)
+	frame.add_theme_stylebox_override("panel", sb)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tex := TextureRect.new()
+	tex.custom_minimum_size = size
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if ResourceLoader.exists(path):
+		tex.texture = load(path)
+	frame.add_child(tex)
+	return frame
 
 
 func has_flag(flag: String) -> bool:
@@ -172,6 +198,8 @@ func _parse_test_args() -> void:
 			set_flag(f)
 	if test_args.has("pronouns"):
 		pronouns = test_args["pronouns"]
+	if test_args.has("portrait"):
+		portrait = int(test_args["portrait"])
 	if test_args.has("scene"):
 		if test_args.has("target"):
 			cyber_target = test_args["target"]

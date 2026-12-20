@@ -18,6 +18,8 @@ var _speaker: Label
 var _text: RichTextLabel
 var _choices: VBoxContainer
 var _hint: Label
+var _portrait_frame: PanelContainer
+var _portrait: TextureRect
 var _tween: Tween
 var _choosing := false
 
@@ -41,9 +43,29 @@ func _ready() -> void:
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_panel)
 
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 28)
+	_panel.add_child(row)
+
+	# Speaker portrait, in a thin frame tinted with the speaker's color.
+	_portrait_frame = PanelContainer.new()
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color(0, 0, 0, 0.6)
+	frame.set_border_width_all(2)
+	frame.border_color = Game.COLOR_CYAN
+	_portrait_frame.add_theme_stylebox_override("panel", frame)
+	_portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(_portrait_frame)
+	_portrait = TextureRect.new()
+	_portrait.custom_minimum_size = Vector2(208, 260)
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_portrait_frame.add_child(_portrait)
+
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
-	_panel.add_child(box)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(box)
 
 	_speaker = Label.new()
 	_speaker.add_theme_font_override("font", Game.FONT_HEAD)
@@ -156,6 +178,7 @@ func _show_line(step: Dictionary) -> void:
 	_speaker.text = who.get("name", "")
 	_speaker.add_theme_color_override("font_color",
 		Color(who.get("color", "33d9ff")))
+	_show_portrait(who)
 	if step["speaker"] == "":
 		_text.text = "[color=#b8c4d0][i]%s[/i][/color]" % said
 	else:
@@ -168,6 +191,18 @@ func _show_line(step: Dictionary) -> void:
 	_tween = create_tween()
 	_tween.tween_property(_text, "visible_ratio", 1.0, said.length() / CHARS_PER_SEC)
 	await advanced
+
+
+## Show the speaker's portrait; narration keeps the previous one hidden.
+func _show_portrait(who: Dictionary) -> void:
+	var path: String = who.get("portrait", "")
+	if path == "" or not ResourceLoader.exists(path):
+		_portrait_frame.visible = false
+		return
+	_portrait.texture = load(path)
+	var sb: StyleBoxFlat = _portrait_frame.get_theme_stylebox("panel")
+	sb.border_color = Color(who.get("color", "33d9ff"), 0.8)
+	_portrait_frame.visible = true
 
 
 func _choose(options: Array) -> int:

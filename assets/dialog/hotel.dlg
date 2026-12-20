@@ -81,6 +81,9 @@ kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #i
     -> kuroda_menu
 * Goodnight, Mr. Kuroda. #id:hotel.415f2c
     kuroda: Goodnight. Please don't leave the city. It makes the paperwork very sad. #id:hotel.e94dac
+    if lease_recovered
+        $ set kuroda_left
+        : He nods, straightens his tie, and walks to the elevator like a man with eleven more of you to visit tonight. #id:hotel.1cea9d
     -> END
 
 === netbooth

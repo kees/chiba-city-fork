@@ -10,6 +10,7 @@ var dialog: DialogBox
 var hover_label: Label
 var hotspots: Array[Hotspot] = []
 var lights: Array[TextureRect] = []
+var layers: Array[TextureRect] = []
 var hud_status: Label
 var busy := false
 
@@ -40,6 +41,8 @@ func _ready() -> void:
 	tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.add_child(tex)
 
+	for spec in data.get("layers", []):
+		_add_layer(spec)
 	for spec in data.get("lights", []):
 		_add_light(spec)
 	for spec in data["hotspots"]:
@@ -87,6 +90,34 @@ func _load_json(path: String) -> Dictionary:
 	return parsed if parsed is Dictionary else {}
 
 
+## Whether a layer or hotspot is present, given its show_if / hide_if flags.
+func _present(spec: Dictionary) -> bool:
+	if spec.has("hide_if") and Game.has_flag(spec["hide_if"]):
+		return false
+	if spec.has("show_if") and not Game.has_flag(spec["show_if"]):
+		return false
+	return true
+
+
+## A character or prop rendered as its own transparent layer.
+func _add_layer(spec: Dictionary) -> void:
+	var rect: Array = regions.get("layers", {}).get(spec["id"], [])
+	if rect.size() != 4:
+		push_error("no region for layer %s" % spec["id"])
+		return
+	var r := TextureRect.new()
+	r.texture = load(spec["image"])
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.position = Vector2(rect[0] * 1920.0, rect[1] * 1080.0)
+	r.size = Vector2(rect[2] * 1920.0, rect[3] * 1080.0)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.set_meta("spec", spec)
+	r.visible = _present(spec)
+	stage.add_child(r)
+	layers.append(r)
+
+
 func _add_hotspot(spec: Dictionary) -> void:
 	var rect: Array = regions["hotspots"].get(spec["id"], [])
 	if rect.size() != 4:
@@ -94,6 +125,7 @@ func _add_hotspot(spec: Dictionary) -> void:
 		return
 	var h := Hotspot.new()
 	h.spec = spec
+	h.visible = _present(spec)
 	h.position = Vector2(rect[0] * 1920.0, rect[1] * 1080.0)
 	h.size = Vector2(rect[2] * 1920.0, rect[3] * 1080.0)
 	h.activated.connect(_on_hotspot)
@@ -153,8 +185,11 @@ func _build_hud() -> void:
 	bar.offset_right = -40
 	bar.offset_top = 24
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_theme_constant_override("separation", 16)
 	add_child(bar)
+	bar.add_child(Game.framed_portrait(Game.portrait_path(), Vector2(64, 80)))
 	hud_status = Label.new()
+	hud_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hud_status.add_theme_font_override("font", Game.FONT_MONO)
 	hud_status.add_theme_font_size_override("font_size", 24)
 	hud_status.add_theme_color_override("font_color", Game.COLOR_DIM)
@@ -211,8 +246,18 @@ func _talk(node: String) -> void:
 		return
 	for r in lights:
 		_update_light(r)
+	for r in layers:
+		var present := _present(r.get_meta("spec"))
+		if r.visible and not present:   # someone leaves: fade them out
+			var tw := create_tween()
+			tw.tween_property(r, "modulate:a", 0.0, 0.8)
+			tw.tween_callback(r.hide)
+		elif present and not r.visible:
+			r.modulate.a = 1.0
+			r.show()
 	_update_hud()
 	for h in hotspots:
+		h.visible = _present(h.spec)
 		h.mouse_filter = Control.MOUSE_FILTER_STOP
 	busy = false
 

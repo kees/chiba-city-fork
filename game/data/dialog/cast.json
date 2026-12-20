@@ -5,14 +5,16 @@
    "voice": "af_heart",
    "speed": 1.05,
    "fx": "panel",
-   "color": "ffb840"
+   "color": "ffb840",
+   "portrait": "res://art/portraits/sunny.png"
   },
   "kuroda": {
    "name": "Mr. Kuroda",
    "voice": "am_michael",
    "speed": 0.92,
    "fx": "none",
-   "color": "9fc7e8"
+   "color": "9fc7e8",
+   "portrait": "res://art/portraits/kuroda.png"
   }
  }
 }
