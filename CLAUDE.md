@@ -38,8 +38,12 @@ Characters are MakeHuman people built by the character pipeline
 (`design/characters.md`): Kuroda stands in the corridor as a separate
 layer and leaves when the story says so, speakers have dialog portraits,
 and the player picks one of eight portrait presets on the title screen.
-Every pipeline (art, characters, music and effects, voice, dialog) runs
-from `make`.
+The copy appears as a glitched version of the player's portrait. The
+game autosaves after every conversation and run (`user://save.json`,
+one slot) with Continue on the title screen, and Esc opens a pause menu
+with settings (volume per bus, text speed, fullscreen) stored in
+`user://settings.cfg`. Every pipeline (art, characters, music and
+effects, voice, dialog) runs from `make`.
 
 The user is away and asked for autonomous progress; questions and
 preference calls for them accumulate in `agentic/questions-for-user.md`
@@ -47,10 +51,9 @@ preference calls for them accumulate in `agentic/questions-for-user.md`
 
 Next steps:
 
-1. The copy's look: a glitch treatment of the player's portrait.
-2. Save and load; a settings menu (volume, text speed).
-3. Next locations from `design/story.md`.
-4. Playtest on the user's laptop; tune combat, voices, and music.
+1. Next locations from `design/story.md`, starting with the Faraday
+   (Juno's bar), which needs Juno as a character.
+2. Playtest on the user's laptop; tune combat, voices, and music.
 
 Known issues: player_05's top stays bright blue despite its tint;
 hair picks up strong rim colors in some portraits.
