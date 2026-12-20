@@ -354,6 +354,7 @@ func jack_in(target: String, choose := true) -> void:
 ## Leave cyberspace, applying the target's rewards (data/ice.json "win")
 ## after a win.
 func jack_out(won: bool, pulled := "") -> void:
+	set_flag("combat_tutorial")
 	if won:
 		var reward: Dictionary = Combat.ice_specs().get(cyber_target, {}).get("win", {})
 		if reward.has("flag"):

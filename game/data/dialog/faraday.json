@@ -503,9 +503,26 @@
       "cond": null,
       "body": [
        {
-        "type": "cmd",
-        "cmd": "map",
-        "args": []
+        "type": "if",
+        "cond": {
+         "flag": "lease_recovered",
+         "negate": false
+        },
+        "then": [
+         {
+          "type": "cmd",
+          "cmd": "map",
+          "args": []
+         }
+        ],
+        "else": [
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "At the top of the stairs, the street door is SUNNY's. It only opens for residents, and you aren't one tonight.",
+          "id": "faraday.7953bf"
+         }
+        ]
        }
       ]
      },

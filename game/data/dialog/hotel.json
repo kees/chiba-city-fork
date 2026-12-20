@@ -766,9 +766,24 @@
       "cond": null,
       "body": [
        {
-        "type": "cmd",
-        "cmd": "map",
-        "args": []
+        "type": "if",
+        "cond": {
+         "flag": "lease_recovered",
+         "negate": false
+        },
+        "then": [
+         {
+          "type": "cmd",
+          "cmd": "map",
+          "args": []
+         }
+        ],
+        "else": [
+         {
+          "type": "goto",
+          "node": "street_door"
+         }
+        ]
        }
       ]
      },
@@ -778,6 +793,33 @@
       "cond": null,
       "body": []
      }
+    ]
+   }
+  ],
+  "street_door": [
+   {
+    "type": "line",
+    "speaker": "sunny",
+    "text": "Leaving so soon? The street door is for residents only, for your safety and comfort!",
+    "id": "hotel.eed3ff"
+   },
+   {
+    "type": "line",
+    "speaker": "sunny",
+    "text": "Our records show you are not currently a resident. The other you is, though. Would you like me to call them?",
+    "id": "hotel.60784e"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The door stays shut. Somewhere upstairs, a public terminal could change what the records show.",
+    "id": "hotel.4338fa"
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "street_locked"
     ]
    }
   ],

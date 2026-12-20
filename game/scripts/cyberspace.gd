@@ -47,6 +47,10 @@ var program_buttons := {}
 var btn_end: Button
 var btn_out: Button
 var result_panel: PanelContainer
+## The first run (the housing registry) teaches combat with hints.
+var tutorial := false
+var hint_panel: PanelContainer
+var hint_label: Label
 
 var _cam_base := Vector3(0, 5.5, 19)
 var _shake := 0.0
@@ -59,6 +63,8 @@ func _ready() -> void:
 	combat = Combat.new(target, Game.deck, Game.programs, Game.loadout)
 	if combat.color != "":
 		ice_color = Color(combat.color)
+	tutorial = target == "housing_registry" and not Game.has_flag("combat_tutorial") \
+		and not Game.test_args.has("no_hints")
 	combat.event.connect(func(kind, info): events.append([kind, info]))
 	_build_world()
 	_build_hud()
@@ -324,6 +330,28 @@ func _build_hud() -> void:
 	bar_trace.custom_minimum_size = Vector2(520, 8)
 	trace_box.add_child(bar_trace)
 
+	# Tutorial hints, under the trace meter.
+	hint_panel = PanelContainer.new()
+	hint_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	hint_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	hint_panel.offset_top = 84
+	var hsb := StyleBoxFlat.new()
+	hsb.bg_color = Color(0.03, 0.03, 0.02, 0.88)
+	hsb.border_color = Game.COLOR_GOLD
+	hsb.set_border_width_all(1)
+	hsb.content_margin_left = 22
+	hsb.content_margin_right = 22
+	hsb.content_margin_top = 10
+	hsb.content_margin_bottom = 10
+	hint_panel.add_theme_stylebox_override("panel", hsb)
+	hint_label = _label("", 22, Game.COLOR_GOLD, Game.FONT_BODY)
+	hint_label.custom_minimum_size = Vector2(760, 0)
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_panel.add_child(hint_label)
+	hint_panel.visible = false
+	root.add_child(hint_panel)
+
 	# Deck (left)
 	var deck := _panel(false)
 	var who := HBoxContainer.new()
@@ -464,6 +492,37 @@ func _refresh() -> void:
 		b.disabled = busy or not c.can_run(p)
 	btn_end.disabled = busy or c.over
 	btn_out.disabled = busy
+	_update_hint()
+
+
+## The tutorial's advice for the current state of the first fight.
+func _update_hint() -> void:
+	if not tutorial or not _intro_done:
+		hint_panel.visible = false
+		return
+	var c := combat
+	var text := ""
+	var can_run_any := c.loadout.any(func(p): return c.can_run(p))
+	if c.over:
+		text = ""
+	elif not can_run_any:
+		text = "Out of cycles. Press END TURN: the ICE then does what it telegraphed."
+	elif c.round_number == 1 and not c.revealed:
+		text = "The ICE's next move is hidden. Run PROBE (one cycle) to read it. " \
+			+ "PROBE also exposes the ICE: +50% damage until the end of your next turn."
+	elif c.round_number == 1:
+		text = "You have three cycles a turn. DRILL (two) hits the shell first. " \
+			+ "SPIKE (one) is weak against shell and strong against the core."
+	elif c.round_number == 2:
+		text = "TRACE, at the top, rises every round. At 100% the run fails. " \
+			+ "MIRROR blocks damage, PATCH heals, and GHOST cuts the trace."
+	elif c.round_number == 3 and c.locked != "":
+		text = "LOCK disabled %s for this turn. Work with what's left." % c.locked
+	elif c.shell == 0 and c.core <= 10:
+		text = "Break the core while the ICE is exposed, and you pull one of its " \
+			+ "programs for your own deck."
+	hint_label.text = text
+	hint_panel.visible = text != ""
 
 
 func _log(text: String, color := Game.COLOR_DIM) -> void:

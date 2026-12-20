@@ -122,8 +122,17 @@ if !visited_faraday
 * Take the stairs down. #id:hotel.61867e
     $ goto faraday
 * Go down to the street. #id:hotel.563063
-    $ map
+    if lease_recovered
+        $ map
+    else
+        -> street_door
 * Not now. #id:hotel.151d99
+
+=== street_door
+sunny: Leaving so soon? The street door is for residents only, for your safety and comfort! #id:hotel.eed3ff
+sunny: Our records show you are not currently a resident. The other you is, though. Would you like me to call them? #id:hotel.60784e
+: The door stays shut. Somewhere upstairs, a public terminal could change what the records show. #id:hotel.4338fa
+$ set street_locked
 
 === returned
 if lease_recovered

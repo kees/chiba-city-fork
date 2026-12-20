@@ -85,5 +85,8 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
 * Go up. #id:faraday.61598a
     $ goto hotel_corridor
 * Go up to the street. #id:faraday.e20895
-    $ map
+    if lease_recovered
+        $ map
+    else
+        : At the top of the stairs, the street door is SUNNY's. It only opens for residents, and you aren't one tonight. #id:faraday.7953bf
 * Stay a while. #id:faraday.af2992
