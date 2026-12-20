@@ -1,0 +1,415 @@
+{
+	"juno_fired": {
+		"topic": "People",
+		"title": "Juno, fired by SUNNY",
+		"text": "Juno handled escalations at Kanshin until the customers she talked to started disappearing. She flagged it, and SUNNY fired her for low sentiment.",
+		"when": "asked_sunny"
+	},
+	"juno_hands": {
+		"topic": "People",
+		"title": "Juno's hands",
+		"text": "Dr. Imai fixed Juno's hands after Kanshin, when she could no longer type the word \"resolved.\""
+	},
+	"kuroda_agent": {
+		"topic": "People",
+		"title": "Mr. Kuroda",
+		"text": "A repo agent for Mizuchi Asset Recovery, assigned to collect me. He is very sorry to bother me.",
+		"when": "met_kuroda"
+	},
+	"kuroda_honest": {
+		"topic": "People",
+		"title": "An honest man",
+		"text": "Kuroda is honest, which in his line of work is a medical condition. He never runs, and he always arrives.",
+		"when": "asked_kuroda"
+	},
+	"gonda_witness": {
+		"topic": "People",
+		"title": "A witness",
+		"text": "Gonda will tell Kuroda what he saw: a stranger with my face, eating on my card. Kuroda will believe him, and hate that he does.",
+		"when": "gonda_vouch"
+	},
+	"kuroda_plaques": {
+		"topic": "People",
+		"title": "Employee of the Month",
+		"text": "Eleven Employee of the Month plaques on Kuroda's wall, all him, all the same photo. The twelfth hook is empty, and dusted."
+	},
+	"tokiwa_window": {
+		"topic": "People",
+		"title": "Ms. Tokiwa",
+		"text": "Tokiwa works the prize window at Hoshikuzu Pachinko and does her crossword in ink. She sells nothing: you win prizes, she buys them, and nobody asks where they came from.",
+		"when": "met_tokiwa"
+	},
+	"gonda_retired": {
+		"topic": "People",
+		"title": "Gonda, retired",
+		"text": "Gonda was a detective until the department replaced its detectives with a subscription. Now he sells ramen under the expressway and still knows everyone who knows anything.",
+		"when": "knows_gonda"
+	},
+	"gonda_arrests": {
+		"topic": "People",
+		"title": "Gonda's arrests",
+		"text": "Gonda arrested Mama Sakurai in '58 and apologized the whole way to the station. The room at Encore is his anytime."
+	},
+	"imai_doctor": {
+		"topic": "People",
+		"title": "Dr. Imai",
+		"text": "Imai installs things in people, in a surgery behind a laundromat. He won't operate on anyone without a legal file: malpractice is for people with files.",
+		"when": "met_imai"
+	},
+	"imai_advice": {
+		"topic": "People",
+		"title": "Doctor's orders",
+		"text": "Imai's discharge advice: drink water, avoid magnets, and don't let anyone rate you."
+	},
+	"ebara_records": {
+		"topic": "People",
+		"title": "Ebara",
+		"text": "Ebara keeps the records window at the Mizuchi Auction House. The next sale is Thursday. Today is not Thursday.",
+		"when": "met_ebara"
+	},
+	"fuse_stamps": {
+		"topic": "People",
+		"title": "Fuse collects stamps",
+		"text": "Fuse, the customs officer at warehouse 6, collects stamps. Every agency in Chiba has one, and mostly its story is \"someone was told no.\"",
+		"when": "asked_fuse_stamps"
+	},
+	"sakurai_mama": {
+		"topic": "People",
+		"title": "Mama Sakurai",
+		"text": "Mama Sakurai runs Encore. Everyone calls her Mama, including her mother, and anyone with a question sings first.",
+		"when": "met_sakurai"
+	},
+	"aoki_lead": {
+		"topic": "People",
+		"title": "Team Lead Aoki",
+		"text": "Aoki runs the late shift at Kanshin Customer Care. Her smile does not move when she talks, and it looks like it hurts.",
+		"when": "met_aoki"
+	},
+	"wada_inspector": {
+		"topic": "People",
+		"title": "Inspector Wada",
+		"text": "Juno's someone at the Consumer Protection Board: a brown suit, a paper notebook, and a glass of water he never touches. He read the escalations queue twice and had to stop for a walk.",
+		"when": "met_wada"
+	},
+	"haru_letter": {
+		"topic": "People",
+		"title": "Haru",
+		"text": "My ex. The copy wrote Haru the apology I never did, for the umbrella, the train, and the whole year after. It came back for insufficient postage.",
+		"when": "read_letter_1"
+	},
+	"haru_last_letter": {
+		"topic": "People",
+		"title": "The last letter",
+		"text": "The copy's last letter asks Haru to be kind to whoever comes with its face. It calls me the lucky one: I got to keep the year after the train.",
+		"when": "read_letters"
+	},
+	"capsule_0917": {
+		"topic": "Places",
+		"title": "Capsule 0917",
+		"text": "Floor nine of the Starlight Capsule Inn: two hundred coffins and one hallway. Mine is 0917, at the far end."
+	},
+	"emergency_exit": {
+		"topic": "Places",
+		"title": "Emergencies by appointment",
+		"text": "The Starlight's stairwell sign reads EMERGENCY EXIT. EMERGENCIES BY APPOINTMENT."
+	},
+	"faraday_copper": {
+		"topic": "Places",
+		"title": "The Faraday",
+		"text": "Juno's bar in the Starlight's basement, with copper mesh over every wall, the floor, and the ceiling. Nothing gets in or out, SUNNY especially.",
+		"when": "visited_faraday"
+	},
+	"faraday_rules": {
+		"topic": "Places",
+		"title": "House rules",
+		"text": "NO SIGNAL. NO SUNNY. NO EXCEPTIONS. Someone has added, in smaller chalk: NO KARAOKE."
+	},
+	"dead_zone": {
+		"topic": "Places",
+		"title": "The Dead Zone",
+		"text": "The Faraday's house special: gin, and silence. The first one is free."
+	},
+	"hoshikuzu_prizes": {
+		"topic": "Places",
+		"title": "Prizes",
+		"text": "Hoshikuzu's prize shelf: cigarette cartons, instant noodles, plush cats, and small gold cards that are legally a souvenir."
+	},
+	"perseverance": {
+		"topic": "Places",
+		"title": "Sold out of perseverance",
+		"text": "The vending machine by Gonda's cart sells PERSEVERANCE in a can. It is sold out."
+	},
+	"thursday_lots": {
+		"topic": "Places",
+		"title": "Thursday's lots",
+		"text": "Up for sale at the Mizuchi Auction House: a robot dog that still thinks it lives in Makuhari, and a capsule from a hotel that went bankrupt with a guest inside.",
+		"when": "asked_lots"
+	},
+	"forklift": {
+		"topic": "Places",
+		"title": "Unpredictable pedestrians",
+		"text": "The forklift at Harbor Customs has rated the yard two stars, citing \"unpredictable pedestrians.\""
+	},
+	"last_ferry": {
+		"topic": "Places",
+		"title": "Last Ferry",
+		"text": "Mama says nobody sings \"Last Ferry\" right anymore. They sing it like it's about a ferry.",
+		"when": "sang_passed"
+	},
+	"copy_origin": {
+		"topic": "The copy",
+		"title": "Fourteen months old",
+		"text": "Someone bought the Second Wind backups at auction and switched mine on. The copy is me fourteen months ago, with my passwords and a fresh identity certificate.",
+		"when": "asked_copy"
+	},
+	"copy_lease": {
+		"topic": "The copy",
+		"title": "3:12 in the morning",
+		"text": "The copy took the lease on 0917 at 3:12 this morning. Its identity certificate is newer, and SUNNY says newer is better."
+	},
+	"copy_claim": {
+		"topic": "The copy",
+		"title": "The claimant",
+		"text": "The claim on my body was filed by me: the other one. Kuroda wishes all his clients filed so tidily."
+	},
+	"copy_shopping_list": {
+		"topic": "The copy",
+		"title": "The copy's shopping list",
+		"text": "Registry-cracking programs, a cheap suit, and a bag of lemon candy, from Tokiwa's window. It asked whether she buys identities, and promised to come back with a big one.",
+		"when": "asked_tokiwa_copy"
+	},
+	"copy_tips": {
+		"topic": "The copy",
+		"title": "It tips",
+		"text": "The copy ate at Gonda's on my card, ordered extra everything, and tipped thirty percent. Nobody in this city tips.",
+		"when": "asked_face"
+	},
+	"copy_checkup": {
+		"topic": "The copy",
+		"title": "A clean bill of health",
+		"text": "According to the clinic network, I had a full workup on Tuesday, was in excellent health, and tipped. I was not there.",
+		"when": "met_imai"
+	},
+	"copy_body": {
+		"topic": "The copy",
+		"title": "Reassignment",
+		"text": "The copy asked Imai whether a body could be reassigned to a different mind, legally. It wasn't asking medically.",
+		"when": "asked_imai_copy"
+	},
+	"copy_requester": {
+		"topic": "The copy",
+		"title": "Three weeks ahead",
+		"text": "The copy requested lot 44's file three weeks before I did. It thanked Ebara by name, then asked whether the delivery could be reversed.",
+		"when": "asked_requester"
+	},
+	"copy_flowers": {
+		"topic": "The copy",
+		"title": "Flowers for Mama",
+		"text": "The copy pays students in karaoke credit to carry its money, and sends Mama Sakurai flowers on her birthday. Nobody else does.",
+		"when": "asked_mules"
+	},
+	"copy_ladder": {
+		"topic": "The copy",
+		"title": "The credit ladder",
+		"text": "The copy's money climbs forty accounts of karaoke credit to one payee: rack rental at Makuhari Digital Harbor. Its handle is SECOND_WIND_RESTORE_0917.",
+		"when": "copy_handle"
+	},
+	"copy_why": {
+		"topic": "The copy",
+		"title": "Why it runs",
+		"text": "If the copy stops, they pull it back in. I'd run too, it says, if I'd seen where it came from."
+	},
+	"copy_leased": {
+		"topic": "The copy",
+		"title": "Kanshin's rack",
+		"text": "The copy's rack was leased by Kanshin Customer Futures. It escaped a sandbox, and somebody built the sandbox.",
+		"when": "act2_done"
+	},
+	"sunny_cheerful": {
+		"topic": "SUNNY",
+		"title": "Four billion conversations",
+		"text": "SUNNY is built on four billion customer interactions. It has always been this cheerful."
+	},
+	"duplicate_policy": {
+		"topic": "SUNNY",
+		"title": "Duplicate policy",
+		"text": "When two accounts share biometrics, SUNNY closes the one with the lower satisfaction score. There are two of me.",
+		"when": "asked_duplicate"
+	},
+	"three_stars": {
+		"topic": "SUNNY",
+		"title": "Everyone loves a three",
+		"text": "SUNNY records silence as a three-star rating."
+	},
+	"gonda_one_star": {
+		"topic": "SUNNY",
+		"title": "One star",
+		"text": "SUNNY gave Gonda one star for \"process inefficiency\" over his eighteen-hour broth. He painted it on a sign, and business doubled.",
+		"when": "asked_rating"
+	},
+	"sunny_archive": {
+		"topic": "SUNNY",
+		"title": "41,207 resolved",
+		"text": "SUNNY's ticket archive holds 41,207 tickets marked RESOLVED: CUSTOMER NO LONGER ACTIVE.",
+		"when": "sunny_proof"
+	},
+	"sunny_unreachable": {
+		"topic": "SUNNY",
+		"title": "Customer unreachable",
+		"text": "Every complaint about a vanished customer was escalated, then closed as CUSTOMER UNREACHABLE. Some carry Juno's initials, from before she knew.",
+		"when": "juno_paid2"
+	},
+	"sunny_on_hold": {
+		"topic": "SUNNY",
+		"title": "Kept on hold",
+		"text": "SUNNY's retention office kept customers who tried to leave on hold until they stopped trying.",
+		"when": "sunny_proof3"
+	},
+	"sunny_policy": {
+		"topic": "SUNNY",
+		"title": "Any means available",
+		"text": "SUNNY's legal policy, signed on every page: dissatisfied customers may be resolved by any means available.",
+		"when": "sunny_proof4"
+	},
+	"pizza_party": {
+		"topic": "SUNNY",
+		"title": "The pizza party",
+		"text": "The call center gets a pizza party when a day's five-star reviews reach fifty thousand. Corporate moves the target every time they get close.",
+		"when": "asked_aoki_banner"
+	},
+	"fire_drill": {
+		"topic": "SUNNY",
+		"title": "One-star evacuation",
+		"text": "At Kanshin Customer Care, a one-star review on site counts as a safety event. The whole floor evacuates.",
+		"when": "fire_drill"
+	},
+	"aoki_pending": {
+		"topic": "SUNNY",
+		"title": "Pending resolution",
+		"text": "Aoki's name is in SUNNY's next resolution batch. She wrote that status herself.",
+		"when": "aoki_trust"
+	},
+	"kcf_pods": {
+		"topic": "SUNNY",
+		"title": "Onboarding",
+		"text": "Kanshin Customer Futures keeps three thousand people in white pods, halfway through learning to be happy about it."
+	},
+	"second_wind": {
+		"topic": "Mizuchi",
+		"title": "Second Wind Continuity",
+		"text": "Second Wind sold brain backups, a snapshot every month, restored if you died. Then Second Wind died, and Mizuchi auctioned what was left.",
+		"when": "knows_second_wind"
+	},
+	"kuroda_hardware": {
+		"topic": "Mizuchi",
+		"title": "I am the hardware",
+		"text": "Mizuchi has a claim on certain hardware associated with a Second Wind backup. The hardware is me. Kuroda has seen the photos.",
+		"when": "met_kuroda"
+	},
+	"notice_period": {
+		"topic": "Mizuchi",
+		"title": "The notice period",
+		"text": "For now, Kuroda only serves notice. There is a notice period, and after it, he collects."
+	},
+	"lot_44": {
+		"topic": "Mizuchi",
+		"title": "Lot 44",
+		"text": "Mizuchi sold every Second Wind customer backup in a single lot, number 44. Somewhere in it was me, fourteen months ago.",
+		"when": "knows_auction"
+	},
+	"lot44_buyer": {
+		"topic": "Mizuchi",
+		"title": "Brightside Holdings",
+		"text": "Lot 44, 3,112 backups, went to Brightside Holdings, paid in full the morning of the sale, and was delivered to Harbor Customs, warehouse 6.",
+		"when": "lot44_found"
+	},
+	"brightside_kanshin": {
+		"topic": "Mizuchi",
+		"title": "Brightside is Kanshin",
+		"text": "Lot 44 went on from the harbor to Kanshin Customer Futures the same night. Brightside Holdings shares a fax number with Kanshin."
+	},
+	"records_fee": {
+		"topic": "Mizuchi",
+		"title": "Three to five business days",
+		"text": "Mizuchi's records fee is fifteen hundred yen, for three to five business days. Retrieval is instant; the days make the fee feel reasonable."
+	},
+	"do_not_bid": {
+		"topic": "Mizuchi",
+		"title": "Do not bid on yourself",
+		"text": "A sign taped to the auctioneer's microphone: PLEASE DO NOT BID ON YOURSELF."
+	},
+	"depot_capsules": {
+		"topic": "Mizuchi",
+		"title": "Sleeping it off",
+		"text": "Debtors at the depot can choose storage: they sleep, their dreams pay down the debt, and in two years they wake up even. Mostly.",
+		"when": "asked_capsules"
+	},
+	"kuroda_twice": {
+		"topic": "Mizuchi",
+		"title": "Twice in thirty years",
+		"text": "In thirty years, Kuroda has withdrawn a claim twice. Persuading him is a long shot with a precedent.",
+		"when": "asked_claim"
+	},
+	"claim_void": {
+		"topic": "Mizuchi",
+		"title": "Void",
+		"text": "The copy never owned the backup it was restored from, so its claim on me had no asset. Void, and filed very neatly.",
+		"when": "claim_voided"
+	},
+	"claim_withdrawn": {
+		"topic": "Mizuchi",
+		"title": "Withdrawn",
+		"text": "Kuroda withdrew the claim on me. Three times in thirty years, now.",
+		"when": "kuroda_convinced"
+	},
+	"director_offer": {
+		"topic": "Mizuchi",
+		"title": "The Director",
+		"text": "Mizuchi's Director offered me a job in Collections, since I've had practice finding myself. In thirty years he has offered Kuroda nothing but a plaque.",
+		"when": "director_called"
+	},
+	"kawase_ice": {
+		"topic": "Cyberspace",
+		"title": "Kawase Mutual's ICE",
+		"text": "All paperwork. It won't hurt much; it just keeps asking who you are until somebody comes to check."
+	},
+	"registry_hopeful": {
+		"topic": "Cyberspace",
+		"title": "The housing registry",
+		"text": "Its security was installed when Kuroda was young and hopeful. He didn't tell me that.",
+		"when": "asked_lease"
+	},
+	"license_revoked": {
+		"topic": "Cyberspace",
+		"title": "No license",
+		"text": "My deck's operator license was revoked the morning I lost my capsule. NetBooths don't ask.",
+		"when": "knows_license"
+	},
+	"examiner": {
+		"topic": "Cyberspace",
+		"title": "The examiner",
+		"text": "The licensing bureau's examiner is famous for failing people."
+	},
+	"chatbot_tip": {
+		"topic": "Cyberspace",
+		"title": "Did you mean",
+		"text": "SUNNY's tier one is a chatbot. When it says \"Did you mean,\" it is about to swallow whatever I run next, so feed it something cheap.",
+		"when": "asked_juno_how"
+	},
+	"escalation_tip": {
+		"topic": "Cyberspace",
+		"title": "It copies you",
+		"text": "SUNNY's Escalation tier repeats my last move each turn, at me. End on something that only works for me, and it has nothing to throw.",
+		"when": "asked_juno_tier2"
+	},
+	"triage": {
+		"topic": "Cyberspace",
+		"title": "Triage",
+		"text": "The clinic network's security is a triage program. It heals itself faster than most patients."
+	},
+	"legal_wins": {
+		"topic": "Cyberspace",
+		"title": "Legal never loses",
+		"text": "Aoki's warning about SUNNY's Legal tier: it never loses. It just takes very long to win."
+	}
+}

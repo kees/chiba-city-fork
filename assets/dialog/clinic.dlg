@@ -25,6 +25,7 @@ $ set knows_medical
 === imai_menu
 * [!medical_recovered] How do I get my file back? #id:clinic.83545d
     imai: The clinic network. Its security is a triage program: it heals itself faster than most patients. #id:clinic.023580
+    $ note triage
     imai: My terminal is right there. I am going to wash my hands, very thoroughly, for several minutes. #id:clinic.392aa4
     $ set imai_terminal
     -> imai_menu
@@ -38,6 +39,7 @@ $ set knows_medical
     -> imai_menu
 * That's all, doctor. #id:clinic.6eb6d5
     imai: Drink water. Avoid magnets. Don't let anyone rate you. #id:clinic.397286
+    $ note imai_advice
     -> END
 
 === terminal

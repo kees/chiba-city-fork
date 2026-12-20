@@ -352,6 +352,13 @@
        },
        {
         "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "records_fee"
+        ]
+       },
+       {
+        "type": "cmd",
         "cmd": "give",
         "args": [
          "lot44_file"
@@ -605,6 +612,13 @@
     "speaker": "",
     "text": "The auctioneer's podium. A sign taped to the microphone says PLEASE DO NOT BID ON YOURSELF.",
     "id": "auction.c9d068"
+   },
+   {
+    "type": "cmd",
+    "cmd": "note",
+    "args": [
+     "do_not_bid"
+    ]
    }
   ],
   "screen": [

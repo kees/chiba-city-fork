@@ -12,6 +12,13 @@
     "speaker": "",
     "text": "Your capsule is at the far end. 0917. The light on its hatch is red, and it has never been red before.",
     "id": "hotel.d6b301"
+   },
+   {
+    "type": "cmd",
+    "cmd": "note",
+    "args": [
+     "capsule_0917"
+    ]
    }
   ],
   "door": [
@@ -47,6 +54,13 @@
           "speaker": "sunny",
           "text": "I'm built on four billion customer interactions. So yes. Always. It's never not been this.",
           "id": "hotel.d3db79"
+         },
+         {
+          "type": "cmd",
+          "cmd": "note",
+          "args": [
+           "sunny_cheerful"
+          ]
          }
         ]
        },
@@ -122,6 +136,13 @@
         "id": "hotel.a44086"
        },
        {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "copy_lease"
+        ]
+       },
+       {
         "type": "goto",
         "node": "door_rate"
        }
@@ -143,6 +164,13 @@
         "speaker": "sunny",
         "text": "Duplicates are resolved automatically. The account with the lower satisfaction score is closed.",
         "id": "hotel.8feb00"
+       },
+       {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "duplicate_policy"
+        ]
        },
        {
         "type": "line",
@@ -257,6 +285,13 @@
         "speaker": "sunny",
         "text": "No problem! I've recorded that as a three. Everyone loves a three.",
         "id": "hotel.18e48e"
+       },
+       {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "three_stars"
+        ]
        }
       ]
      }
@@ -353,6 +388,13 @@
         "speaker": "kuroda",
         "text": "You did. The other one. The paperwork is extremely tidy. I wish all my clients filed like you.",
         "id": "hotel.7c9aad"
+       },
+       {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "copy_claim"
+        ]
        }
       ]
      },
@@ -366,6 +408,13 @@
         "speaker": "kuroda",
         "text": "Not tonight. Tonight I only serve notice. There is a notice period. I'm a great believer in notice periods.",
         "id": "hotel.13103a"
+       },
+       {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "notice_period"
+        ]
        }
       ]
      }
@@ -617,6 +666,13 @@
         "id": "hotel.83db91"
        },
        {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "notice_period"
+        ]
+       },
+       {
         "type": "goto",
         "node": "kuroda_menu"
        }
@@ -811,6 +867,13 @@
         "speaker": "",
         "text": "The bureau's examiner is famous for failing people. You crack your knuckles anyway.",
         "id": "hotel.a62aba"
+       },
+       {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "examiner"
+        ]
        },
        {
         "type": "cmd",
@@ -1100,6 +1163,13 @@
     "speaker": "",
     "text": "The stairwell door has a sign. EMERGENCY EXIT. EMERGENCIES BY APPOINTMENT.",
     "id": "hotel.80ccd2"
+   },
+   {
+    "type": "cmd",
+    "cmd": "note",
+    "args": [
+     "emergency_exit"
+    ]
    },
    {
     "type": "if",

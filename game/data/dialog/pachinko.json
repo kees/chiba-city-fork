@@ -194,6 +194,13 @@
         "id": "pachinko.99787f"
        },
        {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "kawase_ice"
+        ]
+       },
+       {
         "type": "line",
         "speaker": "tokiwa",
         "text": "My booth has a clean line. Use it, take back what's yours, and I keep thirty percent.",
@@ -354,6 +361,13 @@
     "speaker": "",
     "text": "Prizes: cigarette cartons, instant noodles, plush cats in dented boxes, and a shelf of small gold cards that are legally a souvenir.",
     "id": "pachinko.f0646a"
+   },
+   {
+    "type": "cmd",
+    "cmd": "note",
+    "args": [
+     "hoshikuzu_prizes"
+    ]
    },
    {
     "type": "if",

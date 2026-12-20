@@ -57,6 +57,7 @@ ebara: Records retrieval is fifteen hundred yen. Processing takes three to five 
     $ money -1500
     : Ebara types for a moment, stops, and slides a printout under the glass. #id:auction.59708c
     ebara: Done. It's always done instantly. The days are there to make the fee feel reasonable. #id:auction.feb225
+    $ note records_fee
     $ give lot44_file
     $ set lot44_found
     -> lot44_read
@@ -102,6 +103,7 @@ if lot44_found
 
 === podium
 : The auctioneer's podium. A sign taped to the microphone says PLEASE DO NOT BID ON YOURSELF. #id:auction.c9d068
+$ note do_not_bid
 
 === screen
 : NEXT SALE: THURSDAY. ESTATE LOTS 45 TO 60. ALL ITEMS SOLD AS IS. #id:auction.6e7dd8

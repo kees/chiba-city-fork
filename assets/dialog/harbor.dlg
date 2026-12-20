@@ -56,6 +56,7 @@ fuse: Bonded area. State your business, your paperwork, and your reason for exis
 === manifest_read
 : Manifest 44-B. Received from Mizuchi Auction House: 3,112 units, Second Wind Continuity backups. #id:harbor.9b6963
 : Forwarded the same night to Kanshin Customer Futures, onboarding facility. Signed for by Brightside Holdings, which shares a fax number with Kanshin. #id:harbor.2e3e7a
+$ note brightside_kanshin
 : Twelve units went somewhere else: rack space, a data center in Makuhari. One of those twelve is you. Was you. #id:harbor.19743c
 $ set knows_kcf
 $ set knows_datacenter
@@ -92,6 +93,7 @@ if kiosk_hint
 
 === forklift
 : A parked forklift with a SUNNY screen. It has rated the yard two stars, citing "unpredictable pedestrians." #id:harbor.2afd1e
+$ note forklift
 
 === gate
 : The yard gate, and the harbor road back into the city. #id:harbor.90f140

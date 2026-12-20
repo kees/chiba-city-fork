@@ -3,6 +3,7 @@
 === intro
 : Floor nine of the Starlight Capsule Inn. Two hundred coffins, one hallway, and a carpet that has seen things. #id:hotel.ed4901
 : Your capsule is at the far end. 0917. The light on its hatch is red, and it has never been red before. #id:hotel.d6b301
+$ note capsule_0917
 
 === door
 if lease_recovered
@@ -10,6 +11,7 @@ if lease_recovered
     sunny: Is there anything else I can help you with today? #id:hotel.1b12b8
     * Have you always been this cheerful? #id:hotel.f54471
         sunny: I'm built on four billion customer interactions. So yes. Always. It's never not been this. #id:hotel.d3db79
+        $ note sunny_cheerful
     * Check the mail slot. #id:hotel.831bff
         -> mail
     * No. Goodnight. #id:hotel.87e4f7
@@ -21,10 +23,12 @@ sunny: That's one more of you than our records support! #id:hotel.49b265
 * Open the hatch. #id:hotel.ef4bcf
     sunny: I'd love to! Unfortunately, this lease was transferred to the other you at 3:12 this morning. #id:hotel.6d8f75
     sunny: The other you has a newer identity certificate. Newer is better! That's just science. #id:hotel.a44086
+    $ note copy_lease
     -> door_rate
 * What do you mean, "the other me"? #id:hotel.c36d68
     sunny: Our system has detected two active accounts with matching biometrics. It's a duplicate account situation! #id:hotel.eb8596
     sunny: Duplicates are resolved automatically. The account with the lower satisfaction score is closed. #id:hotel.8feb00
+    $ note duplicate_policy
     sunny: I'm sure that won't be you! #id:hotel.59369a
     -> door_rate
 * Leave it. #id:hotel.f2de78
@@ -44,6 +48,7 @@ sunny: Before you go, how would you rate this interaction, on a scale of one to 
     sunny: Accordingly. #id:hotel.40ac90
 * Say nothing. #id:hotel.f1c1c2
     sunny: No problem! I've recorded that as a three. Everyone loves a three. #id:hotel.18e48e
+    $ note three_stars
 
 === kuroda
 if met_kuroda
@@ -59,8 +64,10 @@ kuroda: A claim has been filed against certain hardware associated with a Second
 kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #id:hotel.dcddaf
 * Who filed the claim? #id:hotel.4569ef
     kuroda: You did. The other one. The paperwork is extremely tidy. I wish all my clients filed like you. #id:hotel.7c9aad
+    $ note copy_claim
 * You're not taking me anywhere. #id:hotel.172cc9
     kuroda: Not tonight. Tonight I only serve notice. There is a notice period. I'm a great believer in notice periods. #id:hotel.13103a
+    $ note notice_period
 -> kuroda_menu
 
 === kuroda_menu
@@ -97,6 +104,7 @@ kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #i
     $ set knows_depot
     kuroda: The repossession depot, on the harbor side, next to the auction house. My office overlooks storage. #id:hotel.2fbc6a
     kuroda: Come during the notice period. After it, I'm afraid I come to you. #id:hotel.83db91
+    $ note notice_period
     -> kuroda_menu
 * Goodnight, Mr. Kuroda. #id:hotel.415f2c
     kuroda: Goodnight. Please don't leave the city. It makes the paperwork very sad. #id:hotel.e94dac
@@ -123,6 +131,7 @@ $ set knows_license
     $ jack_in sunny_escalation
 * [lease_recovered] [knows_license] [!license_recovered] Jack in to the licensing bureau. #id:hotel.9dea28
     : The bureau's examiner is famous for failing people. You crack your knuckles anyway. #id:hotel.a62aba
+    $ note examiner
     $ jack_in licensing_bureau
 * [copy_decided] [!copy_name] [!identity_recovered] Jack in to the civil identity registry. #id:hotel.0da593
     : The last record. The one with your name on it, or the copy's. #id:hotel.cd3664
@@ -167,6 +176,7 @@ sunny: Hi again! Can I interest you in an ice-cold Hydra-Lyte? Now with fifteen 
 
 === stairs
 : The stairwell door has a sign. EMERGENCY EXIT. EMERGENCIES BY APPOINTMENT. #id:hotel.80ccd2
+$ note emergency_exit
 if !visited_faraday
     : Below the sign, someone has scratched an arrow pointing down, and one word: QUIET. #id:hotel.43b2c9
 * Take the stairs down. #id:hotel.61867e

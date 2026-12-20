@@ -666,6 +666,13 @@
     "speaker": "",
     "text": "Eleven Employee of the Month plaques, all Kuroda, all the same photo. The twelfth hook is empty and has been dusted.",
     "id": "depot.99a69b"
+   },
+   {
+    "type": "cmd",
+    "cmd": "note",
+    "args": [
+     "kuroda_plaques"
+    ]
    }
   ],
   "storage": [

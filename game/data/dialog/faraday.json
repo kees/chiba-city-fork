@@ -645,6 +645,13 @@
         "id": "faraday.d6b5bf"
        },
        {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "juno_hands"
+        ]
+       },
+       {
         "type": "line",
         "speaker": "juno",
         "text": "He's kind, and he's careful, and he won't touch you if your medical file says you're somebody else.",
@@ -699,6 +706,13 @@
         "speaker": "juno",
         "text": "First one's free. After that you'll need a bank account that belongs to you.",
         "id": "faraday.551b09"
+       },
+       {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "dead_zone"
+        ]
        },
        {
         "type": "goto",
@@ -971,6 +985,13 @@
     "speaker": "",
     "text": "NO SIGNAL. NO SUNNY. NO EXCEPTIONS. Someone has added, in smaller chalk: NO KARAOKE.",
     "id": "faraday.6d968d"
+   },
+   {
+    "type": "cmd",
+    "cmd": "note",
+    "args": [
+     "faraday_rules"
+    ]
    }
   ],
   "tv": [

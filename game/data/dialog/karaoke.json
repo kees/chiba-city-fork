@@ -99,6 +99,13 @@
           "id": "karaoke.03f293"
          },
          {
+          "type": "cmd",
+          "cmd": "note",
+          "args": [
+           "gonda_arrests"
+          ]
+         },
+         {
           "type": "line",
           "speaker": "sakurai",
           "text": "The back room. Don't touch the machine with the red tape on it. Or do; it's yours now.",

@@ -665,8 +665,23 @@ def report_coverage(failed):
     fights = sorted(set(ice) - seen_fights)
     locs = sorted(set(locations) - seen_locations)
     item_ids = sorted(i for i in items if "item_" + i not in seen_flags)
+    # A fact is learnable if a reachable conversation teaches it on any
+    # branch: the search skips branches it judges cosmetic (a greeting, a
+    # letter), and those can still teach a fact.
+    taught = set(seen_flags)
+
+    def collect(steps):
+        for s in steps:
+            if s["type"] == "cmd" and s["cmd"] in ("set", "note"):
+                taught.add(("note_" if s["cmd"] == "note" else "") + s["args"][0])
+            for key in ("then", "else"):
+                collect(s.get(key, []))
+            for o in s.get("options", []):
+                collect(o["body"])
+    for f, n in seen_nodes:
+        collect(dialogs[f][n])
     note_ids = sorted(i for i, n in notes.items()
-                      if "note_" + i not in seen_flags and n.get("when") not in seen_flags)
+                      if "note_" + i not in taught and n.get("when") not in taught)
     for label, xs in (("dialog nodes", [f"{f}.{n}" for f, n in unreached]),
                       ("fights", fights), ("locations", locs), ("items", item_ids),
                       ("notebook facts", note_ids)):

@@ -430,6 +430,13 @@
     "speaker": "",
     "text": "A vending machine selling hot coffee in cans, cold coffee in cans, and something called PERSEVERANCE in a can. It is sold out of PERSEVERANCE.",
     "id": "noodle.28301f"
+   },
+   {
+    "type": "cmd",
+    "cmd": "note",
+    "args": [
+     "perseverance"
+    ]
    }
   ],
   "street": [

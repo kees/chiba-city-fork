@@ -186,6 +186,13 @@
         "speaker": "copy",
         "text": "Because if I stop, they pull me back in. You'd run too, if you'd seen where I came from.",
         "id": "datacenter.0db4c7"
+       },
+       {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "copy_why"
+        ]
        }
       ]
      }

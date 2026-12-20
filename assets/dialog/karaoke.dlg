@@ -23,6 +23,7 @@ sakurai: You have the face of someone who came here to ask a question. People wh
     if item_gonda_badge
         : You put Gonda's old police ID on the bar. Mama looks at it for a long moment, then laughs. #id:karaoke.87937e
         sakurai: Gonda. He arrested me in '58 and apologized the whole way to the station. Tell him the room is his anytime. #id:karaoke.03f293
+        $ note gonda_arrests
         sakurai: The back room. Don't touch the machine with the red tape on it. Or do; it's yours now. #id:karaoke.039ba7
         $ set encore_backroom
         -> sakurai_menu

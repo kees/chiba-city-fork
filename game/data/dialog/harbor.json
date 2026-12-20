@@ -318,6 +318,13 @@
     "id": "harbor.2e3e7a"
    },
    {
+    "type": "cmd",
+    "cmd": "note",
+    "args": [
+     "brightside_kanshin"
+    ]
+   },
+   {
     "type": "line",
     "speaker": "",
     "text": "Twelve units went somewhere else: rack space, a data center in Makuhari. One of those twelve is you. Was you.",
@@ -498,6 +505,13 @@
     "speaker": "",
     "text": "A parked forklift with a SUNNY screen. It has rated the yard two stars, citing \"unpredictable pedestrians.\"",
     "id": "harbor.2afd1e"
+   },
+   {
+    "type": "cmd",
+    "cmd": "note",
+    "args": [
+     "forklift"
+    ]
    }
   ],
   "gate": [

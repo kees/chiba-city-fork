@@ -33,6 +33,7 @@ tokiwa: The rules of the window. I don't sell anything. You win prizes, I buy pr
     -> tokiwa_menu
 * [!tokiwa_deal] My bank account is frozen. Someone moved my money. #id:pachinko.301ad2
     tokiwa: Kawase Mutual? Their ICE is all paperwork. It won't hurt you much. It will just keep asking who you are until somebody comes to check. #id:pachinko.99787f
+    $ note kawase_ice
     tokiwa: My booth has a clean line. Use it, take back what's yours, and I keep thirty percent. #id:pachinko.db0cda
     * Thirty percent? #id:pachinko.29d845
         tokiwa: Thirty percent of something. Right now you have a hundred percent of nothing. #id:pachinko.f2d0cf
@@ -61,6 +62,7 @@ tokiwa: Pleasure doing business with whichever one of you this is. #id:pachinko.
 
 === prizes
 : Prizes: cigarette cartons, instant noodles, plush cats in dented boxes, and a shelf of small gold cards that are legally a souvenir. #id:pachinko.f0646a
+$ note hoshikuzu_prizes
 if met_tokiwa
     : Behind them, a second shelf of things that are not prizes at all. #id:pachinko.355483
 

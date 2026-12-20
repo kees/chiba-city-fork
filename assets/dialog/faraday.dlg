@@ -91,6 +91,7 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
     -> juno_menu
 * [!knows_clinic] [asked_sunny] Who patched you up after Kanshin? #id:faraday.462a0d
     juno: Imai. Back-alley clinic behind the coin laundry, south side. He fixed my hands after I stopped being able to type the word "resolved." #id:faraday.d6b5bf
+    $ note juno_hands
     juno: He's kind, and he's careful, and he won't touch you if your medical file says you're somebody else. #id:faraday.e0fa89
     $ set knows_clinic
     -> juno_menu
@@ -99,6 +100,7 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
 * Order a drink. #id:faraday.83d0d5
     juno: The house special is called the Dead Zone. It's gin, and silence. #id:faraday.3d2e42
     juno: First one's free. After that you'll need a bank account that belongs to you. #id:faraday.551b09
+    $ note dead_zone
     -> juno_menu
 * I should go. #id:faraday.64f314
     juno: The door's where you left it. Try not to get rated on the way up. #id:faraday.c43b51
@@ -148,6 +150,7 @@ juno: Drink up. It's on the house. Everything tonight is on the house. #id:farad
 
 === rules
 : NO SIGNAL. NO SUNNY. NO EXCEPTIONS. Someone has added, in smaller chalk: NO KARAOKE. #id:faraday.6d968d
+$ note faraday_rules
 
 === tv
 : An old television showing nothing but snow. Juno says it's the only channel left that isn't trying to sell you anything. #id:faraday.7a68cb

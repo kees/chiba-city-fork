@@ -105,6 +105,13 @@
         "id": "clinic.023580"
        },
        {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "triage"
+        ]
+       },
+       {
         "type": "line",
         "speaker": "imai",
         "text": "My terminal is right there. I am going to wash my hands, very thoroughly, for several minutes.",
@@ -191,6 +198,13 @@
         "speaker": "imai",
         "text": "Drink water. Avoid magnets. Don't let anyone rate you.",
         "id": "clinic.397286"
+       },
+       {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "imai_advice"
+        ]
        },
        {
         "type": "goto",

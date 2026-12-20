@@ -269,6 +269,13 @@
        },
        {
         "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "legal_wins"
+        ]
+       },
+       {
+        "type": "cmd",
         "cmd": "jack_in",
         "args": [
          "sunny_legal"

@@ -12,6 +12,13 @@
     "speaker": "",
     "text": "Behind the glass, rows of white pods, each with a small gold light. Three thousand people, halfway through learning to be happy about it.",
     "id": "kcf.014f40"
+   },
+   {
+    "type": "cmd",
+    "cmd": "note",
+    "args": [
+     "kcf_pods"
+    ]
    }
   ],
   "reception": [

@@ -40,6 +40,7 @@ copy: I'm not going to apologize. You would have done the same. You are doing th
     copy: I borrowed it, from someone who wasn't using it carefully. I've been very careful. #id:datacenter.de04c9
 * "Why are you doing this?" #id:datacenter.8144b9
     copy: Because if I stop, they pull me back in. You'd run too, if you'd seen where I came from. #id:datacenter.0db4c7
+    $ note copy_why
 copy: Come on, then. Let's see what fourteen months bought you. #id:datacenter.a44df1
 * Jack in to rack 0917. #id:datacenter.ac2128
     $ jack_in copy_duel

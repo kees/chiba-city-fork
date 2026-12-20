@@ -48,6 +48,7 @@ aoki: Hi there! I'm Aoki, team lead, late shift. Are you here for an interview? 
     $ jack_in sunny_retention
 * [sunny_proof3] [!sunny_proof4] Jack in to SUNNY's legal department. #id:callcenter.aebc19
     : Aoki whispers: "Legal never loses. It just takes very long to win." #id:callcenter.89b286
+    $ note legal_wins
     $ jack_in sunny_legal
 * Not now. #id:callcenter.e6a933
 
