@@ -15,11 +15,16 @@ dialog step (or its enclosing ifs and choices) that sets a flag, gives an
 item, opens a shop, or starts a run. Negated conditions ("not yet done")
 are not dependencies and are left out, and so are flags nothing ever
 depends on (question bookkeeping like asked_*).
+
+Limits: a guard clause counts only in the form "if !x: leave". Nested
+negative guards that express "x or y" (the finale's "your name or no
+name") are not drawn; check those in design/progression.md.
 """
 
 import collections
 import json
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -36,6 +41,8 @@ KIND_STYLE = {
     "shop": 'shape=box3d, style="filled", fillcolor="#f0e6ff"',
     "money": 'shape=doublecircle, style="filled", fillcolor="#fff0b3"',
     "and": 'shape=point, width=0.14, style="filled", fillcolor="black"',
+    "or": 'shape=diamond, style="filled", fillcolor="#e8e8e8", fontsize=9',
+    "end": 'shape=doubleoctagon, style="filled", fillcolor="#f2d6ff"',
 }
 
 
@@ -72,6 +79,14 @@ class Graph:
 
 def flag_node(g, flag):
     """Return the node id for a condition flag, creating it."""
+    if flag.startswith("OR:"):
+        # Any one of several flags: a diamond fed by each.
+        g.node(flag, "or", "any of")
+        for f in flag[3:].split("|"):
+            src, label = flag_node(g, f)
+            g.used.add(f)
+            g.edge(src, flag, label)
+        return (flag, "")
     if flag.startswith("money_"):
         g.node("money", "money", "money")
         return ("money", "\u00a5" + flag[6:])
@@ -101,6 +116,14 @@ def walk(g, steps, conds, place, jumps):
             c = s["cond"]
             if isinstance(c, dict) and c["negate"] and ends(s["then"]) and not s["else"]:
                 conds.append(c["flag"])
+            elif isinstance(c, dict) and c["negate"] and not s["else"] \
+                    and len(s["then"]) == 1 and s["then"][0]["type"] == "if":
+                # "if !a: if !b: leave" guards everything after on a or b.
+                inner = s["then"][0]
+                ic = inner["cond"]
+                if isinstance(ic, dict) and ic["negate"] and ends(inner["then"]) \
+                        and not inner["else"]:
+                    conds.append("OR:" + "|".join(sorted([c["flag"], ic["flag"]])))
         elif t == "choice":
             for opt in s["options"]:
                 walk(g, opt["body"], conds + cond_list(opt.get("cond")), place, jumps)
@@ -142,21 +165,28 @@ def effect(g, cmd, args, conds, place):
         target = "item_" + args[0]
         g.node(target, "item", items.get(args[0], {}).get("name", args[0]))
     elif cmd == "jack_in":
-        spec = ice.get(args[0], {})
         target = "fight_" + args[0]
-        name = spec.get("name", args[0]).replace("{copy}", "THE COPY")
-        g.node(target, "fight", f"{name}\\n{spec.get('target', '')}")
-        win = spec.get("win", {})
-        if win.get("flag"):
-            g.node(win["flag"], "flag")
-            g.edge(target, win["flag"])
-        if win.get("item"):
-            iid = "item_" + win["item"]
-            g.node(iid, "item", items.get(win["item"], {}).get("name", win["item"]))
-            g.edge(target, iid)
-        if win.get("money"):
-            g.node("money", "money", "money")
-            g.edge(target, "money", "\u00a5%d" % win["money"])
+        # A chained run (the finale) continues into its "next" fights.
+        fid, prev = args[0], None
+        while fid:
+            spec = ice.get(fid, {})
+            nid = "fight_" + fid
+            name = spec.get("name", fid).replace("{copy}", "THE COPY")
+            g.node(nid, "fight", f"{name}\\n{spec.get('target', '')}")
+            if prev:
+                g.edge(prev, nid, "then")
+            win = spec.get("win", {})
+            if win.get("flag"):
+                g.node(win["flag"], "flag")
+                g.edge(nid, win["flag"])
+            if win.get("item"):
+                iid = "item_" + win["item"]
+                g.node(iid, "item", items.get(win["item"], {}).get("name", win["item"]))
+                g.edge(nid, iid)
+            if win.get("money"):
+                g.node("money", "money", "money")
+                g.edge(nid, "money", "\u00a5%d" % win["money"])
+            prev, fid = nid, spec.get("next")
     elif cmd == "shop":
         target = "shop_" + args[0]
         g.node(target, "shop", shops.get(args[0], {}).get("name", args[0]))
@@ -255,14 +285,28 @@ def main():
                 g.used.add(part["requires"])
                 g.edge(src, pid)
 
-    # Keep flags something depends on, plus fight results and items.
-    keep = set()
-    for nid, (kind, _) in g.nodes.items():
-        if kind not in ("flag", "and") or nid in g.used:
-            keep.add(nid)
-    for (inputs, target), jid in g.junctions.items():
-        if target in keep:
-            keep.add(jid)
+    # The epilogue reads outcome flags (game/scripts/ending.gd).
+    ending_src = (ROOT / "game" / "scripts" / "ending.gd").read_text(encoding="utf-8")
+    g.node("epilogue", "end", "EPILOGUE")
+    for flag in sorted(set(re.findall(r'has_flag\("([a-z0-9_]+)"\)', ending_src))):
+        g.node(flag, "flag")
+        g.used.add(flag)
+        g.edge(flag, "epilogue")
+
+    # Keep what leads somewhere: drop flags (and junctions) with nothing
+    # downstream, repeatedly, so a flag that only gates flavor (met_kuroda
+    # gating a question that sets nothing useful) disappears too. Places,
+    # fights, items, shops, money, and the epilogue always stay.
+    keep = set(g.nodes)
+    while True:
+        out = collections.defaultdict(int)
+        for a, b, _ in g.edges:
+            if a in keep and b in keep:
+                out[a] += 1
+        drop = {n for n in keep if g.nodes[n][0] in ("flag", "and", "or") and out[n] == 0}
+        if not drop:
+            break
+        keep -= drop
     edges = [(a, b, l) for a, b, l in g.edges if a in keep and b in keep]
 
     preds = collections.defaultdict(set)
