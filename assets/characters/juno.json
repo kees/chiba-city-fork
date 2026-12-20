@@ -12,6 +12,7 @@
   "clothes": ["male_casualsuit03.mhclo", "shoes04.mhclo"]
  },
  "pose": "standing02",
+ "face": {"browOuterUpRight": 0.35, "mouthPressLeft": 0.25, "mouthSmileLeft": 0.12},
  "bones": {
   "upperarm01.L": [-14, 0, 12],
   "upperarm01.R": [-14, 0, -12],

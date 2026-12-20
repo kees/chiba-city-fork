@@ -52,4 +52,17 @@ for entry in "${PACKS[@]}"; do
 	fi
 	unzip -qo "$zip" -d "$data"
 done
+
+# Facial expressions: 52 ARKit-style face unit targets by Mika Suominen,
+# needed by MPFB's FaceService (2.0.16+). The pack states no license; the
+# user judged it follows MakeHuman's CC0 assets (see assets/CREDITS.md).
+FACE_URL=https://files.makehumancommunity.org/functional/faceunits01.zip
+FACE_SHA=d113107bd7eb59f3af4df6fc0ec29bfcc593f496d0b336aec14f086a80ce7146
+zip=$dl/faceunits01.zip
+if [ ! -f "$zip" ]; then
+	curl -sSfL --retry 3 -o "$zip.part" "$FACE_URL"
+	mv "$zip.part" "$zip"
+fi
+echo "$FACE_SHA  $zip" | sha256sum -c --quiet -
+unzip -qo "$zip" -d "$data"
 echo "MPFB and assets installed under $BLENDER_USER_RESOURCES"

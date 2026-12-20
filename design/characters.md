@@ -41,6 +41,7 @@ Speakers without a body (SUNNY) get a modeled portrait from
  },
  "pose": "standing02",            a BVH pose from the poses pack
  "eye_color": "brownlight",       iris texture (default brownlight)
+ "face": {"browInnerUp": 0.45},   ARKit face unit weights (faceunits01)
  "bones": {"upperarm01.L": [0, 0, 5]},  extra local XYZ rotations, degrees
  "tint": {"male_elegantsuit01": [0.55, 0.57, 0.62]},   multiply base color
  "skin": {"Brightness": -0.12, "colorMixIn": [0.62, 0.42, 0.3],

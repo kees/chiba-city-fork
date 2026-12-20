@@ -85,6 +85,14 @@ def build(spec, char_id):
     if spec.get("skin"):
         set_skin_inputs(body, spec["skin"])
     wet_eyes(info["eyes"], spec.get("eye_color", "brownlight"))
+    if spec.get("face"):
+        # ARKit face unit weights from the faceunits01 pack, e.g.
+        # {"browInnerUp": 0.3, "mouthSmileLeft": 0.2}.
+        FaceService = mpfb("mpfb.services.faceservice", "FaceService")
+        if not FaceService.is_faceunits01_installed(force_recheck=True):
+            raise RuntimeError("faceunits01 is not installed; run tools/fetch_mpfb.sh")
+        FaceService.set_expression(body, spec["face"])
+        FaceService.interpolate_targets(body)
 
     coll = bpy.data.collections.new(f"char_{char_id}")
     bpy.context.scene.collection.children.link(coll)

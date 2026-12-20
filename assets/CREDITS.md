@@ -35,3 +35,16 @@ MakeHuman Team, https://static.makehumancommunity.org/, released under
 CC0 1.0. They are fetched at build time by `tools/fetch_mpfb.sh` and are
 not stored in this repository; renders made from them are ours. MPFB
 (GPL-3.0) is used as a build tool only.
+
+### Facial expressions: `faceunits01`
+
+Characters' expressions use the `faceunits01` pack, 52 ARKit-style face
+unit targets contributed by Mika Suominen to the MakeHuman community,
+fetched from https://files.makehumancommunity.org/functional/faceunits01.zip
+(sha256 d113107bd7eb59f3af4df6fc0ec29bfcc593f496d0b336aec14f086a80ce7146)
+by `tools/fetch_mpfb.sh`. Neither the pack nor its asset page
+(https://static.makehumancommunity.org/assets/assetpacks/faceunits01.html)
+states a license. The project owner judged that it follows the CC0 terms
+of MakeHuman's other assets; if upstream states otherwise, the `face`
+keys in `assets/characters/*.json` can be removed and the portraits
+rebuilt without it.

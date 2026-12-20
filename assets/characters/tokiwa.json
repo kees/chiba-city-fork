@@ -13,6 +13,7 @@
  },
  "pose": "standing02",
  "eye_color": "brown",
+ "face": {"mouthSmileRight": 0.3, "eyeSquintLeft": 0.2, "eyeSquintRight": 0.25},
  "bones": {
   "head": [-4, 0, -3]
  },

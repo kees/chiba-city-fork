@@ -13,6 +13,8 @@
  },
  "pose": "standing02",
  "eye_color": "brownlight",
+ "face": {"browInnerUp": 0.45, "mouthFrownLeft": 0.3, "mouthFrownRight": 0.3,
+          "eyeSquintLeft": 0.15, "eyeSquintRight": 0.15},
  "bones": {
   "upperarm01.L": [0, 0, 5],
   "upperarm01.R": [0, 0, -5]

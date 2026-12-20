@@ -13,6 +13,7 @@
  },
  "pose": "standing02",
  "eye_color": "brownlight",
+ "face": {"eyeBlinkLeft": 0.25, "eyeBlinkRight": 0.25, "mouthShrugLower": 0.2},
  "bones": {
   "head": [-2, 0, 3]
  },

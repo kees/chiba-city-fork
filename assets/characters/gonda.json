@@ -13,6 +13,8 @@
  },
  "pose": "standing02",
  "eye_color": "brown",
+ "face": {"browDownLeft": 0.3, "browDownRight": 0.3, "mouthPressLeft": 0.25,
+          "mouthPressRight": 0.25},
  "bones": {
   "head": [-3, 0, 2]
  },
