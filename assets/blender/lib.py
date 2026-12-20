@@ -800,7 +800,8 @@ def finish(scene, args):
     else:
         # Shadow catchers serve the layered renders; in one composite
         # image they would show as dark squares under each character.
+        # (Lights report is_shadow_catcher too, hence the type check.)
         for ob in bpy.data.objects:
-            if ob.is_shadow_catcher:
+            if ob.type == "MESH" and ob.is_shadow_catcher:
                 ob.hide_render = True
         bpy.ops.render.render(write_still=True)
