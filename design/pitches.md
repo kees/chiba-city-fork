@@ -1,5 +1,8 @@
 # Story pitches
 
+Superseded by `design/story.md`, which builds on Fork. Kept for the
+tone guide and as a source of ideas.
+
 Four premises for iteration. All share the same frame: Chiba City in the
 near future, about eight to ten illustrated 2D street locations, a 3D
 cyberspace reached by jacking in, turn-based ICE combat, money pressure,
