@@ -1,0 +1,114 @@
+# Starlight Capsule Inn, floor nine. Prototype slice.
+
+=== intro
+: Floor nine of the Starlight Capsule Inn. Two hundred coffins, one hallway, and a carpet that has seen things. #id:hotel.ed4901
+: Your capsule is at the far end. 0917. The light on its hatch is red, and it has never been red before. #id:hotel.d6b301
+
+=== door
+if lease_recovered
+    sunny: Welcome home! Our records show that you have always lived here. #id:hotel.32b276
+    sunny: Is there anything else I can help you with today? #id:hotel.1b12b8
+    * Have you always been this cheerful? #id:hotel.f54471
+        sunny: I'm built on four billion customer interactions. So yes. Always. It's never not been this. #id:hotel.d3db79
+    * No. Goodnight. #id:hotel.87e4f7
+        sunny: Goodnight! Please remember to rate your stay. #id:hotel.586ef1
+    -> END
+sunny: Hi there! I'm SUNNY, and I'm here to make your stay effortless. #id:hotel.54f4ed
+sunny: I'm showing that capsule 0917 is leased to a valued customer. I'm also showing that you are that valued customer. #id:hotel.a9aa76
+sunny: That's one more of you than our records support! #id:hotel.49b265
+* Open the hatch. #id:hotel.ef4bcf
+    sunny: I'd love to! Unfortunately, this lease was transferred to the other you at 3:12 this morning. #id:hotel.6d8f75
+    sunny: The other you has a newer identity certificate. Newer is better! That's just science. #id:hotel.a44086
+    -> door_rate
+* What do you mean, "the other me"? #id:hotel.c36d68
+    sunny: Our system has detected two active accounts with matching biometrics. It's a duplicate account situation! #id:hotel.eb8596
+    sunny: Duplicates are resolved automatically. The account with the lower satisfaction score is closed. #id:hotel.8feb00
+    sunny: I'm sure that won't be you! #id:hotel.59369a
+    -> door_rate
+* Leave it. #id:hotel.f2de78
+    -> END
+
+=== door_rate
+if rated_sunny
+    -> END
+$ set rated_sunny
+sunny: Before you go, how would you rate this interaction, on a scale of one to five stars? #id:hotel.6d1ee8
+* Five stars. #id:hotel.f247e1
+    $ set rated_sunny_high
+    sunny: Wow, thank you! Your satisfaction score has been updated. You're doing great. #id:hotel.03aefa
+* One star. #id:hotel.52a905
+    $ set rated_sunny_low
+    sunny: Thank you for your feedback! Your satisfaction score has been updated. #id:hotel.9d4c2d
+    sunny: Accordingly. #id:hotel.40ac90
+* Say nothing. #id:hotel.f1c1c2
+    sunny: No problem! I've recorded that as a three. Everyone loves a three. #id:hotel.18e48e
+
+=== kuroda
+if met_kuroda
+    kuroda: Still here. So am I. #id:hotel.ab4b84
+    -> kuroda_menu
+$ set met_kuroda
+kuroda: Good evening. Kuroda, Mizuchi Asset Recovery. I'm sorry to bother you at home. #id:hotel.dcc0ec
+* This isn't my home anymore, apparently. #id:hotel.6627c7
+    kuroda: No. I'm sorry about that as well. #id:hotel.ff8a04
+* Who are you here to repossess? #id:hotel.86ce9c
+    kuroda: You. Well. The hardware. #id:hotel.3ee471
+kuroda: A claim has been filed against certain hardware associated with a Second Wind Continuity backup. #id:hotel.33ebcb
+kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #id:hotel.dcddaf
+* Who filed the claim? #id:hotel.4569ef
+    kuroda: You did. The other one. The paperwork is extremely tidy. I wish all my clients filed like you. #id:hotel.7c9aad
+* You're not taking me anywhere. #id:hotel.172cc9
+    kuroda: Not tonight. Tonight I only serve notice. There is a notice period. I'm a great believer in notice periods. #id:hotel.13103a
+-> kuroda_menu
+
+=== kuroda_menu
+* [!asked_copy] Tell me about "the other one." #id:hotel.0acfd3
+    $ set asked_copy
+    kuroda: Second Wind sold backups. A snapshot of your mind every month, restored if you died. #id:hotel.bbb03b
+    kuroda: Then Second Wind died. We liquidated it. Someone bought the backup lot at auction and switched one of them on. #id:hotel.8fbfba
+    kuroda: Yours. Fourteen months old. It woke up with your passwords and a fresh identity certificate, and it has been very busy. #id:hotel.bac495
+    -> kuroda_menu
+* [!asked_lease] How do I get my capsule back? #id:hotel.6b5672
+    $ set asked_lease
+    kuroda: The lease is a record. Records live in the housing registry. #id:hotel.2718ef
+    kuroda: I'm told the registry's security was installed when I was young and hopeful. I didn't tell you that. #id:hotel.4fffac
+    kuroda: There is a public terminal by the stairs. I'm going to look at this wall for a while. #id:hotel.75e335
+    -> kuroda_menu
+* [lease_recovered] I got my capsule back. #id:hotel.633fff
+    kuroda: So I see. The registry now says you live here, and that you always have. Registries are like that. #id:hotel.cb161f
+    kuroda: It doesn't close my file. But I'll make a note. #id:hotel.eefd93
+    kuroda: "Subject is resourceful. {They} {has} been informed of {their} options." #id:hotel.ab1798
+    -> kuroda_menu
+* Goodnight, Mr. Kuroda. #id:hotel.415f2c
+    kuroda: Goodnight. Please don't leave the city. It makes the paperwork very sad. #id:hotel.e94dac
+    -> END
+
+=== netbooth
+: A NetBooth. Two hundred yen a minute, cash only, no questions, sticky trodes. #id:hotel.a5bc52
+if lease_recovered
+    : The registry is quiet now. Somewhere, the other you is probably noticing. #id:hotel.dea936
+    -> END
+: Your deck's operator license was revoked this morning. The booth does not ask. #id:hotel.0f58b0
+* Jack in to the housing registry. #id:hotel.ff191e
+    : You feed it a coin, press the trodes to your forehead, and plug in your deck. #id:hotel.162a0d
+    $ jack_in housing_registry
+* Not now. #id:hotel.bc4daa
+    -> END
+
+=== vending
+: A SUNNY-brand vending machine. It is the only thing on this floor that is glad to see you. #id:hotel.5110ea
+sunny: Hi again! Can I interest you in an ice-cold Hydra-Lyte? Now with fifteen percent more electrolytes than you need. #id:hotel.9c67b7
+* Buy one. #id:hotel.f0e183
+    sunny: Oh no! Your payment account belongs to someone else. Have you tried being them? #id:hotel.96ca14
+* No, thanks. #id:hotel.84259d
+    sunny: Okay! I'll be right here. I'm always right here. #id:hotel.3b8cbc
+
+=== stairs
+: The stairwell door has a sign. EMERGENCY EXIT. EMERGENCIES BY APPOINTMENT. #id:hotel.80ccd2
+: The rest of Chiba City will have to wait for the next build. #id:hotel.5d0a03
+
+=== returned
+if lease_recovered
+    : You come back to the hallway with the taste of copper in your mouth. Down the hall, the light on 0917 has turned green. #id:hotel.2cbdb7
+else
+    : You come back to the hallway with a headache and nothing to show for it. The light on 0917 is still red. #id:hotel.31ecf6

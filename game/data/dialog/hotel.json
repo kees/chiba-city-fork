@@ -1,0 +1,657 @@
+{
+ "nodes": {
+  "intro": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Floor nine of the Starlight Capsule Inn. Two hundred coffins, one hallway, and a carpet that has seen things.",
+    "id": "hotel.ed4901"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Your capsule is at the far end. 0917. The light on its hatch is red, and it has never been red before.",
+    "id": "hotel.d6b301"
+   }
+  ],
+  "door": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "lease_recovered",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "sunny",
+      "text": "Welcome home! Our records show that you have always lived here.",
+      "id": "hotel.32b276"
+     },
+     {
+      "type": "line",
+      "speaker": "sunny",
+      "text": "Is there anything else I can help you with today?",
+      "id": "hotel.1b12b8"
+     },
+     {
+      "type": "choice",
+      "options": [
+       {
+        "text": "Have you always been this cheerful?",
+        "id": "hotel.f54471",
+        "cond": null,
+        "body": [
+         {
+          "type": "line",
+          "speaker": "sunny",
+          "text": "I'm built on four billion customer interactions. So yes. Always. It's never not been this.",
+          "id": "hotel.d3db79"
+         }
+        ]
+       },
+       {
+        "text": "No. Goodnight.",
+        "id": "hotel.87e4f7",
+        "cond": null,
+        "body": [
+         {
+          "type": "line",
+          "speaker": "sunny",
+          "text": "Goodnight! Please remember to rate your stay.",
+          "id": "hotel.586ef1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "line",
+    "speaker": "sunny",
+    "text": "Hi there! I'm SUNNY, and I'm here to make your stay effortless.",
+    "id": "hotel.54f4ed"
+   },
+   {
+    "type": "line",
+    "speaker": "sunny",
+    "text": "I'm showing that capsule 0917 is leased to a valued customer. I'm also showing that you are that valued customer.",
+    "id": "hotel.a9aa76"
+   },
+   {
+    "type": "line",
+    "speaker": "sunny",
+    "text": "That's one more of you than our records support!",
+    "id": "hotel.49b265"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Open the hatch.",
+      "id": "hotel.ef4bcf",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "I'd love to! Unfortunately, this lease was transferred to the other you at 3:12 this morning.",
+        "id": "hotel.6d8f75"
+       },
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "The other you has a newer identity certificate. Newer is better! That's just science.",
+        "id": "hotel.a44086"
+       },
+       {
+        "type": "goto",
+        "node": "door_rate"
+       }
+      ]
+     },
+     {
+      "text": "What do you mean, \"the other me\"?",
+      "id": "hotel.c36d68",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "Our system has detected two active accounts with matching biometrics. It's a duplicate account situation!",
+        "id": "hotel.eb8596"
+       },
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "Duplicates are resolved automatically. The account with the lower satisfaction score is closed.",
+        "id": "hotel.8feb00"
+       },
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "I'm sure that won't be you!",
+        "id": "hotel.59369a"
+       },
+       {
+        "type": "goto",
+        "node": "door_rate"
+       }
+      ]
+     },
+     {
+      "text": "Leave it.",
+      "id": "hotel.f2de78",
+      "cond": null,
+      "body": [
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "door_rate": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "rated_sunny",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "rated_sunny"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "sunny",
+    "text": "Before you go, how would you rate this interaction, on a scale of one to five stars?",
+    "id": "hotel.6d1ee8"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Five stars.",
+      "id": "hotel.f247e1",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "rated_sunny_high"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "Wow, thank you! Your satisfaction score has been updated. You're doing great.",
+        "id": "hotel.03aefa"
+       }
+      ]
+     },
+     {
+      "text": "One star.",
+      "id": "hotel.52a905",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "rated_sunny_low"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "Thank you for your feedback! Your satisfaction score has been updated.",
+        "id": "hotel.9d4c2d"
+       },
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "Accordingly.",
+        "id": "hotel.40ac90"
+       }
+      ]
+     },
+     {
+      "text": "Say nothing.",
+      "id": "hotel.f1c1c2",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "No problem! I've recorded that as a three. Everyone loves a three.",
+        "id": "hotel.18e48e"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "kuroda": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "met_kuroda",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "kuroda",
+      "text": "Still here. So am I.",
+      "id": "hotel.ab4b84"
+     },
+     {
+      "type": "goto",
+      "node": "kuroda_menu"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "met_kuroda"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "kuroda",
+    "text": "Good evening. Kuroda, Mizuchi Asset Recovery. I'm sorry to bother you at home.",
+    "id": "hotel.dcc0ec"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "This isn't my home anymore, apparently.",
+      "id": "hotel.6627c7",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "No. I'm sorry about that as well.",
+        "id": "hotel.ff8a04"
+       }
+      ]
+     },
+     {
+      "text": "Who are you here to repossess?",
+      "id": "hotel.86ce9c",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "You. Well. The hardware.",
+        "id": "hotel.3ee471"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "kuroda",
+    "text": "A claim has been filed against certain hardware associated with a Second Wind Continuity backup.",
+    "id": "hotel.33ebcb"
+   },
+   {
+    "type": "line",
+    "speaker": "kuroda",
+    "text": "The hardware is you. I've seen the photos. It's a very good likeness.",
+    "id": "hotel.dcddaf"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Who filed the claim?",
+      "id": "hotel.4569ef",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "You did. The other one. The paperwork is extremely tidy. I wish all my clients filed like you.",
+        "id": "hotel.7c9aad"
+       }
+      ]
+     },
+     {
+      "text": "You're not taking me anywhere.",
+      "id": "hotel.172cc9",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "Not tonight. Tonight I only serve notice. There is a notice period. I'm a great believer in notice periods.",
+        "id": "hotel.13103a"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "goto",
+    "node": "kuroda_menu"
+   }
+  ],
+  "kuroda_menu": [
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Tell me about \"the other one.\"",
+      "id": "hotel.0acfd3",
+      "cond": {
+       "flag": "asked_copy",
+       "negate": true
+      },
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_copy"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "Second Wind sold backups. A snapshot of your mind every month, restored if you died.",
+        "id": "hotel.bbb03b"
+       },
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "Then Second Wind died. We liquidated it. Someone bought the backup lot at auction and switched one of them on.",
+        "id": "hotel.8fbfba"
+       },
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "Yours. Fourteen months old. It woke up with your passwords and a fresh identity certificate, and it has been very busy.",
+        "id": "hotel.bac495"
+       },
+       {
+        "type": "goto",
+        "node": "kuroda_menu"
+       }
+      ]
+     },
+     {
+      "text": "How do I get my capsule back?",
+      "id": "hotel.6b5672",
+      "cond": {
+       "flag": "asked_lease",
+       "negate": true
+      },
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_lease"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "The lease is a record. Records live in the housing registry.",
+        "id": "hotel.2718ef"
+       },
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "I'm told the registry's security was installed when I was young and hopeful. I didn't tell you that.",
+        "id": "hotel.4fffac"
+       },
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "There is a public terminal by the stairs. I'm going to look at this wall for a while.",
+        "id": "hotel.75e335"
+       },
+       {
+        "type": "goto",
+        "node": "kuroda_menu"
+       }
+      ]
+     },
+     {
+      "text": "I got my capsule back.",
+      "id": "hotel.633fff",
+      "cond": {
+       "flag": "lease_recovered",
+       "negate": false
+      },
+      "body": [
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "So I see. The registry now says you live here, and that you always have. Registries are like that.",
+        "id": "hotel.cb161f"
+       },
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "It doesn't close my file. But I'll make a note.",
+        "id": "hotel.eefd93"
+       },
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "\"Subject is resourceful. {They} {has} been informed of {their} options.\"",
+        "id": "hotel.ab1798"
+       },
+       {
+        "type": "goto",
+        "node": "kuroda_menu"
+       }
+      ]
+     },
+     {
+      "text": "Goodnight, Mr. Kuroda.",
+      "id": "hotel.415f2c",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "Goodnight. Please don't leave the city. It makes the paperwork very sad.",
+        "id": "hotel.e94dac"
+       },
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "netbooth": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "A NetBooth. Two hundred yen a minute, cash only, no questions, sticky trodes.",
+    "id": "hotel.a5bc52"
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "lease_recovered",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The registry is quiet now. Somewhere, the other you is probably noticing.",
+      "id": "hotel.dea936"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Your deck's operator license was revoked this morning. The booth does not ask.",
+    "id": "hotel.0f58b0"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Jack in to the housing registry.",
+      "id": "hotel.ff191e",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "You feed it a coin, press the trodes to your forehead, and plug in your deck.",
+        "id": "hotel.162a0d"
+       },
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "housing_registry"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Not now.",
+      "id": "hotel.bc4daa",
+      "cond": null,
+      "body": [
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "vending": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "A SUNNY-brand vending machine. It is the only thing on this floor that is glad to see you.",
+    "id": "hotel.5110ea"
+   },
+   {
+    "type": "line",
+    "speaker": "sunny",
+    "text": "Hi again! Can I interest you in an ice-cold Hydra-Lyte? Now with fifteen percent more electrolytes than you need.",
+    "id": "hotel.9c67b7"
+   },
+   {
+    "type": "choice",
+    "options": [
+     {
+      "text": "Buy one.",
+      "id": "hotel.f0e183",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "Oh no! Your payment account belongs to someone else. Have you tried being them?",
+        "id": "hotel.96ca14"
+       }
+      ]
+     },
+     {
+      "text": "No, thanks.",
+      "id": "hotel.84259d",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "Okay! I'll be right here. I'm always right here.",
+        "id": "hotel.3b8cbc"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "stairs": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The stairwell door has a sign. EMERGENCY EXIT. EMERGENCIES BY APPOINTMENT.",
+    "id": "hotel.80ccd2"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "The rest of Chiba City will have to wait for the next build.",
+    "id": "hotel.5d0a03"
+   }
+  ],
+  "returned": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "lease_recovered",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "You come back to the hallway with the taste of copper in your mouth. Down the hall, the light on 0917 has turned green.",
+      "id": "hotel.2cbdb7"
+     }
+    ],
+    "else": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "You come back to the hallway with a headache and nothing to show for it. The light on 0917 is still red.",
+      "id": "hotel.31ecf6"
+     }
+    ]
+   }
+  ]
+ }
+}

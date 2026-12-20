@@ -1,0 +1,23 @@
+{
+ "characters": {
+  "sunny": {
+   "name": "SUNNY",
+   "voice": "af_heart",
+   "speed": 1.05,
+   "fx": "panel",
+   "color": "ffb840"
+  },
+  "kuroda": {
+   "name": "Mr. Kuroda",
+   "voice": "am_michael",
+   "speed": 0.92,
+   "fx": "none",
+   "color": "9fc7e8"
+  }
+ },
+ "pronounce": {
+  "Kuroda": "/kuɹˈOdə/",
+  "Mizuchi": "/mizˈuʧi/",
+  "NetBooth": "/nˈɛtbuθ/"
+ }
+}
