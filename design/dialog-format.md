@@ -70,6 +70,15 @@ solvability checks cover what it gates) and reports knowledge no
 playthrough can learn, and the dependency chart shows knowledge that
 opens something.
 
+Places work the same way. Every location on the street map has a Places
+entry (`place_ID`, learned through `when` from the flag the dialog sets
+when someone first mentions it), and the map shows a place only once its
+entry is learned (`"show_if": "note_place_ID"` in `game/data/map.json`).
+The player never finds a place on the map that the notebook cannot
+explain. The Kanshin Customer Futures entry is learned at the harbor,
+but the map adds the place only once the copy is decided, for the
+finale.
+
 ## Speakers
 
 `assets/dialog/cast.json` lists each speaker's display name, color,

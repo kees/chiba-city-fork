@@ -156,6 +156,66 @@
 		"text": "Mama says nobody sings \"Last Ferry\" right anymore. They sing it like it's about a ferry.",
 		"when": "sang_passed"
 	},
+	"place_pachinko": {
+		"topic": "Places",
+		"title": "Hoshikuzu Pachinko",
+		"text": "Across the street from the Starlight. Tokiwa runs the prize window, and the line in her back room is cleaner than the NetBooth's.",
+		"when": "knows_tokiwa"
+	},
+	"place_noodle": {
+		"topic": "Places",
+		"title": "Gonda's noodle stand",
+		"text": "Under the expressway. Gonda knows everyone who knows anything.",
+		"when": "knows_gonda"
+	},
+	"place_auction": {
+		"topic": "Places",
+		"title": "Mizuchi Auction House",
+		"text": "Mizuchi auctions off what failed companies leave behind, Second Wind's backups included. Its records window knows every buyer.",
+		"when": "knows_auction"
+	},
+	"place_depot": {
+		"topic": "Places",
+		"title": "The repossession depot",
+		"text": "Mizuchi's storage, next door to the auction house. Kuroda keeps his office there.",
+		"when": "knows_depot"
+	},
+	"place_encore": {
+		"topic": "Places",
+		"title": "Encore",
+		"text": "A karaoke bar two streets from Hoshikuzu. Its credit turns up wherever money needs laundering.",
+		"when": "knows_encore"
+	},
+	"place_clinic": {
+		"topic": "Places",
+		"title": "Imai's clinic",
+		"text": "Behind the coin laundry on the south side. Imai is careful, and he only operates on people whose files say who they are.",
+		"when": "knows_clinic"
+	},
+	"place_callcenter": {
+		"topic": "Places",
+		"title": "Kanshin Customer Care",
+		"text": "Floor three is SUNNY's human team, and Juno's old floor. It is always hiring.",
+		"when": "knows_callcenter"
+	},
+	"place_harbor": {
+		"topic": "Places",
+		"title": "Harbor Customs",
+		"text": "Warehouse 6 took delivery of lot 44, and Customs stamps everything that passes through.",
+		"when": "knows_harbor"
+	},
+	"place_datacenter": {
+		"topic": "Places",
+		"title": "Makuhari Digital Harbor",
+		"text": "A data center in Makuhari that rents out rack space. Something with my face is running in one of its racks.",
+		"when": "knows_datacenter"
+	},
+	"place_kcf": {
+		"topic": "Places",
+		"title": "Kanshin Customer Futures",
+		"text": "Kanshin's onboarding facility. Most of lot 44 went there from the harbor, the same night it arrived.",
+		"when": "knows_kcf"
+	},
 	"copy_origin": {
 		"topic": "The copy",
 		"title": "Fourteen months old",
