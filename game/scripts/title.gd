@@ -106,6 +106,11 @@ func _ready() -> void:
 	settings.custom_minimum_size = Vector2(200, 52)
 	settings.pressed.connect(_open_settings)
 	row2.add_child(settings)
+	var quit := Button.new()
+	quit.text = "QUIT"
+	quit.custom_minimum_size = Vector2(140, 52)
+	quit.pressed.connect(func(): get_tree().quit())
+	row2.add_child(quit)
 
 	var note := Label.new()
 	note.text = "PROTOTYPE  //  work in progress"
