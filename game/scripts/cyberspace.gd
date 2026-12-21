@@ -809,6 +809,9 @@ func _play_events() -> void:
 				_log("Trace +%d." % info["amount"], Color(1.0, 0.45, 0.45))
 			"exposed":
 				_log("ICE exposed. Intents decoded.", Game.COLOR_GOLD)
+				if combat.pull != "" and not combat.pull in combat.owned_ids:
+					_log("Its code is readable: break its core while exposed to copy %s."
+						% combat.pull, Game.COLOR_CYAN)
 				ice.exposed = true
 			"shell_hit":
 				_shown_shell = maxi(_shown_shell - int(info["amount"]), 0)

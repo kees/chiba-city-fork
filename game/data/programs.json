@@ -2,7 +2,7 @@
 	"PROBE": {
 		"size": 1, "cost": 1,
 		"levels": [
-			{"expose": 2, "desc": "Scan the ICE. Reveals its intents and exposes it until the end of your next turn (+50% damage)."}
+			{"expose": 2, "desc": "Scan the ICE. Reveals its intents and exposes it until the end of your next turn (+50% damage). Break exposed ICE to copy its program."}
 		]
 	},
 	"DRILL": {
