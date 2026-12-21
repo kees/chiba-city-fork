@@ -31,9 +31,11 @@
   ]
  },
  "skin": {
-  "Brightness": -0.08,
-  "Contrast": 0.1,
-  "Clearcoat": 0.03
+  "Brightness": 0.0,
+  "Contrast": 0.0,
+  "Clearcoat": 0.03,
+  "colorMixInStrength": 0.0,
+  "SSS strength": 0.06
  },
  "portrait": {
   "key": [
@@ -42,9 +44,9 @@
    0.76
   ],
   "rim": [
-   0.2,
-   1.0,
-   0.6
+   0.55,
+   0.95,
+   0.8
   ],
   "rim2": [
    1.0,
@@ -62,9 +64,10 @@
    0.08
   ],
   "turn": 0.4,
-  "key_power": 60,
+  "key_power": 75,
   "fill_power": 18,
-  "rim_power": 60
+  "rim_power": 15,
+  "rim2_power": 20
  },
  "face": {
   "browDownLeft": 0.35,

@@ -64,8 +64,15 @@ and a little to one side, and a fill from the other side, so the whole
 face is lit whichever way the head turns; the two colored rims sit
 behind the head for neon edges. Darker skin needs more light to read at
 portrait size: player_03 and player_04 raise `key_power` and
-`fill_power`, and player_04 lowers `rim_power` so its green rim does not
-flood a pale shirt. Every player preset has its own expression in
+`fill_power`, and lower the rims so their colors do not flood the face.
+
+Keep the skin group's `Brightness` and `Contrast` at zero for dark skin.
+They act on the texture's linear color before lighting: the dark
+textures average about (0.12, 0.04, 0.02), so the presets' usual
+`Brightness` of -0.08 zeroed green and blue and turned the face red (or
+let a rim light tint it green). Lightening with a pale `colorMixIn`
+cures the tint but lightens the skin too. Every player preset has its
+own expression in
 `face` and its own `turn`, so the eight do not look alike.
 
 Eye colors are MPFB's `eyes/materials/*_eye.png`: blue, bluegreen,
