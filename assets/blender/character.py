@@ -150,14 +150,90 @@ def wet_eyes(eyes_proxy, color):
                                                   asset_subdir="eyes/materials")
     if image is None:
         raise RuntimeError(f"eye color not found: {color}")
-    for node in mat.node_tree.nodes:
+    nt = mat.node_tree
+    tex = bsdf = None
+    for node in nt.nodes:
         if node.type == "TEX_IMAGE":
             node.image = bpy.data.images.load(image, check_existing=True)
+            tex = node
         elif node.type == "BSDF_PRINCIPLED":
             node.inputs["Roughness"].default_value = 0.4
             node.inputs["Coat Weight"].default_value = 1.0
             node.inputs["Coat Roughness"].default_value = 0.03
             node.inputs["Coat IOR"].default_value = 1.38
+            bsdf = node
+    if tex is not None and bsdf is not None:
+        shrink_iris(nt, tex)
+        whiten_sclera(nt, tex, bsdf)
+
+
+# Where every MPFB eye texture centers its two irises (measured: all nine
+# colors agree within 0.01), and how much smaller to draw them.
+IRIS_CENTERS = ((0.707, 0.702), (0.294, 0.297))
+IRIS_SHRINK = 1.45
+
+
+def shrink_iris(nt, tex):
+    """MPFB's iris covers nearly all of the eye opening at portrait scale,
+    so almost no white shows and the eyes read as dark blots. Sample the
+    texture farther out around each iris's center, which draws the iris
+    smaller (1 / IRIS_SHRINK) with more white around it."""
+    link = next((l for l in nt.links if l.to_socket == tex.inputs["Vector"]), None)
+    if link is not None:
+        uv = link.from_socket
+        nt.links.remove(link)
+    else:
+        uv = nt.nodes.new("ShaderNodeTexCoord").outputs["UV"]
+    # The two eyes lie on either side of the line u + v = 1.
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(uv, sep.inputs["Vector"])
+    total = nt.nodes.new("ShaderNodeMath")
+    total.operation = "ADD"
+    nt.links.new(sep.outputs["X"], total.inputs[0])
+    nt.links.new(sep.outputs["Y"], total.inputs[1])
+    upper = nt.nodes.new("ShaderNodeMath")
+    upper.operation = "GREATER_THAN"
+    nt.links.new(total.outputs["Value"], upper.inputs[0])
+    upper.inputs[1].default_value = 1.0
+    center = nt.nodes.new("ShaderNodeMix")
+    center.data_type = "VECTOR"
+    center.inputs["A"].default_value = (*IRIS_CENTERS[1], 0.0)
+    center.inputs["B"].default_value = (*IRIS_CENTERS[0], 0.0)
+    nt.links.new(upper.outputs["Value"], center.inputs["Factor"])
+    off = nt.nodes.new("ShaderNodeVectorMath")
+    off.operation = "SUBTRACT"
+    nt.links.new(uv, off.inputs[0])
+    nt.links.new(center.outputs["Result"], off.inputs[1])
+    grow = nt.nodes.new("ShaderNodeVectorMath")
+    grow.operation = "SCALE"
+    nt.links.new(off.outputs["Vector"], grow.inputs[0])
+    grow.inputs["Scale"].default_value = IRIS_SHRINK
+    back = nt.nodes.new("ShaderNodeVectorMath")
+    back.operation = "ADD"
+    nt.links.new(grow.outputs["Vector"], back.inputs[0])
+    nt.links.new(center.outputs["Result"], back.inputs[1])
+    nt.links.new(back.outputs["Vector"], tex.inputs["Vector"])
+
+
+def whiten_sclera(nt, tex, bsdf):
+    """MPFB's eye textures paint the white of the eye a pinkish grey at
+    about 60% brightness; under the lids and the brow it reads darker than
+    the skin, and the eyes look like dark blots. Mix the texture toward a
+    soft white where it is light (the sclera), leaving the darker iris and
+    pupil as they are."""
+    luma = nt.nodes.new("ShaderNodeRGBToBW")
+    nt.links.new(tex.outputs["Color"], luma.inputs["Color"])
+    ramp = nt.nodes.new("ShaderNodeMapRange")
+    ramp.clamp = True
+    ramp.inputs["From Min"].default_value = 0.42
+    ramp.inputs["From Max"].default_value = 0.56
+    nt.links.new(luma.outputs["Val"], ramp.inputs["Value"])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs["B"].default_value = (0.93, 0.92, 0.9, 1.0)
+    nt.links.new(ramp.outputs["Result"], mix.inputs["Factor"])
+    nt.links.new(tex.outputs["Color"], mix.inputs["A"])
+    nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
 
 
 def tint_materials(key, tint):

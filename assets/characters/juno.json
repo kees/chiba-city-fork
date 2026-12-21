@@ -16,6 +16,7 @@
  "bones": {
   "upperarm01.L": [-14, 0, 12],
   "lowerarm01.L": [-35, 0, 0],
+  "lowerarm02.R": [0, 80, 0],
   "head": [-3, 0, 4]
  },
  "aim": {
