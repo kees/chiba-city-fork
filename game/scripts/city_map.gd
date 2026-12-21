@@ -53,17 +53,15 @@ func _ready() -> void:
 	board.add_child(_note)
 
 	for place in _data.get("places", []):
-		if place.has("show_if") and not Game.has_flag(place["show_if"]):
+		# Where the player stands is always on the map: it is how they stay.
+		if place.has("show_if") and not Game.has_flag(place["show_if"]) \
+				and place["location"] != Game.location:
 			continue
-		board.add_child(_marker(place))
-
-	var stay := Button.new()
-	stay.text = "STAY HERE"
-	stay.custom_minimum_size = Vector2(240, 56)
-	stay.position = Vector2(SIZE.x - 280, SIZE.y - 86)
-	stay.pressed.connect(_pick.bind(""))
-	board.add_child(stay)
-	stay.grab_focus.call_deferred()
+		var m := _marker(place)
+		board.add_child(m)
+		# Focus starts on where the player is, so Enter stays put.
+		if m.get_meta("here"):
+			m.grab_focus.call_deferred()
 
 
 func _label(text: String, size: int, color: Color, font: Font) -> Label:
@@ -94,13 +92,13 @@ func _marker(place: Dictionary) -> Control:
 	b.add_theme_color_override("font_focus_color", Game.COLOR_CYAN)
 	var pos: Array = place["pos"]
 	b.position = Vector2(pos[0], pos[1]) - Vector2(14, 22)
-	b.disabled = here
-	b.add_theme_color_override("font_disabled_color", color)
+	b.set_meta("here", here)
 	b.mouse_entered.connect(func():
 		Audio.play_sfx("hover")
 		_note.text = place.get("note", ""))
 	b.focus_entered.connect(func(): _note.text = place.get("note", ""))
-	b.pressed.connect(_pick.bind(place["location"]))
+	# Picking where the player already is closes the map and stays.
+	b.pressed.connect(_pick.bind("" if here else place["location"]))
 	return b
 
 
