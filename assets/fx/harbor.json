@@ -2,6 +2,7 @@
  "effects": [
   {"id": "wet", "kind": "shimmer",
    "corners": [[-0.6, 12.8, 0.0], [3.3, 12.8, 0.0], [3.3, 4.6, 0.0], [-0.6, 4.6, 0.0]],
+   "occluders": ["gate_*", "kiosk*", "fork_*"],
    "params": {"amplitude": 2.5}},
   {"id": "kiosk", "kind": "screen", "style": "scan", "objects": ["kiosk_face"],
    "params": {"color": [1.0, 0.85, 0.5], "strength": 0.14, "speed": 0.8}},

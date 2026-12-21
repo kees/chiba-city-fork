@@ -163,11 +163,18 @@ for r in range(3):
 lib.point_light("vend_glow", (VX + 1.0, 4.6, 1.2), (0.8, 0.95, 1.0), 20, 0.4)
 lib.hotspot("vending", (VX, 4.6, 0.95), (0.95, 0.75, 1.95))
 
-# A manhole behind the cart, right of it, where the game puts steam.
-lib.cylinder("manhole", (2.6, 5.0, 0.004), 0.32, 0.012,
-             lib.mat_grimy("wet_manhole_metal", (0.09, 0.085, 0.08), (0.03, 0.028, 0.025),
-                           rough=(0.2, 0.5), scale=12), verts=48)
-lib.cylinder("manhole_rim", (2.6, 5.0, 0.002), 0.36, 0.008, m_dark, verts=48)
+# A manhole out on the lit, wet street right of the cart, where the game
+# puts steam: a dark rim, a worn metal lid, a raised ring, and a center
+# boss, so the lid reads (in shadow it looked like a hole).
+MX, MY = 2.3, 3.4
+m_lid = lib.mat_basic("manhole_lid", (0.3, 0.29, 0.27), rough=0.35, metal=0.6)
+lib.cylinder("manhole_rim", (MX, MY, 0.002), 0.36, 0.008, m_dark, verts=48)
+lib.cylinder("manhole", (MX, MY, 0.006), 0.32, 0.012, m_lid, verts=48)
+lib.cylinder("manhole_ring", (MX, MY, 0.014), 0.2, 0.006,
+             lib.mat_basic("manhole_ring", (0.42, 0.4, 0.37), rough=0.25, metal=0.7), verts=40)
+lib.cylinder("manhole_inner", (MX, MY, 0.014), 0.17, 0.0065, m_lid, verts=40)
+lib.cylinder("manhole_boss", (MX, MY, 0.018), 0.05, 0.008,
+             lib.mat_basic("manhole_boss", (0.42, 0.4, 0.37), rough=0.25, metal=0.7))
 
 # The street, off to the right.
 lib.hotspot("street", (4.2, 4.0, 1.3), (1.4, 3.0, 2.6))

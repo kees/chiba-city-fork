@@ -106,6 +106,30 @@ def light_delta(scene, fx, work, photo):
             "image": f"res://art/fx/{scene}.{fx['id']}.png"}
 
 
+def occluder(scene, fx, work):
+    """What stands in front of an effect (a stall's signs in front of its
+    pot's steam): the finished background's pixels where the occluder mask
+    covers, transparent elsewhere, for the game to draw over the effect."""
+    x0, y0, x1, y1 = fx["mask_crop"]
+    with Image.open(os.path.join(work, fx["mask"])) as im:
+        alpha = np.asarray(im.convert("RGBA"))[..., 3]
+    bg = load8(os.path.join(ROOT, "game", "art", "bg", f"{scene}.png"))[y0:y1, x0:x1]
+    if bg.shape[:2] != alpha.shape:
+        raise SystemExit(f"{fx['id']}: occluder mask is {alpha.shape[::-1]}, expected "
+                         f"{bg.shape[1::-1]}")
+    rgba = np.dstack([np.clip(bg + 0.5, 0, 255).astype(np.uint8), alpha])
+    ys, xs = np.nonzero(alpha)
+    if len(xs) == 0:
+        raise SystemExit(f"{fx['id']}: its occluders cover nothing over the effect")
+    bx0, by0, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+    dest = os.path.join(ROOT, "game", "art", "fx", f"{scene}.{fx['id']}.occluder.png")
+    Image.fromarray(rgba[by0:by1, bx0:bx1]).save(dest, optimize=True)
+    h, w = Image.open(os.path.join(ROOT, "game", "art", "bg", f"{scene}.png")).size[::-1]
+    return {"image": f"res://art/fx/{scene}.{fx['id']}.occluder.png",
+            "rect": [round((x0 + bx0) / w, 5), round((y0 + by0) / h, 5),
+                     round((bx1 - bx0) / w, 5), round((by1 - by0) / h, 5)]}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("scene")
@@ -120,12 +144,15 @@ def main():
         decl = {fx["id"]: fx for fx in json.load(f)["effects"]}
     effects = []
     for fx in raw["effects"]:
-        entry = {k: v for k, v in fx.items() if k not in ("crop", "off", "style", "params", "over")}
+        entry = {k: v for k, v in fx.items()
+                 if k not in ("crop", "off", "style", "params", "over", "mask", "mask_crop")}
         for k in ("style", "params", "over"):
             if k in decl[fx["id"]]:
                 entry[k] = decl[fx["id"]][k]
         if fx["kind"] == "light":
             entry.update(light_delta(args.scene, fx, work, args.photo))
+        if fx.get("mask"):
+            entry["occluder"] = occluder(args.scene, fx, work)
         effects.append(entry)
     dest = os.path.join(ROOT, "game", "data", "locations", f"{args.scene}.fx.json")
     # One effect per line: point lists would run to thousands of lines.

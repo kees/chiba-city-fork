@@ -450,6 +450,16 @@ func _add_screens(spec: Dictionary, parent: Control, rng: RandomNumberGenerator)
 		var c: Array = spec["clip"]
 		clip = Rect2(c[0] * STAGE.x, c[1] * STAGE.y, (c[2] - c[0]) * STAGE.x,
 			(c[3] - c[1]) * STAGE.y)
+	# Seen through an opening at an angle: draw only inside its exact shape.
+	var mask: Polygon2D = null
+	if spec.has("clip_poly"):
+		mask = Polygon2D.new()
+		var pts := PackedVector2Array()
+		for c in spec["clip_poly"]:
+			pts.append(Vector2(c[0] * STAGE.x, c[1] * STAGE.y))
+		mask.polygon = pts
+		mask.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+		_track(mask, parent)
 	for quad in spec.get("quads", []):
 		var full := _quad_box(quad)
 		var box := full.intersection(clip)
@@ -470,7 +480,10 @@ func _add_screens(spec: Dictionary, parent: Control, rng: RandomNumberGenerator)
 		m.set_shader_parameter("area", Vector4(area[0], area[1], area[2], area[3]))
 		m.set_shader_parameter("dark_ink", p.get("dark_ink", false))
 		r.material = m
-		_track(r, parent)
+		if mask:
+			mask.add_child(r)
+		else:
+			_track(r, parent)
 		if style == SCREEN_STYLES["pulse"]:
 			_animated.append(Pulse.new(m, p, rng))
 
@@ -503,10 +516,11 @@ func _add_shimmer(spec: Dictionary, parent: Control) -> void:
 		var box := _quad_box(quad).intersection(Rect2(Vector2.ZERO, STAGE))
 		if box.size.x < 2 or box.size.y < 2:
 			continue
-		# Copy only this rect of the screen, not the whole frame.
+		# The shader reads what is already drawn here. A copy of just this
+		# rect left part of the strip black (a hard edge where the copy
+		# ended, over the harbor gate), so copy the whole frame.
 		var copy := BackBufferCopy.new()
-		copy.copy_mode = BackBufferCopy.COPY_MODE_RECT
-		copy.rect = box
+		copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
 		_track(copy, parent)
 		var r := ColorRect.new()
 		r.position = box.position
@@ -516,6 +530,7 @@ func _add_shimmer(spec: Dictionary, parent: Control) -> void:
 		m.set_shader_parameter("amplitude", p.get("amplitude", 3.0))
 		r.material = m
 		_track(r, parent)
+	_add_occluder(spec, parent)
 
 
 # ------------------------------------------------------------------ steam
@@ -575,6 +590,25 @@ func _add_steam(spec: Dictionary, parent: Control) -> void:
 	s.color_ramp = ramp
 	s.local_coords = true
 	_track(s, parent)
+	_add_occluder(spec, parent)
+
+
+## What stands in front of an effect (a stall's signs before its pot's
+## steam, a gate on wet ground), cut from the background, drawn over the
+## effect so the effect stays behind it.
+func _add_occluder(spec: Dictionary, parent: Control) -> void:
+	var occ: Dictionary = spec.get("occluder", {})
+	if not occ.has("image"):
+		return
+	var r := TextureRect.new()
+	r.texture = load(occ["image"])
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	var rect: Array = occ["rect"]
+	r.position = Vector2(rect[0] * STAGE.x, rect[1] * STAGE.y)
+	r.size = Vector2(rect[2] * STAGE.x, rect[3] * STAGE.y)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_track(r, parent)
 
 
 # ------------------------------------------------------------------ spots

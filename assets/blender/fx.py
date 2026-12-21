@@ -313,21 +313,116 @@ def do_screen(fx):
         quads.append(q)
     out = {"quads": quads}
     if "clip" in fx:
-        # Seen through an opening: the game draws only inside its bounds.
-        pts = [project(p)[:2] for p in fx["clip"]]
-        out["clip"] = [r4(min(p[0] for p in pts)), r4(min(p[1] for p in pts)),
-                       r4(max(p[0] for p in pts)), r4(max(p[1] for p in pts))]
+        # Seen through an opening: the game draws only inside it. "clip" is
+        # one face of the opening (four world corners), or several (each
+        # face of a wall's thickness); seen at an angle, what shows through
+        # is where their projections overlap.
+        faces = fx["clip"] if isinstance(fx["clip"][0][0], list) else [fx["clip"]]
+        poly = order_poly([project(p)[:2] for p in faces[0]])
+        for face in faces[1:]:
+            poly = clip_poly(poly, order_poly([project(p)[:2] for p in face]))
+        out["clip_poly"] = [[r4(x), r4(y)] for x, y in poly]
+        out["clip"] = [r4(min(p[0] for p in poly)), r4(min(p[1] for p in poly)),
+                       r4(max(p[0] for p in poly)), r4(max(p[1] for p in poly))]
+    return out
+
+
+def order_poly(pts):
+    """Points of a convex polygon, in order around its center (pixels)."""
+    cx = sum(p[0] for p in pts) / len(pts)
+    cy = sum(p[1] for p in pts) / len(pts)
+    return sorted(pts, key=lambda p: math.atan2((p[1] - cy) * H, (p[0] - cx) * W))
+
+
+def clip_poly(subject, window):
+    """Sutherland-Hodgman: the part of convex polygon subject inside convex
+    polygon window, both in the same winding order."""
+    def side(a, b, p):
+        return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+    # Which sign of side() means inside, from the window's own winding.
+    sign = 1 if side(window[0], window[1], window[2]) > 0 else -1
+    out = subject
+    for i in range(len(window)):
+        a, b = window[i], window[(i + 1) % len(window)]
+        pts, out = out, []
+        for j in range(len(pts)):
+            p, q = pts[j], pts[(j + 1) % len(pts)]
+            pin, qin = sign * side(a, b, p) >= 0, sign * side(a, b, q) >= 0
+            if pin:
+                out.append(p)
+            if pin != qin:
+                d1, d2 = side(a, b, p), side(a, b, q)
+                t = d1 / (d1 - d2)
+                out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+        if not out:
+            break
     return out
 
 
 def do_shimmer(fx):
-    return {"quads": [order_quad([project(p)[:2] for p in fx["corners"]])]}
+    out = {"quads": [order_quad([project(p)[:2] for p in fx["corners"]])]}
+    if fx.get("occluders"):
+        # Things standing on the wet ground must not ripple with it.
+        out.update(render_occluders(fx, [Vector(p) for p in fx["corners"]]))
+    return out
 
 
 def do_steam(fx):
     p = Vector(fx["at"])
     x, y, _ = project(p)
-    return {"at": [r4(x), r4(y)], "scale": r4(px_per_meter(p))}
+    out = {"at": [r4(x), r4(y)], "scale": r4(px_per_meter(p))}
+    if fx.get("occluders"):
+        # A fixed, generous region (not from params: tools/fx.sh skips
+        # Blender when only params change, and a mask sized from them
+        # would go stale).
+        reach, top = 0.8, 1.8
+        out.update(render_occluders(fx, [p + Vector((dx, dy, dz))
+                                         for dx in (-reach, reach) for dy in (-reach, reach)
+                                         for dz in (-0.1, top)]))
+    return out
+
+
+def render_occluders(fx, region):
+    """An effect behind something (a pot's steam behind a stall's hanging
+    signs, wet ground behind a gate standing on it) needs that something
+    drawn over it. Render a mask of just the named occluders over the
+    effect's area, given as world points (alpha only, so a few samples
+    do); tools/fx_finish.py cuts those pixels from the finished background
+    into an overlay the game draws above the effect."""
+    rect = lib._screen_rect(scene, region)
+    x0, y0 = max(0, math.floor(rect[0] * W)), max(0, math.floor(rect[1] * H))
+    x1, y1 = min(W, math.ceil(rect[2] * W)), min(H, math.ceil(rect[3] * H))
+    keep = set(matching(fx["occluders"]))
+    hidden = [ob for ob in scene.objects
+              if ob.type in ("MESH", "FONT", "CURVE") and ob not in keep and not ob.hide_render]
+    for ob in hidden:
+        ob.hide_render = True
+    world_out = scene.world.node_tree.nodes["World Output"]
+    volume = [(link.from_socket, link.to_socket) for link in world_out.inputs["Volume"].links]
+    for link in list(world_out.inputs["Volume"].links):
+        scene.world.node_tree.links.remove(link)
+    saved = (scene.render.film_transparent, scene.render.image_settings.color_mode,
+             scene.cycles.samples, scene.render.filepath)
+    scene.render.film_transparent = True
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.cycles.samples = 16
+    scene.render.use_border = True
+    scene.render.use_crop_to_border = True
+    q = 0.25
+    scene.render.border_min_x, scene.render.border_max_x = (x0 + q) / W, (x1 + q) / W
+    scene.render.border_min_y = (H - y1 + q) / H
+    scene.render.border_max_y = (H - y0 + q) / H
+    path = os.path.join(OUT, f"{fx['id']}.mask.png")
+    scene.render.filepath = path
+    print(f"fx: rendering {fx['id']} occluder mask, crop {x0},{y0} {x1 - x0}x{y1 - y0}", flush=True)
+    bpy.ops.render.render(write_still=True)
+    (scene.render.film_transparent, scene.render.image_settings.color_mode,
+     scene.cycles.samples, scene.render.filepath) = saved
+    for src, dst in volume:
+        scene.world.node_tree.links.new(src, dst)
+    for ob in hidden:
+        ob.hide_render = False
+    return {"mask": os.path.basename(path), "mask_crop": [x0, y0, x1, y1]}
 
 
 def do_spots(fx):
