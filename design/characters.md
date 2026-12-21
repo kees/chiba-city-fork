@@ -58,7 +58,8 @@ Speakers without a body (SUNNY) get a modeled portrait from
 }
 ```
 
-The portrait rig puts a large, soft key close to the lens axis, above
+The portrait rig (`assets/blender/portrait.py`, rendered from the built
+`.blend`, so retuning it never rebuilds characters) puts a large, soft key close to the lens axis, above
 and a little to one side, and a fill from the other side, so the whole
 face is lit whichever way the head turns; the two colored rims sit
 behind the head for neon edges. Darker skin needs more light to read at

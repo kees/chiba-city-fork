@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: Apache-2.0
 # Build one character: tools/character.sh ID [extra args for character.py]
-# Writes build/characters/ID.blend and build/characters/ID.portrait.png.
+# Writes build/characters/ID.blend; tools/portrait.sh renders its portrait.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 id=$1
@@ -11,6 +11,5 @@ mkdir -p build/characters
 BLENDER_USER_RESOURCES=$PWD/cache/blender tools/render_queue.sh \
 	${BLENDER:-blender} -b --python-exit-code 1 \
 	--python assets/blender/character.py -- --spec "assets/characters/$id.json" \
-	--blend "build/characters/$id.blend" \
-	--portrait "build/characters/$id.portrait.png" "$@" \
+	--blend "build/characters/$id.blend" "$@" \
 	> "build/characters/$id.log" 2>&1 || { tail -30 "build/characters/$id.log"; exit 1; }

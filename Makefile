@@ -16,8 +16,14 @@ SAMPLES ?= $(if $(filter textured,$(LOOK)),512,384)
 LOOK_STAMP := build/look.$(LOOK)
 $(shell mkdir -p build; [ -e $(LOOK_STAMP) ] || { rm -f build/look.*; touch $(LOOK_STAMP); })
 
-SCENES := $(filter-out lib character fx,$(basename $(notdir $(wildcard assets/blender/*.py))))
+SCENES := $(filter-out lib character portrait render fx,$(basename $(notdir $(wildcard assets/blender/*.py))))
+# Each location's characters: the ids it places with lib.add_character().
+scene_chars = $(shell grep -oP 'add_character[^"]*"\K[a-z0-9_]+' assets/blender/$(1).py)
 BACKGROUNDS := $(SCENES:%=game/art/bg/%.png)
+LAYERS := $(foreach s,$(SCENES),$(foreach c,$(call scene_chars,$(s)),game/art/bg/$(s).$(c).png))
+REGIONS := $(SCENES:%=game/data/locations/%.regions.json)
+# The finish tools/paint.py gives each raw render, by look.
+FINISH := $(if $(filter textured,$(LOOK)),--photo,)
 CHARACTERS := $(basename $(notdir $(wildcard assets/characters/*.json)))
 EMBLEMS := $(basename $(notdir $(wildcard assets/blender/portraits/*.py)))
 PORTRAITS := $(CHARACTERS:%=game/art/portraits/%.png) $(EMBLEMS:%=game/art/portraits/%.png)
@@ -46,7 +52,7 @@ $(WHISPER_PY):
 voice: dialog $(WHISPER_PY)
 	$(WHISPER_PY) tools/voxcpm_voices.py render --jobs=$(VOICE_JOBS)
 
-art: $(BACKGROUNDS) game/art/splash.png
+art: $(BACKGROUNDS) $(LAYERS) $(REGIONS) game/art/splash.png
 
 # The boot splash, shown while the engine starts: the title screen's look.
 SPLASH_FONT := game/fonts/chakrapetch/ChakraPetch-SemiBold.ttf
@@ -76,30 +82,66 @@ game/data/locations/%.fx.json: assets/fx/%.json assets/blender/fx.py tools/fx.sh
 
 characters: $(PORTRAITS)
 
-# Each location renders a background plus one layer per character it places
-# with lib.add_character(), so it depends on those characters' .blend files.
-# Blender runs one at a time at full width, whatever make's -j: every
-# call waits its turn on a render queue (tools/render_queue.sh). The
-# paint pass runs outside the queue, so make -j still overlaps it with
-# the next render.
-game/art/bg/%.png: assets/blender/%.py assets/blender/lib.py tools/paint.py tools/art.sh $(LOOK_STAMP)
-	RES=$(RES) SAMPLES=$(SAMPLES) LOOK=$(LOOK) BLENDER=$(BLENDER) tools/art.sh $*
-scene_chars = $(shell grep -oP 'add_character[^"]*"\K[a-z0-9_]+' assets/blender/$(1).py)
-$(foreach s,$(SCENES),$(eval game/art/bg/$(s).png: \
-	$(patsubst %,build/characters/%.blend,$(call scene_chars,$(s)))))
+# Each location renders in one full run (tools/art.sh): the clean
+# background, one layer per character it places with lib.add_character()
+# (so it depends on those characters' .blend files), and its regions
+# file, all made by one recipe (a grouped target). Each raw render in
+# build/render/ is then finished into game/art/bg/ by tools/paint.py, a
+# separate rule, so changing the finish never re-renders. Blender runs one
+# render at a time at full width, whatever make's -j: every render waits
+# its turn on the render queue (tools/render_queue.sh), and make -j
+# overlaps the finish with the next render. Raw renders live in build/ and
+# are not committed; .SECONDARY lets a fresh clone use the committed
+# finished art without re-rendering, as long as nothing it depends on has
+# changed.
+RENDER_DEPS := assets/blender/lib.py tools/art.sh $(LOOK_STAMP)
+ART_ENV = RES=$(RES) SAMPLES=$(SAMPLES) LOOK=$(LOOK) BLENDER=$(BLENDER)
+char_blends = $(patsubst %,build/characters/%.blend,$(call scene_chars,$(1)))
+scene_renders = build/render/$(1).png game/data/locations/$(1).regions.json \
+	$(foreach c,$(call scene_chars,$(1)),build/render/$(1).$(c).png)
+
+define scene_rules
+$(call scene_renders,$(1)) &: assets/blender/$(1).py $(RENDER_DEPS) $(call char_blends,$(1))
+	$$(ART_ENV) tools/art.sh $(1)
+game/art/bg/$(1).png: build/render/$(1).png tools/paint.py $(LOOK_STAMP)
+	$(PYTHON) tools/paint.py $(FINISH) $$< $$@
+endef
+
+define layer_rules
+game/art/bg/$(1).$(2).png: build/render/$(1).$(2).png tools/paint.py $(LOOK_STAMP)
+	$(PYTHON) tools/paint.py $(FINISH) --layer build/render/$(1).$(2).json $$< $$@
+endef
+
+$(foreach s,$(SCENES),$(eval $(call scene_rules,$(s))))
+$(foreach s,$(SCENES),$(foreach c,$(call scene_chars,$(s)),$(eval $(call layer_rules,$(s),$(c)))))
+
+RAW_RENDERS := $(SCENES:%=build/render/%.png) \
+	$(foreach s,$(SCENES),$(foreach c,$(call scene_chars,$(s)),build/render/$(s).$(c).png)) \
+	$(CHARACTERS:%=build/characters/%.portrait.png)
+.SECONDARY: $(RAW_RENDERS)
 
 # Characters need MPFB and the CC0 MakeHuman assets: tools/fetch_mpfb.sh.
+# The .blend depends only on the build (character.py); the portrait is a
+# separate render from it (portrait.py), so retuning portraits never
+# rebuilds characters or re-renders the locations that place them.
 build/characters/%.blend: assets/characters/%.json assets/blender/character.py assets/blender/lib.py
 	BLENDER=$(BLENDER) tools/character.sh $*
 
+$(CHARACTERS:%=build/characters/%.portrait.png): build/characters/%.portrait.png: \
+		build/characters/%.blend assets/characters/%.json assets/blender/portrait.py \
+		assets/blender/lib.py
+	BLENDER=$(BLENDER) tools/portrait.sh $*
+
 # Radius 4 keeps eyes legible; larger radii smear them into dark blots.
-game/art/portraits/%.png: build/characters/%.blend tools/paint.py
+$(CHARACTERS:%=game/art/portraits/%.png): game/art/portraits/%.png: \
+		build/characters/%.portrait.png tools/paint.py
 	@mkdir -p game/art/portraits
-	$(PYTHON) tools/paint.py --radius 4 build/characters/$*.portrait.png $@.tmp.png
+	$(PYTHON) tools/paint.py --radius 4 $< $@.tmp.png
 	magick $@.tmp.png -resize 480x600 $@ && rm $@.tmp.png
 
 # Portraits for speakers without a body (SUNNY), modeled directly.
-game/art/portraits/%.png: assets/blender/portraits/%.py assets/blender/lib.py tools/paint.py
+$(EMBLEMS:%=game/art/portraits/%.png): game/art/portraits/%.png: \
+		assets/blender/portraits/%.py assets/blender/lib.py tools/paint.py
 	@mkdir -p game/art/portraits build/characters
 	tools/render_queue.sh $(BLENDER) -b --factory-startup --python-exit-code 1 --python $< -- --out $(CURDIR)/build/characters/$*.portrait.png \
 		--res 768x960 --samples 128 > build/characters/$*.log 2>&1 \

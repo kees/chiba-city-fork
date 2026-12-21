@@ -247,10 +247,21 @@ Debian packages:
   `build/voices_gallery/index.html`, every line playable. Details and
   the server API: `design/voices.md`.
 - `art`: `tools/art.sh` renders each `assets/blender/<scene>.py` with
-  Cycles to `build/render/` (a clean background plus one cropped layer
-  per character), exports hotspot regions and layer rectangles to
-  `game/data/locations/<scene>.regions.json`, then finishes everything
-  into `game/art/bg/` with `tools/paint.py`. `LOOK` (Makefile, default
+  Cycles to `build/render/` in one full run (a clean background plus one
+  cropped layer per character) and exports hotspot regions and layer
+  rectangles to `game/data/locations/<scene>.regions.json`; separate
+  Makefile rules then finish each raw render into `game/art/bg/` with
+  `tools/paint.py`. The rules are precise (user, 2026-12-20: no
+  needless re-renders, and no shortcuts that could change a render):
+  editing `paint.py` refinishes without rendering, retuning portraits
+  never touches characters or locations, editing effects never
+  re-renders, and `.SECONDARY` keeps a fresh clone (no `build/`) from
+  re-rendering committed art. `make -n -W FILE` shows what an edit
+  would rebuild (it does not show the steps after a grouped target,
+  though real builds run them). A location always renders whole:
+  rendering its background or one layer alone was tried and did not
+  reproduce a full render's pixels, while full renders reproduce byte
+  for byte, so a character change re-renders its location. `LOOK` (Makefile, default
   `textured`) picks the finish: `textured` applies the CC0 materials
   and only grades the render (`paint.py --photo`, 512 samples, since no
   brushwork hides noise); `painted` is the older painterly pass (384
@@ -316,9 +327,11 @@ Debian packages:
   downloads the sets it names. Check new materials with a render: an
   unlisted name falls through to the matte procedural finish.
 - `characters`: build MakeHuman characters from
-  `assets/characters/*.json` and paint their portraits (about 15 seconds
-  each). Needs `tools/fetch_mpfb.sh` run once. See
-  `design/characters.md`.
+  `assets/characters/*.json` (`tools/character.sh`, `character.py`, into
+  `build/characters/ID.blend`), render each dialog portrait from that
+  `.blend` (`tools/portrait.sh`, `portrait.py`, the camera and lights),
+  and paint it (about 15 seconds each). Needs `tools/fetch_mpfb.sh` run
+  once. See `design/characters.md`.
 - `audio`: synthesize music and effects (`tools/audio.py`; `tools/audio.py
   game/audio sfx` does effects only, and `tools/audio.py game/audio NAME`
   one location loop). Every location has its own loop
