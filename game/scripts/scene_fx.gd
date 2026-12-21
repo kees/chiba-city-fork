@@ -262,9 +262,13 @@ func _add_points(spec: Dictionary, parent: Control, rng: RandomNumberGenerator) 
 	var am := CanvasItemMaterial.new()
 	am.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	add.material = am
-	var sm := CanvasItemMaterial.new()
-	sm.blend_mode = CanvasItemMaterial.BLEND_MODE_SUB
-	sub.material = sm
+	# A lamp that is off is covered with the background's color around it
+	# (tools/fx_finish.py stores it with each point); without one, it is
+	# subtracted, which also darkens what is behind it.
+	if pts[0].size() < 14:
+		var sm := CanvasItemMaterial.new()
+		sm.blend_mode = CanvasItemMaterial.BLEND_MODE_SUB
+		sub.material = sm
 	_track(sub, parent)
 	_track(add, parent)
 	_animated.append(PointsFx.new(pts, spec.get("style", "random"), spec.get("params", {}),
@@ -308,6 +312,7 @@ class PointsFx:
 	var pos := PackedVector2Array()
 	var size := PackedFloat32Array()
 	var col := PackedColorArray()
+	var cover := PackedColorArray()   # what surrounds each lamp; white: subtract
 	var world: Array[Vector3] = []
 	var group := PackedInt32Array()
 	var index := PackedInt32Array()
@@ -336,6 +341,7 @@ class PointsFx:
 			world.append(Vector3(q[6], q[7], q[8]))
 			group.append(int(q[9]))
 			index.append(int(q[10]))
+			cover.append(Color(q[11], q[12], q[13]) if q.size() >= 14 else Color.WHITE)
 			ring_len[int(q[9])] = maxi(ring_len.get(int(q[9]), 0), int(q[10]) + 1)
 			value.append(0.0)
 			timer.append(rng.randf_range(0.0, 3.0))
@@ -412,7 +418,7 @@ class PointsFx:
 		for i in n:
 			var v := value[i]
 			add.colors[i] = Color(col[i], maxf(v, 0.0) * 0.8)
-			sub.colors[i] = Color(1, 1, 1, maxf(-v, 0.0))
+			sub.colors[i] = Color(cover[i], maxf(-v, 0.0))
 		add.queue_redraw()
 		sub.queue_redraw()
 

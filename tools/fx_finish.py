@@ -130,6 +130,27 @@ def occluder(scene, fx, work):
                      round((bx1 - bx0) / w, 5), round((by1 - by0) / h, 5)]}
 
 
+def cover_colors(scene, points):
+    """Each point with the finished background's color just around it
+    (the median of a thin ring outside the lamp), so the game can cover a
+    lamp that is off with what surrounds it. Subtracting the lamp instead
+    took the rack behind it too and left a black dot."""
+    bg = load8(os.path.join(ROOT, "game", "art", "bg", f"{scene}.png"))
+    h, w = bg.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    out = []
+    for q in points:
+        px, py, r = q[0] * w, q[1] * h, max(q[2] * h, 1.0)
+        r0, r1 = 2.2 * r + 1.5, 2.2 * r + 4.5
+        x0, x1 = int(max(px - r1 - 1, 0)), int(min(px + r1 + 2, w))
+        y0, y1 = int(max(py - r1 - 1, 0)), int(min(py + r1 + 2, h))
+        d = np.hypot(xx[y0:y1, x0:x1] - px, yy[y0:y1, x0:x1] - py)
+        ring = bg[y0:y1, x0:x1][(d >= r0) & (d <= r1)]
+        c = np.median(ring, axis=0) / 255.0 if len(ring) else np.zeros(3)
+        out.append(list(q) + [round(float(v), 4) for v in c])
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("scene")
@@ -153,6 +174,8 @@ def main():
             entry.update(light_delta(args.scene, fx, work, args.photo))
         if fx.get("mask"):
             entry["occluder"] = occluder(args.scene, fx, work)
+        if fx["kind"] == "points":
+            entry["points"] = cover_colors(args.scene, fx["points"])
         effects.append(entry)
     dest = os.path.join(ROOT, "game", "data", "locations", f"{args.scene}.fx.json")
     # One effect per line: point lists would run to thousands of lines.
