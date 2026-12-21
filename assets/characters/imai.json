@@ -15,7 +15,19 @@
  "eye_color": "grey",
  "face": {"browInnerUp": 0.3, "mouthSmileLeft": 0.15, "mouthSmileRight": 0.15},
  "bones": {
-  "head": [-4, 0, 3]
+  "finger2-1.R": [55, 0, 0], "finger2-2.R": [60, 0, 0], "finger2-3.R": [40, 0, 0],
+  "finger3-1.R": [65, 0, 0], "finger3-2.R": [70, 0, 0], "finger3-3.R": [45, 0, 0],
+  "finger4-1.R": [70, 0, 0], "finger4-2.R": [70, 0, 0], "finger4-3.R": [45, 0, 0],
+  "finger5-1.R": [75, 0, 0], "finger5-2.R": [70, 0, 0], "finger5-3.R": [45, 0, 0],
+  "finger1-2.R": [20, 0, 0], "finger1-3.R": [20, 0, 0]
+ },
+ "aim": {
+  "upperarm01.L": [0.02, -0.76, -0.65],
+  "lowerarm01.L": [-0.94, -0.12, 0.3],
+  "upperarm01.R": [0.0, -0.68, -0.73],
+  "lowerarm01.R": [0.22, -0.05, 0.97],
+  "wrist.R": [0.5, -0.3, 0.8],
+  "head": [-0.08, -0.25, 1]
  },
  "tint": {"male_worksuit01": [0.95, 0.95, 0.97]},
  "skin": {"Brightness": -0.05, "Contrast": 0.1, "Clearcoat": 0.03,
