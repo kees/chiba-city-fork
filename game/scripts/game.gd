@@ -30,6 +30,9 @@ var pronouns := "they"
 ## Index into the player portrait presets (art/portraits/player_NN.png).
 var portrait := 7
 const PORTRAIT_COUNT := 8
+## The order the title screen offers the presets in: the default face first,
+## so it shows as 1 of 8. Saves keep the preset's own number.
+const PORTRAIT_ORDER := [7, 1, 2, 3, 4, 5, 6, 8]
 var flags := {}
 var money := 0
 var location := "hotel_corridor"

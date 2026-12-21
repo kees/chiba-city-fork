@@ -1,5 +1,6 @@
 {
 	"title": "CHIBA // CHUO-KU, NORTH",
+	"style": "extruded",
 	"streets": [
 		[[160, 300], [1440, 300]],
 		[[160, 560], [1440, 560]],
@@ -18,7 +19,7 @@
 			"location": "noodle", "pos": [700, 460], "show_if": "note_place_noodle",
 			"note": "Under the expressway, two blocks down."},
 		{"id": "auction", "label": "Mizuchi Auction House", "location": "auction",
-			"pos": [1240, 640], "show_if": "note_place_auction",
+			"pos": [1240, 700], "show_if": "note_place_auction",
 			"note": "Harbor side. Lot 44 was sold here."},
 		{"id": "depot", "label": "Mizuchi Repossession Depot", "location": "depot",
 			"pos": [1240, 470], "show_if": "note_place_depot",
@@ -33,10 +34,10 @@
 			"pos": [980, 640], "show_if": "note_place_callcenter",
 			"note": "SUNNY's human staff. Always hiring."},
 		{"id": "datacenter", "label": "Makuhari Digital Harbor", "location": "datacenter",
-			"pos": [1440, 300], "show_if": "note_place_datacenter",
+			"pos": [1440, 300], "label_side": "left", "show_if": "note_place_datacenter",
 			"note": "The data center where the copy runs."},
 		{"id": "kcf", "label": "Kanshin Customer Futures", "location": "kcf",
-			"pos": [1440, 640], "show_if": "copy_decided",
+			"pos": [1440, 560], "label_side": "left", "show_if": "copy_decided",
 			"note": "The onboarding facility. Where lot 44 went."},
 		{"id": "harbor", "label": "Harbor Customs, warehouse 6", "location": "harbor",
 			"pos": [1240, 800], "show_if": "note_place_harbor",

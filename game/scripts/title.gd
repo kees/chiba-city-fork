@@ -168,9 +168,12 @@ func _build_portrait_picker() -> void:
 
 
 func _cycle_portrait(step: int) -> void:
-	Game.portrait = posmod(Game.portrait - 1 + step, Game.PORTRAIT_COUNT) + 1
+	var order: Array = Game.PORTRAIT_ORDER
+	var at := maxi(order.find(Game.portrait), 0)
+	at = posmod(at + step, order.size())
+	Game.portrait = order[at]
 	portrait_rect.texture = load(Game.portrait_path())
-	portrait_label.text = "%d / %d" % [Game.portrait, Game.PORTRAIT_COUNT]
+	portrait_label.text = "%d / %d" % [at + 1, order.size()]
 	if step != 0:
 		Audio.play_sfx("click")
 
