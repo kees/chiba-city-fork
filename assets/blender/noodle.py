@@ -164,17 +164,42 @@ lib.point_light("vend_glow", (VX + 1.0, 4.6, 1.2), (0.8, 0.95, 1.0), 20, 0.4)
 lib.hotspot("vending", (VX, 4.6, 0.95), (0.95, 0.75, 1.95))
 
 # A manhole out on the lit, wet street right of the cart, where the game
-# puts steam: a dark rim, a worn metal lid, a raised ring, and a center
-# boss, so the lid reads (in shadow it looked like a hole).
-MX, MY = 2.3, 3.4
-m_lid = lib.mat_basic("manhole_lid", (0.3, 0.29, 0.27), rough=0.35, metal=0.6)
-lib.cylinder("manhole_rim", (MX, MY, 0.002), 0.36, 0.008, m_dark, verts=48)
-lib.cylinder("manhole", (MX, MY, 0.006), 0.32, 0.012, m_lid, verts=48)
-lib.cylinder("manhole_ring", (MX, MY, 0.014), 0.2, 0.006,
-             lib.mat_basic("manhole_ring", (0.42, 0.4, 0.37), rough=0.25, metal=0.7), verts=40)
-lib.cylinder("manhole_inner", (MX, MY, 0.014), 0.17, 0.0065, m_lid, verts=40)
-lib.cylinder("manhole_boss", (MX, MY, 0.018), 0.05, 0.008,
-             lib.mat_basic("manhole_boss", (0.42, 0.4, 0.37), rough=0.25, metal=0.7))
+# puts steam. Built like a Japanese municipal cover: a 60 cm cast-iron lid
+# flush with the road in a frame ring, a dark seam between them, rings of
+# raised non-slip lugs worn bright on top, two lifting slots, and a ward
+# emblem (an original wave mark) in the middle. Out in the lit street
+# under the lamp, and far enough back that the wide lens draws it as a
+# circle seen at an angle (near the frame's corner it projected as a
+# tilted ellipse; at the pillar's foot it sat in shadow).
+MX, MY = 3.3, 6.0
+m_iron = lib.mat_basic("manhole_iron", (0.07, 0.068, 0.066), rough=0.55, metal=0.85)
+m_worn = lib.mat_basic("manhole_worn", (0.34, 0.33, 0.31), rough=0.28, metal=1.0)
+m_seam = lib.mat_basic("manhole_seam", (0.01, 0.01, 0.01), rough=0.9)
+# Frame ring, seam, and lid: their tops sit at the road surface.
+lib.cylinder("manhole_frame", (MX, MY, 0.0), 0.345, 0.006, m_iron, verts=96)
+lib.cylinder("manhole_seam", (MX, MY, 0.0002), 0.304, 0.006, m_seam, verts=96)
+lib.cylinder("manhole", (MX, MY, 0.0004), 0.298, 0.006, m_iron, verts=96)
+# Rings of raised lugs, set tangentially, worn bright where tires run.
+for ring, (radius, count) in enumerate(((0.262, 40), (0.212, 32), (0.162, 24))):
+    for i in range(count):
+        a = 2 * math.pi * (i + 0.5 * (ring % 2)) / count
+        lib.box(f"manhole_lug_{ring}_{i}",
+                (MX + radius * math.cos(a), MY + radius * math.sin(a), 0.0045),
+                (0.012, 0.03, 0.003), m_worn, rot=(0, 0, a))
+# Raised rings framing the lug bands and the emblem.
+for i, radius in enumerate((0.288, 0.115)):
+    lib.cylinder(f"manhole_band_{i}", (MX, MY, 0.0035), radius, 0.003, m_worn, verts=96)
+    lib.cylinder(f"manhole_band_{i}_in", (MX, MY, 0.004), radius - 0.008, 0.0032, m_iron,
+                 verts=96)
+# The emblem: three short waves stacked in the middle.
+for i, dy in enumerate((-0.04, 0.0, 0.04)):
+    for j in range(4):
+        lib.box(f"manhole_wave_{i}_{j}", (MX - 0.045 + j * 0.03, MY + dy, 0.0045),
+                (0.026, 0.008, 0.003), m_worn, rot=(0, 0, 0.5 if j % 2 else -0.5))
+# Two lifting slots, opposite each other near the edge.
+for side in (-1, 1):
+    lib.box(f"manhole_slot_{side}", (MX + side * 0.275, MY, 0.0031), (0.012, 0.05, 0.001),
+            m_seam)
 
 # The street, off to the right.
 lib.hotspot("street", (4.2, 4.0, 1.3), (1.4, 3.0, 2.6))
