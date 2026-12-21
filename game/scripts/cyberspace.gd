@@ -81,6 +81,8 @@ var _cam_base := Vector3(0, 5.5, 19)
 var _shake := 0.0
 var _time := 0.0
 var _intro_done := false
+## The last turn ended itself because nothing could run (see _on_program).
+var _auto_ended := false
 
 
 func _ready() -> void:
@@ -582,7 +584,7 @@ func _update_hint() -> void:
 	if c.over:
 		text = ""
 	elif not can_run_any:
-		text = "Out of cycles. Press END TURN: the ICE then does what it telegraphed."
+		text = "Out of cycles: the turn ends, and the ICE does what it telegraphed."
 	elif c.round_number == 1 and not c.revealed:
 		text = "The ICE's next move is hidden. Run PROBE (one cycle) to read it. " \
 			+ "PROBE also exposes the ICE: +50% damage until the end of your next turn."
@@ -616,6 +618,7 @@ func _on_program(p: String) -> void:
 	if busy:
 		return
 	busy = true
+	_auto_ended = false
 	_refresh()
 	combat.run(p)
 	await _play_events()
@@ -623,6 +626,16 @@ func _on_program(p: String) -> void:
 	_refresh()
 	if combat.over:
 		await _finish()
+	elif not combat.loadout.any(func(id): return combat.can_run(id)):
+		# Nothing left to run this turn (zero-cost programs and cycle
+		# refunds count), so END TURN would be the only move: make it.
+		# A beat first, so the last program's result registers.
+		busy = true
+		_log("Out of moves this turn.")
+		await get_tree().create_timer(0.6).timeout
+		busy = false
+		_auto_ended = true
+		await _on_end_turn()
 
 
 func _on_end_turn() -> void:
@@ -959,6 +972,10 @@ func test_action(action: String) -> void:
 		if combat.over:
 			break
 		if step == "END":
+			# A turn that ran out of moves has already ended itself.
+			if _auto_ended:
+				_auto_ended = false
+				continue
 			await _on_end_turn()
 		else:
 			await _on_program(step)
