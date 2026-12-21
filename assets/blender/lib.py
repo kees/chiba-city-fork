@@ -276,6 +276,7 @@ def world(color=(0.01, 0.012, 0.02), strength=1.0, haze=0.0, haze_color=(1, 1, 1
 # ---------------------------------------------------------------- hotspots
 
 HOTSPOTS = []      # (id, function returning world-space points)
+HOTSPOT_THROUGH = {}  # id -> corners of the opening it is seen through
 MARKERS = []
 CHARACTERS = {}    # layer id -> (collection, rig, or a crowd's list of rigs)
 BUILD_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -327,11 +328,13 @@ def _mesh_points(objects):
 
 
 def add_character(char_id, loc, facing=(0, -1), hotspot_id=None, hotspot_min_z=None,
-                  lean=None):
+                  lean=None, hotspot_through=None):
     """Append a character built by tools/character.sh, standing at loc and
     facing the given direction. It renders as its own layer, so the game
     can show or hide it. Its hotspot follows its posed body, clipped below
-    hotspot_min_z when furniture (a bar counter) hides the lower body.
+    hotspot_min_z when furniture (a bar counter) hides the lower body, and
+    to the opening hotspot_through (its corners, world points) when the
+    character is seen only through it (a window).
     lean=(degrees, (x, y)) tips the whole body about its feet toward that
     direction, for a shoulder against a wall: stand the feet about
     1.45 * sin(degrees) plus half the shoulder width out from the wall."""
@@ -361,6 +364,8 @@ def add_character(char_id, loc, facing=(0, -1), hotspot_id=None, hotspot_min_z=N
                 p.z = max(p.z, hotspot_min_z)
         return pts
     HOTSPOTS.append((hotspot_id or char_id, points))
+    if hotspot_through:
+        HOTSPOT_THROUGH[hotspot_id or char_id] = [Vector(p) for p in hotspot_through]
     return rig
 
 
@@ -440,6 +445,13 @@ def export_hotspots(scene, path):
     hidden = []
     for hid, points in HOTSPOTS:
         rect = _screen_rect(scene, points(), visible=True)
+        if rect is not None and hid in HOTSPOT_THROUGH:
+            # Seen only through an opening: keep the part inside it.
+            o = _screen_rect(scene, HOTSPOT_THROUGH[hid], visible=True)
+            rect = None if o is None else (max(rect[0], o[0]), max(rect[1], o[1]),
+                                           min(rect[2], o[2]), min(rect[3], o[3]))
+            if rect is not None and (rect[2] <= rect[0] or rect[3] <= rect[1]):
+                rect = None
         # The same minimum tools/simulate.py holds clickable hotspots to.
         if rect is None or min(rect[2] - rect[0], rect[3] - rect[1]) < MIN_HOTSPOT:
             hidden.append(hid)

@@ -1,5 +1,5 @@
 {"effects": [
 {"id": "wet", "kind": "shimmer", "occluders": ["gate_*", "kiosk*", "fork_*"], "quads": [[[0.39755, 0.71264], [0.59062, 0.70637], [0.87217, 0.9104], [0.39639, 0.95115]]], "params": {"amplitude": 2.5}, "occluder": {"image": "res://art/fx/harbor.wet.occluder.png", "rect": [0.39609, 0.70625, 0.28438, 0.24514]}},
 {"id": "kiosk", "kind": "screen", "quads": [[[0.6441, 0.5886], [0.67487, 0.58844], [0.67547, 0.6604], [0.6446, 0.66108]]], "style": "scan", "params": {"color": [1.0, 0.85, 0.5], "strength": 0.14, "speed": 0.8}},
-{"id": "beacon", "kind": "light", "style": "blink", "params": {"period": 1.5, "duty": 0.45, "depth": 1.0}, "rect": [0.51016, 0.58889, 0.07422, 0.16667], "image": "res://art/fx/harbor.beacon.png"}
+{"id": "beacon", "kind": "light", "style": "blink", "params": {"period": 1.5, "duty": 0.45, "depth": 1.0}, "rect": [0.45039, 0.58542, 0.24805, 0.3125], "image": "res://art/fx/harbor.beacon.png"}
 ]}

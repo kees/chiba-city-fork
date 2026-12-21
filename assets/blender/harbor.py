@@ -57,8 +57,9 @@ lib.box("door_frame", (1.0, WY - 0.06, 5.3), (6.4, 0.12, 0.3), m_dark)
 six = lib.text("big_six", "6", (1.0, WY - 0.05, 6.6), 2.0, m_paint)
 lib.text("warehouse_label", "BONDED WAREHOUSE", (1.0, WY - 0.05, 5.6), 0.35, m_paint)
 lib.hotspot("warehouse", (1.0, WY, 2.6), (6.2, 0.2, 5.3))
-# Sodium lights on the warehouse wall and a tall pole.
-for x in (-4.5, 1.0, 6.5):
+# Sodium lights on the warehouse wall and a tall pole. None in the middle:
+# a lamp there sat in the painted "6" and made the numeral glow.
+for x in (-4.5, 6.5):
     lib.box(f"wall_lamp_{x}", (x, WY - 0.3, 7.0), (0.6, 0.3, 0.2),
             lib.mat_emit(f"wall_lamp_{x}", SODIUM, 25.0))
     lib.point_light(f"wall_light_{x}", (x, WY - 0.8, 6.8), SODIUM, 420, 0.3)
@@ -168,7 +169,9 @@ lib.hotspot("gate", (GX, GY, 0.57), (0.4, 0.34, 1.14))
 # Inside his office, at the window, watching the yard; the walls hide him
 # below the sill, so his hotspot starts there.
 lib.add_character("fuse", (OX - 0.75, OY - 0.3, CZ0 + 0.08), facing=(-1.0, -0.6),
-                  hotspot_min_z=WIN_Z0)
+                  hotspot_min_z=WIN_Z0,
+                  hotspot_through=[(FRONT, y, z) for y in (WIN_Y0, WIN_Y1)
+                                   for z in (WIN_Z0, WIN_Z1)])
 lib.point_light("fuse_key", (FRONT + 0.25, OY - 0.9, 2.0), (1.0, 0.85, 0.65), 18, 0.3)
 
 lib.camera((-0.6, -0.5, 1.6), (1.0, 10.0, 2.2), lens=24)
