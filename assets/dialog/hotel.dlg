@@ -154,7 +154,7 @@ if !money_200
 # Read every letter that has arrived, in order, in one visit.
 $ clear mail_new
 if !read_letter_1
-    : A letter in your own handwriting, addressed to Haru, returned for insufficient postage. You did not write it. #id:hotel.7a52e2
+    : A letter in your own handwriting, addressed to Haru: a draft, crossed out and rewritten until the last page reads clean. The clean copy went out weeks ago. You did not write either one. #id:hotel.7a52e2
     : "Haru. I'm sorry about the umbrella, and the train, and the whole year after the train. I was scared, and I made you carry it. You were right. I hope you still keep plants." #id:hotel.6779e5
     : You never apologized for the umbrella. You never apologized for any of it. #id:hotel.79fedc
     $ set read_letter_1
