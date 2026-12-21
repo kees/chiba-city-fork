@@ -92,8 +92,10 @@ func _marker(place: Dictionary) -> Control:
 	b.add_theme_font_size_override("font_size", 26)
 	var color := Game.COLOR_GOLD if here else Game.COLOR_TEXT
 	b.add_theme_color_override("font_color", color)
+	# Cyan only under the pointer. Keyboard focus (which starts on where the
+	# player is) shows as the button's box and keeps the marker's color.
 	b.add_theme_color_override("font_hover_color", Game.COLOR_CYAN)
-	b.add_theme_color_override("font_focus_color", Game.COLOR_CYAN)
+	b.add_theme_color_override("font_focus_color", color)
 	var pos: Array = place["pos"]
 	b.position = Vector2(pos[0], pos[1]) - Vector2(14, 22)
 	if left:
