@@ -219,7 +219,7 @@
          },
          {
           "type": "goto",
-          "node": "manifest_read"
+          "node": "fuse_reads"
          }
         ],
         "else": []
@@ -306,6 +306,63 @@
       ]
      }
     ]
+   }
+  ],
+  "fuse_reads": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "He opens a binder without looking at it and reads to the window glass.",
+    "id": "harbor.f77737"
+   },
+   {
+    "type": "line",
+    "speaker": "fuse",
+    "text": "Manifest forty-four B. Received from Mizuchi Auction House. Three thousand one hundred and twelve units, Second Wind Continuity backups.",
+    "id": "harbor.adf39b"
+   },
+   {
+    "type": "line",
+    "speaker": "fuse",
+    "text": "Forwarded the same night to Kanshin Customer Futures, onboarding facility. Signed for by Brightside Holdings. Brightside shares a fax number with Kanshin. Nobody shares a fax number by accident.",
+    "id": "harbor.2910e0"
+   },
+   {
+    "type": "cmd",
+    "cmd": "note",
+    "args": [
+     "brightside_kanshin"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "fuse",
+    "text": "Twelve units forwarded elsewhere. Rack space, a data center in Makuhari. I did not say that last part aloud.",
+    "id": "harbor.bd3d5d"
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "One of those twelve is you. Was you.",
+    "id": "harbor.29808a"
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "knows_kcf"
+    ]
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "knows_datacenter"
+    ]
+   },
+   {
+    "type": "goto",
+    "node": "END"
    }
   ],
   "manifest_read": [

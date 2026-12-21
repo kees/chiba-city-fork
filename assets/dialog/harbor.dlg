@@ -39,7 +39,7 @@ fuse: Bonded area. State your business, your paperwork, and your reason for exis
         fuse: Manifests are confidential. Gifts are not. I'll read it aloud, to myself, while you stand there. #id:harbor.dae836
         $ take sold_stamp
         $ set manifest_found
-        -> manifest_read
+        -> fuse_reads
     fuse: Manifests are confidential. I could be persuaded by a stamp I don't own. I own most stamps. #id:harbor.fe8b99
     : The SUNNY kiosk in the yard blinks. It is wired into everything here, including, presumably, customs. #id:harbor.c58f2e
     $ set kiosk_hint
@@ -52,6 +52,17 @@ fuse: Bonded area. State your business, your paperwork, and your reason for exis
 * That's all. #id:harbor.6abad5
     fuse: Stay inside the painted lines. The forklift reports people. #id:harbor.438992
     -> END
+
+=== fuse_reads
+: He opens a binder without looking at it and reads to the window glass. #id:harbor.f77737
+fuse: Manifest forty-four B. Received from Mizuchi Auction House. Three thousand one hundred and twelve units, Second Wind Continuity backups. #id:harbor.adf39b
+fuse: Forwarded the same night to Kanshin Customer Futures, onboarding facility. Signed for by Brightside Holdings. Brightside shares a fax number with Kanshin. Nobody shares a fax number by accident. #id:harbor.2910e0
+$ note brightside_kanshin
+fuse: Twelve units forwarded elsewhere. Rack space, a data center in Makuhari. I did not say that last part aloud. #id:harbor.bd3d5d
+: One of those twelve is you. Was you. #id:harbor.29808a
+$ set knows_kcf
+$ set knows_datacenter
+-> END
 
 === manifest_read
 : Manifest 44-B. Received from Mizuchi Auction House: 3,112 units, Second Wind Continuity backups. #id:harbor.9b6963
