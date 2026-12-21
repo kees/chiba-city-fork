@@ -6,7 +6,7 @@
  "music": "res://audio/music/hold_music.ogg",
  "intro": "intro",
  "hotspots": [
-  {"id": "floor_rows", "label": "Agents", "node": "floor_rows"},
+  {"id": "floor_rows", "label": "Agent stations", "node": "floor_rows"},
   {"id": "banner", "label": "Banner", "node": "banner"},
   {"id": "poster", "label": "Poster", "node": "poster"},
   {"id": "break_room", "label": "Break room", "node": "break_room"},

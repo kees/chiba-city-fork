@@ -464,6 +464,26 @@
   ],
   "floor_rows": [
    {
+    "type": "if",
+    "cond": {
+     "flag": "fire_drill",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Desk after desk, every chair pushed back, every headset left warm. Every screen still shows the same customer satisfaction gauge, smiling at nobody.",
+      "id": "callcenter.bc6466"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
     "type": "line",
     "speaker": "",
     "text": "Desk after desk. Every screen shows the same customer satisfaction gauge, and every agent's face matches it.",

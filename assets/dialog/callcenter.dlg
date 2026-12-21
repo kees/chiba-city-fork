@@ -81,6 +81,9 @@ if fire_drill
 : The break room door is shut. Through the glass, ten people eat in silence, smiling at their noodles. #id:callcenter.9e1c8b
 
 === floor_rows
+if fire_drill
+    : Desk after desk, every chair pushed back, every headset left warm. Every screen still shows the same customer satisfaction gauge, smiling at nobody. #id:callcenter.bc6466
+    -> END
 : Desk after desk. Every screen shows the same customer satisfaction gauge, and every agent's face matches it. #id:callcenter.a73e61
 
 === banner
