@@ -46,7 +46,7 @@ if sunny_beaten
 if !identity_recovered
     if !copy_name
         : The console asks you to sign in with your civil identity. The name on file is still the copy's. #id:kcf.5a4ada
-        : You need a name to walk in with. Or none at all. #id:kcf.419168
+        : You need a name to walk in with, and the civil registry still has yours filed under the copy. Take it back first. #id:kcf.419168
         -> END
 if copy_name
     : The console asks who you are. You type nothing. It accepts nothing, because nothing is not a customer. #id:kcf.bfa5cb

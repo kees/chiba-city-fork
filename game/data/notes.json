@@ -295,6 +295,18 @@
 		"text": "The copy's rack was leased by Kanshin Customer Futures. It escaped a sandbox, and somebody built the sandbox.",
 		"when": "act2_done"
 	},
+	"name_back": {
+		"topic": "The copy",
+		"title": "My name back",
+		"text": "The civil registry lists identity 0917 under my name again. I changed one character, and it believed me. Kanshin's onboarding console will sign me in as myself.",
+		"when": "identity_recovered"
+	},
+	"name_given": {
+		"topic": "The copy",
+		"title": "No name at all",
+		"text": "I gave the copy my name. The registry knows it as me now, and knows me as nobody, which is the one name SUNNY can't onboard.",
+		"when": "copy_name"
+	},
 	"sunny_cheerful": {
 		"topic": "SUNNY",
 		"title": "Four billion conversations",
