@@ -4,8 +4,9 @@
 A customs yard under orange sodium lights. Stacked shipping containers
 on the left; warehouse 6's big roller door ahead, its number painted
 huge; the night inspector's portable office on the right, lit from
-inside, with Inspector Fuse at the window; a parked forklift; a SUNNY
-kiosk; wet concrete. Rain is added in the game.
+inside, with Inspector Fuse standing in it at the window; a forklift
+parked side-on; a SUNNY kiosk in the yard; wet concrete. Rain is added
+in the game.
 
 Run with tools/art.sh (blender -b --python this.py -- --out ...).
 """
@@ -75,14 +76,35 @@ lib.hotspot("containers", (-5.5, 9.0, 2.6), (6.0, 2.5, 5.2))
 
 # ---------------------------------------------------------------- inspector's office (right)
 OX, OY = 4.6, 6.2
-lib.box("cabin", (OX, OY, 1.45), (2.4, 4.0, 2.6), m_cabin)
+# A hollow cabin (walls, floor, roof), so Fuse can stand inside at its
+# window. The window opens on the yard (toward -x): y from WIN_Y0 to
+# WIN_Y1, z from WIN_Z0 to WIN_Z1.
+CW, CD, CZ0, CZ1, T = 2.4, 4.0, 0.15, 2.75, 0.08
+WIN_Y0, WIN_Y1, WIN_Z0, WIN_Z1 = OY - 1.15, OY + 0.55, 1.2, 2.2
+FRONT = OX - CW / 2 + T / 2
+lib.box("cabin_back", (OX + CW / 2 - T / 2, OY, (CZ0 + CZ1) / 2), (T, CD, CZ1 - CZ0), m_cabin)
+for side in (-1, 1):
+    lib.box(f"cabin_side_{side}", (OX, OY + side * (CD / 2 - T / 2), (CZ0 + CZ1) / 2),
+            (CW, T, CZ1 - CZ0), m_cabin)
+lib.box("cabin_floor", (OX, OY, CZ0 + 0.04), (CW, CD, 0.08), m_dark)
+# The front wall, built around the window opening.
+lib.box("cabin_front_low", (FRONT, OY, (CZ0 + WIN_Z0) / 2), (T, CD, WIN_Z0 - CZ0), m_cabin)
+lib.box("cabin_front_high", (FRONT, OY, (WIN_Z1 + CZ1) / 2), (T, CD, CZ1 - WIN_Z1), m_cabin)
+lib.box("cabin_front_left", (FRONT, (OY - CD / 2 + WIN_Y0) / 2, (WIN_Z0 + WIN_Z1) / 2),
+        (T, WIN_Y0 - (OY - CD / 2), WIN_Z1 - WIN_Z0), m_cabin)
+lib.box("cabin_front_right", (FRONT, (WIN_Y1 + OY + CD / 2) / 2, (WIN_Z0 + WIN_Z1) / 2),
+        (T, OY + CD / 2 - WIN_Y1, WIN_Z1 - WIN_Z0), m_cabin)
+for z in (WIN_Z0, WIN_Z1):
+    lib.box(f"window_frame_{z}", (FRONT - 0.03, OY - 0.3, z), (0.06, WIN_Y1 - WIN_Y0 + 0.06, 0.05),
+            m_dark)
+for y in (WIN_Y0, WIN_Y1):
+    lib.box(f"window_post_{y}", (FRONT - 0.03, y, (WIN_Z0 + WIN_Z1) / 2), (0.06, 0.05, 1.0),
+            m_dark)
+# A desk behind him, under the lamp.
+lib.box("cabin_desk", (OX + 0.6, OY + 0.5, 0.9), (0.9, 1.4, 0.05), m_dark)
 lib.box("cabin_roof", (OX, OY, 2.8), (2.6, 4.2, 0.12), m_dark)
 for dy in (-1.4, 1.4):
     lib.box(f"cabin_leg_{dy}", (OX, OY + dy, 0.08), (2.3, 0.2, 0.16), m_dark)
-# The window faces the yard (toward -x); the room behind it is lit.
-lib.box("window_hole", (OX - 1.21, OY - 0.3, 1.7), (0.04, 1.8, 1.0), m_dark)
-lib.box("window_glow", (OX - 1.15, OY - 0.3, 1.7), (0.02, 1.7, 0.9),
-        lib.mat_emit("window_glow", (1.0, 0.92, 0.75), 0.6))
 lib.box("window_sill", (OX - 1.28, OY - 0.3, 1.18), (0.18, 1.9, 0.05), m_paint)
 lib.text("cabin_sign", "CUSTOMS  NIGHT INSPECTION", (OX - 1.23, OY, 2.45), 0.16, m_dark,
          rot=lib.text_rot((-1, 0)))
@@ -96,16 +118,28 @@ for k in range(4):
 lib.hotspot("forms", (OX - 1.3, OY + 0.4, 1.24), (0.3, 0.35, 0.1))
 
 # ---------------------------------------------------------------- forklift and kiosk
+# Parked side-on to the camera, forks toward the warehouse door: a yellow
+# body, a counterweight, an open mast of two rails, and an overhead guard
+# on thin posts, so it reads as a forklift and not a slab.
 FX, FY = -1.6, 8.2
-lib.box("fork_body", (FX, FY, 0.7), (1.1, 1.8, 0.9), m_yellow, bevel=0.05)
-lib.box("fork_mast", (FX, FY - 1.0, 1.5), (0.9, 0.12, 2.6), m_dark)
-for dx in (-0.3, 0.3):
-    lib.box(f"fork_tine_{dx}", (FX + dx, FY - 1.5, 0.12), (0.1, 1.0, 0.06), m_steel)
-lib.box("fork_roof", (FX, FY + 0.2, 2.1), (1.1, 1.4, 0.06), m_dark)
-lib.box("fork_screen", (FX, FY - 0.6, 1.35), (0.3, 0.02, 0.2),
+lib.box("fork_body", (FX, FY, 0.7), (1.8, 1.1, 0.9), m_yellow, bevel=0.05)
+lib.box("fork_weight", (FX - 0.95, FY, 0.65), (0.3, 1.1, 0.8), m_dark, bevel=0.04)
+for dy in (-0.42, 0.42):
+    lib.box(f"fork_rail_{dy}", (FX + 1.0, FY + dy, 1.4), (0.12, 0.08, 2.6), m_steel)
+for z in (0.45, 2.55):
+    lib.box(f"fork_cross_{z}", (FX + 1.0, FY, z), (0.1, 0.92, 0.08), m_steel)
+for dy in (-0.3, 0.3):
+    lib.box(f"fork_tine_{dy}", (FX + 1.55, FY + dy, 0.12), (1.0, 0.1, 0.06), m_steel)
+lib.box("fork_roof", (FX - 0.1, FY, 2.1), (1.2, 1.1, 0.05), m_dark)
+for dx in (-0.6, 0.45):
+    for dy in (-0.5, 0.5):
+        lib.box(f"fork_post_{dx}_{dy}", (FX + dx, FY + dy, 1.6), (0.05, 0.05, 1.0), m_dark)
+lib.box("fork_screen", (FX + 0.2, FY - 0.56, 1.35), (0.3, 0.02, 0.2),
         lib.mat_emit("fork_screen", (1.0, 0.75, 0.2), 3.0))
-lib.hotspot("forklift", (FX, FY, 1.1), (1.2, 2.6, 2.2))
-KX, KY = 2.6, 4.2
+lib.hotspot("forklift", (FX + 0.2, FY, 1.1), (3.0, 1.2, 2.2))
+# In the open yard, left of the office window as the camera sees it, so
+# it no longer stands between the camera and Fuse.
+KX, KY = 2.6, 7.6
 lib.box("kiosk", (KX, KY, 0.9), (0.5, 0.4, 1.8), lib.mat_basic("kiosk", (0.9, 0.9, 0.92),
                                                                rough=0.4))
 lib.box("kiosk_face", (KX, KY - 0.21, 1.2), (0.4, 0.01, 0.5),
@@ -119,8 +153,11 @@ lib.hotspot("kiosk", (KX, KY, 0.9), (0.55, 0.45, 1.85))
 GX, GY = 0.3, 3.2
 lib.box("gate_housing", (GX, GY, 0.5), (0.34, 0.3, 1.0), m_yellow, bevel=0.03)
 lib.box("gate_cap", (GX, GY, 1.02), (0.38, 0.34, 0.04), m_dark)
+# An amber dome that glows; switched off (the beacon blinks, see
+# assets/fx/harbor.json) it reads as an unlit lamp, not a black ball.
 lib.sphere("gate_beacon", (GX, GY, 1.08), (0.035, 0.035, 0.045),
-           lib.mat_emit("gate_beacon", (1.0, 0.45, 0.08), 5.0))
+           lib.mat_basic("gate_beacon", (0.55, 0.28, 0.06), rough=0.25,
+                         emit=(1.0, 0.45, 0.08), strength=5.0))
 lib.text("gate_text", "EXIT", (GX, GY - 0.16, 0.78), 0.08, m_dark)
 lib.point_light("gate_light", (GX - 0.3, GY - 0.9, 1.4), (1.0, 0.6, 0.3), 20, 0.1)
 lib.box("gate_arm", (GX - 1.85, GY, 0.9), (3.4, 0.1, 0.1), lib.mat_stripes(
@@ -128,10 +165,11 @@ lib.box("gate_arm", (GX - 1.85, GY, 0.9), (3.4, 0.1, 0.1), lib.mat_stripes(
 lib.hotspot("gate", (GX, GY, 0.57), (0.4, 0.34, 1.14))
 
 # ---------------------------------------------------------------- Fuse at the window
-# Fuse stands in the yard outside his office, where the camera can see him.
-lib.add_character("fuse", (2.9, 7.2, 0.0), facing=(-0.5, -1.0))
-lib.area_light("fuse_key", (1.6, 5.4, 2.6), 0.6, (1.0, 0.82, 0.62), 45,
-               rot=(math.radians(45), 0, math.radians(-30)))
+# Inside his office, at the window, watching the yard; the walls hide him
+# below the sill, so his hotspot starts there.
+lib.add_character("fuse", (OX - 0.75, OY - 0.3, CZ0 + 0.08), facing=(-1.0, -0.6),
+                  hotspot_min_z=WIN_Z0)
+lib.point_light("fuse_key", (FRONT + 0.25, OY - 0.9, 2.0), (1.0, 0.85, 0.65), 18, 0.3)
 
 lib.camera((-0.6, -0.5, 1.6), (1.0, 10.0, 2.2), lens=24)
 lib.world(color=(0.01, 0.01, 0.015), haze=0.01, haze_color=(1.0, 0.75, 0.5))

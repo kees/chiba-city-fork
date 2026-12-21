@@ -877,11 +877,12 @@ def harbor_night():
     for k in range(2):
         for m, pan in ((38, -0.4), (45, 0.4)):
             place(buf, pad_note(m, total / 2 + 5, bright=300), k * total / 2, pan=pan, gain=0.8)
+    # The buoy rocks slowly: a strike every twelve to twenty seconds.
     t = 1.0
-    while t < total - 1:
+    while t < total - 4:
         clapper = bell(int(RNG.choice([79, 81])), 3.0, ratio=2.4, index=1.5, decay=0.9)
         place(buf, lowpass(clapper, 3000), t, pan=0.6, gain=0.45)
-        t += RNG.uniform(3.5, 7.0)
+        t += RNG.uniform(12.0, 20.0)
     for at in (8.0, 38.0):
         place(buf, lowpass(horn(3.5, midi=33), 450), at, pan=-0.6, gain=0.6)
     for s in range(int(total / 2.5)):

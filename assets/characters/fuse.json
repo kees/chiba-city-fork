@@ -18,6 +18,12 @@
  "bones": {
   "head": [-3, 0, 0]
  },
+ "aim": {
+  "upperarm01.L": [0.1, -0.05, -0.99],
+  "upperarm01.R": [-0.1, -0.05, -0.99],
+  "lowerarm01.L": [0.04, -0.25, -0.97],
+  "lowerarm01.R": [-0.04, -0.25, -0.97]
+ },
  "tint": {"male_elegantsuit01": [0.42, 0.45, 0.32]},
  "skin": {"Brightness": -0.08, "Contrast": 0.12, "Clearcoat": 0.03,
           "colorMixIn": [0.66, 0.5, 0.36], "colorMixInStrength": 0.2},
