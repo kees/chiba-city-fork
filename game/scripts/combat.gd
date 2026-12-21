@@ -442,6 +442,10 @@ func end_turn() -> void:
 	if trace >= 70:
 		event.emit("trace_warn", {})
 	exposed_turns = maxi(exposed_turns - 1, 0)
+	# The decoded intents last as long as the exposure (PROBE's two turns),
+	# so reading the ICE costs a cycle each time, not once per fight.
+	if exposed_turns == 0:
+		revealed = false
 	ward = 0
 	cycles = max_cycles
 	ran_this_turn.clear()
