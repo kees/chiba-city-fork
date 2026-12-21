@@ -3,7 +3,7 @@
  "background": "res://art/bg/depot.png",
  "regions": "res://data/locations/depot.regions.json",
  "dialog": "depot",
- "music": "res://audio/music/street_night.ogg",
+ "music": "res://audio/music/depot_storage.ogg",
  "intro": "intro",
  "hotspots": [
   {"id": "desk", "label": "Desk", "node": "desk"},

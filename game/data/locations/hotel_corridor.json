@@ -3,7 +3,7 @@
  "background": "res://art/bg/hotel_corridor.png",
  "regions": "res://data/locations/hotel_corridor.regions.json",
  "dialog": "hotel",
- "music": "res://audio/music/street_night.ogg",
+ "music": "res://audio/music/starlight.ogg",
  "intro": "intro",
  "returned": "returned",
  "hotspots": [

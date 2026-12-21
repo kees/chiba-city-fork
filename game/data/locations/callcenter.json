@@ -3,7 +3,7 @@
  "background": "res://art/bg/callcenter.png",
  "regions": "res://data/locations/callcenter.regions.json",
  "dialog": "callcenter",
- "music": "res://audio/music/street_night.ogg",
+ "music": "res://audio/music/hold_music.ogg",
  "intro": "intro",
  "hotspots": [
   {"id": "floor_rows", "label": "Agents", "node": "floor_rows"},

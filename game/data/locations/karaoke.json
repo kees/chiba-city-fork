@@ -3,7 +3,7 @@
  "background": "res://art/bg/karaoke.png",
  "regions": "res://data/locations/karaoke.regions.json",
  "dialog": "karaoke",
- "music": "res://audio/music/faraday_lounge.ogg",
+ "music": "res://audio/music/encore_last_ferry.ogg",
  "intro": "intro",
  "returned": "returned",
  "hotspots": [

@@ -3,7 +3,7 @@
  "background": "res://art/bg/kcf.png",
  "regions": "res://data/locations/kcf.regions.json",
  "dialog": "kcf",
- "music": "res://audio/music/cyberspace.ogg",
+ "music": "res://audio/music/onboarding.ogg",
  "intro": "intro",
  "returned": "returned",
  "hotspots": [

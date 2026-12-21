@@ -3,7 +3,7 @@
  "background": "res://art/bg/auction.png",
  "regions": "res://data/locations/auction.regions.json",
  "dialog": "auction",
- "music": "res://audio/music/street_night.ogg",
+ "music": "res://audio/music/auction_lobby.ogg",
  "intro": "intro",
  "returned": "returned",
  "hotspots": [

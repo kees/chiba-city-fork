@@ -3,7 +3,7 @@
  "background": "res://art/bg/datacenter.png",
  "regions": "res://data/locations/datacenter.regions.json",
  "dialog": "datacenter",
- "music": "res://audio/music/cyberspace.ogg",
+ "music": "res://audio/music/datacenter_hum.ogg",
  "intro": "intro",
  "returned": "returned",
  "hotspots": [

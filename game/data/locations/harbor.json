@@ -3,7 +3,7 @@
  "background": "res://art/bg/harbor.png",
  "regions": "res://data/locations/harbor.regions.json",
  "dialog": "harbor",
- "music": "res://audio/music/street_night.ogg",
+ "music": "res://audio/music/harbor_night.ogg",
  "weather": "rain",
  "intro": "intro",
  "returned": "returned",

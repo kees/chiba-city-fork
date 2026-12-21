@@ -3,7 +3,7 @@
  "background": "res://art/bg/noodle.png",
  "regions": "res://data/locations/noodle.regions.json",
  "dialog": "noodle",
- "music": "res://audio/music/street_night.ogg",
+ "music": "res://audio/music/noodle_radio.ogg",
  "weather": "rain",
  "intro": "intro",
  "hotspots": [
