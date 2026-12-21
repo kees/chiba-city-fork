@@ -56,6 +56,8 @@ func epilogue() -> Array:
 		cards.append(["res://art/portraits/kuroda.png", "Your file is still pending further review. Mr. Kuroda visits once a month, apologizes, and leaves. You've started making tea."])
 	else:
 		cards.append(["res://art/portraits/kuroda.png", "The claim on you was never settled. Mr. Kuroda still has your file. He says he's in no hurry. He is never in a hurry. He always arrives."])
+	if Game.has_flag("mizuchi_job"):
+		cards.append(["res://art/portraits/mizuchi.png", "You work in Collections now. You are very good at finding people, and you always give them a day's head start. The Director calls this inefficiency. He has not fired you. Nobody is sure why, least of all him."])
 	if Game.has_flag("juno_paid4"):
 		cards.append(["res://art/portraits/juno.png", "With SUNNY's own legal policy in evidence, the Board dissolved Kanshin Customer Futures. Juno testified for two days. On the third she reopened the Faraday, and put a television back up. It still shows nothing."])
 	elif Game.has_flag("juno_paid2"):

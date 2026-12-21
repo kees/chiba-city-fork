@@ -87,13 +87,33 @@ $ set claim_resolved
 kuroda: The Director. He has never called this office. I don't think he knows where it is. #id:depot.3cf173
 director: Agent Kuroda. And the asset. Excuse me, the former asset. #id:depot.91efd4
 director: An asset that wins against Mizuchi in its own ledger is an asset worth owning. I'd like to offer you employment. Collections. You'd be very good at finding people. You've had practice finding yourself. #id:depot.ec6437
+-> director_offer
+
+=== director_offer
+* [!asked_director_collecting] What would I be collecting? #id:depot.b47a44
+    $ set asked_director_collecting
+    director: People who owe more than they are. There are always more of them. That's the beauty of the business. #id:depot.fc38dc
+    -> director_offer
+* I'll take the job. #id:depot.eb0635
+    $ set mizuchi_job
+    director: Splendid. Agent Kuroda will see to your onboarding. Your first file is already on his desk. #id:depot.ae58d9
+    kuroda: It is your own file, Director. It is closed. #id:depot.be0a01
+    director: Then you'll find it quickly. I like a collector who starts with what they know. #id:depot.b23aba
+    : The screen goes dark. Kuroda opens a drawer, takes out a lanyard, and slides it across the desk without meeting your eyes. #id:depot.5ca149
+    -> director_done
 * No. #id:depot.678977
     director: A pity. Agent Kuroda, note that the former asset declined. Be courteous about it. #id:depot.a7c085
     kuroda: I always am, Director. #id:depot.a001b7
-* What would I be collecting? #id:depot.b47a44
-    director: People who owe more than they are. There are always more of them. That's the beauty of the business. #id:depot.fc38dc
+    -> director_done
+* Hang up. #id:depot.3a7bca
     : You hang up the call yourself. Kuroda looks at the dark screen for a long moment, and doesn't say anything, and nods. #id:depot.d76653
+    -> director_done
+
+=== director_done
 $ set director_called
+if mizuchi_job
+    kuroda: Thirty years, and he never gave me a lanyard. Welcome to Collections. I am so sorry. #id:depot.8da5dd
+    -> kuroda_menu
 kuroda: In thirty years he has never offered me anything but a plaque. I think you've made an impression. I'm not sure it's a good one. #id:depot.af0fec
 -> kuroda_menu
 

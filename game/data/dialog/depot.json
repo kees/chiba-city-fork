@@ -516,8 +516,85 @@
     "id": "depot.ec6437"
    },
    {
+    "type": "goto",
+    "node": "director_offer"
+   }
+  ],
+  "director_offer": [
+   {
     "type": "choice",
     "options": [
+     {
+      "text": "What would I be collecting?",
+      "id": "depot.b47a44",
+      "cond": [
+       {
+        "flag": "asked_director_collecting",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_director_collecting"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "director",
+        "text": "People who owe more than they are. There are always more of them. That's the beauty of the business.",
+        "id": "depot.fc38dc"
+       },
+       {
+        "type": "goto",
+        "node": "director_offer"
+       }
+      ]
+     },
+     {
+      "text": "I'll take the job.",
+      "id": "depot.eb0635",
+      "cond": null,
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "mizuchi_job"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "director",
+        "text": "Splendid. Agent Kuroda will see to your onboarding. Your first file is already on his desk.",
+        "id": "depot.ae58d9"
+       },
+       {
+        "type": "line",
+        "speaker": "kuroda",
+        "text": "It is your own file, Director. It is closed.",
+        "id": "depot.be0a01"
+       },
+       {
+        "type": "line",
+        "speaker": "director",
+        "text": "Then you'll find it quickly. I like a collector who starts with what they know.",
+        "id": "depot.b23aba"
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "The screen goes dark. Kuroda opens a drawer, takes out a lanyard, and slides it across the desk without meeting your eyes.",
+        "id": "depot.5ca149"
+       },
+       {
+        "type": "goto",
+        "node": "director_done"
+       }
+      ]
+     },
      {
       "text": "No.",
       "id": "depot.678977",
@@ -534,36 +611,60 @@
         "speaker": "kuroda",
         "text": "I always am, Director.",
         "id": "depot.a001b7"
+       },
+       {
+        "type": "goto",
+        "node": "director_done"
        }
       ]
      },
      {
-      "text": "What would I be collecting?",
-      "id": "depot.b47a44",
+      "text": "Hang up.",
+      "id": "depot.3a7bca",
       "cond": null,
       "body": [
-       {
-        "type": "line",
-        "speaker": "director",
-        "text": "People who owe more than they are. There are always more of them. That's the beauty of the business.",
-        "id": "depot.fc38dc"
-       },
        {
         "type": "line",
         "speaker": "",
         "text": "You hang up the call yourself. Kuroda looks at the dark screen for a long moment, and doesn't say anything, and nods.",
         "id": "depot.d76653"
+       },
+       {
+        "type": "goto",
+        "node": "director_done"
        }
       ]
      }
     ]
-   },
+   }
+  ],
+  "director_done": [
    {
     "type": "cmd",
     "cmd": "set",
     "args": [
      "director_called"
     ]
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "mizuchi_job",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "kuroda",
+      "text": "Thirty years, and he never gave me a lanyard. Welcome to Collections. I am so sorry.",
+      "id": "depot.8da5dd"
+     },
+     {
+      "type": "goto",
+      "node": "kuroda_menu"
+     }
+    ],
+    "else": []
    },
    {
     "type": "line",
