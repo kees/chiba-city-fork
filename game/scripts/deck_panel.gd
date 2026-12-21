@@ -66,6 +66,7 @@ func _ready() -> void:
 	for id in Combat.programs():
 		if Game.programs.has(id):
 			list.add_child(_row(id))
+	_add_installed(v)
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 16)
@@ -86,6 +87,40 @@ func _ready() -> void:
 		buttons.add_child(_confirm)
 	_confirm.grab_focus.call_deferred()
 	_refresh()
+
+
+## What the player has bought for the deck and their nervous system (data/
+## shops.json "deck" parts, flagged bought_ID): implants from Imai's clinic
+## and hardware from Tokiwa, each with what it adds. Nothing when empty.
+func _add_installed(v: VBoxContainer) -> void:
+	var rows := []
+	for shop_id in Game.shops():
+		for part in Game.shops()[shop_id].get("deck", []):
+			if not Game.has_flag("bought_" + part["id"]):
+				continue
+			var adds := []
+			for stat in ["memory", "cycles", "integrity"]:
+				if int(part.get(stat, 0)) != 0:
+					adds.append("%+d %s" % [int(part[stat]), stat.to_upper()])
+			rows.append([part["label"], "IMPLANT" if shop_id == "imai" else "HARDWARE",
+				"  ".join(adds)])
+	if rows.is_empty():
+		return
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 6)
+	v.add_child(gap)
+	v.add_child(_label("INSTALLED", 22, Game.COLOR_GOLD))
+	for r in rows:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 20)
+		var name := _label(r[0], 22, Color.WHITE, Game.FONT_HEAD)
+		name.custom_minimum_size = Vector2(300, 0)
+		h.add_child(name)
+		var kind := _label(r[1], 18, Game.COLOR_DIM)
+		kind.custom_minimum_size = Vector2(140, 0)
+		h.add_child(kind)
+		h.add_child(_label(r[2], 20, Game.COLOR_CYAN))
+		v.add_child(h)
 
 
 func _label(text: String, size: int, color: Color, font: Font = Game.FONT_MONO) -> Label:
