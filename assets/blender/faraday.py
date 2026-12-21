@@ -177,7 +177,7 @@ lib.box("door", (DX, D - 0.05, 1.0), (0.85, 0.05, 2.0), m_door, bevel=0.01)
 lib.box("door_bar", (DX, D - 0.1, 0.95), (0.6, 0.04, 0.05), m_dark)
 lib.box("up_sign", (DX, D - 0.06, 2.24), (0.4, 0.03, 0.14),
         lib.mat_emit("up_sign", (0.25, 1.0, 0.45), 4.0))
-lib.text("up_text", "\u2191 9F", (DX, D - 0.08, 2.24), 0.09,
+lib.text("up_text", "EXIT", (DX, D - 0.08, 2.24), 0.09,
          lib.mat_basic("up_ink", (0, 0.05, 0.02), rough=0.5))
 lib.hotspot("door", (DX, D - 0.05, 1.05), (0.95, 0.1, 2.15))
 
