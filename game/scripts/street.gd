@@ -441,6 +441,20 @@ func test_action(action: String) -> void:
 						+ h.size / 2
 		"talk":
 			_talk(parts[1])
+		"keys":
+			# keys:space,1,esc presses keys a second apart (advance a line,
+			# pick a choice, close a panel). Numbers are their digit keys.
+			var named := {"esc": KEY_ESCAPE, "space": KEY_SPACE, "enter": KEY_ENTER}
+			for k in parts[1].split(","):
+				await get_tree().create_timer(1.0).timeout
+				var e := InputEventKey.new()
+				e.pressed = true
+				e.keycode = named.get(k, KEY_0 + int(k))
+				e.physical_keycode = e.keycode   # actions bind physical keys
+				Input.parse_input_event(e)
+				var up := e.duplicate()
+				up.pressed = false
+				Input.parse_input_event(up)
 		"fx":
 			# fx:off holds light groups dark, fx:full as rendered, fx: animates.
 			# fx:dump prints what the effects built.

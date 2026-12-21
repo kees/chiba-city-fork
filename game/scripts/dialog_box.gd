@@ -158,19 +158,34 @@ func _exec(steps: Array) -> String:
 					# The conversation waits while the shop is open.
 					hide()
 					await Game.open_shop(step["args"][0])
-					show()
+					_reshow()
 				elif step["cmd"] == "map":
 					hide()
 					var where: String = await Game.open_map()
 					if where != "":
 						Game.travel.call_deferred(where)
 						return "END"
-					show()
+					_reshow()
 				elif Game.run_command(step["cmd"], step["args"]):
 					return "END"
 			"goto":
 				return step["node"]
 	return ""
+
+
+## Show the box again after a shop or the map. Its contents changed while
+## it was hidden (the old choices went away), and a hidden container does
+## not track that, so the next choices grew it down off the screen.
+func _reshow() -> void:
+	show()
+	_fit()
+
+
+## Size the panel to its contents, its bottom edge fixed, so it always grows
+## upward. Deferred: new choices report their size a frame later.
+func _fit() -> void:
+	await get_tree().process_frame
+	_panel.offset_top = _panel.offset_bottom - _panel.get_combined_minimum_size().y
 
 
 ## A condition is null (always true), one {flag, negate} dictionary, or an
@@ -237,6 +252,7 @@ func _choose(options: Array) -> int:
 		b.pressed.connect(func(): chosen.emit(i))
 		b.mouse_entered.connect(func(): Audio.play_sfx("hover"))
 		_choices.add_child(b)
+	_fit()
 	var index: int = await chosen
 	Audio.play_sfx("click")
 	Audio.stop_voice()
