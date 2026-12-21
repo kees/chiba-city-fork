@@ -40,7 +40,8 @@ print(json.dumps(d, sort_keys=True))' "assets/fx/$scene.json"
 	sha256sum "build/render/$scene.png"
 } | sha256sum | cut -d' ' -f1)
 if [ "$(cat "build/fx/$scene/key" 2>/dev/null)" != "$key" ]; then
-	rm -rf "build/fx/$scene"
+	# Keep the directory: fx.py reuses each light group's off render while
+	# its own inputs are unchanged (the .off.png.key files).
 	mkdir -p "build/fx/$scene"
 	tools/render_queue.sh env "${env[@]}" ${BLENDER:-blender} -b --factory-startup \
 		--python-exit-code 1 --python "assets/blender/$scene.py" \

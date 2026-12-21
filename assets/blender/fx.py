@@ -33,6 +33,8 @@ Every effect has an "id", a "kind", and optionally a "style" and
 """
 
 import fnmatch
+import hashlib
+import inspect
 import json
 import math
 import os
@@ -195,18 +197,49 @@ def face_corners(ob):
     cam = CAM.matrix_world.translation
     best = None
     for side in (lo[thin], hi[thin]):
-        pts = []
-        for u, v in ((0, 0), (1, 0), (1, 1), (0, 1)):
-            c = Vector(lo)
-            c[thin] = side
-            c[a] = lo[a] + size[a] * u
-            c[b] = lo[b] + size[b] * v
-            pts.append(ob.matrix_world @ c)
-        center = sum(pts, Vector()) / 4
-        dist = (center - cam).length
+        corners = {}
+        for u in (0, 1):
+            for v in (0, 1):
+                c = Vector(lo)
+                c[thin] = side
+                c[a] = lo[a] + size[a] * u
+                c[b] = lo[b] + size[b] * v
+                corners[u, v] = project(ob.matrix_world @ c)[:2]
+        # The face nearer the camera is the one on show.
+        face = Vector(lo)
+        face[thin] = side
+        face[a] += size[a] / 2
+        face[b] += size[b] / 2
+        dist = ((ob.matrix_world @ face) - cam).length
         if best is None or dist < best[0]:
-            best = (dist, pts)
-    return order_quad([project(p)[:2] for p in best[1]])
+            best = (dist, corners)
+    return screen_order(best[1])
+
+
+def screen_order(corners):
+    """Order a face's corners top left, top right, bottom right, bottom
+    left by the face's own edges, so a shader's lines follow the screen
+    however it is turned or tilted. corners maps (u, v) in {0, 1}^2 to a
+    projected point. Of the face's two edge directions, the one running
+    more vertically in the image is its height; its upper end is the top.
+    The other runs across; its left end is the left."""
+    def edge(du, dv):
+        p, q = corners[0, 0], corners[du, dv]
+        return ((q[0] - p[0]) * W, (q[1] - p[1]) * H)
+    eu, ev = edge(1, 0), edge(0, 1)
+    vertical_v = abs(ev[1]) * math.hypot(*eu) >= abs(eu[1]) * math.hypot(*ev)
+
+    def at(across, up):
+        # across, up in {0, 1}: 0 is left and top, 1 is right and bottom.
+        if vertical_v:
+            u = across if eu[0] >= 0 else 1 - across
+            v = up if ev[1] >= 0 else 1 - up
+        else:
+            v = across if ev[0] >= 0 else 1 - across
+            u = up if eu[1] >= 0 else 1 - up
+        x, y = corners[u, v]
+        return [r4(x), r4(y)]
+    return [at(0, 0), at(1, 0), at(1, 1), at(0, 1)]
 
 
 def order_quad(pts):
@@ -385,8 +418,14 @@ def render_off(fx):
     scene.render.border_max_y = (H - y0 + q) / H
     path = os.path.join(OUT, f"{fx['id']}.off.png")
     scene.render.filepath = path
-    print(f"fx: rendering {fx['id']} off, crop {x0},{y0} {x1 - x0}x{y1 - y0}", flush=True)
-    bpy.ops.render.render(write_still=True)
+    key = off_key(fx)
+    if reusable(path, key):
+        print(f"fx: {fx['id']} off is current, crop {x0},{y0} {x1 - x0}x{y1 - y0}", flush=True)
+    else:
+        print(f"fx: rendering {fx['id']} off, crop {x0},{y0} {x1 - x0}x{y1 - y0}", flush=True)
+        bpy.ops.render.render(write_still=True)
+    with open(path + ".key", "w", encoding="utf-8") as f:
+        f.write(key + "\n")
     for item in reversed(restore):
         if item[0] == "link":
             _, mat, src, dst = item
@@ -395,6 +434,44 @@ def render_off(fx):
             target, attr, value = item
             setattr(target, attr, value)
     return {"crop": [x0, y0, x1, y1], "off": os.path.basename(path)}
+
+
+# A light group's off render is the expensive part of a scene's effects,
+# so it is kept between runs and redone only when something that can
+# change its pixels changes: the group's declaration (not how it
+# animates), the render size and samples, the look's textures, the scene
+# script, lib.py, and the functions here that set up and render it. A
+# fix elsewhere in this file (how screens or points are projected) then
+# re-projects without re-rendering a single light.
+SCENE_SCRIPT = sys.argv[sys.argv.index("--python") + 1]
+
+
+def off_key(fx):
+    h = hashlib.sha256()
+    decl = {k: v for k, v in fx.items() if k not in ("style", "params", "over")}
+    h.update(json.dumps(decl, sort_keys=True).encode())
+    h.update(f"{W}x{H} {scene.cycles.samples} {os.environ.get('CHIBA_TEXTURES', '')}".encode())
+    for path in (SCENE_SCRIPT, lib.__file__):
+        with open(path, "rb") as f:
+            h.update(f.read())
+    for fn in (matching, emissive_sockets, users_of, clean_background, hide_helpers,
+               render_off, off_key, reusable):
+        h.update(inspect.getsource(fn).encode())
+    return h.hexdigest()
+
+
+def reusable(path, key):
+    """Whether the off render at path was made from these inputs. With
+    CHIBA_FX_ADOPT=1, an off render without a key is taken as current and
+    given one: only for adopting renders made before keys existed, by the
+    same inputs."""
+    if not os.path.exists(path):
+        return False
+    try:
+        with open(path + ".key", encoding="utf-8") as f:
+            return f.read().strip() == key
+    except FileNotFoundError:
+        return os.environ.get("CHIBA_FX_ADOPT") == "1"
 
 
 KINDS = {"points": do_points, "screen": do_screen, "shimmer": do_shimmer,
