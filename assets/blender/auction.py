@@ -147,8 +147,19 @@ lib.hotspot("exit", (EX, D - 0.05, 1.15), (1.5, 0.1, 2.3))
 
 # ---------------------------------------------------------------- records counter (right)
 CX, CY = 2.75, 3.6
-lib.box("counter", (CX, CY, 0.55), (1.0, 2.2, 1.1), m_wood, bevel=0.02)
-lib.box("counter_top", (CX - 0.05, CY, 1.12), (1.15, 2.3, 0.05), m_plinth)
+# An L: a narrow front run facing the room, and a return at its near end
+# back to the right wall, so the clerk stands in the open corner behind
+# the front run, in view of the room.
+FRONT_X0, FRONT_X1 = CX - 0.5, CX - 0.1          # front run, 0.4 deep
+RET_Y0, RET_Y1 = CY - 1.1, CY - 0.7              # return, 0.4 deep
+lib.box("counter", ((FRONT_X0 + FRONT_X1) / 2, CY, 0.55), (FRONT_X1 - FRONT_X0, 2.2, 1.1),
+        m_wood, bevel=0.02)
+lib.box("counter_return", ((FRONT_X1 + W / 2) / 2, (RET_Y0 + RET_Y1) / 2, 0.55),
+        (W / 2 - FRONT_X1, RET_Y1 - RET_Y0, 1.1), m_wood, bevel=0.02)
+lib.box("counter_top", ((FRONT_X0 - 0.15 + FRONT_X1 + 0.05) / 2, CY, 1.12),
+        (FRONT_X1 + 0.05 - (FRONT_X0 - 0.15), 2.3, 0.05), m_plinth)
+lib.box("counter_return_top", ((FRONT_X1 + W / 2) / 2, (RET_Y0 + RET_Y1) / 2, 1.12),
+        (W / 2 - FRONT_X1, RET_Y1 - RET_Y0 + 0.1, 0.05), m_plinth)
 # A brass rail on posts marks the counter (glass would hide the clerk).
 for dy in (-1.0, 0.0, 1.0):
     lib.cylinder(f"rail_post_{dy}", (CX - 0.45, CY + dy, 1.45), 0.015, 0.6, m_chrome)
@@ -172,8 +183,9 @@ lib.point_light("terminal_glow", (TX - 0.2, TY - 0.4, 1.3), TEAL, 6, 0.2)
 lib.hotspot("terminal", (TX, TY, 1.25), (0.6, 0.3, 0.5))
 
 # ---------------------------------------------------------------- Ebara
-# Behind the counter (its back edge is at CX + 0.5), not inside it.
-lib.add_character("ebara", (CX + 0.85, CY + 0.1, 0.0), facing=(-1.0, -0.45),
+# In the corner of the L, behind the front run (whose back edge is at
+# FRONT_X1), not inside it.
+lib.add_character("ebara", (CX + 0.15, CY + 0.1, 0.0), facing=(-1.0, -0.45),
                   hotspot_min_z=1.12)
 lib.area_light("ebara_key", (CX - 1.2, CY - 1.0, 2.4), 0.5, (0.95, 0.97, 1.0), 22,
                rot=(math.radians(45), 0, math.radians(-60)))
