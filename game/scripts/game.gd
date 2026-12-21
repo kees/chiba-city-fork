@@ -372,6 +372,29 @@ func titled(text: String, fresh: bool, size := 26) -> Control:
 	return row
 
 
+## Scroll a browser's list from the keyboard: the arrows a line, Page Up
+## and Page Down a page (its visible height less a line, so one line of
+## context stays). True when the event scrolled.
+func page_scroll(event: InputEvent, scroll: ScrollContainer) -> bool:
+	if scroll == null:
+		return false
+	var line := 90
+	var page := maxi(int(scroll.size.y) - line, line)
+	var step := 0
+	if event.is_action_pressed("ui_page_down"):
+		step = page
+	elif event.is_action_pressed("ui_page_up"):
+		step = -page
+	elif event.is_action_pressed("ui_down"):
+		step = line
+	elif event.is_action_pressed("ui_up"):
+		step = -line
+	if step == 0:
+		return false
+	scroll.scroll_vertical += step
+	return true
+
+
 ## The key hint beside a browser's BACK button.
 func browse_hint(text: String) -> Label:
 	var l := Label.new()

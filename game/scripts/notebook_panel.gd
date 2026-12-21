@@ -103,7 +103,5 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		close()
-	elif event.is_action_pressed("ui_down") or event.is_action_pressed("ui_up"):
-		# The only focusable control is BACK, so arrow keys scroll the page.
+	elif Game.page_scroll(event, _scroll):
 		get_viewport().set_input_as_handled()
-		_scroll.scroll_vertical += 90 if event.is_action_pressed("ui_down") else -90

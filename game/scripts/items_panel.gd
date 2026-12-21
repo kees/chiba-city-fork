@@ -5,6 +5,8 @@ extends PanelContainer
 
 signal closed
 
+var _scroll: ScrollContainer
+
 
 func _ready() -> void:
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -31,8 +33,16 @@ func _ready() -> void:
 	var held := Game.held_items()
 	var fresh := Game.unread_items()
 	Game.mark_items_read()
+	_scroll = ScrollContainer.new()
+	_scroll.custom_minimum_size = Vector2(1000, 640)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(_scroll)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 14)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(list)
 	if held.is_empty():
-		v.add_child(_label("Your pockets: lint, a transit card with nothing on it, and you.",
+		list.add_child(_label("Your pockets: lint, a transit card with nothing on it, and you.",
 			22, Game.COLOR_DIM, Game.FONT_BODY))
 	for id in held:
 		var spec: Dictionary = Game.item_specs()[id]
@@ -43,7 +53,7 @@ func _ready() -> void:
 		desc.custom_minimum_size = Vector2(900, 0)
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(desc)
-		v.add_child(box)
+		list.add_child(box)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	v.add_child(row)
@@ -75,3 +85,5 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		close()
+	elif Game.page_scroll(event, _scroll):
+		get_viewport().set_input_as_handled()
