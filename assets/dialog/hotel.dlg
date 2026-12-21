@@ -210,9 +210,12 @@ $ set knows_copy
 
 === returned
 if lease_recovered
-    : You come back to the hallway with the taste of copper in your mouth. Down the hall, the light on 0917 has turned green. #id:hotel.2cbdb7
-    : The lease record's history said the transfer was authorized under a claim on Mizuchi lot forty-four. Somebody bought you at auction. #id:hotel.0435b1
-    $ set knows_second_wind
-    $ set knows_auction
+    # Only the run that won the lease back; later runs return quietly.
+    if !lease_news
+        $ set lease_news
+        : You come back to the hallway with the taste of copper in your mouth. Down the hall, the light on 0917 has turned green. #id:hotel.2cbdb7
+        : The lease record's history said the transfer was authorized under a claim on Mizuchi lot forty-four. Somebody bought you at auction. #id:hotel.0435b1
+        $ set knows_second_wind
+        $ set knows_auction
 else
     : You come back to the hallway with a headache and nothing to show for it. The light on 0917 is still red. #id:hotel.31ecf6

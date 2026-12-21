@@ -1409,30 +1409,47 @@
     },
     "then": [
      {
-      "type": "line",
-      "speaker": "",
-      "text": "You come back to the hallway with the taste of copper in your mouth. Down the hall, the light on 0917 has turned green.",
-      "id": "hotel.2cbdb7"
-     },
-     {
-      "type": "line",
-      "speaker": "",
-      "text": "The lease record's history said the transfer was authorized under a claim on Mizuchi lot forty-four. Somebody bought you at auction.",
-      "id": "hotel.0435b1"
-     },
-     {
-      "type": "cmd",
-      "cmd": "set",
-      "args": [
-       "knows_second_wind"
-      ]
-     },
-     {
-      "type": "cmd",
-      "cmd": "set",
-      "args": [
-       "knows_auction"
-      ]
+      "type": "if",
+      "cond": {
+       "flag": "lease_news",
+       "negate": true
+      },
+      "then": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "lease_news"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "You come back to the hallway with the taste of copper in your mouth. Down the hall, the light on 0917 has turned green.",
+        "id": "hotel.2cbdb7"
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "The lease record's history said the transfer was authorized under a claim on Mizuchi lot forty-four. Somebody bought you at auction.",
+        "id": "hotel.0435b1"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "knows_second_wind"
+        ]
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "knows_auction"
+        ]
+       }
+      ],
+      "else": []
      }
     ],
     "else": [
