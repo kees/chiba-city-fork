@@ -81,6 +81,23 @@ owned programs with levels, and a loadout chosen in the deck panel
 (pause menu, or automatically before a jack-in when not everything is
 loaded).
 
+In cyberspace (`game/scripts/cyberspace.gd`) the ICE
+(`game/scripts/ice_model.gd`) hangs in front of the target, a gold data
+tower standing apart behind it and tethered to it. The ICE's core is a
+faceted heart whose size and glow follow core HP (it beats faster and
+reddens once PROBE reveals an attack; `core_color` in `ice.json`
+overrides its color), and its shell is a cage of hexagonal plates whose
+count follows shell HP: plates break off nearest the camera first and
+grow back on REINFORCE. The tower is dim behind a full shell and
+brightens as plates fall. The HUD's SHELL and CORE bars use the plate
+and core colors. Each target's `backdrop` picks a theme from
+`game/data/cyber_themes.json`, built by `game/scripts/cyber_backdrop.gd`
+with MultiMeshes: civic blocks, the bureau's colonnades, the bank's
+spires and coins, Mizuchi's warehouses and serpent, customs containers
+and cranes, Encore's forty-step laundry ladder, clinic wards, SUNNY's
+star-rating columns (taller with `tier`), KCF's pods, and the data
+center's racks.
+
 Next steps:
 
 1. Playtest the whole game on the user's laptop; tune combat, prices,
@@ -109,15 +126,19 @@ resolution.
   feel "more real" than the flat street.
 - **Cyberspace combat:** turn-based.
 - **Engine:** Godot 4 (Debian `godot` package, 4.6.x), GDScript, with
-  the Mobile renderer (falling back to OpenGL without Vulkan). Forward+
-  spent most of the first launch on the user's laptop compiling shaders
-  for features the game never uses; Mobile draws cyberspace (unshaded
-  geometry, glow, fog) the same.
+  the Compatibility (OpenGL) renderer. The Vulkan renderers compile
+  every built-in shader before the window opens: Forward+ and then
+  Mobile kept the user's laptop waiting at startup, and a cold start
+  here measured 4.6 s to the first script under Mobile against 0.75 s
+  under Compatibility, which draws cyberspace (unshaded geometry, glow,
+  fog) nearly the same.
 - **Art:** made in-house by Claude, with outside help sought later for
-  polish. Stylized painted scenes, no pixel art. Pipeline: model and
-  light scenes in Blender (scripted where practical, using CC0 models
-  and textures), render, then apply a painterly stylization pass
-  (Blender compositor Kuwahara and similar filters, plus custom passes).
+  polish. No pixel art. Pipeline: model and light scenes in Blender
+  (scripted where practical, using CC0 models and textures) and render.
+  Locations ship in the textured photographic look (user, 2026-12-20):
+  CC0 photographed materials, graded and bloomed but not painted; the
+  earlier painterly pass (`tools/paint.py`, Kuwahara strokes and ink)
+  remains as `LOOK=painted` and still finishes the dialog portraits.
   Keep `.blend` and other source files in the repo.
 - **Resolution:** 1920x1080 logical viewport, Godot stretch mode
   `canvas_items`, aspect `expand`. Backgrounds rendered at 2560x1440 so
@@ -186,8 +207,11 @@ resolution.
 
 Build host is Debian forky/sid, headless, no GPU, no audio device. Godot
 and Blender renders run under `xvfb-run -a` with Mesa software rendering
-(llvmpipe for OpenGL, lavapipe for Vulkan); Godot's Mobile renderer
-works this way. `game/tests/load_time.gd` times loading each location's
+(llvmpipe for OpenGL, lavapipe for Vulkan); Godot's Compatibility
+renderer works this way. `agentic/startup_trace.py`-style timing (run
+the export with `--verbose` under `stdbuf -oL`, since Godot buffers
+piped output) shows where startup goes; move
+`user://shader_cache` aside to time a cold start. `game/tests/load_time.gd` times loading each location's
 art (`godot --path game -s res://tests/load_time.gd` under `xvfb-run`). Blender renders with Cycles on the CPU (128 cores).
 Screenshots from here are slow and only approximate GPU output; the
 user's laptop is the real test. Godot falls back to a dummy audio
@@ -220,12 +244,29 @@ Debian packages:
 - `art`: `tools/art.sh` renders each `assets/blender/<scene>.py` with
   Cycles to `build/render/` (a clean background plus one cropped layer
   per character), exports hotspot regions and layer rectangles to
-  `game/data/locations/<scene>.regions.json`, then paints everything into
-  `game/art/bg/`. About four minutes per scene at 1440p. Use
-  `RES=1280x720 SAMPLES=48` for quick layout checks. A Cycles render
-  already uses all 128 threads, but scene setup and the paint pass are
-  single threaded, so run batches as `make -j4 characters art` to
-  overlap them. Start long renders in the background and wait for the
+  `game/data/locations/<scene>.regions.json`, then finishes everything
+  into `game/art/bg/` with `tools/paint.py`. `LOOK` (Makefile, default
+  `textured`) picks the finish: `textured` applies the CC0 materials
+  and only grades the render (`paint.py --photo`, 512 samples, since no
+  brushwork hides noise); `painted` is the older painterly pass (384
+  samples). Switching `LOOK` re-renders every location (a stamp in
+  `build/`). About five to eight minutes per scene at 1440p. Use
+  `RES=1280x720 SAMPLES=48` for quick layout checks. A hotspot's screen
+  rect covers only the part of its box the camera sees, and the export
+  fails if any hotspot is out of view or too small to click, so a
+  layout change cannot strand the player (an exit nobody can click).
+  Building a scene with `--no-render --hotspots PATH` checks this in
+  seconds. Blender exits 0 when a script raises unless given
+  `--python-exit-code 1`; every pipeline call passes it. A Cycles render
+  already uses all 128 threads, so renders run serially (user,
+  2026-12-20): every Blender call in the pipeline goes through
+  `tools/render_queue.sh`, a lock on `build/blender.lock`, and waits its
+  turn at full width. Four renders side by side under `make -j4` drove
+  the load average to 450, and capping each to a share of the threads
+  would leave the last one clamped once the others finish. `make -j`
+  still helps: the paint pass runs outside the queue, overlapping the
+  next render. Avoid starting other heavy work (Godot screenshots, the
+  simulator) during a long render batch. Start long renders in the background and wait for the
   notification; never poll them with a foreground sleep loop.
   Movable props (chairs, stools, bottles, papers, stacked crates, hung
   frames) are built inside `with lib.prop(seed, ...)`, which sets the
@@ -243,8 +284,17 @@ Debian packages:
   `assets/characters/*.json` and paint their portraits (about 15 seconds
   each). Needs `tools/fetch_mpfb.sh` run once. See
   `design/characters.md`.
-- `audio`: synthesize music and effects (`tools/audio.py`, about two
-  minutes; `tools/audio.py game/audio sfx` does effects only).
+- `audio`: synthesize music and effects (`tools/audio.py`; `tools/audio.py
+  game/audio sfx` does effects only, and `tools/audio.py game/audio NAME`
+  one location loop). Every location has its own loop
+  (`LOCATION_MUSIC`, set as `music` in its location file): where music
+  would really be playing it is that music (pachinko parlor jingle,
+  "Last Ferry" as a karaoke backing track at Encore, hold music on the
+  call center floor, a radio ballad on Gonda's cart, lobby muzak at the
+  auction house, wellness music at KCF, jazz at the Faraday); elsewhere
+  it scores the place (the Starlight's 3 a.m. hallway, the depot's
+  sleepers, the clinic's washers, the data center's fans, the harbor at
+  night). Every tune is written in `tools/audio.py`, for this game.
 - `import`: Godot headless import, needed after adding assets.
 - `export-linux`: standalone release build in `build/export/linux/`
   (`chiba-city.x86_64` plus `chiba-city.pck`; copy both), using Godot's
@@ -264,7 +314,9 @@ Debian packages:
   rules: a best-first solver proves the ending reachable, and adversarial
   random playthroughs (wasting money, giving items away, settling things
   early) check the ending stays reachable from every state they reach.
-  It also reports conversations that cannot end and unreachable content,
+  It clicks only hotspots whose screen rect (from the regions files) is
+  big enough to click, and fails on any that are not. It also reports
+  conversations that cannot end and unreachable content,
   and fails if a visible choice names something the player has not
   learned yet (its `KNOWLEDGE` table maps each concept's text pattern
   to the flags that teach it; extend it when dialog adds a new name).
@@ -283,7 +335,8 @@ hover:ID, talk:ID, regions, and dump), `--shot=PATH`, `--wait=S`,
 
 ### Gotchas
 
-- Debian's Blender lacks OpenImageDenoise; the paint pass hides noise.
+- Debian's Blender lacks OpenImageDenoise; the painted look hides noise
+  and the textured look renders more samples.
   Its `bl_pkg` addon prints a harmless `cattrs` traceback.
 - Blender text objects face the opposite way from boxes; use
   `lib.text_rot()` and `lib.facing_rot()`.

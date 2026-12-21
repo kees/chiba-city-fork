@@ -4,8 +4,9 @@
 Rows of desks under yellow monitor glow, each with a headset on a hook.
 A wall banner counts the day's five-star reviews. Motivational posters
 (SMILE: THEY CAN HEAR IT). Team Lead Aoki stands at the lead's desk in
-the foreground; the break room door is to the left; the lobby kiosk
-that asks you to rate the building is by the entrance on the right.
+the foreground. Across the floor, the break room door is at the back
+left, and the exit doors are at the back right, beside the lobby kiosk
+that asks you to rate the building.
 
 Run with tools/art.sh (blender -b --python this.py -- --out ...).
 """
@@ -85,21 +86,34 @@ for k, line in enumerate(("SMILE:", "THEY CAN", "HEAR IT")):
 lib.box("poster_a", (-W / 2 + 0.02, 6.0, 1.72), (0.02, 1.0, 0.75), m_poster)
 lib.hotspot("poster", (-W / 2 + 0.03, 6.0, 1.72), (0.06, 1.0, 0.75))
 
-# ---------------------------------------------------------------- break room and kiosk
-lib.box("break_door", (-W / 2 + 0.03, 3.0, 1.05), (0.06, 0.95, 2.1), m_divider)
-lib.box("break_sign", (-W / 2 + 0.06, 3.0, 2.3), (0.02, 0.6, 0.16), m_poster)
-lib.text("break_text", "BREAK ROOM", (-W / 2 + 0.08, 3.0, 2.3), 0.08, m_dark,
-         rot=lib.text_rot((1, 0)))
-lib.hotspot("break_room", (-W / 2 + 0.03, 3.0, 1.05), (0.1, 1.0, 2.15))
-KX, KY = 3.6, 1.6
-lib.box("kiosk", (KX, KY, 0.8), (0.5, 0.4, 1.6), lib.mat_basic("kiosk", (0.95, 0.95, 0.96),
-                                                              rough=0.3))
-lib.box("kiosk_face", (KX - 0.26, KY, 1.15), (0.01, 0.34, 0.45),
+# ------------------------------------------------- break room, exit, and kiosk (back wall)
+# The desk partitions hide the back wall below about 1.1 m, so these
+# hotspots cover only what shows above them.
+BRX = -3.5
+lib.box("break_frame", (BRX, D - 0.02, 1.08), (1.05, 0.04, 2.16), m_chair_frame)
+lib.box("break_door", (BRX, D - 0.05, 1.03), (0.9, 0.04, 2.06), m_divider)
+lib.box("break_sign", (BRX, D - 0.06, 2.3), (0.6, 0.02, 0.16), m_poster)
+lib.text("break_text", "BREAK ROOM", (BRX, D - 0.08, 2.3), 0.08, m_dark)
+lib.hotspot("break_room", (BRX, D - 0.03, 1.75), (1.0, 0.1, 1.3))
+# Glass double doors out to the elevator lobby.
+EX = 3.55
+lib.box("exit_frame", (EX, D - 0.03, 1.1), (1.5, 0.06, 2.2), m_chair_frame)
+for dx in (-0.35, 0.35):
+    lib.box(f"exit_glass_{dx}", (EX + dx, D - 0.065, 1.05), (0.62, 0.02, 2.0),
+            lib.mat_emit(f"exit_glass_{dx}", (0.35, 0.33, 0.28), 0.6))
+lib.box("exit_sign", (EX, D - 0.06, 2.4), (0.5, 0.03, 0.18),
+        lib.mat_emit("exit_sign", (0.2, 1.0, 0.45), 4.0))
+lib.text("exit_text", "EXIT", (EX, D - 0.08, 2.4), 0.12, m_dark)
+lib.hotspot("exit", (EX, D - 0.03, 1.8), (1.55, 0.1, 1.4))
+# The lobby kiosk stands by the doors, screen raised above the partitions.
+KX, KY = 2.3, D - 0.3
+lib.box("kiosk", (KX, KY, 0.85), (0.5, 0.4, 1.7), lib.mat_basic("kiosk", (0.12, 0.12, 0.14),
+                                                               rough=0.3))
+lib.box("kiosk_face", (KX, KY - 0.21, 1.35), (0.4, 0.01, 0.36),
         lib.mat_emit("kiosk_face", GOLD, 3.0))
-lib.text("kiosk_text", "RATE THIS BUILDING", (KX - 0.27, KY, 1.45), 0.045, m_dark,
-         rot=lib.text_rot((-1, 0)))
-lib.hotspot("kiosk", (KX, KY, 0.8), (0.55, 0.45, 1.65))
-lib.hotspot("exit", (W / 2 - 0.3, 0.5, 1.2), (0.5, 1.0, 2.4))
+lib.text("kiosk_text", "RATE THIS BUILDING", (KX, KY - 0.22, 1.6), 0.045,
+         lib.mat_emit("kiosk_ink", GOLD, 5.0))
+lib.hotspot("kiosk", (KX, KY, 1.41), (0.55, 0.45, 0.62))
 
 # ---------------------------------------------------------------- Aoki at the lead's desk
 LX, LY = -0.9, 2.2

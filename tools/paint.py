@@ -12,6 +12,8 @@ Steps:
 3. Grade: lifts shadows toward a cool tone, warms highlights, adds a
    vignette and a fine canvas grain.
 
+--photo skips steps 1 and 2 for the textured photographic look.
+
 Output is an 8-bit sRGB PNG. All randomness is seeded, so the same input
 always produces the same output.
 """
@@ -156,6 +158,9 @@ def main():
     ap.add_argument("--exposure", type=float, default=1.12)
     ap.add_argument("--layer", help="sidecar JSON of a cropped layer render "
                     "({frame: [w, h], crop: [x0, y0, x1, y1]})")
+    ap.add_argument("--photo", action="store_true",
+                    help="keep the render photographic: grade and bloom only, "
+                         "no brush strokes or ink")
     args = ap.parse_args()
     img, alpha = load(args.src)
     frame = None
@@ -167,7 +172,18 @@ def main():
         width = meta["frame"][0]
     radius = args.radius or max(3, round(width / 280))
 
-    if alpha is None:
+    if args.photo:
+        a = alpha if alpha is not None else np.ones(img.shape[:2])
+        if alpha is None:
+            bloom = glow(img)
+        img = grade(img * args.exposure, args.seed, frame)
+        if alpha is None:
+            img = 1 - (1 - np.clip(img, 0, 1)) * (1 - np.clip(bloom * args.glow, 0, 1))
+        out = np.clip(img, 0, 1)
+        if alpha is not None:
+            out = np.concatenate([out, a[..., None]], axis=-1)
+        out = (out * 255 + 0.5).astype(np.uint8)
+    elif alpha is None:
         bloom = glow(img)
         img = kuwahara(img, radius, args.q)
         img = kuwahara(img, max(2, radius // 2), args.q)

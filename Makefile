@@ -7,7 +7,14 @@ GODOT ?= godot
 BLENDER ?= blender
 PYTHON ?= python3
 RES ?= 2560x1440
-SAMPLES ?= 384
+# The locations' finish (tools/art.sh): textured (photographic, CC0
+# materials) or painted. With no brush strokes to hide render noise, the
+# textured look needs more samples.
+LOOK ?= textured
+SAMPLES ?= $(if $(filter textured,$(LOOK)),512,384)
+# Changes whenever LOOK does, so switching looks re-renders every location.
+LOOK_STAMP := build/look.$(LOOK)
+$(shell mkdir -p build; [ -e $(LOOK_STAMP) ] || { rm -f build/look.*; touch $(LOOK_STAMP); })
 
 SCENES := $(filter-out lib character,$(basename $(notdir $(wildcard assets/blender/*.py))))
 BACKGROUNDS := $(SCENES:%=game/art/bg/%.png)
@@ -57,8 +64,12 @@ characters: $(PORTRAITS)
 
 # Each location renders a background plus one layer per character it places
 # with lib.add_character(), so it depends on those characters' .blend files.
-game/art/bg/%.png: assets/blender/%.py assets/blender/lib.py tools/paint.py tools/art.sh
-	RES=$(RES) SAMPLES=$(SAMPLES) BLENDER=$(BLENDER) tools/art.sh $*
+# Blender runs one at a time at full width, whatever make's -j: every
+# call waits its turn on a render queue (tools/render_queue.sh). The
+# paint pass runs outside the queue, so make -j still overlaps it with
+# the next render.
+game/art/bg/%.png: assets/blender/%.py assets/blender/lib.py tools/paint.py tools/art.sh $(LOOK_STAMP)
+	RES=$(RES) SAMPLES=$(SAMPLES) LOOK=$(LOOK) BLENDER=$(BLENDER) tools/art.sh $*
 scene_chars = $(shell grep -oP 'add_character[^"]*"\K[a-z0-9_]+' assets/blender/$(1).py)
 $(foreach s,$(SCENES),$(eval game/art/bg/$(s).png: \
 	$(patsubst %,build/characters/%.blend,$(call scene_chars,$(s)))))
@@ -76,7 +87,7 @@ game/art/portraits/%.png: build/characters/%.blend tools/paint.py
 # Portraits for speakers without a body (SUNNY), modeled directly.
 game/art/portraits/%.png: assets/blender/portraits/%.py assets/blender/lib.py tools/paint.py
 	@mkdir -p game/art/portraits build/characters
-	$(BLENDER) -b --factory-startup --python $< -- --out $(CURDIR)/build/characters/$*.portrait.png \
+	tools/render_queue.sh $(BLENDER) -b --factory-startup --python-exit-code 1 --python $< -- --out $(CURDIR)/build/characters/$*.portrait.png \
 		--res 768x960 --samples 128 > build/characters/$*.log 2>&1 \
 		|| { tail -20 build/characters/$*.log; exit 1; }
 	$(PYTHON) tools/paint.py --radius 6 build/characters/$*.portrait.png $@.tmp.png

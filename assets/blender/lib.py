@@ -282,12 +282,25 @@ BUILD_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file
                                           "..", "..", "build"))
 
 
+MIN_HOTSPOT = 0.012    # fraction of the frame; smaller cannot be clicked
+
+
 def hotspot(hid, center, size):
     """An invisible box whose screen-space bounds become a click region."""
     ob = box(f"hotspot_{hid}", center, size)
     ob.hide_render = True
     ob.display_type = "WIRE"
-    HOTSPOTS.append((hid, lambda: [ob.matrix_world @ Vector(c) for c in ob.bound_box]))
+
+    def points(n=9):
+        # A grid through the whole box, so the part in view can be found
+        # when the box runs out of frame or past the camera.
+        lo = Vector([min(c[i] for c in ob.bound_box) for i in range(3)])
+        hi = Vector([max(c[i] for c in ob.bound_box) for i in range(3)])
+        steps = [k / (n - 1) for k in range(n)]
+        return [ob.matrix_world @ Vector((lo.x + (hi.x - lo.x) * a, lo.y + (hi.y - lo.y) * b,
+                                          lo.z + (hi.z - lo.z) * c))
+                for a in steps for b in steps for c in steps]
+    HOTSPOTS.append((hid, points))
     return ob
 
 
@@ -356,9 +369,16 @@ def add_character(char_id, loc, facing=(0, -1), hotspot_id=None, hotspot_min_z=N
     return rig
 
 
-def _screen_rect(scene, points):
+def _screen_rect(scene, points, visible=False):
+    """Screen bounds (x0, y0, x1, y1) of points, top-left origin. With
+    visible, only points in front of the camera and inside the frame count
+    (None when there are none); otherwise points are clamped to the frame."""
     cam = scene.camera
     pts = [world_to_camera_view(scene, cam, p) for p in points]
+    if visible:
+        pts = [p for p in pts if p.z > 0 and 0 <= p.x <= 1 and 0 <= p.y <= 1]
+        if not pts:
+            return None
     xs = [min(max(p.x, 0.0), 1.0) for p in pts]
     ys = [min(max(1.0 - p.y, 0.0), 1.0) for p in pts]
     return min(xs), min(ys), max(xs), max(ys)
@@ -379,10 +399,18 @@ def export_hotspots(scene, path):
     bpy.context.view_layer.update()  # objects made via bpy.data need this
     w, h = scene.render.resolution_x, scene.render.resolution_y
     out = {"hotspots": {}, "markers": {}, "layers": {}}
+    hidden = []
     for hid, points in HOTSPOTS:
-        x0, y0, x1, y1 = _screen_rect(scene, points())
+        rect = _screen_rect(scene, points(), visible=True)
+        # The same minimum tools/simulate.py holds clickable hotspots to.
+        if rect is None or min(rect[2] - rect[0], rect[3] - rect[1]) < MIN_HOTSPOT:
+            hidden.append(hid)
+            continue
+        x0, y0, x1, y1 = rect
         out["hotspots"][hid] = [round(x0, 4), round(y0, 4),
                                 round(x1 - x0, 4), round(y1 - y0, 4)]
+    if hidden:
+        raise RuntimeError(f"hotspots out of the camera's view: {', '.join(hidden)}")
     for mid, loc in MARKERS:
         p = world_to_camera_view(scene, scene.camera, loc)
         out["markers"][mid] = [round(p.x, 4), round(1.0 - p.y, 4)]

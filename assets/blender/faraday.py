@@ -201,7 +201,8 @@ lib.box("tv_bracket", (TVX + 0.2, TVY + 0.2, TVZ + 0.3), (0.06, 0.06, 0.3), m_da
 lib.point_light("tv_glow", (TVX - 0.5, TVY - 0.5, TVZ), TV_CYAN, 12, 0.3)
 lib.hotspot("tv", (TVX, TVY, TVZ), (0.65, 0.5, 0.5))
 
-lib.hotspot("mesh", (W / 2 - 0.02, 1.8, 1.3), (0.04, 1.6, 1.6))
+# Bare mesh on the back wall, between the shelves and the TV.
+lib.hotspot("mesh", (2.7, D - 0.02, 1.42), (0.9, 0.04, 0.55))
 
 # ---------------------------------------------------------------- Juno
 lib.add_character("juno", (0.35, 3.6, 0.0), facing=(-0.1, -1.0), hotspot_min_z=1.1)

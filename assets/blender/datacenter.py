@@ -4,7 +4,8 @@
 A cold glass lobby with nobody in it. Ahead, a glass wall onto the server
 hall, rows of racks blinking blue and green. A reception desk staffed by
 a SUNNY panel, a turnstile, a squat security robot on patrol, and a
-maintenance console by the hall door. The copy physically runs here.
+maintenance console by the hall door, and a fire exit on the right wall.
+The copy physically runs here.
 
 Run with tools/art.sh (blender -b --python this.py -- --out ...).
 """
@@ -95,7 +96,15 @@ lib.box("robot_eye", (BX, BY - 0.29, 1.17), (0.3, 0.02, 0.05),
         lib.mat_emit("robot_eye", (0.2, 0.8, 1.0), 6.0))
 lib.hotspot("robot", (BX, BY, 0.7), (0.8, 0.8, 1.5))
 
-lib.hotspot("exit", (-3.6, 0.6, 1.2), (0.6, 1.0, 2.4))
+# ---------------------------------------------------------------- the way out (right wall)
+EY = 5.4
+lib.box("exit_frame", (W / 2 - 0.03, EY, 1.1), (0.06, 1.1, 2.2), m_frame)
+lib.box("exit_door", (W / 2 - 0.065, EY, 1.05), (0.02, 0.95, 2.05), m_desk)
+lib.box("exit_bar", (W / 2 - 0.11, EY, 1.0), (0.04, 0.7, 0.05), m_frame)
+lib.box("exit_sign", (W / 2 - 0.06, EY, 2.45), (0.03, 0.5, 0.18),
+        lib.mat_emit("exit_sign", (0.2, 1.0, 0.45), 4.0))
+lib.text("exit_text", "EXIT", (W / 2 - 0.08, EY, 2.45), 0.12, m_dark, rot=lib.text_rot((-1, 0)))
+lib.hotspot("exit", (W / 2 - 0.03, EY, 1.25), (0.1, 1.15, 2.5))
 
 lib.camera((-0.3, -0.4, 1.55), (0.3, D + 2, 1.4), lens=24)
 lib.world(color=(0.02, 0.025, 0.03), haze=0.004, haze_color=(0.8, 0.9, 1.0))

@@ -89,15 +89,19 @@ lib.text("nameplate_text", "KURODA", (0.2, DY - 0.405, 0.79), 0.06, m_dark)
 lib.hotspot("desk", (0.2, DY, 0.85), (2.0, 0.9, 0.3))
 
 # ---------------------------------------------------------------- side wall details
-# Employee of the Month plaques, eleven of them, all the same face.
-for k in range(11):
-    px = 0.6 + (k % 6) * 0.32
-    pz = 2.0 - (k // 6) * 0.42
+# Employee of the Month plaques on the left wall above the cabinet, where
+# the camera sees it: twelve hooks, eleven plaques, all the same face.
+for k in range(12):
+    px = 3.86 + (k % 4) * 0.21
+    pz = 2.3 - (k // 4) * 0.34
+    lib.box(f"plaque_hook_{k}", (-W / 2 + 0.01, px, pz + 0.16), (0.02, 0.02, 0.02), m_glass)
+    if k == 11:
+        continue
     with lib.prop(f"plaque_{k}", move=0.0, tilt=2.5, hang="X"):
-        lib.box(f"plaque_{k}", (-W / 2 + 0.02, px, pz), (0.03, 0.26, 0.34), m_frame)
-        lib.box(f"plaque_photo_{k}", (-W / 2 + 0.04, px, pz + 0.04), (0.01, 0.16, 0.18),
+        lib.box(f"plaque_{k}", (-W / 2 + 0.02, px, pz), (0.03, 0.18, 0.26), m_frame)
+        lib.box(f"plaque_photo_{k}", (-W / 2 + 0.04, px, pz + 0.03), (0.01, 0.11, 0.13),
                 lib.mat_basic(f"plaque_photo_{k}", (0.35, 0.33, 0.32), rough=0.6))
-lib.hotspot("plaques", (-W / 2 + 0.03, 1.4, 1.8), (0.06, 2.0, 0.9))
+lib.hotspot("plaques", (-W / 2 + 0.03, 4.175, 1.96), (0.06, 0.82, 0.96))
 # Claims terminal and kettle on a side table, right.
 TX, TY = 2.1, 1.6
 lib.box("side_table", (TX, TY, 0.4), (0.8, 0.6, 0.8), m_desk)
@@ -111,8 +115,17 @@ lib.cylinder("kettle", (TX + 0.25, TY - 0.15, 0.9), 0.08, 0.18, lib.mat_basic(
 lib.hotspot("terminal", (TX, TY, 0.9), (0.8, 0.6, 0.6))
 lib.box("cabinet", (-2.2, 3.6, 0.65), (0.6, 0.6, 1.3), m_desk)
 lib.hotspot("cabinet", (-2.2, 3.6, 0.65), (0.65, 0.65, 1.35))
-# The door, behind the camera's left: a frame at the edge of view.
-lib.hotspot("door", (-2.5, 0.4, 1.1), (0.3, 0.8, 2.2))
+# The door out, on the right wall near the back corner, under a lit sign.
+DOY = 4.0
+lib.box("door_frame", (W / 2 - 0.01, DOY, 1.05), (0.04, 0.98, 2.1), m_glass)
+lib.box("door", (W / 2 - 0.03, DOY, 1.0), (0.04, 0.86, 2.0), lib.mat_basic(
+    "door", (0.3, 0.31, 0.32), rough=0.5, metal=0.3))
+lib.box("door_handle", (W / 2 - 0.07, DOY - 0.32, 1.0), (0.04, 0.03, 0.16), m_frame)
+lib.box("exit_sign", (W / 2 - 0.03, DOY, 2.3), (0.03, 0.4, 0.14),
+        lib.mat_emit("exit_sign", (0.25, 1.0, 0.45), 4.0))
+lib.text("exit_text", "EXIT", (W / 2 - 0.05, DOY, 2.3), 0.09,
+         lib.mat_basic("exit_ink", (0, 0.05, 0.02), rough=0.5), rot=lib.text_rot((-1, 0)))
+lib.hotspot("door", (W / 2 - 0.03, DOY, 1.05), (0.06, 0.98, 2.1))
 
 # ---------------------------------------------------------------- Kuroda
 lib.add_character("kuroda", (0.25, DY + 0.65, 0.0), facing=(0.0, -1.0), hotspot_min_z=0.8)

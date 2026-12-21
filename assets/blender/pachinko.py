@@ -31,8 +31,13 @@ GOLD = (1.0, 0.72, 0.25)
 GREEN = (0.25, 1.0, 0.45)
 FIELD_COLORS = [(1.0, 0.3, 0.5), (0.3, 0.7, 1.0), (1.0, 0.75, 0.2),
                 (0.5, 1.0, 0.4), (0.8, 0.4, 1.0), (1.0, 0.5, 0.2)]
-NAMES = ["LUCKY CARP", "DEBT DRAGON", "OVERTIME!!", "SUNNY FEVER", "SALARY MAN",
-         "NEKO JACKPOT", "MOON RABBIT", "LAST TRAIN"]
+# Machine names by row, nearest first. The two nearest machines in each
+# row are out of the camera's view, so the clickable ones are the third:
+# LUCKY CARP on the left (the `machine` hotspot) and SUNNY FEVER, SUNNY's
+# own machine and the only one of its kind, on the right.
+HOT_K = 2
+NAMES = {-1: ["DEBT DRAGON", "OVERTIME!!", "LUCKY CARP", "NEKO JACKPOT", "SALARY MAN"],
+         1: ["SALARY MAN", "NEKO JACKPOT", "SUNNY FEVER", "MOON RABBIT", "LAST TRAIN"]}
 
 m_carpet = lib.mat_stripes("carpet", (0.32, 0.03, 0.08), (0.2, 0.02, 0.06), scale=18, rough=0.95)
 m_wall = lib.mat_grimy("wall", (0.12, 0.1, 0.16), (0.05, 0.04, 0.07), scale=8)
@@ -93,7 +98,7 @@ def machine(side, k, y):
             lib.cylinder(f"pin_{side}_{k}_{r}_{c}", (fx - side * 0.02, py, pz), 0.006, 0.03,
                          m_grille, rot=(0, math.radians(90), 0), verts=8)
     # Lit name panel on top, and a small LCD in the middle of the field.
-    name = NAMES[(k + (3 if side > 0 else 0)) % len(NAMES)]
+    name = NAMES[side][k]
     lib.box(f"top_{side}_{k}", (fx, y, 1.66), (0.04, 0.5, 0.14),
             lib.mat_emit(f"top_{side}_{k}", color, 2.0))
     lib.text(f"name_{side}_{k}", name, (fx - side * 0.025, y, 1.66), 0.07,
@@ -124,11 +129,15 @@ for side in (-1, 1):
             lib.point_light(f"field_glow_{side}_{k}", (side * (ROW_X - 0.5), y, 1.3),
                             color, 6, 0.2)
 
-# The machine nearest on the left, and SUNNY's own machine on the right.
-lib.hotspot("machine", (-ROW_X, Y0 + STEP, 1.25), (0.35, 0.58, 1.1))
-lib.hotspot("sunny_machine", (ROW_X, Y0 + 0 * STEP, 1.25), (0.35, 0.58, 1.1))
-lib.box("sunny_badge", (ROW_X - 0.2, Y0, 1.85), (0.04, 0.3, 0.12),
-        lib.mat_emit("sunny_badge", GOLD, 6.0))
+# LUCKY CARP on the left, and SUNNY's own machine on the right, which
+# wears its sponsor's badge on the row top.
+lib.hotspot("machine", (-ROW_X, Y0 + HOT_K * STEP, 1.25), (0.35, 0.58, 1.1))
+lib.hotspot("sunny_machine", (ROW_X, Y0 + HOT_K * STEP, 1.25), (0.35, 0.58, 1.1))
+lib.box("sunny_badge", (ROW_X - 0.2, Y0 + HOT_K * STEP, 1.85), (0.04, 0.3, 0.12),
+        lib.mat_emit("sunny_badge", GOLD, 2.0))
+lib.text("sunny_badge_text", "KANSHIN", (ROW_X - 0.225, Y0 + HOT_K * STEP, 1.85), 0.06,
+         lib.mat_basic("sunny_badge_ink", (0.05, 0.03, 0.01), rough=0.5),
+         rot=lib.text_rot((-1, 0)))
 
 # ---------------------------------------------------------------- prize window
 CX, WIN_W = 0.0, 1.5

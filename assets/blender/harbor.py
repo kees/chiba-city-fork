@@ -114,11 +114,18 @@ lib.text("kiosk_text", "SUNNY", (KX, KY - 0.22, 1.55), 0.09, lib.mat_emit(
     "kiosk_ink", (1.0, 0.85, 0.5), 3.0))
 lib.hotspot("kiosk", (KX, KY, 0.9), (0.55, 0.45, 1.85))
 
-# The road back, behind the camera's left shoulder.
-lib.hotspot("gate", (-3.5, 2.5, 1.3), (1.2, 1.2, 2.6))
-lib.box("gate_post", (-3.5, 2.5, 1.3), (0.2, 0.2, 2.6), m_yellow)
-lib.box("gate_arm", (-1.8, 2.5, 1.1), (3.4, 0.1, 0.1), lib.mat_stripes(
+# The yard gate, just ahead: a barrier housing right of the lane, its arm
+# down across it, and the road back into the city behind the camera.
+GX, GY = 0.3, 3.2
+lib.box("gate_housing", (GX, GY, 0.5), (0.34, 0.3, 1.0), m_yellow, bevel=0.03)
+lib.box("gate_cap", (GX, GY, 1.02), (0.38, 0.34, 0.04), m_dark)
+lib.sphere("gate_beacon", (GX, GY, 1.08), (0.035, 0.035, 0.045),
+           lib.mat_emit("gate_beacon", (1.0, 0.45, 0.08), 5.0))
+lib.text("gate_text", "EXIT", (GX, GY - 0.16, 0.78), 0.08, m_dark)
+lib.point_light("gate_light", (GX - 0.3, GY - 0.9, 1.4), (1.0, 0.6, 0.3), 20, 0.1)
+lib.box("gate_arm", (GX - 1.85, GY, 0.9), (3.4, 0.1, 0.1), lib.mat_stripes(
     "gate_arm", (0.9, 0.1, 0.1), (0.95, 0.95, 0.95), scale=6, rough=0.5))
+lib.hotspot("gate", (GX, GY, 0.57), (0.4, 0.34, 1.14))
 
 # ---------------------------------------------------------------- Fuse at the window
 # Fuse stands in the yard outside his office, where the camera can see him.

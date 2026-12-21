@@ -38,8 +38,16 @@ W, D, H = 5.0, 4.6, 2.6
 lib.box("floor", (0, D / 2, -0.05), (W, D + 1, 0.1), m_floor)
 lib.box("ceiling", (0, D / 2, H + 0.05), (W, D + 1, 0.1), m_ceiling)
 lib.box("back_wall", (0, D + 0.05, H / 2), (W, 0.1, H), m_wall)
-for side in (-1, 1):
-    lib.box(f"side_{side}", (side * (W / 2 + 0.05), D / 2, H / 2), (0.1, D + 1, H), m_wall)
+lib.box("side_1", (W / 2 + 0.05, D / 2, H / 2), (0.1, D + 1, H), m_wall)
+# The left wall, with the doorway into the laundromat near the back corner
+# (any nearer and it falls out of the camera's view).
+DY, DW, DH = 4.05, 0.85, 2.1
+LX = -W / 2 - 0.05
+front_end, back_start = DY - DW / 2, DY + DW / 2
+lib.box("side_-1_front", (LX, (front_end - 0.5) / 2, H / 2), (0.1, front_end + 0.5, H), m_wall)
+lib.box("side_-1_back", (LX, (back_start + D + 0.5) / 2, H / 2),
+        (0.1, D + 0.5 - back_start, H), m_wall)
+lib.box("side_-1_lintel", (LX, DY, (DH + H) / 2), (0.1, DW, H - DH), m_wall)
 lib.area_light("ceiling_light", (0, 2.2, H - 0.05), (2.0, 1.0), CLINIC, 70)
 lib.box("ceiling_fixture", (0, 2.2, H - 0.02), (2.0, 1.0, 0.03), lib.mat_emit("fixture", CLINIC, 4.0))
 
@@ -80,13 +88,25 @@ with lib.prop("cart", move=0.04, turn=7.0):
 lib.hotspot("terminal", (TX, TY, 0.85), (0.65, 0.5, 0.9))
 lib.cylinder("curtain_track", (1.9, 3.2, H - 0.1), 0.015, 2.4, m_steel, rot=(math.radians(90), 0, 0))
 lib.box("curtain", (1.9, 3.9, 1.3), (0.03, 1.2, 2.2), m_curtain)
-# The doorway into the laundromat, on the left wall, washers beyond.
-lib.box("doorway", (-W / 2 + 0.03, 1.8, 1.05), (0.06, 0.9, 2.1), m_dark)
-for k in range(3):
-    lib.cylinder(f"washer_{k}", (-W / 2 - 0.9, 1.3 + k * 0.5, 0.6), 0.2, 0.05,
-                 lib.mat_emit(f"washer_{k}", (0.5, 0.7, 1.0), 1.5), rot=(0, math.radians(90), 0))
-lib.point_light("laundry_glow", (-W / 2 - 0.6, 1.8, 1.0), (0.5, 0.7, 1.0), 20, 0.3)
-lib.hotspot("door", (-W / 2 + 0.03, 1.8, 1.05), (0.1, 0.95, 2.15))
+# The doorway into the laundromat, washers turning in the dark beyond.
+for dy in (-1, 1):
+    lib.box(f"door_jamb_{dy}", (-W / 2 + 0.02, DY + dy * (DW / 2 + 0.02), DH / 2), (0.04, 0.04, DH),
+            m_steel)
+lib.box("door_head", (-W / 2 + 0.02, DY, DH + 0.02), (0.04, DW + 0.08, 0.04), m_steel)
+m_laundry = lib.mat_basic("laundry", (0.12, 0.13, 0.15), rough=0.7)
+lib.box("laundry_floor", (-4.3, 4.0, -0.05), (3.4, 4.0, 0.1), m_laundry)
+lib.box("laundry_ceiling", (-4.3, 4.0, H + 0.05), (3.4, 4.0, 0.1), m_laundry)
+lib.box("laundry_back", (-4.3, 6.0, H / 2), (3.4, 0.1, H), m_laundry)
+lib.box("laundry_side", (-6.0, 4.0, H / 2), (0.1, 4.0, H), m_laundry)
+for k in range(4):
+    wx = -2.95 - k * 0.65
+    with lib.prop(f"washer_{k}", move=0.01, turn=1.5):
+        lib.box(f"washer_{k}", (wx, 5.6, 0.45), (0.6, 0.65, 0.9), m_shelf)
+        lib.cylinder(f"washer_door_{k}", (wx, 5.27, 0.5), 0.2, 0.02,
+                     lib.mat_emit(f"washer_{k}", (0.5, 0.7, 1.0), 1.5),
+                     rot=(math.radians(90), 0, 0))
+lib.point_light("laundry_glow", (-3.4, 4.6, 1.2), (0.5, 0.7, 1.0), 20, 0.3)
+lib.hotspot("door", (-W / 2 + 0.03, DY, DH / 2 + 0.02), (0.1, DW + 0.1, DH + 0.06))
 
 # ---------------------------------------------------------------- Dr. Imai
 lib.add_character("imai", (CX - 0.75, CY + 0.2, 0.0), facing=(0.35, -1.0))

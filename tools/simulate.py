@@ -100,6 +100,28 @@ dialogs = {}
 for f in sorted((DATA / "locations").glob("*.json")):
     if not f.name.endswith(".regions.json"):
         locations[f.stem] = load(f)
+
+# A hotspot the player cannot see cannot be clicked. street.gd builds each
+# hotspot from its screen rect in the location's regions file (fractions of
+# the frame) and skips one without a rect; the render clamps a hotspot
+# outside the camera's view to a zero-size rect at the frame's edge. The
+# simulator clicks only hotspots at least MIN_HOTSPOT of the frame wide and
+# tall, and fails on the rest.
+MIN_HOTSPOT = 0.012
+# --regions=DIR reads DIR/LOCATION.json instead of the committed regions
+# files: hotspot exports from scene scripts not rendered yet (a scene
+# built with --no-render --hotspots DIR/LOCATION.json).
+REGIONS = next((pathlib.Path(a.split("=", 1)[1]) for a in sys.argv
+                if a.startswith("--regions=")), None)
+hidden_hotspots = []
+for _id, _loc in locations.items():
+    _path = REGIONS / f"{_id}.json" if REGIONS else DATA / "locations" / f"{_id}.regions.json"
+    _rects = load(_path)["hotspots"]
+    for _h in _loc["hotspots"]:
+        _r = _rects.get(_h["id"], [])
+        _h["clickable"] = len(_r) == 4 and min(_r[2], _r[3]) >= MIN_HOTSPOT
+        if not _h["clickable"]:
+            hidden_hotspots.append(f"{_id}.{_h['id']} {[round(v, 3) for v in _r]}")
 for f in sorted((DATA / "dialog").glob("*.json")):
     if f.name != "cast.json":
         dialogs[f.stem] = load(f)["nodes"]
@@ -666,7 +688,7 @@ def successors(st):
     """Every state one hotspot click away, with the hotspot clicked."""
     loc = locations[st.loc]
     for h in loc["hotspots"]:
-        if not present(st, h):
+        if not h["clickable"] or not present(st, h):
             continue
         for kind, nst in run_node(st, h["node"]):
             if nst != st or kind == "goal":
@@ -808,6 +830,14 @@ def main():
 
 
 def report_coverage(failed):
+    if hidden_hotspots:
+        failed = True
+        print(f"FAIL: {len(hidden_hotspots)} hotspots are off screen or too small to click "
+              "(screen rects from the regions files)")
+        for h in hidden_hotspots:
+            print(f"  {h}")
+    else:
+        print("ok   every hotspot is on screen")
     if stuck:
         failed = True
         for file, node, st in stuck[:5]:

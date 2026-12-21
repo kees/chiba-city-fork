@@ -161,17 +161,19 @@ rs = lib.text("records_text", "RECORDS  \u8a18\u9332", (CX + 0.17, CY + 1.0, 2.5
 rs.data.offset = 0.003
 lib.area_light("counter_light", (CX + 0.2, CY, H - 0.2), (1.0, 2.0), (0.9, 0.95, 1.0), 80)
 # Catalog terminal on a stand, in front of the counter.
-TX, TY = 1.7, 2.5
+TX, TY = 1.5, 2.5
 lib.cylinder("terminal_pole", (TX, TY, 0.55), 0.04, 1.1, m_chrome)
 lib.box("terminal", (TX, TY, 1.25), (0.5, 0.08, 0.38), m_dark, bevel=0.02,
         rot=(math.radians(-20), 0, math.radians(-25)))
 lib.box("terminal_screen", (TX - 0.02, TY - 0.045, 1.25), (0.44, 0.01, 0.32),
         lib.mat_emit("terminal_screen", TEAL, 3.0), rot=(math.radians(-20), 0, math.radians(-25)))
 lib.point_light("terminal_glow", (TX - 0.2, TY - 0.4, 1.3), TEAL, 6, 0.2)
-lib.hotspot("terminal", (TX, TY, 1.1), (0.6, 0.3, 1.3))
+# The screen only: the pole is not something to click.
+lib.hotspot("terminal", (TX, TY, 1.25), (0.6, 0.3, 0.5))
 
 # ---------------------------------------------------------------- Ebara
-lib.add_character("ebara", (CX + 0.15, CY + 0.1, 0.0), facing=(-1.0, -0.45),
+# Behind the counter (its back edge is at CX + 0.5), not inside it.
+lib.add_character("ebara", (CX + 0.85, CY + 0.1, 0.0), facing=(-1.0, -0.45),
                   hotspot_min_z=1.12)
 lib.area_light("ebara_key", (CX - 1.2, CY - 1.0, 2.4), 0.5, (0.95, 0.97, 1.0), 22,
                rot=(math.radians(45), 0, math.radians(-60)))
