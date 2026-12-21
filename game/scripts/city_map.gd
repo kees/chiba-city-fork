@@ -8,6 +8,11 @@ extends Control
 signal closed(location: String)
 
 const SIZE := Vector2(1600, 880)
+## Behind text drawn over the city.
+const HALO := Color(0.01, 0.02, 0.035, 0.92)
+## Labels and their markers: the font size, and the gap between them.
+const LABEL_SIZE := 26
+const DOT_GAP := "  "
 
 var _data: Dictionary
 var _note: Label
@@ -44,6 +49,8 @@ func _ready() -> void:
 	lines.style = str(Game.test_args.get("map_style", _data.get("style", "survey")))
 	lines.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# The city runs on past the frame; cut it there.
+	lines.clip_contents = true
 	board.add_child(lines)
 
 	var title := _label(_data.get("title", "MAP"), 30, Game.COLOR_CYAN, Game.FONT_HEAD)
@@ -54,9 +61,7 @@ func _ready() -> void:
 	board.add_child(_note)
 
 	for place in _data.get("places", []):
-		# Where the player stands is always on the map: it is how they stay.
-		if place.has("show_if") and not Game.has_flag(place["show_if"]) \
-				and place["location"] != Game.location:
+		if not shown(place):
 			continue
 		var m := _marker(place)
 		board.add_child(m)
@@ -65,19 +70,28 @@ func _ready() -> void:
 			m.grab_focus.call_deferred()
 
 
+## Whether a place is on the map: once the player knows it, and always
+## where they stand (it is how they stay).
+static func shown(place: Dictionary) -> bool:
+	return not place.has("show_if") or Game.has_flag(place["show_if"]) \
+		or place["location"] == Game.location
+
+
 func _label(text: String, size: int, color: Color, font: Font) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_override("font", font)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
+	# A dark halo, so the text reads over the buildings.
+	l.add_theme_constant_override("outline_size", 10)
+	l.add_theme_color_override("font_outline_color", HALO)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
 
 func _marker(place: Dictionary) -> Control:
-	var here: bool = place["location"] == Game.location \
-		or (place["id"] == "starlight" and Game.location == "faraday")
+	var here: bool = place["location"] == Game.location
 	var label: String = place["label"]
 	for flag in place.get("label_if", {}):
 		if Game.has_flag(flag):
@@ -86,10 +100,12 @@ func _marker(place: Dictionary) -> Control:
 	var dot := "\u25c9" if here else "\u25cf"
 	# Near the right edge, a label reads leftward from its marker.
 	var left: bool = place.get("label_side", "right") == "left"
-	b.text = (label + "  " + dot) if left else (dot + "  " + label)
+	b.text = (label + DOT_GAP + dot) if left else (dot + DOT_GAP + label)
 	b.flat = true
 	b.add_theme_font_override("font", Game.FONT_HEAD)
-	b.add_theme_font_size_override("font_size", 26)
+	b.add_theme_font_size_override("font_size", LABEL_SIZE)
+	b.add_theme_constant_override("outline_size", 10)
+	b.add_theme_color_override("font_outline_color", HALO)
 	var color := Game.COLOR_GOLD if here else Game.COLOR_TEXT
 	b.add_theme_color_override("font_color", color)
 	# Cyan only under the pointer. Keyboard focus (which starts on where the
@@ -124,10 +140,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pick("")
 
 
-## The city under the markers: the bay, blocks packed with building
-## footprints (towers stepped and lit), streets, a raised rail line, and
-## the elevated expressway on its pylons. Generated from a fixed seed, so
-## the city is the same every time; kept dim so the places read first.
+## The city under the markers: a packed downtown of building footprints
+## (towers stepped and lit) between streets that run off the edges of the
+## map, the bay, the customs yard on the quay, a raised rail line, and the
+## elevated expressway. Every place stands on a building of its own (the
+## noodle cart on a street corner, customs in its yard). Generated from a
+## fixed seed, so the city is the same every time; kept dim so the places
+## read first.
 class _MapLines:
 	extends Control
 	var data: Dictionary
@@ -136,54 +155,82 @@ class _MapLines:
 	const AMBER := Color(1.0, 0.72, 0.25)
 	const MAGENTA := Color(1.0, 0.2, 0.6)
 	const RAIL := Color(0.72, 0.55, 1.0)
-	const MARGIN := 24.0
-	const SHORE := 838.0
-	const RAIL_LINE := [Vector2(24, 214), Vector2(560, 214), Vector2(700, 252),
-		Vector2(1576, 252)]
+	## The quay, west to east; the bay lies below it.
+	const SHORE_LINE := [Vector2(0, 838), Vector2(1380, 838), Vector2(1470, 804),
+		Vector2(1576, 804), Vector2(1600, 788)]
+	const PIERS := [180, 470, 760, 1030, 1250]
+	const RAIL_LINE := [Vector2(0, 214), Vector2(560, 214), Vector2(700, 252),
+		Vector2(1600, 252)]
+	## How far a block or lot stands back from what borders it.
+	const SIDEWALK := 6.0
+	const ALLEY := 6.0
+	## Landmark forms as [height, accent]: the values that make _extruded
+	## draw that form.
+	const FORMS := {
+		"block": [0.3, 0.9],
+		"low": [0.06, 0.9],
+		"tower": [0.78, 0.6],
+		"neon": [0.72, 0.8],
+		"round": [0.76, 0.1],
+		"hive": [0.3, 0.05],
+		"dome": [0.35, 0.18],
+	}
 
 	## How the city is drawn: survey, extruded, night, density, or blueprint.
 	var style := "survey"
-	var _keep_clear: Array[Rect2] = []
 	## The generated city: [Rect2 footprint, height 0..1, accent 0..1] each.
 	var _buildings: Array = []
+	## Ground no generated lot may take: the places' own buildings, the
+	## customs yard, and the rail viaduct.
+	var _reserved: Array[Rect2] = []
+	## [Rect2, lowest height] each: buildings reaching into the zone are
+	## lowered, down to that height. Around markers, so nothing stands in
+	## front of one, and under labels, so no tower is cut off by one.
+	var _keep_low: Array = []
+	var _yard := Rect2()
 
 	func _draw() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 9170
-		_keep_clear = _marker_zones()
 		_buildings.clear()
+		_keep_low = _low_zones()
 		_draw_backdrop()
 		_draw_grid()
 		_draw_bay(rng)
 		_collect_blocks(rng)
-		_draw_buildings()
+		_draw_yard()
 		_draw_streets()
+		_draw_buildings()
 		_draw_rail()
 		_draw_expressway()
 		if style == "blueprint":
 			_draw_scale_bar()
 		for place in data.get("places", []):
-			if place.has("show_if") and not Game.has_flag(place["show_if"]) \
-					and place["location"] != Game.location:
+			if not CityMap.shown(place):
 				continue
-			var p := Vector2(place["pos"][0], place["pos"][1])
+			var p := _pos(place)
 			draw_circle(p, 9.0, Color(MAGENTA, 0.9))
 			draw_arc(p, 16.0, 0, TAU, 32, Color(MAGENTA, 0.4), 2.0)
 
-	## Room for every possible marker and its label, so no building sits
-	## under one (all places, known or not, so the city never shifts).
-	func _marker_zones() -> Array[Rect2]:
-		var zones: Array[Rect2] = []
+	func _pos(place: Dictionary) -> Vector2:
+		return Vector2(place["pos"][0], place["pos"][1])
+
+	## Every marker and every label it may show (all places, known or not,
+	## so the city never shifts as the player learns of them).
+	func _low_zones() -> Array:
+		var zones := []
+		var font: Font = Game.FONT_HEAD
+		var gap := font.get_string_size("\u25cf" + DOT_GAP, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			LABEL_SIZE).x
 		for place in data.get("places", []):
-			var p := Vector2(place["pos"][0], place["pos"][1])
-			var chars := String(place.get("label", "")).length()
-			for v in place.get("label_if", {}).values():
-				chars = maxi(chars, String(v).length())
-			var w := 56 + chars * 14.5
-			if place.get("label_side", "right") == "left":
-				zones.append(Rect2(p - Vector2(w - 26, 30), Vector2(w, 60)))
-			else:
-				zones.append(Rect2(p - Vector2(26, 30), Vector2(w, 60)))
+			var p := _pos(place)
+			zones.append([Rect2(p - Vector2(16, 16), Vector2(32, 32)), 0.02])
+			var w := 0.0
+			for text in [place.get("label", "")] + place.get("label_if", {}).values():
+				w = maxf(w, font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+					LABEL_SIZE).x)
+			var x := p.x - gap - w if place.get("label_side", "right") == "left" else p.x + gap
+			zones.append([Rect2(x - 4, p.y - 16, w + 8, 34), 0.25])
 		return zones
 
 	## The line color most of the map is drawn in, by style.
@@ -203,52 +250,160 @@ class _MapLines:
 		for y in range(0, int(SIZE.y), 40):
 			draw_line(Vector2(0, y), Vector2(SIZE.x, y), Color(_ink(), a))
 
+	## Where the quay is at x: the bay starts below it.
+	func _shore_at(x: float) -> float:
+		for k in SHORE_LINE.size() - 1:
+			var a: Vector2 = SHORE_LINE[k]
+			var b: Vector2 = SHORE_LINE[k + 1]
+			if x <= b.x:
+				return lerpf(a.y, b.y, clampf((x - a.x) / (b.x - a.x), 0.0, 1.0))
+		return SHORE_LINE[-1].y
+
+	## Small type with a dark halo, so it reads over the buildings.
+	func _tag(at: Vector2, text: String, size: int, color: Color) -> void:
+		var halo := Color(0.04, 0.12, 0.3, 0.92) if style == "blueprint" else HALO
+		draw_string_outline(Game.FONT_MONO, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6,
+			halo)
+		draw_string(Game.FONT_MONO, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
 	## Tokyo Bay along the bottom: hatched water, a ragged quay, piers.
 	func _draw_bay(rng: RandomNumberGenerator) -> void:
-		var water := PackedVector2Array([Vector2(0, SHORE), Vector2(1380, SHORE),
-			Vector2(1470, SHORE - 34), Vector2(1576, SHORE - 34), Vector2(SIZE.x, SHORE - 50),
-			Vector2(SIZE.x, SIZE.y), Vector2(0, SIZE.y)])
+		var coast := PackedVector2Array(SHORE_LINE)
+		var water := coast.duplicate()
+		water.append(Vector2(SIZE.x, SIZE.y))
+		water.append(Vector2(0, SIZE.y))
 		draw_colored_polygon(water, Color(0.04, 0.12, 0.2, 0.55))
-		draw_polyline(water.slice(0, 5), Color(_ink(), 0.3), 2.0)
-		for y in range(int(SHORE - 40), int(SIZE.y), 9):
+		draw_polyline(coast, Color(_ink(), 0.3), 2.0)
+		for y in range(int(_shore_at(SIZE.x)), int(SIZE.y), 9):
 			var x := float(rng.randi_range(0, 60))
 			while x < SIZE.x:
 				var w := rng.randf_range(20, 70)
-				var top := SHORE if x < 1380 else SHORE - 34
-				if y > top + 4:
+				if y > _shore_at(x) + 4:
 					draw_line(Vector2(x, y), Vector2(x + w, y), Color(CYAN, 0.08), 1.0)
 				x += w + rng.randf_range(30, 120)
-		for px in [180, 470, 760, 1060, 1310]:
-			draw_rect(Rect2(px, SHORE, 22, 30), Color(CYAN, 0.22), false, 1.5)
-		draw_string(Game.FONT_MONO, Vector2(60, SIZE.y - 14), "TOKYO BAY",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(CYAN, 0.35))
+		for px in PIERS:
+			draw_rect(Rect2(px, _shore_at(px), 22, 30), Color(CYAN, 0.22), false, 1.5)
+		_tag(Vector2(60, SIZE.y - 14), "TOKYO BAY", 16, Color(CYAN, 0.35))
 
-	## Each block between streets, cut into lots with alleys between them.
+	## Every street as [from, to, width]: avenues wide, lanes narrow. All
+	## run off the edge of the map or down to the water.
+	func _street_list() -> Array:
+		var out := []
+		for key in ["streets", "lanes"]:
+			for s in data.get(key, []):
+				out.append([Vector2(s[0][0], s[0][1]), Vector2(s[1][0], s[1][1]),
+					12.0 if key == "streets" else 7.0])
+		return out
+
+	## Each block between streets (those along the edges running on past
+	## the frame), cut into lots with alleys between them, around the
+	## places' own buildings.
 	func _collect_blocks(rng: RandomNumberGenerator) -> void:
-		var xs: Array[float] = [MARGIN]
-		var ys: Array[float] = [MARGIN + 56]
-		for s in data.get("streets", []):
-			if s[0][0] == s[1][0]:
-				xs.append(s[0][0])
+		var cols := [[-60.0, 0.0], [SIZE.x + 60.0, 0.0]]
+		var rows := [[-60.0, 0.0], [SIZE.y + 60.0, 0.0]]
+		for s in _street_list():
+			var edge: float = s[2] / 2.0 + SIDEWALK
+			if s[0].x == s[1].x:
+				cols.append([s[0].x, edge])
 			else:
-				ys.append(s[0][1])
-		xs.append(SIZE.x - MARGIN)
-		ys.append(SHORE - 8)
-		xs.sort()
-		ys.sort()
-		for i in xs.size() - 1:
-			for j in ys.size() - 1:
-				var block := Rect2(xs[i] + 12, ys[j] + 12, xs[i + 1] - xs[i] - 24,
-					ys[j + 1] - ys[j] - 24)
-				if block.size.x > 30 and block.size.y > 30:
-					_lots(block, rng, 0)
+				rows.append([s[0].y, edge])
+		cols.sort_custom(func(a, b): return a[0] < b[0])
+		rows.sort_custom(func(a, b): return a[0] < b[0])
+		var blocks: Array[Rect2] = []
+		for i in cols.size() - 1:
+			var x0: float = cols[i][0] + cols[i][1]
+			var x1: float = cols[i + 1][0] - cols[i + 1][1]
+			var quay := minf(_shore_at(x0), _shore_at(x1)) - 8.0
+			for j in rows.size() - 1:
+				var y0: float = rows[j][0] + rows[j][1]
+				var y1: float = minf(rows[j + 1][0] - rows[j + 1][1], quay)
+				if x1 - x0 > 20 and y1 - y0 > 20:
+					blocks.append(Rect2(x0, y0, x1 - x0, y1 - y0))
+
+		_reserved.clear()
+		var landmarks := _landmarks(blocks)
+		for l in landmarks:
+			_reserved.append(l[0].grow(ALLEY))
+		if _yard.has_area():
+			_reserved.append(_yard)
+		for k in RAIL_LINE.size() - 1:
+			var a: Vector2 = RAIL_LINE[k]
+			var b: Vector2 = RAIL_LINE[k + 1]
+			var steps := 1 if a.y == b.y else int(a.distance_to(b) / 16.0) + 1
+			for i in steps:
+				_reserved.append(Rect2(a.lerp(b, float(i) / steps), Vector2.ZERO)
+					.expand(a.lerp(b, float(i + 1) / steps)).grow(14))
+
+		for block in blocks:
+			_lots(block, rng, 0)
+		_buildings.append_array(landmarks)
+		_containers()
+
+	## The building under each place's marker, as [footprint, height,
+	## accent]: its form from the place's "building" (size, form, height,
+	## accent, and "at", an offset from the marker), set so the marker lands
+	## on it and kept inside its block. Also finds the customs yard.
+	func _landmarks(blocks: Array[Rect2]) -> Array:
+		var out := []
+		_yard = Rect2()
+		for place in data.get("places", []):
+			if place.has("yard"):
+				var y: Array = place["yard"]
+				_yard = Rect2(y[0], y[1], y[2], y[3])
+			var spec: Dictionary = place.get("building", {})
+			var form: String = spec.get("form", "block")
+			if form == "none":
+				continue
+			var kind: Array = FORMS.get(form, FORMS["block"])
+			var h: float = spec.get("height", kind[0])
+			var accent: float = spec.get("accent", kind[1])
+			var size: Array = spec.get("size", [48, 40])
+			var at: Array = spec.get("at", [0, 0])
+			var c := _pos(place) + Vector2(at[0], at[1])
+			var home := c
+			# Raised, the roof moves up and right: center the whole building
+			# on the marker, not just its footprint.
+			if style == "extruded":
+				c -= _lift(h) * 0.5
+			var r := Rect2(c - Vector2(size[0], size[1]) / 2, Vector2(size[0], size[1]))
+			for b in blocks:
+				if b.has_point(home):
+					r.size = r.size.min(b.size)
+					r.position = r.position.clamp(b.position, b.end - r.size)
+					break
+			# Lit once the place is on the map.
+			out.append([r, h, accent, CityMap.shown(place)])
+		return out
+
+	## What is left of r around z: the strips above and below z at full
+	## width, and those beside it between them.
+	func _cut(r: Rect2, z: Rect2) -> Array[Rect2]:
+		var out: Array[Rect2] = []
+		if z.position.y > r.position.y:
+			out.append(Rect2(r.position, Vector2(r.size.x, z.position.y - r.position.y)))
+		if z.end.y < r.end.y:
+			out.append(Rect2(r.position.x, z.end.y, r.size.x, r.end.y - z.end.y))
+		var y0 := maxf(r.position.y, z.position.y)
+		var y1 := minf(r.end.y, z.end.y)
+		if z.position.x > r.position.x:
+			out.append(Rect2(r.position.x, y0, z.position.x - r.position.x, y1 - y0))
+		if z.end.x < r.end.x:
+			out.append(Rect2(z.end.x, y0, r.end.x - z.end.x, y1 - y0))
+		return out
 
 	func _lots(r: Rect2, rng: RandomNumberGenerator, depth: int) -> void:
-		var small := r.size.x < 70 and r.size.y < 70
-		if depth >= 5 or small or (depth >= 2 and rng.randf() < 0.22):
+		if r.size.x < 9 or r.size.y < 9:
+			return
+		for z in _reserved:
+			if z.intersects(r):
+				for piece in _cut(r, z):
+					_lots(piece, rng, depth)
+				return
+		var small := r.size.x < 60 and r.size.y < 60
+		if depth >= 6 or small or (depth >= 2 and rng.randf() < 0.15):
 			_building(r, rng)
 			return
-		var alley := rng.randf_range(5, 9)
+		var alley := rng.randf_range(4, 7)
 		if r.size.x >= r.size.y:
 			var cut := r.size.x * rng.randf_range(0.3, 0.7)
 			_lots(Rect2(r.position, Vector2(cut - alley / 2, r.size.y)), rng, depth + 1)
@@ -261,14 +416,69 @@ class _MapLines:
 				Vector2(r.size.x, r.size.y - cut - alley / 2)), rng, depth + 1)
 
 	func _building(r: Rect2, rng: RandomNumberGenerator) -> void:
-		if r.size.x < 10 or r.size.y < 10 or _blocked(r):
-			return
 		# Height: mostly low, a few towers (only on lots big enough).
 		var h := rng.randf()
 		h = h * h
-		if r.size.x > 34 and r.size.y > 34 and rng.randf() < 0.16:
+		if r.size.x > 34 and r.size.y > 34 and rng.randf() < 0.18:
 			h = 0.7 + 0.3 * rng.randf()
-		_buildings.append([r, h, rng.randf()])
+		var accent := rng.randf()
+		# Sheds and warehouses along the quay.
+		if r.end.y > _shore_at(r.get_center().x) - 60:
+			h = minf(h, 0.3)
+		for z in _keep_low:
+			var zone: Rect2 = z[0]
+			var lowest: float = z[1]
+			while h > lowest and _reach(r, h).intersects(zone):
+				h = maxf(lowest, h * 0.6)
+		_buildings.append([r, h, accent])
+
+	## Rows of containers on the customs yard, clear of the warehouse, the
+	## marker, and its label.
+	func _containers() -> void:
+		if not _yard.has_area():
+			return
+		var area := Rect2(_yard.position.x + _yard.size.x * 0.55, _yard.position.y + 8,
+			_yard.size.x * 0.45 - 8, 52)
+		var y := area.position.y
+		while y + 10 <= area.end.y:
+			var x := area.position.x
+			while x + 30 <= area.end.x:
+				var c := Rect2(x, y, 30, 10)
+				var clear := true
+				for z in _reserved:
+					if z != _yard and z.intersects(c):
+						clear = false
+				for z in _keep_low:
+					if z[0].intersects(c):
+						clear = false
+				for s in _street_list():
+					if Rect2(s[0], Vector2.ZERO).expand(s[1]).grow(s[2] / 2 + 2).intersects(c):
+						clear = false
+				if clear:
+					_buildings.append([c, 0.03, 0.95])
+				x += 34
+			y += 16
+
+	## The customs yard: open paving, fenced on the landward sides, and
+	## truck bays along the warehouse.
+	func _draw_yard() -> void:
+		if not _yard.has_area():
+			return
+		var ink := _ink()
+		draw_rect(_yard, Color(ink, 0.035))
+		var y := _yard
+		var fence := Color(ink, 0.5)
+		draw_dashed_line(Vector2(y.position.x, y.end.y), y.position, fence, 1.0, 5.0)
+		draw_dashed_line(y.position, Vector2(y.end.x, y.position.y), fence, 1.0, 5.0)
+		draw_dashed_line(Vector2(y.end.x, y.position.y), y.end, fence, 1.0, 5.0)
+		for b in _buildings:
+			var r: Rect2 = b[0]
+			if b[1] < 0.1 and r.size.x > 80 and _yard.encloses(r):
+				var x := r.position.x + 6
+				while x < r.end.x - 4:
+					draw_line(Vector2(x, r.end.y + 4), Vector2(x, r.end.y + 20),
+						Color(ink, 0.2), 1.0)
+					x += 14
 
 	func _draw_buildings() -> void:
 		# Back to front for the extruded style, so nearer blocks overlap.
@@ -276,9 +486,11 @@ class _MapLines:
 		if style == "extruded":
 			list.sort_custom(func(a, b): return a[0].end.y < b[0].end.y)
 		for b in list:
+			# A known place's own building is picked out in magenta.
+			var lit: bool = b.size() > 3 and b[3]
 			match style:
 				"extruded":
-					_extruded(b[0], b[1], b[2])
+					_extruded(b[0], b[1], b[2], lit)
 				"night":
 					_night(b[0], b[1], b[2])
 				"density":
@@ -287,6 +499,8 @@ class _MapLines:
 					_blueprint(b[0], b[1])
 				_:
 					_survey(b[0], b[1], b[2])
+			if lit and style != "extruded":
+				draw_rect(b[0], Color(MAGENTA, 0.7), false, 1.5)
 
 	## Outlines; towers stepped with setbacks and sometimes lit on top.
 	func _survey(r: Rect2, h: float, accent: float) -> void:
@@ -312,9 +526,32 @@ class _MapLines:
 	## the same in every style.
 	const UP := Vector2(0.45, -1.0)
 
-	func _extruded(r: Rect2, h: float, accent: float) -> void:
-		var lift := UP * (3.0 + h * 46.0)
+	## How far a building of height h raises its roof.
+	func _lift(h: float) -> Vector2:
+		return UP * (3.0 + h * 46.0)
+
+	## All a building may cover when raised: footprint to roof, and the
+	## spires and masts above the tall ones.
+	func _reach(r: Rect2, h: float) -> Rect2:
+		var top := _lift(h) * (1.9 if h >= 0.7 else 1.0)
+		return r.merge(Rect2(r.position + top, r.size)).grow(4)
+
+	## The roof color of the building being drawn: darker the lower it is,
+	## so towers stand out from the low-rise around them.
+	var _roof := Color()
+	## Whether the building being drawn is a known place's, walls and all
+	## (its marker may sit on a wall rather than the roof).
+	var _lit := false
+
+	func _extruded(r: Rect2, h: float, accent: float, lit := false) -> void:
+		var lift := _lift(h)
 		var edge := Color(CYAN, 0.25 + 0.4 * h)
+		_roof = Color(0.03, 0.09, 0.15, 0.96).lerp(Color(0.06, 0.18, 0.27, 0.96),
+			clampf(h / 0.8, 0.0, 1.0))
+		_lit = lit
+		if lit:
+			edge = Color(MAGENTA, 0.85)
+			_roof = Color(0.17, 0.05, 0.16, 0.96)
 		var c := r.get_center()
 		if h >= 0.7:
 			if accent < 0.25:
@@ -385,14 +622,16 @@ class _MapLines:
 			var b: Vector2 = s[1]
 			var facing := (b - a).orthogonal().normalized().y
 			var shade := 0.06 + 0.05 * clampf(facing, -1.0, 1.0)
-			draw_colored_polygon(PackedVector2Array([a, b, b + lift, a + lift]),
-				Color(0.02, shade + 0.03, shade + 0.08, 0.96))
+			var wall := Color(0.02, shade + 0.03, shade + 0.08, 0.96)
+			if _lit:
+				wall = Color(shade + 0.07, 0.02, shade + 0.06, 0.96)
+			draw_colored_polygon(PackedVector2Array([a, b, b + lift, a + lift]), wall)
 			if n <= 6:
 				draw_line(a, a + lift, Color(edge, edge.a * 0.5), 1.0)
 		var roof := PackedVector2Array()
 		for p in base:
 			roof.append(p + lift)
-		draw_colored_polygon(roof, Color(0.05, 0.16, 0.24, 0.96))
+		draw_colored_polygon(roof, _roof)
 		roof.append(roof[0])
 		draw_polyline(roof, edge, 1.0)
 
@@ -491,38 +730,23 @@ class _MapLines:
 		draw_string(Game.FONT_MONO, o + Vector2(0, 24), "0      100     200 M",
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(ink, 0.7))
 
-	## Keeps buildings off marker labels, the rail line, and the expressway.
-	func _blocked(r: Rect2) -> bool:
-		for z in _keep_clear:
-			if z.intersects(r):
-				return true
-		var e: Array = data.get("expressway", [])
-		if e.size() == 2 and _near_line(r, Vector2(e[0][0], e[0][1]), Vector2(e[1][0], e[1][1]), 26):
-			return true
-		for k in RAIL_LINE.size() - 1:
-			if _near_line(r, RAIL_LINE[k], RAIL_LINE[k + 1], 12):
-				return true
-		return false
-
-	func _near_line(r: Rect2, a: Vector2, b: Vector2, gap: float) -> bool:
-		var g := r.grow(gap)
-		for k in 33:
-			if g.has_point(a.lerp(b, k / 32.0)):
-				return true
-		return false
-
+	## Avenues with a dashed center line, lanes plain. Drawn before the
+	## buildings, so a tower hides the street behind it.
 	func _draw_streets() -> void:
-		for s in data.get("streets", []):
-			var a := Vector2(s[0][0], s[0][1])
-			var b := Vector2(s[1][0], s[1][1])
+		for s in _street_list():
+			var a: Vector2 = s[0]
+			var b: Vector2 = s[1]
+			var w: float = s[2]
 			if style == "night":
 				# Streets lit by traffic: a soft amber glow under a bright core.
-				draw_line(a, b, Color(AMBER, 0.08), 18.0)
-				draw_line(a, b, Color(AMBER, 0.35), 4.0)
-				draw_dashed_line(a, b, Color(1.0, 0.95, 0.8, 0.6), 1.5, 6.0)
+				draw_line(a, b, Color(AMBER, 0.08), w * 1.5)
+				draw_line(a, b, Color(AMBER, 0.35), w / 3.0)
+				if w > 10:
+					draw_dashed_line(a, b, Color(1.0, 0.95, 0.8, 0.6), 1.5, 6.0)
 				continue
-			draw_line(a, b, Color(_ink(), 0.22), 12.0)
-			draw_dashed_line(a, b, Color(_ink(), 0.35), 1.5, 10.0)
+			draw_line(a, b, Color(_ink(), 0.22 if w > 10 else 0.16), w)
+			if w > 10:
+				draw_dashed_line(a, b, Color(_ink(), 0.35), 1.5, 10.0)
 
 	## A raised rail line on its own viaduct, with two stations.
 	func _draw_rail() -> void:
@@ -542,13 +766,11 @@ class _MapLines:
 			var p: Vector2 = st[0]
 			draw_rect(Rect2(p - Vector2(30, 9), Vector2(60, 18)), Color(0.02, 0.03, 0.06, 0.95))
 			draw_rect(Rect2(p - Vector2(30, 9), Vector2(60, 18)), Color(RAIL, 0.8), false, 1.5)
-			draw_string(Game.FONT_MONO, p + Vector2(-30, -16), st[1],
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(RAIL, 0.6))
-		draw_string(Game.FONT_MONO, line[0] + Vector2(6, 26), "LINE 9 (RAISED)",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(RAIL, 0.45))
+			_tag(p + Vector2(-30, -16), st[1], 14, Color(RAIL, 0.75))
+		_tag(line[0] + Vector2(16, 30), "LINE 9 (RAISED)", 14, Color(RAIL, 0.65))
 
-	## The expressway, elevated: a deck between two edge lines, carried on
-	## pylons, with ramps down to the streets it crosses.
+	## The expressway, elevated over the avenue it follows: a dark deck
+	## between two edge lines, its name along it.
 	func _draw_expressway() -> void:
 		var e: Array = data.get("expressway", [])
 		if e.size() != 2:
@@ -557,26 +779,15 @@ class _MapLines:
 		var b := Vector2(e[1][0], e[1][1])
 		var dir := (b - a).normalized()
 		var n := dir.orthogonal() * 13.0
-		var span := a.distance_to(b)
-		for d in range(30, int(span), 64):
-			var p := a + dir * d
-			draw_rect(Rect2(p - Vector2(4, 4), Vector2(8, 8)), Color(AMBER, 0.35), false, 1.0)
 		draw_colored_polygon(PackedVector2Array([a + n, b + n, b - n, a - n]),
 			Color(0.08, 0.06, 0.02, 0.85))
 		draw_line(a + n, b + n, Color(AMBER, 0.7), 2.0)
 		draw_line(a - n, b - n, Color(AMBER, 0.7), 2.0)
-		draw_dashed_line(a, b, Color(AMBER, 0.35), 1.0, 14.0)
-		for s in data.get("streets", []):
-			if s[0][0] != s[1][0]:
-				continue
-			# A ramp down to each north-south street it crosses.
-			var x: float = s[0][0]
-			var t := (x - a.x) / (b.x - a.x)
-			if t < 0.05 or t > 0.95:
-				continue
-			var p := a.lerp(b, t)
-			var ramp := PackedVector2Array([p + n + dir * 18, p + n + dir * 18 + Vector2(10, 46),
-				p + n + dir * 34 + Vector2(10, 46), p + n + dir * 34])
-			draw_polyline(ramp, Color(AMBER, 0.4), 1.5)
-		draw_string(Game.FONT_MONO, a + Vector2(20, -22), "SHUTO EXPRESSWAY (ELEVATED)",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(AMBER, 0.6))
+		var road := "SHUTO EXPRESSWAY (ELEVATED)"
+		var w := Game.FONT_MONO.get_string_size(road, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		draw_dashed_line(a, a + dir * 24, Color(AMBER, 0.35), 1.0, 14.0)
+		draw_dashed_line(a + dir * (w + 52), b, Color(AMBER, 0.35), 1.0, 14.0)
+		draw_set_transform(a + dir * 38, dir.angle())
+		draw_string(Game.FONT_MONO, Vector2(0, 6), road, HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
+			Color(AMBER, 0.7))
+		draw_set_transform(Vector2.ZERO)
