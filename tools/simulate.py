@@ -100,7 +100,8 @@ mapdata = load(DATA / "map.json")
 locations = {}
 dialogs = {}
 for f in sorted((DATA / "locations").glob("*.json")):
-    if not f.name.endswith(".regions.json"):
+    # Locations only: not their hotspot regions or scene effects.
+    if not f.name.endswith((".regions.json", ".fx.json")):
         locations[f.stem] = load(f)
 
 # A hotspot the player cannot see cannot be clicked. street.gd builds each

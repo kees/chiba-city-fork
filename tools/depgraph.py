@@ -273,7 +273,7 @@ def main():
             g.used.add(p["show_if"])
             g.edge(src, "place_" + loc)
     for f in sorted((DATA / "locations").glob("*.json")):
-        if f.name.endswith(".regions.json"):
+        if f.name.endswith((".regions.json", ".fx.json")):
             continue
         loc = f.stem
         spec = load(f)

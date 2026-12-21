@@ -65,7 +65,7 @@ def music_rows():
                   faraday_lounge=audio.faraday_lounge)
     where = {k: list(v) for k, v in MUSIC_ELSEWHERE.items()}
     for f in sorted((ROOT / "game" / "data" / "locations").glob("*.json")):
-        if f.name.endswith(".regions.json"):
+        if f.name.endswith((".regions.json", ".fx.json")):
             continue
         loc = json.loads(f.read_text())
         track = pathlib.PurePosixPath(loc.get("music", "")).stem
