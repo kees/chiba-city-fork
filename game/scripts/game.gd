@@ -406,12 +406,13 @@ func browse_hint(text: String) -> Label:
 	return l
 
 
-## Tab cycles the browsers: items, then knowledge, then none.
+## Tab cycles the browsers: items, knowledge, the deck, then none.
 func cycle_browser() -> void:
 	var open := get_tree().root.get_node_or_null("Browser")
+	# Items, then knowledge, then the deck, then nothing.
 	var next := "items"
 	if open:
-		next = "notes" if open.get_meta("kind") == "items" else ""
+		next = {"items": "notes", "notes": "deck"}.get(open.get_meta("kind"), "")
 		open.close()
 	if next != "":
 		open_browser(next)

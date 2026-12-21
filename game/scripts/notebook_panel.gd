@@ -80,7 +80,7 @@ func _ready() -> void:
 	back.custom_minimum_size = Vector2(220, 56)
 	back.pressed.connect(close)
 	row.add_child(back)
-	row.add_child(Game.browse_hint("TAB  close"))
+	row.add_child(Game.browse_hint("TAB  deck"))
 	back.grab_focus.call_deferred()
 
 

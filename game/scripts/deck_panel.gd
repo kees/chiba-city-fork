@@ -9,6 +9,8 @@ signal closed(confirmed: bool)
 
 ## Text of the primary button; "" shows only DONE.
 var confirm_text := ""
+## The key hint beside DONE when opened as a browser (Tab cycle); "" for none.
+var browse_hint := ""
 
 var _chosen: Array = []
 var _memory_label: Label
@@ -77,6 +79,8 @@ func _ready() -> void:
 		_confirm.pressed.connect(close.bind(true))
 		buttons.add_child(_confirm)
 	else:
+		if browse_hint != "":
+			buttons.add_child(Game.browse_hint(browse_hint))
 		_confirm = _button("DONE")
 		_confirm.pressed.connect(close.bind(false))
 		buttons.add_child(_confirm)
@@ -142,11 +146,18 @@ func _refresh() -> void:
 	_confirm.disabled = not ok
 
 
-func close(confirmed: bool) -> void:
+## Keep the chosen programs as the loadout, if they fit. Returns whether
+## they did. (A browser closing with Tab calls this too.)
+func save_loadout() -> bool:
 	if Game.memory_used(_chosen) <= int(Game.deck["memory"]) and not _chosen.is_empty():
 		# Keep the deck's display order.
 		Game.loadout = Combat.programs().keys().filter(func(id): return id in _chosen)
-	elif confirmed:
+		return true
+	return false
+
+
+func close(confirmed: bool) -> void:
+	if not save_loadout() and confirmed:
 		return
 	Audio.play_sfx("click")
 	closed.emit(confirmed)

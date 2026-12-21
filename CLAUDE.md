@@ -70,7 +70,8 @@ which loads on background threads with a progress bar when slow; while
 the player is in a location, `Game.prefetch_nearby()` loads the art of
 every place on the map, so travel is usually instant. A boot splash
 (`game/art/splash.png`) covers engine startup. In a location, Tab cycles
-the items browser, the knowledge browser, and neither (also the HUD
+the items browser, the knowledge browser, the deck, and none (items and
+knowledge also open from the HUD
 buttons at top right), and the HUD marks each with a badge while it
 holds something the player has not opened it on (`Game.read_items`,
 `read_notes`, saved). Every pipeline (art, characters, music and
