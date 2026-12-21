@@ -78,7 +78,9 @@ lib.box("reception", (RX, RY, 0.55), (1.8, 0.7, 1.1), m_desk, bevel=0.04)
 lib.box("sunny_panel", (RX, RY + 0.2, 1.45), (0.7, 0.04, 0.5),
         lib.mat_emit("sunny_panel", (1.0, 0.72, 0.25), 3.0))
 lib.text("sunny_face", ": )", (RX, RY + 0.17, 1.45), 0.2, m_dark)
-lib.text("sunny_label", "RECEPTION BY SUNNY", (RX, RY - 0.36, 0.85), 0.07, m_dark)
+# On the part of the desk front the camera sees (its left end is out of
+# frame), so the whole label reads.
+lib.text("sunny_label", "RECEPTION BY SUNNY", (RX + 0.35, RY - 0.36, 0.85), 0.07, m_dark)
 lib.hotspot("reception", (RX, RY, 1.0), (1.9, 0.8, 1.9))
 
 # ---------------------------------------------------------------- turnstile and robot
