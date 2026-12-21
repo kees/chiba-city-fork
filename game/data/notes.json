@@ -459,7 +459,7 @@
 		"topic": "Cyberspace",
 		"title": "Pulling programs",
 		"text": "Every ICE runs one program of its own. Break its core while PROBE has it exposed and I copy that program, if I don't own it yet. So the probe goes in the turn before the last hit.",
-		"when": "combat_tutorial"
+		"when": "lease_recovered"
 	},
 	"kawase_ice": {
 		"topic": "Cyberspace",

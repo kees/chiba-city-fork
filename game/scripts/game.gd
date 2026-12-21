@@ -43,8 +43,8 @@ var pending_return := false
 var cyber_target := ""
 
 ## The player's deck: memory slots, cycles per turn, and integrity.
-## Exactly one minute at the Starlight's NetBooth.
-const STARTING_MONEY := 200
+## Broke: the NetBooth's minute (¥200) is Juno's loan, found by exploring.
+const STARTING_MONEY := 0
 const STARTING_DECK := {"name": "TANUKI MK2", "memory": 8, "cycles": 3, "integrity": 20}
 const STARTING_PROGRAMS := {"PROBE": 1, "DRILL": 1, "SPIKE": 1, "MIRROR": 1,
 	"PATCH": 1, "GHOST": 1}
