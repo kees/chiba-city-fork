@@ -84,6 +84,10 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
     juno: With this, the Board doesn't just open a case. It can make SUNNY answer for itself. Make it look at what it did. #id:faraday.0bc278
     $ set juno_paid4
     -> juno_menu
+* [knows_license] [!lease_recovered] [!money_200] Can you spot me two hundred yen for the booth? #id:faraday.7beda9
+    : Juno slides two coins across the bar without looking up. "Pay me back when you exist again." #id:faraday.21d5e8
+    $ money 200
+    -> juno_menu
 * [!knows_tokiwa] I need programs. And I'm broke. #id:faraday.f0f014
     juno: Then you want Tokiwa. Hoshikuzu Pachinko, across the street from the Starlight. She runs the prize window. #id:faraday.054cce
     juno: She doesn't sell anything, officially. Unofficially, she sells everything, including a line to your bank, for a cut. #id:faraday.d13f9d

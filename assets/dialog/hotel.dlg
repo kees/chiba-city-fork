@@ -124,8 +124,9 @@ else
 $ set knows_license
 if !money_200
     : You count your change. Not quite two hundred yen. #id:hotel.f10e58
-* [!lease_recovered] Jack in to the housing registry. #id:hotel.ff191e
-    : You feed it the last of your change, press the trodes to your forehead, and plug in your deck. One minute. Make it count. #id:hotel.162a0d
+* [!lease_recovered] [money_200] Jack in to the housing registry (¥200). #id:hotel.ff191e
+    : You feed it your last two hundred yen, press the trodes to your forehead, and plug in your deck. One minute. Make it count. #id:hotel.162a0d
+    $ money -200
     $ jack_in housing_registry
 * [juno_job] [!sunny_proof] [money_200] Jack in to SUNNY's customer care archive (¥200). #id:hotel.fcabcc
     : It is a SUNNY-brand booth. Before it connects you, it asks you to rate your intrusion in advance. #id:hotel.761f3c

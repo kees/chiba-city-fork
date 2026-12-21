@@ -56,6 +56,8 @@ def read_game_rules():
     box = (SCRIPTS / "dialog_box.gd").read_text(encoding="utf-8")
     street = (SCRIPTS / "street.gd").read_text(encoding="utf-8")
     start = re.search(r'^var location := "([a-z0-9_]+)"', game, re.M).group(1)
+    global START_MONEY
+    START_MONEY = int(re.search(r'^const STARTING_MONEY := (\d+)', game, re.M).group(1))
     run_cmd = game[game.index("func run_command"):]
     run_cmd = run_cmd[:run_cmd.index("\n# ---")]
     commands = set(re.findall(r'^\t\t"([a-z_]+)":', run_cmd, re.M))
@@ -696,7 +698,7 @@ def successors(st):
 
 
 def explore(verbose=False):
-    start = arrive(State(START, 0, 0), START)
+    start = arrive(State(START, 0, START_MONEY), START)
     parent = {}
     queue = collections.deque()
     for _, st in start:
@@ -768,7 +770,7 @@ def adversarial(walks, length, budget, seed=1):
     rng = random.Random(seed)
     deadlocks, undecided = [], []
     checked = set()
-    start = arrive(State(START, 0, 0), START)[0][1]
+    start = arrive(State(START, 0, START_MONEY), START)[0][1]
     for w in range(walks):
         st, path = start, []
         for i in range(length):
@@ -802,7 +804,7 @@ def main():
     walks = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--walks=")), 300))
     failed = False
 
-    start = arrive(State(START, 0, 0), START)[0][1]
+    start = arrive(State(START, 0, START_MONEY), START)[0][1]
     route, _ = solve(start, 2_000_000)
     if route is None:
         print("FAIL: the ending is unreachable")

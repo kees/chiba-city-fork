@@ -599,6 +599,43 @@
       ]
      },
      {
+      "text": "Can you spot me two hundred yen for the booth?",
+      "id": "faraday.7beda9",
+      "cond": [
+       {
+        "flag": "knows_license",
+        "negate": false
+       },
+       {
+        "flag": "lease_recovered",
+        "negate": true
+       },
+       {
+        "flag": "money_200",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Juno slides two coins across the bar without looking up. \"Pay me back when you exist again.\"",
+        "id": "faraday.21d5e8"
+       },
+       {
+        "type": "cmd",
+        "cmd": "money",
+        "args": [
+         "200"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "juno_menu"
+       }
+      ]
+     },
+     {
       "text": "I need programs. And I'm broke.",
       "id": "faraday.f0f014",
       "cond": [
