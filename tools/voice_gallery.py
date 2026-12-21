@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Build an audio gallery of every voiced line: build/voices_gallery/index.html.
+"""Build an audio gallery of the game's music and every voiced line:
+build/voices_gallery/index.html.
 
-Lines are grouped by location and conversation node, in script order,
+First the music: every loop in game/audio/music/, the places that play
+it, and its description (the docstring of the function in tools/audio.py
+that composes it). Then the voices: lines are grouped by location and
+conversation node, in script order,
 each with its speaker, text, and a player for the recording the game
 plays (game/audio/voice/, from tools/voxcpm_voices.py). A header lists
 each character's voice description and the reference clip its voice is
@@ -12,11 +16,16 @@ cloned from. Lines with pronoun tokens use their "they" recording.
 """
 
 import html
+import importlib.util
 import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIALOG = ROOT / "game" / "data" / "dialog"
+MUSIC = ROOT / "game" / "audio" / "music"
+# Music played outside the locations, by the scene that plays it.
+MUSIC_ELSEWHERE = {"street_night": ["Title screen"], "cyberspace": ["Cyberspace runs"],
+                   "faraday_lounge": ["The ending"]}
 OUT = ROOT / "build" / "voices_gallery"
 VERSIONS = [("In game", ROOT / "game" / "audio" / "voice")]
 REFS = ROOT / "assets" / "voices"
@@ -46,8 +55,36 @@ def rel(path):
     return html.escape(str(path.relative_to(ROOT).as_posix()), quote=True)
 
 
+def music_rows():
+    """One table row per music loop: name, where it plays, description, player."""
+    spec = importlib.util.spec_from_file_location("audio", ROOT / "tools" / "audio.py")
+    audio = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(audio)
+    makers = {name: fn for name, fn, _ in audio.LOCATION_MUSIC}
+    makers.update(street_night=audio.street_night, cyberspace=audio.cyberspace,
+                  faraday_lounge=audio.faraday_lounge)
+    where = {k: list(v) for k, v in MUSIC_ELSEWHERE.items()}
+    for f in sorted((ROOT / "game" / "data" / "locations").glob("*.json")):
+        if f.name.endswith(".regions.json"):
+            continue
+        loc = json.loads(f.read_text())
+        track = pathlib.PurePosixPath(loc.get("music", "")).stem
+        if track:
+            where.setdefault(track, []).insert(0, loc["name"])
+    rows = []
+    for path in sorted(MUSIC.glob("*.ogg"), key=lambda p: (not where.get(p.stem), p.stem)):
+        fn = makers.get(path.stem)
+        about = " ".join((fn.__doc__ or "").split()) if fn else ""
+        places = ", ".join(where.get(path.stem, [])) or "unused"
+        rows.append(f"<tr><td><b>{html.escape(path.stem)}</b><br><small>{html.escape(places)}"
+                    f"</small></td><td>{html.escape(about)}</td>"
+                    f"<td><audio controls preload=none src='../../{rel(path)}'></audio></td></tr>")
+    return rows
+
+
 def main():
     cast = json.loads((DIALOG / "cast.json").read_text())["characters"]
+    music = music_rows()
     files = sorted((f.stem for f in DIALOG.glob("*.json") if f.stem != "cast"),
                    key=lambda s: (ORDER.index(s) if s in ORDER else 99, s))
     sections, toc, count = [], [], 0
@@ -84,7 +121,7 @@ def main():
     (OUT / "index.html").write_text(f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chiba City voices</title>
+<title>Chiba City music and voices</title>
 <style>
 body {{ margin: 0; background: #0b0d12; color: #e6edf3; font: 16px/1.5 sans-serif; }}
 main {{ max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }}
@@ -96,9 +133,11 @@ li {{ margin: 10px 0; }} code {{ color: #556; font-size: 12px; margin-left: 8px;
 .v {{ display: flex; align-items: center; gap: 8px; margin: 4px 0; }}
 .v span {{ width: 140px; color: #8b9bab; font-size: 14px; }} audio {{ height: 32px; }}
 </style></head><body><main>
-<h1>Chiba City voices</h1>
-<p>{count} voiced lines, as the game plays them.</p>
-<nav>{''.join(toc)}</nav>
+<h1>Chiba City music and voices</h1>
+<p>{len(music)} music loops and {count} voiced lines, as the game plays them.</p>
+<nav><a href='#music'>music</a>{''.join(toc)}</nav>
+<h2 id=music>Music</h2>
+<table>{''.join(music)}</table>
 <h2>Characters</h2>
 <table>{''.join(voices)}</table>
 {''.join(sections)}
