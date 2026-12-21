@@ -222,7 +222,9 @@ func _add_light(spec: Dictionary) -> void:
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	var size: float = spec.get("size", 60)
 	r.size = Vector2(size, size)
-	r.position = Vector2(at[0] * 1920.0, at[1] * 1080.0) - r.size / 2
+	# "offset" nudges the glow from its marker, in 1920x1080 pixels.
+	var off: Array = spec.get("offset", [0, 0])
+	r.position = Vector2(at[0] * 1920.0 + off[0], at[1] * 1080.0 + off[1]) - r.size / 2
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD

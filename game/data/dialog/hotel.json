@@ -627,9 +627,20 @@
        {
         "flag": "lease_recovered",
         "negate": false
+       },
+       {
+        "flag": "told_kuroda_capsule",
+        "negate": true
        }
       ],
       "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "told_kuroda_capsule"
+        ]
+       },
        {
         "type": "line",
         "speaker": "kuroda",

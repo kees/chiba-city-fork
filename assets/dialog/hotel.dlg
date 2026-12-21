@@ -97,7 +97,8 @@ kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #i
     kuroda: I'm told the registry's security was installed when I was young and hopeful. I didn't tell you that. #id:hotel.4fffac
     kuroda: There is a public terminal by the stairs. I'm going to look at this wall for a while. #id:hotel.75e335
     -> kuroda_menu
-* [lease_recovered] I got my capsule back. #id:hotel.633fff
+* [lease_recovered] [!told_kuroda_capsule] I got my capsule back. #id:hotel.633fff
+    $ set told_kuroda_capsule
     kuroda: So I see. The registry now says you live here, and that you always have. Registries are like that. #id:hotel.cb161f
     kuroda: It doesn't close my file. But I'll make a note. #id:hotel.eefd93
     kuroda: "Subject is resourceful. {They} {has} been informed of {their} options." #id:hotel.ab1798

@@ -21,6 +21,6 @@
  ],
  "lights": [
   {"marker": "hatch_light", "color": "ff2a2a",
-   "color_if": {"lease_recovered": "2bff77"}, "size": 70}
+   "color_if": {"lease_recovered": "2bff77"}, "size": 60, "offset": [-21, 0]}
  ]
 }
