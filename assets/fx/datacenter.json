@@ -1,0 +1,10 @@
+{
+ "effects": [
+  {"id": "leds", "kind": "points", "style": "random", "objects": ["led_*"],
+   "params": {"glow": 2.4, "off": 0.35}},
+  {"id": "robot_eye", "kind": "screen", "style": "sweep", "objects": ["robot_eye"],
+   "params": {"color": [0.6, 0.95, 1.0], "strength": 0.6}},
+  {"id": "reception", "kind": "screen", "style": "scan", "objects": ["sunny_panel"],
+   "params": {"color": [1.0, 0.85, 0.55], "strength": 0.1, "speed": 0.6}}
+ ]
+}

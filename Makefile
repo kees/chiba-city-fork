@@ -16,17 +16,19 @@ SAMPLES ?= $(if $(filter textured,$(LOOK)),512,384)
 LOOK_STAMP := build/look.$(LOOK)
 $(shell mkdir -p build; [ -e $(LOOK_STAMP) ] || { rm -f build/look.*; touch $(LOOK_STAMP); })
 
-SCENES := $(filter-out lib character,$(basename $(notdir $(wildcard assets/blender/*.py))))
+SCENES := $(filter-out lib character fx,$(basename $(notdir $(wildcard assets/blender/*.py))))
 BACKGROUNDS := $(SCENES:%=game/art/bg/%.png)
 CHARACTERS := $(basename $(notdir $(wildcard assets/characters/*.json)))
 EMBLEMS := $(basename $(notdir $(wildcard assets/blender/portraits/*.py)))
 PORTRAITS := $(CHARACTERS:%=game/art/portraits/%.png) $(EMBLEMS:%=game/art/portraits/%.png)
 DIALOG_SRC := $(wildcard assets/dialog/*.dlg) assets/dialog/cast.json
 
-.PHONY: all dialog voice art characters audio import run export-linux shots graph sim test check clean
+FX := $(patsubst assets/fx/%.json,game/data/locations/%.fx.json,$(wildcard assets/fx/*.json))
+
+.PHONY: all dialog voice art fx characters audio import run export-linux shots graph sim test check clean
 # Locations append character .blend files; keep them between builds.
 .PRECIOUS: build/characters/%.blend
-all: dialog characters art audio import
+all: dialog characters art fx audio import
 
 dialog: $(DIALOG_SRC) tools/dialog.py
 	$(PYTHON) tools/dialog.py tag
@@ -59,6 +61,18 @@ game/art/splash.png: $(SPLASH_FONT) $(MONO_FONT)
 		-font $(MONO_FONT) -pointsize 30 -fill '#33d9ff' \
 		-annotate +146+70 'LOADING' $@
 	optipng -quiet $@
+
+# Scene effects (tools/fx.sh): each location's effects, declared in
+# assets/fx/SCENE.json, projected from its scene; light groups are
+# rendered dark in a crop (through the render queue) and finished into
+# game/art/fx/SCENE.ID.png, what the game subtracts to dim them. Built
+# from the background, never the other way around: a new background
+# rebuilds its effects, but editing effects never re-renders a scene.
+fx: $(FX)
+
+game/data/locations/%.fx.json: assets/fx/%.json assets/blender/fx.py tools/fx.sh \
+		tools/fx_finish.py tools/paint.py game/art/bg/%.png
+	RES=$(RES) SAMPLES=$(SAMPLES) LOOK=$(LOOK) BLENDER=$(BLENDER) tools/fx.sh $*
 
 characters: $(PORTRAITS)
 

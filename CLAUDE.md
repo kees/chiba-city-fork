@@ -59,8 +59,13 @@ and has three manual slots (`user://slotN.json`); the title screen has
 Continue (latest save) and Load. Esc opens a pause menu with items,
 knowledge (the player's notebook: everything learned, trivia included,
 from `game/data/notes.json`; see `design/dialog-format.md`), the deck, save,
-load, and settings (volume per bus, text speed, fullscreen, stored in
-`user://settings.cfg`). Scene changes go through `Game.goto_scene()`,
+load, and settings (volume per bus, text speed, fullscreen, and scene
+effects, stored in `user://settings.cfg`). Every street location has
+animated scene effects (`make fx`; `game/scripts/scene_fx.gd`): lights
+that flicker, buzz, breathe, or blink with their spill, blinking LEDs
+and chasing lamps, live screens, steam, mirror-ball spots, and wet-ground
+shimmer; the "Scene effects" setting (default on) turns them all off for
+slow machines. Scene changes go through `Game.goto_scene()`,
 which loads on background threads with a progress bar when slow; while
 the player is in a location, `Game.prefetch_nearby()` loads the art of
 every place on the map, so travel is usually instant. A boot splash
@@ -272,6 +277,36 @@ Debian packages:
   frames) are built inside `with lib.prop(seed, ...)`, which sets the
   whole group a little off true, deterministically; fixed fittings
   (racks, pods, counters) are built outside it and stay square.
+- `fx`: scene effects, `tools/fx.sh SCENE` per location. Effects are
+  declared in `assets/fx/SCENE.json`, by the Blender object names the
+  scene script gives: `light` (a group of emitters and lights that
+  flickers, buzzes, breathes, blinks, or wavers), `points` (LEDs, ring
+  lamps), `screen` (quads with a canvas shader: snow, scan, crawl,
+  flicker, wipe, pulse, spin, sweep), `shimmer` (wet ground), `steam`,
+  and `spots` (mirror-ball reflections ray cast from the ball).
+  `assets/blender/fx.py` runs after the scene script (`--no-render`, so
+  it applies the textures itself) and projects every position and quad
+  through the camera. For a light group it turns the group dark (emitters
+  at zero strength, copying a material other objects share; lights
+  hidden) and renders only the crop its light lands in (the declared
+  world box, projected and padded), at the background's seed, RES,
+  SAMPLES, and LOOK, with the clean background's view layer.
+  `tools/fx_finish.py` pastes that crop into a copy of
+  `build/render/SCENE.png`, finishes the whole frame as `art.sh` does
+  (so bloom matches), and subtracts it from the shipped background:
+  the difference, smoothed of the off render's own noise, is the group's
+  light, spill and bloom included (`game/art/fx/SCENE.ID.png`). The game
+  draws it over the background with a subtractive blend and varies how
+  much it takes away, so the light dims or goes out along with its glow
+  on walls and floor; at zero the scene is exactly the background. It
+  also writes `game/data/locations/SCENE.fx.json`. The Blender calls go
+  through the render queue; a scene with light groups takes a few
+  minutes. Changing only an effect's `style`, `params`, or `over` skips
+  Blender (`fx.sh` keys the pass on everything else) and takes seconds.
+  `fx` depends on the background, never the reverse: editing
+  effects never re-renders a location. Check a group with
+  `--fx=off`/`--fx=full` (or `--action=fx:off`) screenshots, which hold
+  every light group dark or as rendered; `--fx=none` builds no effects.
 - Look gallery: `tools/gallery.sh` renders every location photorealistic
   and photorealistic with textures into `build/gallery/index.html`, next
   to the shipped painted art (about an hour). The textured look
@@ -330,8 +365,8 @@ Scenes accept test arguments after `--` (see `game/scripts/game.gd`):
 `--flags=a,b`, `--portrait=N`, `--money=N`, `--programs=ID:LEVEL,...`,
 `--loadout=ID,...`, `--action=...` (handled by each scene's
 `test_action`; street has pause, settings, deck, jack:TARGET, goto:ID,
-hover:ID, talk:ID, regions, and dump), `--shot=PATH`, `--wait=S`,
-`--delay=S`, `--save`.
+hover:ID, talk:ID, regions, fx:MODE, and dump), `--fx=off|full|none`,
+`--shot=PATH`, `--wait=S`, `--delay=S`, `--save`.
 
 ### Gotchas
 
@@ -371,14 +406,16 @@ LICENSE-ASSETS   CC BY-SA 4.0, for our own assets
 Makefile         asset pipeline entry points; local.mk for machine settings
 design/          design docs: story, pitches, licensing, dialog format,
                  characters
-assets/          asset sources: blender/ scenes (portraits/ for emblems),
+assets/          asset sources: blender/ scenes (portraits/ for emblems,
+                 fx.py for scene effects), fx/ effect declarations,
                  characters/ specs, dialog/ scripts, voices/ (reference
                  voice clips), fonts/, CREDITS.md
 game/            Godot project: scripts/, scenes/, shaders/, data/, art/
-                 (bg/, portraits/), audio/ (voice/ for dialog), fonts/
+                 (bg/, fx/, portraits/), audio/ (voice/ for dialog), fonts/
 tools/           pipeline: dialog.py, voxcpm_voices.py, voice_gallery.py,
-                 paint.py, audio.py, art.sh, character.sh,
-                 fetch_*.sh, gallery.sh, shots.sh, simulate.py
+                 paint.py, audio.py, art.sh, fx.sh, fx_finish.py,
+                 character.sh, fetch_*.sh, gallery.sh, shots.sh,
+                 simulate.py
 build/           render intermediates and screenshots (git-ignored)
 cache/           MPFB, MakeHuman assets, downloads (git-ignored)
 agentic/         scratch notes and temp files (git-ignored, not shared)

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-## A first-person street location: painted background, hotspots, light
-## overlays, HUD, and dialog. Data comes from data/locations/<id>.json.
+## A first-person street location: painted background, scene effects
+## (SceneFx), hotspots, light overlays, HUD, and dialog. Data comes from
+## data/locations/<id>.json and <id>.fx.json.
 extends Control
 
 var data := {}
@@ -13,6 +14,9 @@ var lights: Array[TextureRect] = []
 var layers: Array[TextureRect] = []
 var hud_status: Label
 var busy := false
+var scene_fx: SceneFx
+var fx_below: Control
+var fx_above: Control
 
 
 func _ready() -> void:
@@ -41,8 +45,17 @@ func _ready() -> void:
 	tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.add_child(tex)
 
+	# Scene effects go just over the background (lights dim with their
+	# spill on walls) or over the characters (steam in front of a face).
+	fx_below = _fx_parent()
 	for spec in data.get("layers", []):
 		_add_layer(spec)
+	fx_above = _fx_parent()
+	scene_fx = SceneFx.new()
+	scene_fx.test_mode = str(Game.test_args.get("fx", ""))
+	add_child(scene_fx)
+	_build_fx()
+	Settings.display_changed.connect(_build_fx)
 	for spec in data.get("lights", []):
 		_add_light(spec)
 	if data.get("weather", "") == "rain":
@@ -132,6 +145,21 @@ func _add_rain() -> void:
 		rain.rotation = -0.12
 		rain.local_coords = false
 		stage.add_child(rain)
+
+
+func _fx_parent() -> Control:
+	var c := Control.new()
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.add_child(c)
+	return c
+
+
+## (Re)build the scene effects, or none when the setting is off.
+func _build_fx() -> void:
+	scene_fx.clear()
+	if Settings.scene_fx and scene_fx.test_mode != "none":
+		scene_fx.build(Game.location, fx_below, fx_above)
 
 
 ## A character or prop rendered as its own transparent layer.
@@ -411,6 +439,13 @@ func test_action(action: String) -> void:
 						+ h.size / 2
 		"talk":
 			_talk(parts[1])
+		"fx":
+			# fx:off holds light groups dark, fx:full as rendered, fx: animates.
+			# fx:dump prints what the effects built.
+			if parts.size() > 1 and parts[1] == "dump":
+				scene_fx.dump()
+			else:
+				scene_fx.test_mode = parts[1] if parts.size() > 1 else ""
 		"regions":
 			for h in hotspots:
 				h.hovered = true

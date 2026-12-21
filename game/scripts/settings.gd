@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-## Player settings: volumes, text speed, and display mode, persisted to
-## user://settings.cfg and applied to the audio buses and window.
+## Player settings: volumes, text speed, display mode, and scene effects,
+## persisted to user://settings.cfg and applied to the audio buses and
+## window.
 extends Node
+
+## Emitted when a setting that scenes show changes (scene effects).
+signal display_changed
 
 const PATH := "user://settings.cfg"
 const BUSES := ["Master", "Music", "SFX", "Voice"]
@@ -11,6 +15,9 @@ var volume := {"Master": 0.8, "Music": 0.7, "SFX": 0.8, "Voice": 1.0}
 ## Multiplier for dialog typing speed; 4.0 is effectively instant.
 var text_speed := 1.0
 var fullscreen := false
+## Animated lights, screens, steam, and the like in street scenes; off
+## for weak machines.
+var scene_fx := true
 
 
 func _ready() -> void:
@@ -32,6 +39,7 @@ func load_settings() -> void:
 		volume[bus] = clampf(cfg.get_value("audio", bus, volume[bus]), 0.0, 1.0)
 	text_speed = clampf(cfg.get_value("text", "speed", text_speed), 0.25, 4.0)
 	fullscreen = cfg.get_value("display", "fullscreen", fullscreen)
+	scene_fx = cfg.get_value("display", "scene_fx", scene_fx)
 
 
 func save_settings() -> void:
@@ -40,6 +48,7 @@ func save_settings() -> void:
 		cfg.set_value("audio", bus, volume[bus])
 	cfg.set_value("text", "speed", text_speed)
 	cfg.set_value("display", "fullscreen", fullscreen)
+	cfg.set_value("display", "scene_fx", scene_fx)
 	cfg.save(PATH)
 
 

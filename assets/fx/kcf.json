@@ -1,0 +1,9 @@
+{
+ "effects": [
+  {"id": "pods", "kind": "points", "style": "wave", "objects": ["pod_light_*"],
+   "params": {"wave": [0.0, 0.3], "period": 5.0, "depth": 0.85, "glow": 2.6}},
+  {"id": "console", "kind": "screen", "style": "crawl", "objects": ["console_glow"],
+   "params": {"color": [0.3, 0.18, 0.04], "strength": 0.45, "dark_ink": true, "rows": 6,
+              "speed": 0.5, "area": [0.06, 0.38, 0.94, 0.92]}}
+ ]
+}

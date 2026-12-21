@@ -1,0 +1,12 @@
+{
+ "effects": [
+  {"id": "emblem", "kind": "light", "style": "buzz",
+   "objects": ["emblem_ring", "emblem_glyph", "emblem_name", "emblem_glow"],
+   "box": [[-2.5, 6.5, 0.5], [2.5, 9.0, 3.6]],
+   "params": {"every": [6, 15], "depth": 0.45}},
+  {"id": "next_sale", "kind": "screen", "style": "scan", "objects": ["screen"],
+   "params": {"color": [0.6, 0.85, 1.0], "strength": 0.12, "speed": 0.7}},
+  {"id": "terminal", "kind": "screen", "style": "crawl", "objects": ["terminal_screen"],
+   "params": {"color": [0.05, 0.25, 0.22], "strength": 0.55, "dark_ink": true, "rows": 8}}
+ ]
+}

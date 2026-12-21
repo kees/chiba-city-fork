@@ -1,0 +1,16 @@
+{
+ "effects": [
+  {"id": "tube", "kind": "light", "style": "flicker",
+   "objects": ["strip_0", "strip_light_0"],
+   "box": [[-2.0, 1.5, 0.0], [2.0, 7.5, 2.6]],
+   "params": {"every": [7, 16], "depth": 0.9}},
+  {"id": "vending", "kind": "light", "style": "breathe",
+   "objects": ["vend_glass", "vend_spill"],
+   "box": [[0.6, 1.2, 0.0], [2.0, 3.0, 2.0]],
+   "params": {"period": 5.5, "depth": 0.22}},
+  {"id": "netbooth", "kind": "screen", "style": "scan", "objects": ["nb_screen"],
+   "params": {"color": [0.55, 0.95, 1.0], "strength": 0.18}},
+  {"id": "status", "kind": "points", "style": "twinkle", "objects": ["cap_*_status"],
+   "params": {"glow": 2.5}}
+ ]
+}

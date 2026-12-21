@@ -1,0 +1,5 @@
+{"effects": [
+{"id": "next_sale", "kind": "screen", "quads": [[[0.55711, 0.32895], [0.67052, 0.32954], [0.67043, 0.44321], [0.55708, 0.44303]]], "style": "scan", "params": {"color": [0.6, 0.85, 1.0], "strength": 0.12, "speed": 0.7}},
+{"id": "terminal", "kind": "screen", "quads": [[[0.74354, 0.5796], [0.85189, 0.5793], [0.85168, 0.71069], [0.74339, 0.71145]]], "style": "crawl", "params": {"color": [0.05, 0.25, 0.22], "strength": 0.55, "dark_ink": true, "rows": 8}},
+{"id": "emblem", "kind": "light", "style": "buzz", "params": {"every": [6, 15], "depth": 0.45}, "rect": [0.21328, 0.10347, 0.50508, 0.60139], "image": "res://art/fx/auction.emblem.png"}
+]}

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-## Settings form: volumes, text speed, fullscreen. Changes apply live and
-## are saved when the panel closes.
+## Settings form: volumes, text speed, fullscreen, scene effects. Changes
+## apply live and are saved when the panel closes.
 class_name SettingsPanel
 extends PanelContainer
 
@@ -57,6 +57,17 @@ func _ready() -> void:
 		Settings.fullscreen = on
 		Settings.apply())
 	v.add_child(fs)
+
+	var fx := CheckButton.new()
+	fx.text = "SCENE EFFECTS"
+	fx.tooltip_text = "Flickering lights, screens, steam, and rain shimmer. Turn off on slow machines."
+	fx.button_pressed = Settings.scene_fx
+	fx.add_theme_font_override("font", Game.FONT_MONO)
+	fx.add_theme_font_size_override("font_size", 22)
+	fx.toggled.connect(func(on: bool) -> void:
+		Settings.scene_fx = on
+		Settings.display_changed.emit())
+	v.add_child(fx)
 
 	var back := Button.new()
 	back.text = "BACK"

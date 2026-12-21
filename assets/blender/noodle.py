@@ -163,6 +163,12 @@ for r in range(3):
 lib.point_light("vend_glow", (VX + 1.0, 4.6, 1.2), (0.8, 0.95, 1.0), 20, 0.4)
 lib.hotspot("vending", (VX, 4.6, 0.95), (0.95, 0.75, 1.95))
 
+# A manhole behind the cart, right of it, where the game puts steam.
+lib.cylinder("manhole", (2.6, 5.0, 0.004), 0.32, 0.012,
+             lib.mat_grimy("wet_manhole_metal", (0.09, 0.085, 0.08), (0.03, 0.028, 0.025),
+                           rough=(0.2, 0.5), scale=12), verts=48)
+lib.cylinder("manhole_rim", (2.6, 5.0, 0.002), 0.36, 0.008, m_dark, verts=48)
+
 # The street, off to the right.
 lib.hotspot("street", (4.2, 4.0, 1.3), (1.4, 3.0, 2.6))
 lib.point_light("street_lamp", (4.5, 5.5, 4.0), (0.9, 0.85, 1.0), 120, 0.3)

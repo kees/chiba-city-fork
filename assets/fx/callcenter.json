@@ -1,0 +1,8 @@
+{
+ "effects": [
+  {"id": "monitors", "kind": "screen", "style": "flicker", "objects": ["screen_*_*"],
+   "params": {"strength": 0.22}},
+  {"id": "counter", "kind": "screen", "style": "pulse", "objects": ["banner_count"],
+   "params": {"color": [1.0, 0.75, 0.3], "strength": 0.35, "every": [1.2, 4.0]}}
+ ]
+}

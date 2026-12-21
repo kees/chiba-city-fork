@@ -1,0 +1,4 @@
+{"effects": [
+{"id": "tv", "kind": "screen", "quads": [], "style": "snow", "params": {"color": [0.8, 0.9, 1.0], "strength": 0.5}},
+{"id": "neon", "kind": "light", "style": "buzz", "params": {"every": [4, 11], "depth": 0.75}, "rect": [0.0, 0.0, 1.0, 0.81458], "image": "res://art/fx/faraday.neon.png"}
+]}

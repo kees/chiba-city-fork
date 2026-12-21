@@ -1,0 +1,23 @@
+{
+ "effects": [
+  {"id": "spots", "kind": "spots", "origin": "mirror_ball", "count": 26, "steps": 90,
+   "beam": 1.6, "elevation": [-60, 12], "seed": 1188,
+   "params": {"period": 38, "alpha": 0.3,
+              "colors": [[0.45, 0.6, 1.0], [1.0, 0.45, 0.65], [0.55, 1.0, 0.7],
+                         [1.0, 0.8, 0.4], [1.0, 0.95, 1.0]]}},
+  {"id": "lyrics", "kind": "screen", "style": "wipe", "objects": ["lyric_screen"],
+   "params": {"color": [1.0, 0.7, 0.95], "strength": 0.22}},
+  {"id": "neon", "kind": "light", "style": "buzz",
+   "objects": ["neon_encore", "neon_glow"],
+   "box": [[-3.2, 3.0, 0.0], [2.6, 6.4, 2.8]],
+   "params": {"every": [5, 12], "depth": 0.7}},
+  {"id": "room_02", "kind": "light", "style": "breathe",
+   "objects": ["room_glass_1", "room_spill_1"],
+   "box": [[0.8, 2.6, 0.0], [3.2, 6.4, 2.8]],
+   "params": {"period": 3.1, "depth": 0.35}},
+  {"id": "room_03", "kind": "light", "style": "breathe",
+   "objects": ["room_glass_2", "room_spill_2"],
+   "box": [[1.0, 3.8, 0.0], [3.2, 6.4, 2.8]],
+   "params": {"period": 4.3, "depth": 0.35}}
+ ]
+}

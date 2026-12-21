@@ -1,0 +1,10 @@
+{
+ "effects": [
+  {"id": "neon", "kind": "light", "style": "buzz",
+   "objects": ["neon_faraday", "neon_glow"],
+   "box": [[-1.8, 2.5, 0.9], [2.6, 5.0, 2.75]],
+   "params": {"every": [4, 11], "depth": 0.75}},
+  {"id": "tv", "kind": "screen", "style": "snow", "objects": ["tv_screen"],
+   "params": {"color": [0.8, 0.9, 1.0], "strength": 0.5}}
+ ]
+}

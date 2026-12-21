@@ -1,0 +1,6 @@
+{"effects": [
+{"id": "wet", "kind": "shimmer", "quads": [[[0.64131, 0.7209], [1.03087, 0.72505], [1.66729, 0.99427], [0.78364, 0.97373]]], "params": {"amplitude": 2.5}},
+{"id": "manhole", "kind": "steam", "at": [0.79855, 0.81234], "scale": 0.20425, "params": {"radius": 0.22, "rise": 1.7, "size": 0.75, "amount": 32, "life": 4.5, "color": [0.7, 0.76, 0.86], "alpha": 0.12, "wind": 0.06}},
+{"id": "pot", "kind": "steam", "at": [0.5931, 0.49], "scale": 0.25052, "params": {"radius": 0.13, "rise": 0.75, "size": 0.32, "amount": 26, "life": 2.8, "color": [1.0, 0.9, 0.78], "alpha": 0.13, "wind": 0.02}, "over": true},
+{"id": "lanterns", "kind": "light", "style": "waver", "params": {"depth": 0.22, "speed": 0.8}, "rect": [0.03438, 0.11736, 0.90938, 0.88264], "image": "res://art/fx/noodle.lanterns.png"}
+]}

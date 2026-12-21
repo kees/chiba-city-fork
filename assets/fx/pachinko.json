@@ -1,0 +1,11 @@
+{
+ "effects": [
+  {"id": "sign", "kind": "light", "style": "buzz",
+   "objects": ["neon_name", "neon_name_glow"],
+   "box": [[-2.6, 3.8, 1.2], [2.6, 5.8, 2.9]],
+   "params": {"every": [5, 12], "depth": 0.9}},
+  {"id": "lamps", "kind": "points", "style": "chase", "objects": ["ring_*"],
+   "ring": 20, "ring_inset": 1.14, "lamp_size": 0.01,
+   "params": {"color": [1.0, 0.62, 0.25], "glow": 2.4, "speed": 11.0, "tail": 4.0}}
+ ]
+}
