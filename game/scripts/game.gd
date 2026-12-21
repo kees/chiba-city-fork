@@ -743,11 +743,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().root.add_child(PauseMenu.new())
 
 
-## Walk to another street location.
+## Walk to another street location. Silent: whatever sent the player (a map
+## pick, a dialog choice) has already clicked.
 func travel(to_location: String) -> void:
 	location = to_location
 	save_game()
-	Audio.play_sfx("click")
 	goto_scene("res://scenes/street.tscn")
 
 
