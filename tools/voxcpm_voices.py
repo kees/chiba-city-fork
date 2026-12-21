@@ -24,9 +24,11 @@ kept on the server are left alone unless --redo.
 sentences. Pacing mostly comes from the kept clip, but VoxCPM2 sometimes
 runs a sentence straight into the next, most often after a short first
 sentence, and no punctuation or tag fixes it reliably (design/voices.md).
-So each take's sentence breaks are measured with Whisper's word timings
-and any shorter than MIN_PAUSE is widened with silence at its quietest
-point; the words themselves are untouched. Raw takes are cached in
+So each take's sentence breaks are placed by forced alignment of the
+line's own text (aligned_words; Whisper's transcription timestamps were
+too loose, putting a pause after the "Un" of "Unofficially") and any
+shorter than MIN_PAUSE is widened with silence at its quietest point
+between the two words; the words themselves are untouched. Raw takes are cached in
 build/voice_raw/, so changing the post-processing does not call the
 server again. Edge silence is trimmed, then the
 cast's effect chain (FX) and loudness normalization are applied, into
@@ -59,7 +61,7 @@ OUT = ROOT / "game" / "audio" / "voice"
 CALIB = ("The weather has been strange this week. I keep an umbrella by the door, "
          "just in case, and I check the trains before I leave.")
 SR = 48000
-RENDER_VERSION = 6
+RENDER_VERSION = 8
 RAW = ROOT / "build" / "voice_raw"
 # The shortest pause allowed between sentences, in seconds. Well-paced
 # takes pause 0.5 to 0.8 s; run-together ones measured 0 to 0.1 s.
@@ -266,6 +268,84 @@ def timed_words(audio):
     return [(w["word"], w["start"], w["end"]) for s in out["segments"] for w in s["words"]]
 
 
+ALIGN_MODEL = "facebook/wav2vec2-base-960h"   # English CTC letters, Apache-2.0
+_aligner = None
+
+
+def aligned_words(text, audio):
+    """Forced alignment: where each word of text is spoken in a take (float
+    samples at SR), as (start, end) seconds per word of text.split(), or
+    None for a word with no letters to align (digits, symbols). A CTC model
+    gives per-frame letter probabilities (20 ms frames), and dynamic
+    programming places the line's own letters through them, which pins word
+    boundaries far closer than transcription timestamps (Whisper put the
+    start of "Unofficially" after its "Un")."""
+    global _aligner
+    with _asr_lock:
+        # Imported under the lock: transformers' lazy imports are not safe
+        # from two render threads at once.
+        import torch
+        from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
+        if _aligner is None:
+            torch.set_num_threads(int(os.environ.get("WHISPER_THREADS", "8")))
+            cache = str(ROOT / "cache" / "hf")
+            _aligner = (Wav2Vec2Processor.from_pretrained(ALIGN_MODEL, cache_dir=cache),
+                        Wav2Vec2ForCTC.from_pretrained(ALIGN_MODEL, cache_dir=cache).eval())
+        proc, model = _aligner
+        inputs = proc(_resample16k(audio), sampling_rate=16000, return_tensors="pt")
+        with torch.inference_mode():
+            logits = model(inputs.input_values).logits[0]
+        emission = torch.log_softmax(logits, dim=-1).numpy()
+    vocab = proc.tokenizer.get_vocab()
+    blank, sep = proc.tokenizer.pad_token_id, vocab["|"]
+    words = text.split()
+    letters = [re.sub(r"[^A-Z']", "", w.upper()) for w in words]
+    targets, owner = [], []       # target ids, and the word (or None) each belongs to
+    for k, chars in enumerate(letters):
+        if not chars:
+            continue
+        if targets:
+            targets.append(sep)
+            owner.append(None)
+        for ch in chars:
+            targets.append(vocab[ch])
+            owner.append(k)
+    frames, n = emission.shape[0], len(targets)
+    if n == 0 or frames < n:
+        return [None] * len(words)
+    targets = np.array(targets)
+    # trellis[t, j]: best log probability of having emitted the first j
+    # targets in the first t frames; each frame emits a blank or the next
+    # target.
+    trellis = np.full((frames + 1, n + 1), -np.inf)
+    trellis[0, 0] = 0.0
+    trellis[1:, 0] = np.cumsum(emission[:, blank])
+    for t in range(frames):
+        trellis[t + 1, 1:] = np.maximum(trellis[t, 1:] + emission[t, blank],
+                                        trellis[t, :-1] + emission[t, targets])
+    # Walk back to find the frame where each target was emitted.
+    at = [0] * n
+    j, t = n, frames
+    while j > 0 and t > 0:
+        stay = trellis[t - 1, j] + emission[t - 1, blank]
+        move = trellis[t - 1, j - 1] + emission[t - 1, targets[j - 1]]
+        if move >= stay:
+            at[j - 1] = t - 1
+            j -= 1
+        t -= 1
+    step = len(audio) / SR / frames
+    spans = [None] * len(words)
+    for idx, k in enumerate(owner):
+        if k is None:
+            continue
+        start, end = at[idx] * step, (at[idx] + 1) * step
+        if spans[k] is None:
+            spans[k] = [start, end]
+        else:
+            spans[k][1] = end
+    return [tuple(s) if s else None for s in spans]
+
+
 def sentence_ends(text):
     """Indexes of the words in text that end a sentence, last word excluded."""
     toks = text.split()
@@ -284,29 +364,21 @@ def widen_pauses(wav, text):
     ends = sentence_ends(text)
     if not ends:
         return wav, []
-    heard_words = timed_words(wav)
-    if not heard_words:
-        return wav, []
-    import difflib
-    norm = lambda w: re.sub(r"[^a-z0-9']", "", w.lower())  # noqa: E731
-    toks = [norm(t) for t in text.split()]
-    got = [norm(w) for w, _, _ in heard_words]
-    where = {}
-    for block in difflib.SequenceMatcher(None, toks, got, autojunk=False).get_matching_blocks():
-        for k in range(block.size):
-            where[block.a + k] = block.b + k
+    spans = aligned_words(text, wav)
     frame = SR // 100
     n = len(wav) // frame
     rms = np.sqrt(np.mean(wav[:n * frame].reshape(n, frame) ** 2, axis=1)) + 1e-9
     db = 20 * np.log10(rms / rms.max())
     inserts, report = [], []
     for i in ends:
-        if i not in where or i + 1 not in where:
+        nxt = next((k for k in range(i + 1, len(spans)) if spans[k]), None)
+        if spans[i] is None or nxt is None:
             continue
-        end = heard_words[where[i]][2]
-        start = heard_words[where[i + 1]][1]
-        a = max(0, int((end - 0.05) * 100))
-        b = min(n, int((start + 0.05) * 100) + 1)
+        # Between the end of the sentence's last word and the start of the
+        # next, a frame of slack each side; never inside either word.
+        end, start = spans[i][1], spans[nxt][0]
+        a = max(0, int((end - 0.02) * 100))
+        b = min(n, int((max(start, end) + 0.02) * 100) + 1)
         if b <= a:
             continue
         quiet = db[a:b] < -40

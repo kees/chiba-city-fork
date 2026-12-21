@@ -65,12 +65,24 @@ re-renders all of that character's lines.
   pause for some lines and none for others (median 0.05 s against
   0.20 s). The pause depends on the voice and seed, not the
   punctuation. So `tools/voxcpm_voices.py` widens them (user,
-  2026-12-20): Whisper's word timings place each sentence break, and a
-  break with less than `MIN_PAUSE` (0.4 s) of silence gets silence added
-  at its quietest point, up to 0.4 s. Words are never moved or
-  stretched, so the delivery stays the take's own; breaks already long
-  enough are left alone. Raw takes are cached in `build/voice_raw/`, so
-  tuning the widening reprocesses without calling the server.
+  2026-12-20): forced alignment of the line's own text places each
+  sentence break, and a break with less than `MIN_PAUSE` (0.4 s) of
+  silence gets silence added at its quietest point between the two
+  words, up to 0.4 s. Words are never moved or stretched, so the
+  delivery stays the take's own; breaks already long enough are left
+  alone. Raw takes are cached in `build/voice_raw/`, so tuning the
+  widening reprocesses without calling the server.
+- **Place breaks by forced alignment, not transcription.** The first
+  version used Whisper's word timestamps. They missed a break whenever
+  Whisper spelled a word its own way ("Juneau" for Juno), and they
+  drifted by a tenth of a second or more, so a pause once landed after
+  the "Un" of "Unofficially". Forced alignment
+  (`aligned_words`: `facebook/wav2vec2-base-960h`, Apache-2.0, a CTC
+  model giving letter probabilities every 20 ms, and dynamic
+  programming that places the line's known letters through them) needs
+  no transcription and pins word boundaries to a frame or so.
+  `torchaudio`'s aligner was the first choice, but its releases stopped
+  at 2.11, behind the venv's PyTorch.
 - **`instructions` shortened pauses.** "Speaking at a measured pace,
   with natural pauses between sentences" cut the median to 0.36 s and
   0.52 s. Use instructions for emotion and delivery of a single line,

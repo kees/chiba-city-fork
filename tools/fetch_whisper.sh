@@ -18,4 +18,7 @@ export UV_PYTHON_INSTALL_DIR=$cache/uv-python
 "$uv" pip install --quiet --python "$cache/whisper-venv/bin/python" \
 	--index-url https://download.pytorch.org/whl/cpu torch
 "$uv" pip install --quiet --python "$cache/whisper-venv/bin/python" openai-whisper numpy
+# Forced alignment of each line's own text, for sentence pauses
+# (tools/voxcpm_voices.py loads facebook/wav2vec2-base-960h on first use).
+"$uv" pip install --quiet --python "$cache/whisper-venv/bin/python" transformers
 "$cache/whisper-venv/bin/python" -c "import whisper, numpy; print('whisper ok')"
