@@ -175,7 +175,10 @@ resolution.
   voice is designed once on the server from its `voice_description` in
   `cast.json`, kept, and saved in `assets/voices/`; every line is cloned
   from it, which keeps a voice and its pacing consistent from quote to
-  quote. Voices are invented from descriptions, never cloned from a
+  quote. VoxCPM2 sometimes runs sentences together whatever the
+  punctuation, so sentence breaks shorter than 0.4 s are widened with
+  silence, placed by Whisper's word timings (user, 2026-12-20).
+  Voices are invented from descriptions, never cloned from a
   real person. Everything about voices (method, measurements, server
   API) is in `design/voices.md`; keep it current.
 - **Dialog:** custom `.dlg` script format compiled to JSON by

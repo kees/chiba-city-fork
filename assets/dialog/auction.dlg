@@ -38,7 +38,7 @@ $ set knows_depot
     -> ebara_menu
 * [item_lot44_file] [!asked_requester] The file says I requested it before. #id:auction.514d49
     $ set asked_requester
-    ebara: You did. Three weeks ago. Same face, but you were more polite. You thanked me by name. Nobody thanks me by name. #id:auction.f8bf26
+    ebara: You did. Three weeks ago. Same face, but taller, and more polite. You thanked me by name. Nobody thanks me by name. #id:auction.f8bf26
     ebara: You wanted to know where the lot was delivered. Then you asked whether the delivery could be reversed. #id:auction.7dc40e
     -> ebara_menu
 * [knows_harbor] [!item_sold_stamp] [!asked_stamp] Customs will want paperwork. Can you help? #id:auction.b44302

@@ -71,7 +71,7 @@ else
     kuroda: That's who bought it. Now show me the claimant looking for itself. Records rooms keep logs. #id:depot.5df007
     -> kuroda_menu
 if gonda_vouch
-    : You tell him Gonda will swear to what he saw: your face, your card, a stranger's appetite. #id:depot.885bd0
+    : You tell him Gonda will swear to what he saw: a stranger wearing your face, eating on your card. #id:depot.885bd0
     kuroda: Detective Sergeant Gonda. He arrested my uncle and sent a card every New Year. Three. #id:depot.3b9dd2
 else
     kuroda: Documents agree with you. Now I need a person. Someone with no reason to lie, who saw the other one. #id:depot.1ee4ea

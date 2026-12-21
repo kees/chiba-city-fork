@@ -207,7 +207,7 @@
 	"place_datacenter": {
 		"topic": "Places",
 		"title": "Makuhari Digital Harbor",
-		"text": "A data center in Makuhari that rents out rack space. Something with my face is running in one of its racks.",
+		"text": "A data center in Makuhari that rents out rack space. Something with my memories is running in one of its racks.",
 		"when": "knows_datacenter"
 	},
 	"place_kcf": {
@@ -241,8 +241,13 @@
 	"copy_tips": {
 		"topic": "The copy",
 		"title": "It tips",
-		"text": "The copy ate at Gonda's on my card, ordered extra everything, and tipped thirty percent. Nobody in this city tips.",
+		"text": "Someone wearing my face ate at Gonda's on my card, ordered extra everything, and tipped thirty percent. Nobody in this city tips.",
 		"when": "asked_face"
+	},
+	"face_print": {
+		"topic": "The copy",
+		"title": "Face print",
+		"text": "The copy has no body of its own. It pays people to wear a printed mask of my face."
 	},
 	"copy_checkup": {
 		"topic": "The copy",

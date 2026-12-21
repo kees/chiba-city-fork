@@ -125,7 +125,7 @@
        {
         "type": "line",
         "speaker": "gonda",
-        "text": "Two nights ago. Same face, cleaner coat. Ordered extra everything and ate it like it was the first meal of its life.",
+        "text": "Two nights ago. Same face, cleaner coat, a head shorter than you. Ordered extra everything and ate it like it was the first meal of its life.",
         "id": "noodle.00d13a"
        },
        {
@@ -133,6 +133,25 @@
         "speaker": "gonda",
         "text": "Paid with your card, too. I remember because it tipped thirty percent, and nobody in this city tips.",
         "id": "noodle.7d430e"
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "And it wasn't you. The face didn't move right around the eyes, and the ears were wrong. That's a face print.",
+        "id": "noodle.c2028c"
+       },
+       {
+        "type": "line",
+        "speaker": "gonda",
+        "text": "Somebody cut a mask from your ID photos and wore it in here. The face was yours. The appetite was somebody else's.",
+        "id": "noodle.8cf00f"
+       },
+       {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "face_print"
+        ]
        },
        {
         "type": "cmd",

@@ -45,7 +45,7 @@ sakurai: You have the face of someone who came here to ask a question. People wh
 * [encore_backroom] [!asked_mules] Who comes to the back room? #id:karaoke.0a72cd
     $ set asked_mules
     sakurai: Students. Lovely children. Someone pays them in karaoke credit to carry little sums from one account to the next. #id:karaoke.4efec8
-    sakurai: The someone has your face and better manners. It sends flowers on my birthday. Nobody sends flowers on my birthday. #id:karaoke.87bea1
+    sakurai: The someone has your face, smaller hands, and better manners. It sends flowers on my birthday. Nobody sends flowers on my birthday. #id:karaoke.87bea1
     -> sakurai_menu
 * [note_copy_flowers] [note_copy_tips] [!asked_sakurai_flowers] The copy spends on my card. I think I bought your flowers. #id:karaoke.2a5cc8
     $ set asked_sakurai_flowers

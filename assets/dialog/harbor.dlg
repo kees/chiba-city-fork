@@ -70,7 +70,7 @@ if manifest_found
 === kiosk
 : A SUNNY kiosk, for drivers waiting on clearance. It offers weather, directions, and the chance to rate your customs experience. #id:harbor.cd353b
 if !fuse_reason
-    : Its maintenance port is behind a panel. Fuse is watching you look at it. #id:harbor.f25425
+    : Its maintenance port is behind a panel. The inspector is watching you look at it. #id:harbor.f25425
     -> END
 if manifest_found
     : It wants to know how your night is going. It is going fine. #id:harbor.e156b4

@@ -21,10 +21,14 @@ assets/voices/CHAR.wav and CHAR.json: commit them. Characters already
 kept on the server are left alone unless --redo.
 
 `render` voices every line in one take, so its cadence carries across
-sentences. Pacing, sentence pauses included, comes from the kept clip
-(a test on one voice: references pausing 0.62 s and 1.07 s between
-sentences gave lines pausing 0.51 s and 0.77 s), so it is part of the
-voice and nothing is spliced in. Edge silence is trimmed, then the
+sentences. Pacing mostly comes from the kept clip, but VoxCPM2 sometimes
+runs a sentence straight into the next, most often after a short first
+sentence, and no punctuation or tag fixes it reliably (design/voices.md).
+So each take's sentence breaks are measured with Whisper's word timings
+and any shorter than MIN_PAUSE is widened with silence at its quietest
+point; the words themselves are untouched. Raw takes are cached in
+build/voice_raw/, so changing the post-processing does not call the
+server again. Edge silence is trimmed, then the
 cast's effect chain (FX) and loudness normalization are applied, into
 game/audio/voice/ID.ogg (ID.PRONOUN.ogg for pronoun variants). A
 manifest records what each file was made from: unchanged lines are
@@ -55,7 +59,13 @@ OUT = ROOT / "game" / "audio" / "voice"
 CALIB = ("The weather has been strange this week. I keep an umbrella by the door, "
          "just in case, and I check the trains before I leave.")
 SR = 48000
-RENDER_VERSION = 5
+RENDER_VERSION = 6
+RAW = ROOT / "build" / "voice_raw"
+# The shortest pause allowed between sentences, in seconds. Well-paced
+# takes pause 0.5 to 0.8 s; run-together ones measured 0 to 0.1 s.
+MIN_PAUSE = 0.4
+# Words ending in a period that do not end a sentence.
+ABBREVIATIONS = {"mr.", "mrs.", "ms.", "dr.", "st.", "no.", "vs.", "etc."}
 
 # Lines with pronoun tokens get one recording per pronoun set
 # (design/dialog-format.md); the game plays ID.PRONOUN.ogg.
@@ -237,6 +247,89 @@ def heard(audio):
     return out["text"].strip()
 
 
+def timed_words(audio):
+    """Whisper's words in a take (float samples at SR) with their start and
+    end times in seconds, or None without Whisper."""
+    global _asr
+    try:
+        import torch
+        import whisper
+    except ImportError:
+        return None
+    with _asr_lock:
+        if _asr is None:
+            torch.set_num_threads(int(os.environ.get("WHISPER_THREADS", "8")))
+            _asr = whisper.load_model("base.en", device="cpu",
+                                      download_root=str(ROOT / "cache" / "whisper"))
+        out = _asr.transcribe(_resample16k(audio), language="en", fp16=False,
+                              word_timestamps=True)
+    return [(w["word"], w["start"], w["end"]) for s in out["segments"] for w in s["words"]]
+
+
+def sentence_ends(text):
+    """Indexes of the words in text that end a sentence, last word excluded."""
+    toks = text.split()
+    ends = []
+    for i, t in enumerate(toks[:-1]):
+        bare = t.rstrip("\"')]\u201d\u2019")
+        if re.search(r"[.!?]$", bare) and bare.lower() not in ABBREVIATIONS:
+            ends.append(i)
+    return ends
+
+
+def widen_pauses(wav, text):
+    """Make every sentence break in a take at least MIN_PAUSE long, adding
+    silence at the quietest point of a break that is shorter. Returns the
+    new samples and the list of (index, was, added) seconds per break."""
+    ends = sentence_ends(text)
+    if not ends:
+        return wav, []
+    heard_words = timed_words(wav)
+    if not heard_words:
+        return wav, []
+    import difflib
+    norm = lambda w: re.sub(r"[^a-z0-9']", "", w.lower())  # noqa: E731
+    toks = [norm(t) for t in text.split()]
+    got = [norm(w) for w, _, _ in heard_words]
+    where = {}
+    for block in difflib.SequenceMatcher(None, toks, got, autojunk=False).get_matching_blocks():
+        for k in range(block.size):
+            where[block.a + k] = block.b + k
+    frame = SR // 100
+    n = len(wav) // frame
+    rms = np.sqrt(np.mean(wav[:n * frame].reshape(n, frame) ** 2, axis=1)) + 1e-9
+    db = 20 * np.log10(rms / rms.max())
+    inserts, report = [], []
+    for i in ends:
+        if i not in where or i + 1 not in where:
+            continue
+        end = heard_words[where[i]][2]
+        start = heard_words[where[i + 1]][1]
+        a = max(0, int((end - 0.05) * 100))
+        b = min(n, int((start + 0.05) * 100) + 1)
+        if b <= a:
+            continue
+        quiet = db[a:b] < -40
+        run = best = 0
+        best_end = a
+        for k, q in enumerate(quiet):
+            run = run + 1 if q else 0
+            if run > best:
+                best, best_end = run, a + k + 1
+        was = best / 100
+        if was >= MIN_PAUSE:
+            report.append((i, was, 0.0))
+            continue
+        # Insert in the middle of the quiet run, or at the quietest frame.
+        at = (best_end - best // 2) if best else a + int(np.argmin(db[a:b]))
+        add = MIN_PAUSE - was
+        inserts.append((at * frame, int(add * SR)))
+        report.append((i, was, add))
+    for pos, length in sorted(inserts, reverse=True):
+        wav = np.concatenate([wav[:pos], np.zeros(length, np.float32), wav[pos:]])
+    return wav, report
+
+
 def _resample16k(audio):
     """Whisper wants 16 kHz float32."""
     idx = np.arange(0, len(audio), SR / 16000)
@@ -279,15 +372,35 @@ def digest(speaker, text):
     voice = json.loads((REFS / f"{speaker}.json").read_text())
     fx = cast()[speaker].get("fx", "none")
     key = json.dumps([voice.get("kept"), voice.get("seed"), voice.get("description"), text,
-                      FX.get(fx, ""), LOUDNORM, RENDER_VERSION])
+                      FX.get(fx, ""), LOUDNORM, MIN_PAUSE, RENDER_VERSION])
     return hashlib.sha256(key.encode()).hexdigest()[:16]
+
+
+def raw_take(speaker, text):
+    """The server's take of a line, cached by what the server makes it
+    from (the kept voice, its seed and description, the text, the line's
+    seed), so post-processing changes never call the server."""
+    voice = json.loads((REFS / f"{speaker}.json").read_text())
+    key = hashlib.sha256(json.dumps([speaker, voice.get("kept"), voice.get("seed"),
+                                     voice.get("description"), text, 1]).encode()).hexdigest()
+    path = RAW / f"{key[:24]}.wav"
+    if not path.exists():
+        take, _ = call("POST", "/v1/audio/speech",
+                       {"voice": speaker, "input": text, "seed": 1, "response_format": "wav"})
+        RAW.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_bytes(take)
+        tmp.replace(path)
+    return path.read_bytes()
 
 
 def render_one(job):
     name, speaker, text = job
-    take, _ = call("POST", "/v1/audio/speech",
-                   {"voice": speaker, "input": text, "seed": 1, "response_format": "wav"})
-    wav = trim(decode(take))
+    wav = trim(decode(raw_take(speaker, text)))
+    wav, report = widen_pauses(wav, text)
+    widened = [f"{was:.2f}+{add:.2f}" for _, was, add in report if add > 0]
+    if widened:
+        print(f"{name}: widened sentence pauses {', '.join(widened)} s", flush=True)
     filters = ",".join(f for f in (FX.get(cast()[speaker].get("fx", "none"), ""), LOUDNORM) if f)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(SR),
                     "-ac", "1", "-i", "-", "-af", filters, "-ar", "44100", "-ac", "1",

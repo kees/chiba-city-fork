@@ -21,8 +21,11 @@ gonda: Eighteen hours, that broth. Answers come free with it. That's the busines
 === gonda_menu
 * [!asked_face] Have you seen anyone who looks like me? #id:noodle.4b86ad
     $ set asked_face
-    gonda: Two nights ago. Same face, cleaner coat. Ordered extra everything and ate it like it was the first meal of its life. #id:noodle.00d13a
+    gonda: Two nights ago. Same face, cleaner coat, a head shorter than you. Ordered extra everything and ate it like it was the first meal of its life. #id:noodle.00d13a
     gonda: Paid with your card, too. I remember because it tipped thirty percent, and nobody in this city tips. #id:noodle.7d430e
+    gonda: And it wasn't you. The face didn't move right around the eyes, and the ears were wrong. That's a face print. #id:noodle.c2028c
+    gonda: Somebody cut a mask from your ID photos and wore it in here. The face was yours. The appetite was somebody else's. #id:noodle.8cf00f
+    $ note face_print
     $ set knows_copy
     gonda: It asked me about Second Wind Continuity. Wanted to know who bought what. #id:noodle.393d8b
     $ set knows_second_wind

@@ -51,16 +51,35 @@ re-renders all of that character's lines.
   description designed with five seeds gave takes whose sentence pause
   ran 0.62 to 1.07 s. Lines cloned from the 0.62 s take paused a median
   0.51 s between sentences; from the 1.07 s take, 0.77 s. Rhythm and
-  pauses are part of the voice, so render whole lines and pick the
-  reference for its delivery; never split lines or splice in pauses.
-  (An early CPU render on the build host paused only 0.14 s; that came
-  from its references, not the model.)
+  pauses are mostly part of the voice, so render whole lines and pick
+  the reference for its delivery; never split lines. (An early CPU
+  render on the build host paused only 0.14 s; that came from its
+  references, not the model.)
+- **But VoxCPM2 sometimes runs sentences together**, most often after a
+  short first sentence ("So I see." ran into the next with no pause at
+  either seed). Upstream knows (OpenBMB/VoxCPM issues 276 and 284, both
+  open). Tested on the server, four lines by four voices, two seeds:
+  a plain period, one or two line breaks, and a double space came out
+  byte-identical (whitespace is normalized away); an ellipsis changed
+  almost nothing; `[breath]` is never spoken but was erratic, a long
+  pause for some lines and none for others (median 0.05 s against
+  0.20 s). The pause depends on the voice and seed, not the
+  punctuation. So `tools/voxcpm_voices.py` widens them (user,
+  2026-12-20): Whisper's word timings place each sentence break, and a
+  break with less than `MIN_PAUSE` (0.4 s) of silence gets silence added
+  at its quietest point, up to 0.4 s. Words are never moved or
+  stretched, so the delivery stays the take's own; breaks already long
+  enough are left alone. Raw takes are cached in `build/voice_raw/`, so
+  tuning the widening reprocesses without calling the server.
 - **`instructions` shortened pauses.** "Speaking at a measured pace,
   with natural pauses between sentences" cut the median to 0.36 s and
   0.52 s. Use instructions for emotion and delivery of a single line,
   sparingly.
-- **No inline markup.** VoxCPM2 has no tags for pauses, breaths,
-  laughs, coughs, or emphasis, and no SSML. Delivery control is the
+- **Inline tags exist but are unreliable.** There is no SSML, but a
+  VoxCPM2 maintainer lists bracketed tags the model knows, such as
+  `[breath]`, `[Uhm]`, `[laughing]`, and `[sigh]` (issue 276). In our
+  test `[breath]` was never spoken aloud, but its effect on pacing was
+  erratic, so the game does not use tags; delivery control is the
   description (design) and a per-line style prompt (`instructions`).
   Non-verbal sounds belong in sound effects.
 - **The copy's filter is rate-specific.** Its pitch shift (`asetrate`)
