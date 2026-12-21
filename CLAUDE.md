@@ -325,9 +325,11 @@ Debian packages:
   effects never re-renders a location. Check a group with
   `--fx=off`/`--fx=full` (or `--action=fx:off`) screenshots, which hold
   every light group dark or as rendered; `--fx=none` builds no effects.
-- Look gallery: `tools/gallery.sh` renders every location photorealistic
-  and photorealistic with textures into `build/gallery/index.html`, next
-  to the shipped painted art (about an hour). The textured look
+- Gallery: `tools/shipped_gallery.py` writes `build/gallery/index.html`,
+  the game as it ships: every location with its characters, the street
+  map with every place known, and the portraits (seconds, from game art
+  plus one map screenshot).
+- Textures: the textured look
   (`CHIBA_TEXTURES`) gives every material a treatment from `SURFACES` in
   `assets/blender/lib.py`: a Poly Haven CC0 set at true scale with
   height-map bump, or a procedural finish; `tools/fetch_textures.py`
@@ -434,7 +436,7 @@ game/            Godot project: scripts/, scenes/, shaders/, data/, art/
                  (bg/, fx/, portraits/), audio/ (voice/ for dialog), fonts/
 tools/           pipeline: dialog.py, voxcpm_voices.py, voice_gallery.py,
                  paint.py, audio.py, art.sh, fx.sh, fx_finish.py,
-                 character.sh, fetch_*.sh, gallery.sh, shots.sh,
+                 character.sh, fetch_*.sh, shipped_gallery.py, shots.sh,
                  simulate.py
 build/           render intermediates and screenshots (git-ignored)
 cache/           MPFB, MakeHuman assets, downloads (git-ignored)

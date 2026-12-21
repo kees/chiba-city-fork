@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """Fetch the CC0 Poly Haven texture sets used by the textured render
-look (tools/gallery.sh): 2K color, roughness, OpenGL normal, and height
+look the locations ship in: 2K color, roughness, OpenGL normal, and height
 maps into cache/textures/<id>/, plus info.json with the set's real-world
 size (to map it at true scale) and mean brightness (to tint it without
 changing a material's value). Poly Haven publishes every asset under

@@ -49,14 +49,14 @@ of MakeHuman's other assets; if upstream states otherwise, the `face`
 keys in `assets/characters/*.json` can be removed and the portraits
 rebuilt without it.
 
-## Photographed textures (CC0 1.0), gallery only
+## Photographed textures (CC0 1.0)
 
-The textured render look explored in `tools/gallery.sh` uses texture
-sets from Poly Haven (https://polyhaven.com, all assets CC0 1.0), the
-ones named in `SURFACES` in `assets/blender/lib.py` (42 sets, among them
-dirty_carpet, marble_01, blue_metal_plate, metal_plate_02,
-rusty_corrugated_iron, worn_shutter, fabric_leather_01, leather_red_03,
-poly_wool_herringbone, wood_table_001, terrazzo_tiles, and
-white_plaster_02). They are fetched by `tools/fetch_textures.py` into
-`cache/` and are not used by the game's own art unless that look is
-adopted.
+The location art ships in the textured look (`LOOK=textured`), which
+uses texture sets from Poly Haven (https://polyhaven.com, all assets
+CC0 1.0), the ones named in `SURFACES` in `assets/blender/lib.py` (42
+sets, among them dirty_carpet, marble_01, blue_metal_plate,
+metal_plate_02, rusty_corrugated_iron, worn_shutter, fabric_leather_01,
+leather_red_03, poly_wool_herringbone, wood_table_001, terrazzo_tiles,
+and white_plaster_02). They are fetched by `tools/fetch_textures.py`
+into `cache/` and baked into the rendered backgrounds; the texture files
+themselves are not shipped.
