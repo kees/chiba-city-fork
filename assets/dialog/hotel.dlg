@@ -122,21 +122,27 @@ if lease_recovered
 else
     : Your deck's operator license was revoked this morning. The booth does not ask. #id:hotel.0f58b0
 $ set knows_license
+if !money_200
+    : You count your change. Not quite two hundred yen. #id:hotel.f10e58
 * [!lease_recovered] Jack in to the housing registry. #id:hotel.ff191e
-    : You feed it a coin, press the trodes to your forehead, and plug in your deck. #id:hotel.162a0d
+    : You feed it the last of your change, press the trodes to your forehead, and plug in your deck. One minute. Make it count. #id:hotel.162a0d
     $ jack_in housing_registry
-* [juno_job] [!sunny_proof] Jack in to SUNNY's customer care archive. #id:hotel.fcabcc
+* [juno_job] [!sunny_proof] [money_200] Jack in to SUNNY's customer care archive (¥200). #id:hotel.fcabcc
     : It is a SUNNY-brand booth. Before it connects you, it asks you to rate your intrusion in advance. #id:hotel.761f3c
+    $ money -200
     $ jack_in sunny_support
-* [juno_job2] [!sunny_proof2] Jack in to SUNNY's escalations queue. #id:hotel.85e4a4
+* [juno_job2] [!sunny_proof2] [money_200] Jack in to SUNNY's escalations queue (¥200). #id:hotel.85e4a4
     : The booth's screen asks whether your call may be recorded for quality purposes. #id:hotel.ec1481
+    $ money -200
     $ jack_in sunny_escalation
-* [lease_recovered] [knows_license] [!license_recovered] Jack in to the licensing bureau. #id:hotel.9dea28
+* [lease_recovered] [knows_license] [!license_recovered] [money_200] Jack in to the licensing bureau (¥200). #id:hotel.9dea28
     : The bureau's examiner is famous for failing people. You crack your knuckles anyway. #id:hotel.a62aba
+    $ money -200
     $ note examiner
     $ jack_in licensing_bureau
-* [copy_decided] [!copy_name] [!identity_recovered] Jack in to the civil identity registry. #id:hotel.0da593
+* [copy_decided] [!copy_name] [!identity_recovered] [money_200] Jack in to the civil identity registry (¥200). #id:hotel.0da593
     : The last record. The one with your name on it, or the copy's. #id:hotel.cd3664
+    $ money -200
     $ jack_in civil_registry
 * Not now. #id:hotel.bc4daa
     -> END
