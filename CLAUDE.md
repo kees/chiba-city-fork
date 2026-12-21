@@ -53,6 +53,9 @@ Characters are MakeHuman people built by the character pipeline
 (`design/characters.md`): Kuroda stands in the corridor as a separate
 layer and leaves when the story says so, speakers have dialog portraits,
 and the player picks one of eight portrait presets on the title screen.
+Generic extras (`extra_*`, no portraits) fill scenes as one crowd layer
+(`lib.add_crowd`): the call center's seated agents, gone after the fire
+drill.
 The copy appears as a glitched version of the player's portrait. The
 game autosaves after every conversation and run (`user://save.json`)
 and has three manual slots (`user://slotN.json`); the title screen has
