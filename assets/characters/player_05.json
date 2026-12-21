@@ -60,6 +60,13 @@
    0.05,
    0.06,
    0.08
-  ]
+  ],
+  "turn": 0.35
+ },
+ "face": {
+  "browOuterUpRight": 0.5,
+  "browDownLeft": 0.2,
+  "mouthPressRight": 0.25,
+  "mouthLeft": 0.1
  }
 }

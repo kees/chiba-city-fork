@@ -60,6 +60,13 @@
    0.05,
    0.06,
    0.08
-  ]
+  ],
+  "turn": 0.3
+ },
+ "face": {
+  "mouthSmileLeft": 0.35,
+  "mouthDimpleLeft": 0.2,
+  "browOuterUpLeft": 0.25,
+  "eyeSquintRight": 0.15
  }
 }

@@ -60,6 +60,16 @@
    0.05,
    0.06,
    0.08
-  ]
+  ],
+  "turn": 0.22,
+  "key_power": 48,
+  "fill_power": 16
+ },
+ "face": {
+  "mouthSmileLeft": 0.3,
+  "mouthSmileRight": 0.3,
+  "cheekSquintLeft": 0.2,
+  "cheekSquintRight": 0.2,
+  "browInnerUp": 0.1
  }
 }

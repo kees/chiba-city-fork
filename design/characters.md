@@ -52,9 +52,20 @@ Speakers without a body (SUNNY) get a modeled portrait from
  "portrait": {"key": [1, 0.86, 0.72], "rim": [0.45, 0.75, 1],
               "rim2": [1, 0.2, 0.55], "fill": [0.35, 0.3, 0.6],
               "turn": 0.35, "distance": 1.0, "lens": 70,
-              "catch": 1.5}             eye catch light power, watts
+              "catch": 1.5,             eye catch light power, watts
+              "key_power": 24, "fill_power": 9,   light powers, watts
+              "rim_power": 130, "rim2_power": 50}
 }
 ```
+
+The portrait rig puts a large, soft key close to the lens axis, above
+and a little to one side, and a fill from the other side, so the whole
+face is lit whichever way the head turns; the two colored rims sit
+behind the head for neon edges. Darker skin needs more light to read at
+portrait size: player_03 and player_04 raise `key_power` and
+`fill_power`, and player_04 lowers `rim_power` so its green rim does not
+flood a pale shirt. Every player preset has its own expression in
+`face` and its own `turn`, so the eight do not look alike.
 
 Eye colors are MPFB's `eyes/materials/*_eye.png`: blue, bluegreen,
 brown, brownlight, deepblue, green, grey, ice, lightblue. The build gives

@@ -60,6 +60,17 @@
    0.05,
    0.06,
    0.08
-  ]
+  ],
+  "turn": 0.4,
+  "key_power": 60,
+  "fill_power": 18,
+  "rim_power": 60
+ },
+ "face": {
+  "browDownLeft": 0.35,
+  "browDownRight": 0.35,
+  "mouthFrownLeft": 0.2,
+  "mouthFrownRight": 0.2,
+  "jawForward": 0.15
  }
 }

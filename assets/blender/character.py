@@ -222,22 +222,24 @@ def portrait(spec, rig, out, res):
         + Vector((0, 0, 0.06))
     lib.camera(tuple(cam_pos), tuple(look), lens=p.get("lens", 70))
 
-    # Warm key from one side, a strong colored rim from behind the other,
-    # a second accent rim, and a weak fill: noir with neon edges.
+    # A soft warm key from above and a little to one side, a fill from the
+    # other that keeps the far cheek readable, and two colored rims for neon
+    # edges. The key sits close to the lens axis so the whole face is lit,
+    # whichever way the head turns; strong rims would flood clothes and hair.
     key = tuple(p.get("key", (1.0, 0.85, 0.7)))
     rim = tuple(p.get("rim", (0.3, 0.85, 1.0)))
     rim2 = tuple(p.get("rim2", (1.0, 0.2, 0.55)))
     fill = tuple(p.get("fill", (0.5, 0.3, 0.8)))
-    kpos = center + (fwd - side * 2.2).normalized() * 1.2 + Vector((0, 0, 0.45))
-    rpos = center + (-fwd + side * 1.2).normalized() * 0.9 + Vector((0, 0, 0.25))
-    r2pos = center + (-fwd - side * 1.4).normalized() * 0.9 + Vector((0, 0, -0.05))
-    fpos = center + (fwd + side * 1.2).normalized() * 1.4 + Vector((0, 0, -0.3))
+    kpos = center + (fwd - side * 0.9).normalized() * 1.3 + Vector((0, 0, 0.5))
+    rpos = center + (-fwd + side * 0.7).normalized() * 0.9 + Vector((0, 0, 0.25))
+    r2pos = center + (-fwd - side * 1.0).normalized() * 0.9 + Vector((0, 0, -0.05))
+    fpos = center + (fwd + side * 1.0).normalized() * 1.4 + Vector((0, 0, -0.1))
     # A small, weak light just above the lens puts a highlight in the eyes.
     cpos = cam_pos + Vector((0, 0, 0.12)) - side * 0.1
-    for name, pos, color, power, size in (("key", kpos, key, 10, 0.5),
-                                          ("rim", rpos, rim, 380, 0.25),
-                                          ("rim2", r2pos, rim2, 140, 0.25),
-                                          ("fill", fpos, fill, 5, 1.0),
+    for name, pos, color, power, size in (("key", kpos, key, p.get("key_power", 24), 1.0),
+                                          ("rim", rpos, rim, p.get("rim_power", 130), 0.3),
+                                          ("rim2", r2pos, rim2, p.get("rim2_power", 50), 0.3),
+                                          ("fill", fpos, fill, p.get("fill_power", 9), 1.2),
                                           ("catch", cpos, (1, 1, 1),
                                            p.get("catch", 1.5), 0.08)):
         light = lib.area_light(name, tuple(pos), size, color, power)
@@ -250,7 +252,7 @@ def portrait(spec, rig, out, res):
                                (0.02, 0.02, 0.03), scale=3))
     bd.rotation_euler = (0, 0, math.atan2(fwd.y, fwd.x) - math.pi / 2)
     lib.point_light("bg_glow", tuple(back + fwd * 0.3 + side * 0.4 + Vector((0, 0, 0.2))),
-                    rim, 25, 0.5)
+                    rim, 12, 0.5)
     lib.world(color=(0.01, 0.01, 0.015))
     bpy.ops.render.render(write_still=True)
 
