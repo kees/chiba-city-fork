@@ -4,11 +4,20 @@ extends Node3D
 
 const GRID_SHADER := preload("res://shaders/grid.gdshader")
 const EDGE_SHADER := preload("res://shaders/edge_glow.gdshader")
-const ICE_SHADER := preload("res://shaders/ice.gdshader")
+const HALO_SHADER := preload("res://shaders/halo.gdshader")
+const IceModel := preload("res://scripts/ice_model.gd")
+const Backdrop := preload("res://scripts/cyber_backdrop.gd")
 
 const CYAN := Color(0.2, 0.85, 1.0)
 const GOLD := Color(1.0, 0.7, 0.25)
 const ICE_RED := Color(1.0, 0.15, 0.4)
+## The ICE hovers here, low and a little left, between the camera and the
+## data it guards.
+const ICE_POS := Vector3(-2.2, 4.9, 1.0)
+## The target data: a tall gold tower standing on the grid well behind the
+## ICE and off to the right, so the two never merge into one shape.
+const DATA_POS := Vector3(6.0, 0, -24)
+const DATA_SIZE := Vector3(3.4, 16, 3.4)
 ## Programs without their own sound borrow one.
 const SFX := {"HAMMER": "drill", "DECOY": "mirror", "WORM": "spike", "SCRUB": "ghost"}
 ## Programs that fire a beam at the ICE: color and width.
@@ -16,13 +25,29 @@ const BEAMS := {"DRILL": [Color("33d9ff"), 0.12], "SPIKE": [Color("ffb840"), 0.0
 	"HAMMER": [Color("33d9ff"), 0.2], "WORM": [Color(0.4, 1.0, 0.5), 0.04]}
 
 var combat: Combat
-## The ICE's color: red by default, or its "color" in data/ice.json.
+## The ICE's color: red by default, or its "color" in data/ice.json. Its
+## shell plates and the SHELL bar wear it.
 var ice_color := ICE_RED
+## The core's color, worn by the CORE bar: "core_color" in data/ice.json,
+## or a near white tinted by the ICE's color.
+var core_color := Color.WHITE
 var camera: Camera3D
-var ice_shell: MeshInstance3D
-var ice_core: MeshInstance3D
-var ice_root: Node3D
+var ice: IceModel
 var registry: MeshInstance3D
+var _data_rings: Array[MeshInstance3D] = []
+var _ring_speed := 1.0
+var _ring_mat: StandardMaterial3D
+var _beacon_mat: ShaderMaterial
+var _data_label: Label3D
+## The tower is dimmed while shell plates cover it: its brightness eases
+## toward a level set by shell / max shell, and flares when the ICE dies.
+var _data_glow := 0.3
+var _data_target := 0.3
+var _data_flare := 0.0
+## Shell and core as shown so far while events play back (the rules have
+## already moved on to the final numbers).
+var _shown_shell := 0
+var _shown_core := 0
 var flash_rect: ColorRect
 var events: Array = []
 var busy := true
@@ -63,6 +88,11 @@ func _ready() -> void:
 	combat = Combat.new(target, Game.run_deck(target), Game.programs, Game.loadout)
 	if combat.color != "":
 		ice_color = Color(combat.color)
+	var spec: Dictionary = Combat.ice_specs().get(combat.target_id, {})
+	core_color = Color(spec["core_color"]) if spec.has("core_color") \
+		else Color.from_hsv(fposmod(ice_color.h - 0.12, 1.0), minf(ice_color.s * 0.8, 0.65), 1.0)
+	_shown_shell = combat.shell
+	_shown_core = combat.core
 	# The copy is named after the player, and knows the player's habits.
 	combat.ice_name = combat.ice_name.replace("{copy}", Game.copy_name().to_upper())
 	combat.habit = Game.favorite_program()
@@ -82,9 +112,11 @@ func _ready() -> void:
 # ------------------------------------------------------------------ world
 
 func _build_world() -> void:
+	var spec: Dictionary = Combat.ice_specs().get(combat.target_id, {})
+	var theme := Backdrop.theme_for(spec)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.0, 0.008, 0.025)
+	env.background_color = Backdrop.color(theme, "sky", Color(0.0, 0.008, 0.025))
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.glow_enabled = true
 	env.glow_intensity = 1.1
@@ -92,8 +124,8 @@ func _build_world() -> void:
 	env.glow_hdr_threshold = 0.7
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.02, 0.05, 0.12)
-	env.fog_density = 0.012
+	env.fog_light_color = Backdrop.color(theme, "fog", Color(0.02, 0.05, 0.12))
+	env.fog_density = float(theme.get("fog_density", 0.012))
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -102,94 +134,103 @@ func _build_world() -> void:
 	floor_mesh.size = Vector2(600, 600)
 	var floor_mat := ShaderMaterial.new()
 	floor_mat.shader = GRID_SHADER
+	floor_mat.set_shader_parameter("line_color", Backdrop.color(theme, "grid", CYAN))
+	floor_mat.set_shader_parameter("energy", float(theme.get("grid_energy", 1.0)))
+	floor_mat.set_shader_parameter("cell", float(theme.get("grid_cell", 4.0)))
 	var ground := MeshInstance3D.new()
 	ground.mesh = floor_mesh
 	ground.material_override = floor_mat
 	add_child(ground)
 
-	# Distant structures: other corporations' data, in their house colors.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 2077
-	var palette := [CYAN, Color(0.6, 0.3, 1.0), Color(0.2, 1.0, 0.6),
-		Color(1.0, 0.35, 0.2), Color(0.9, 0.9, 1.0)]
-	for i in 70:
-		var ang := rng.randf() * TAU
-		var dist := rng.randf_range(30, 140)
-		var size := Vector3(rng.randf_range(2, 7), rng.randf_range(3, 40),
-			rng.randf_range(2, 7))
-		var pos := Vector3(cos(ang) * dist, size.y / 2, sin(ang) * dist - 20)
-		if pos.z > 5 and absf(pos.x) < 25:
-			continue  # keep the view behind the camera clear
-		_tower(pos, size, palette[rng.randi() % palette.size()],
-			rng.randf_range(1.0, 2.5))
+	# The scenery: whose system this is, and where (data/cyber_themes.json).
+	var backdrop := Backdrop.new()
+	backdrop.target = DATA_POS
+	add_child(backdrop)
+	backdrop.build(theme, spec)
 
-	# The target node: a tall gold registry with its ICE wrapped around it.
-	registry = _tower(Vector3(0, 6, 0), Vector3(3.2, 12, 3.2), GOLD, 3.0)
-	(registry.material_override as ShaderMaterial).set_shader_parameter("fill", 0.012)
+	# The target data, the prize: a gold tower behind the ICE, ringed and
+	# crowned with a beacon.
+	registry = _tower(DATA_POS + Vector3(0, DATA_SIZE.y / 2, 0), DATA_SIZE, GOLD, 3.0)
+	(registry.material_override as ShaderMaterial).set_shader_parameter("fill", 0.03)
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_mat.albedo_color = GOLD * 2.4
+	_ring_mat = ring_mat
+	for i in 2:
+		var torus := TorusMesh.new()
+		torus.inner_radius = 3.0 + i * 0.5
+		torus.outer_radius = 3.18 + i * 0.5
+		torus.rings = 48
+		torus.ring_segments = 6
+		var ring := MeshInstance3D.new()
+		ring.mesh = torus
+		ring.material_override = ring_mat
+		ring.position = DATA_POS + Vector3(0, DATA_SIZE.y - 1.2 - i * 1.6, 0)
+		ring.rotation = Vector3(0.12 - i * 0.24, 0, 0.08)
+		add_child(ring)
+		_data_rings.append(ring)
+	var beacon_mat := ShaderMaterial.new()
+	beacon_mat.shader = HALO_SHADER
+	beacon_mat.set_shader_parameter("color", GOLD)
+	beacon_mat.set_shader_parameter("energy", 0.9)
+	_beacon_mat = beacon_mat
+	var beacon := MeshInstance3D.new()
+	beacon.mesh = QuadMesh.new()
+	beacon.material_override = beacon_mat
+	beacon.position = DATA_POS + Vector3(0, DATA_SIZE.y + 0.2, 0)
+	beacon.scale = Vector3.ONE * 7.0
+	add_child(beacon)
 	var label := Label3D.new()
 	label.text = combat.target_name.to_upper()
 	label.font = Game.FONT_HEAD
 	label.font_size = 64
-	label.pixel_size = 0.01
+	label.pixel_size = 0.014
 	label.modulate = GOLD
 	label.outline_size = 0
-	label.position = Vector3(0, 12.8, 0)
+	label.position = DATA_POS + Vector3(0, DATA_SIZE.y + 2.0, 0)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(label)
+	_data_label = label
+	_data_target = _data_level(combat.shell, combat.max_shell)
+	_data_glow = _data_target
+	_light_data()
 
-	ice_root = Node3D.new()
-	ice_root.position = Vector3(0, 6, 0)
-	add_child(ice_root)
-	var shell_mesh := SphereMesh.new()
-	shell_mesh.radius = 4.2
-	shell_mesh.height = 10.5
-	shell_mesh.radial_segments = 18
-	shell_mesh.rings = 10
-	var shell_mat := ShaderMaterial.new()
-	shell_mat.shader = ICE_SHADER
-	shell_mat.set_shader_parameter("color", ice_color)
-	ice_shell = MeshInstance3D.new()
-	ice_shell.mesh = shell_mesh
-	ice_shell.material_override = shell_mat
-	ice_root.add_child(ice_shell)
+	# The ICE: a cage of shell plates around a core, tethered to the data.
+	ice = IceModel.new()
+	ice.position = ICE_POS
+	add_child(ice)
+	ice.setup(ice_color, core_color, clampi(combat.max_shell * 2, 14, 30))
+	var top := DATA_POS.y + DATA_SIZE.y
+	var front := DATA_POS.z + DATA_SIZE.z / 2
+	# From the cage's right side, fanning out to the tower's near face.
+	var left := DATA_POS.x - DATA_SIZE.x / 2
+	ice.tether([Vector3(0.8, 2.8, -0.8), Vector3(2.4, 1.6, -0.9), Vector3(2.9, 0.0, -0.6),
+			Vector3(2.4, -1.6, -0.9), Vector3(1.0, -2.7, -0.6)],
+		[Vector3(DATA_POS.x, top - 0.4, front), Vector3(left, top - 3.0, front),
+			Vector3(left, top - 7.0, front), Vector3(left, 3.0, front),
+			Vector3(DATA_POS.x, 0.6, front)])
 
-	var core_mesh := SphereMesh.new()   # 4 x 2 segments: an octahedron
-	core_mesh.radius = 0.7
-	core_mesh.height = 1.7
-	core_mesh.radial_segments = 4
-	core_mesh.rings = 2
-	var core_mat := StandardMaterial3D.new()
-	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	core_mat.albedo_color = ice_color.lerp(Color.WHITE, 0.3)
-	core_mat.emission_enabled = true
-	core_mat.emission = ice_color
-	core_mat.emission_energy_multiplier = 2.5
-	ice_core = MeshInstance3D.new()
-	ice_core.mesh = core_mesh
-	ice_core.material_override = core_mat
-	ice_core.position = Vector3(0, -0.5, 2.6)
-	ice_root.add_child(ice_core)
-
-	# Rising data motes.
+	# Rising data motes, kept ahead of the camera.
 	var motes := CPUParticles3D.new()
-	motes.amount = 400
+	motes.amount = int(theme.get("mote_count", 300))
 	motes.lifetime = 8.0
 	motes.preprocess = 8.0
 	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	motes.emission_box_extents = Vector3(40, 0.5, 40)
+	motes.emission_box_extents = Vector3(70, 0.5, 40)
 	motes.direction = Vector3.UP
 	motes.spread = 5
 	motes.gravity = Vector3.ZERO
-	motes.initial_velocity_min = 1.0
-	motes.initial_velocity_max = 3.0
+	var speed := float(theme.get("mote_speed", 2.0))
+	motes.initial_velocity_min = speed * 0.5
+	motes.initial_velocity_max = speed * 1.5
 	var mote_mesh := BoxMesh.new()
-	mote_mesh.size = Vector3(0.05, 0.4, 0.05)
+	mote_mesh.size = Vector3(0.06, 0.5, 0.06)
 	var mote_mat := StandardMaterial3D.new()
 	mote_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mote_mat.albedo_color = CYAN * 2.0
+	mote_mat.albedo_color = Backdrop.color(theme, "motes", CYAN) * 2.0
 	mote_mesh.material = mote_mat
 	motes.mesh = mote_mesh
-	motes.position = Vector3(0, 0, -5)
+	motes.position = Vector3(0, 0, -45)
 	add_child(motes)
 
 	camera = Camera3D.new()
@@ -206,6 +247,25 @@ func _build_world() -> void:
 	flash_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(flash_rect)
+
+
+## How brightly the data shows through a shell: dim behind a full cage,
+## fully lit once the shell is gone.
+func _data_level(shell: int, max_shell: int) -> float:
+	return lerpf(1.0, 0.25, clampf(float(shell) / maxf(max_shell, 1.0), 0.0, 1.0))
+
+
+## Applies the tower's current brightness to the tower, rings, beacon,
+## and label.
+func _light_data() -> void:
+	var glow := _data_glow + _data_flare
+	var mat: ShaderMaterial = registry.material_override
+	mat.set_shader_parameter("energy", 3.0 * glow)
+	_ring_mat.albedo_color = GOLD * 2.4 * glow
+	_beacon_mat.set_shader_parameter("energy", 0.9 * glow)
+	# The name stays readable even while the data is covered.
+	var c := GOLD * lerpf(0.6, 1.0, minf(glow, 1.0))
+	_data_label.modulate = Color(c.r, c.g, c.b, 1.0)
 
 
 func _tower(pos: Vector3, size: Vector3, color: Color, energy: float) -> MeshInstance3D:
@@ -239,9 +299,11 @@ func _intro() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	ice_shell.rotation.y += delta * 0.25
-	ice_root.rotation.y = sin(_time * 0.3) * 0.15
-	ice_core.rotation.y += delta * 1.5
+	ice.position.y = ICE_POS.y + sin(_time * 0.7) * 0.12
+	for i in _data_rings.size():
+		_data_rings[i].rotate_y(delta * (0.3 - i * 0.5) * _ring_speed)
+	_data_glow = move_toward(_data_glow, _data_target, delta * 1.2)
+	_light_data()
 	if _intro_done:
 		var sway := Vector3(sin(_time * 0.4) * 0.4, sin(_time * 0.55) * 0.25, 0)
 		var shake := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake
@@ -376,26 +438,28 @@ func _build_hud() -> void:
 	deck.add_child(lbl_ward)
 
 	# ICE (right)
-	var ice := _panel(true)
-	ice.custom_minimum_size = Vector2(380, 0)
-	ice.add_child(_label(combat.ice_name, 22, ice_color, Game.FONT_HEAD))
-	lbl_shell = _label("")
-	ice.add_child(lbl_shell)
-	bar_shell = _bar(Color(1.0, 0.45, 0.6))
-	ice.add_child(bar_shell)
-	lbl_core = _label("")
-	ice.add_child(lbl_core)
-	bar_core = _bar(ice_color)
-	ice.add_child(bar_core)
+	var ice_box := _panel(true)
+	ice_box.custom_minimum_size = Vector2(380, 0)
+	ice_box.add_child(_label(combat.ice_name, 22, ice_color, Game.FONT_HEAD))
+	# The bars wear the colors of the shapes they measure: the shell
+	# plates and the core.
+	lbl_shell = _label("", 22, ice_color.lerp(Game.COLOR_TEXT, 0.35))
+	ice_box.add_child(lbl_shell)
+	bar_shell = _bar(ice_color)
+	ice_box.add_child(bar_shell)
+	lbl_core = _label("", 22, core_color.lerp(Game.COLOR_TEXT, 0.35))
+	ice_box.add_child(lbl_core)
+	bar_core = _bar(core_color)
+	ice_box.add_child(bar_core)
 	lbl_status = _label("", 20, Game.COLOR_GOLD)
-	ice.add_child(lbl_status)
+	ice_box.add_child(lbl_status)
 	lbl_intent = RichTextLabel.new()
 	lbl_intent.bbcode_enabled = true
 	lbl_intent.fit_content = true
 	lbl_intent.custom_minimum_size = Vector2(380, 0)
 	lbl_intent.add_theme_font_override("normal_font", Game.FONT_MONO)
 	lbl_intent.add_theme_font_size_override("normal_font_size", 21)
-	ice.add_child(lbl_intent)
+	ice_box.add_child(lbl_intent)
 
 	# Event log (bottom left, above the programs)
 	log_box = VBoxContainer.new()
@@ -479,6 +543,9 @@ func _refresh() -> void:
 	if c.decoy:
 		status.append("DECOY READY")
 	lbl_status.text = "  ".join(status) if not status.is_empty() else " "
+	# The core runs hot when a telegraphed attack is coming (once read).
+	ice.threat = c.revealed and not c.over and int(c.intent().get("damage", 0)) > 0
+	ice.exposed = c.exposed() and not c.over
 	if c.revealed:
 		lbl_intent.text = "[color=#8b9bab]NEXT:[/color] [color=#ff6b8f]%s[/color]\n[color=#8b9bab]THEN: %s[/color]" \
 			% [c.intent()["desc"], c.intent(1)["desc"]]
@@ -583,7 +650,7 @@ func _on_jack_out() -> void:
 
 func _beam(color: Color, width := 0.08) -> void:
 	var from := camera.global_position + camera.global_basis * Vector3(0.6, -0.8, -1.5)
-	var to := ice_root.global_position + Vector3(0, 0, 3.0)
+	var to := ice.aim_point()
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = width
 	mesh.bottom_radius = width
@@ -613,7 +680,7 @@ func _float_text(text: String, color: Color) -> void:
 	l.modulate = color
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
-	l.position = ice_root.position + Vector3(randf_range(-1.5, 1.5), 2.0, 4.5)
+	l.position = ice.position + Vector3(randf_range(-1.5, 1.5), 2.0, 4.5)
 	add_child(l)
 	var tw := create_tween().set_parallel()
 	tw.tween_property(l, "position:y", l.position.y + 2.5, 1.0)
@@ -622,10 +689,14 @@ func _float_text(text: String, color: Color) -> void:
 
 
 func _ice_flash() -> void:
-	var mat: ShaderMaterial = ice_shell.material_override
-	mat.set_shader_parameter("flash", 1.0)
-	create_tween().tween_method(func(v): mat.set_shader_parameter("flash", v),
-		1.0, 0.0, 0.35)
+	ice.flash_shell()
+
+
+## Brings the ICE model in line with the shell and core shown so far.
+func _show_ice() -> void:
+	ice.set_shell(_shown_shell, combat.max_shell)
+	ice.set_core(_shown_core, combat.max_core)
+	_data_target = _data_level(_shown_shell, combat.max_shell)
 
 
 func _screen_flash(color: Color, alpha := 0.35) -> void:
@@ -701,6 +772,8 @@ func _play_events() -> void:
 				_ice_flash()
 			"ice_heal":
 				_log("The ICE restores %d core." % info["amount"], Color(1.0, 0.45, 0.6))
+				_shown_core = mini(_shown_core + int(info["amount"]), combat.max_core)
+				_show_ice()
 			"pulled":
 				_log("Pulled %s from the wreckage." % info["name"], Game.COLOR_CYAN)
 			"stun":
@@ -723,37 +796,41 @@ func _play_events() -> void:
 				_log("Trace +%d." % info["amount"], Color(1.0, 0.45, 0.45))
 			"exposed":
 				_log("ICE exposed. Intents decoded.", Game.COLOR_GOLD)
-				var core_mat: StandardMaterial3D = ice_core.material_override
-				core_mat.emission_energy_multiplier = 5.0
+				ice.exposed = true
 			"shell_hit":
+				_shown_shell = maxi(_shown_shell - int(info["amount"]), 0)
+				_show_ice()
 				_ice_flash()
-				_float_text("-%d" % info["amount"], Color(1.0, 0.6, 0.75))
+				_float_text("-%d" % info["amount"], ice_color.lerp(Color.WHITE, 0.4))
 			"shell_break":
 				Audio.play_sfx("shell_break")
 				_log("Shell breached.", Game.COLOR_GOLD)
 			"core_hit":
-				_float_text("-%d" % info["amount"], Game.COLOR_GOLD)
-				var tw := create_tween()
-				tw.tween_property(ice_core, "scale", Vector3.ONE * 1.4, 0.08)
-				tw.tween_property(ice_core, "scale", Vector3.ONE, 0.2)
+				_shown_core = maxi(_shown_core - int(info["amount"]), 0)
+				_show_ice()
+				ice.hit_core()
+				_float_text("-%d" % info["amount"], core_color)
 			"ice_down":
 				Audio.play_sfx("ice_die")
-				var tw := create_tween().set_parallel()
-				tw.tween_property(ice_root, "scale", Vector3.ONE * 2.2, 1.2)
-				var mat: ShaderMaterial = ice_shell.material_override
-				tw.tween_method(func(v): mat.set_shader_parameter("strength", v),
-					1.0, 0.0, 1.2)
-				tw.tween_property(ice_core, "scale", Vector3.ZERO, 0.8)
+				ice.die()
+				# The prize, unguarded: the data flares and its rings spin up.
+				_data_target = 1.0
+				var tw := create_tween()
+				tw.tween_property(self, "_data_flare", 1.4, 0.4)
+				tw.tween_property(self, "_data_flare", 0.35, 0.8)
+				create_tween().tween_property(self, "_ring_speed", 4.0, 1.2)
 				_log("%s is down." % combat.ice_name, Game.COLOR_GOLD)
 				await get_tree().create_timer(1.2).timeout
 			"ice_act":
 				await get_tree().create_timer(0.35).timeout
 				_log("%s: %s" % [combat.ice_name, info["desc"]], Color(1.0, 0.45, 0.6))
 				var tw := create_tween()
-				tw.tween_property(ice_root, "scale", Vector3.ONE * 1.15, 0.12)
-				tw.tween_property(ice_root, "scale", Vector3.ONE, 0.25)
+				tw.tween_property(ice, "scale", Vector3.ONE * 1.15, 0.12)
+				tw.tween_property(ice, "scale", Vector3.ONE, 0.25)
 				if info.has("shell"):
 					Audio.play_sfx("mirror", 0.6)
+					_shown_shell = mini(_shown_shell + int(info["shell"]), combat.max_shell)
+					_show_ice()
 					_ice_flash()
 			"player_hit":
 				if info["amount"] > 0:
@@ -775,13 +852,12 @@ func _play_events() -> void:
 			"traced":
 				_log("You've been traced.", Color(1.0, 0.3, 0.3))
 		_refresh()
-	if not combat.exposed():
-		var core_mat: StandardMaterial3D = ice_core.material_override
-		core_mat.emission_energy_multiplier = 2.5
-	var shell_mat: ShaderMaterial = ice_shell.material_override
+	# Settle on the rules' numbers (the copy's MIMIC can add shell or core
+	# without an event of its own).
+	_shown_shell = combat.shell
+	_shown_core = combat.core
 	if not combat.won:
-		shell_mat.set_shader_parameter("strength",
-			0.15 + 0.85 * float(combat.shell) / maxf(combat.max_shell, 1.0))
+		_show_ice()
 
 
 func _finish() -> void:
