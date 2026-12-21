@@ -125,8 +125,21 @@
         ]
        },
        {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "imai_away"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "He goes out through the doorway to the laundromat's sink, and does not look back.",
+        "id": "clinic.5f954e"
+       },
+       {
         "type": "goto",
-        "node": "imai_menu"
+        "node": "END"
        }
       ]
      },
@@ -290,6 +303,38 @@
       "id": "clinic.fc5566",
       "cond": null,
       "body": []
+     }
+    ]
+   }
+  ],
+  "returned": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "medical_recovered",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "cmd",
+      "cmd": "clear",
+      "args": [
+       "imai_away"
+      ]
+     },
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Imai comes back from the laundromat, drying his hands one finger at a time. He glances at the terminal and does not ask.",
+      "id": "clinic.a16c12"
+     }
+    ],
+    "else": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "From the laundromat, the humming goes on. The terminal is still logged in.",
+      "id": "clinic.172a3a"
      }
     ]
    }

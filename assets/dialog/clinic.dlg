@@ -28,7 +28,9 @@ $ set knows_medical
     $ note triage
     imai: My terminal is right there. I am going to wash my hands, very thoroughly, for several minutes. #id:clinic.392aa4
     $ set imai_terminal
-    -> imai_menu
+    $ set imai_away
+    : He goes out through the doorway to the laundromat's sink, and does not look back. #id:clinic.5f954e
+    -> END
 * [medical_recovered] Show me the implants. #id:clinic.62db8d
     $ shop imai
     -> imai_menu
@@ -54,6 +56,13 @@ if !imai_terminal
     : From the sink, Imai hums something with no tune at all, loudly. #id:clinic.6cda4b
     $ jack_in clinic_network
 * Not yet. #id:clinic.fc5566
+
+=== returned
+if medical_recovered
+    $ clear imai_away
+    : Imai comes back from the laundromat, drying his hands one finger at a time. He glances at the terminal and does not ask. #id:clinic.a16c12
+else
+    : From the laundromat, the humming goes on. The terminal is still logged in. #id:clinic.172a3a
 
 === chair
 : A dentist's chair, reupholstered in teal and patched where people have gripped it. A strap on one arm. Only one. #id:clinic.40a4ab

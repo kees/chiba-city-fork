@@ -5,15 +5,16 @@
  "dialog": "clinic",
  "music": "res://audio/music/clinic_laundry.ogg",
  "intro": "intro",
+ "returned": "returned",
  "hotspots": [
   {"id": "chair", "label": "Chair", "node": "chair"},
   {"id": "implants", "label": "Implants", "node": "implants"},
   {"id": "terminal", "label": "Records terminal", "node": "terminal"},
   {"id": "door", "label": "Laundromat", "node": "door"},
   {"id": "imai", "label": "Doctor", "label_if": {"met_imai": "Dr. Imai"},
-   "node": "imai"}
+   "node": "imai", "hide_if": "imai_away"}
  ],
  "layers": [
-  {"id": "imai", "image": "res://art/bg/clinic.imai.png"}
+  {"id": "imai", "image": "res://art/bg/clinic.imai.png", "hide_if": "imai_away"}
  ]
 }
