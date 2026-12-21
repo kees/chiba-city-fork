@@ -1039,6 +1039,13 @@
     "id": "hotel.1fbeee"
    },
    {
+    "type": "cmd",
+    "cmd": "clear",
+    "args": [
+     "mail_new"
+    ]
+   },
+   {
     "type": "if",
     "cond": {
      "flag": "read_letter_1",
@@ -1071,8 +1078,11 @@
       ]
      },
      {
-      "type": "goto",
-      "node": "END"
+      "type": "cmd",
+      "cmd": "set",
+      "args": [
+       "mail_new"
+      ]
      }
     ],
     "else": []
@@ -1117,8 +1127,11 @@
         ]
        },
        {
-        "type": "goto",
-        "node": "END"
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "mail_new"
+        ]
        }
       ],
       "else": []
@@ -1167,8 +1180,11 @@
         ]
        },
        {
-        "type": "goto",
-        "node": "END"
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "mail_new"
+        ]
        }
       ],
       "else": []
@@ -1177,10 +1193,20 @@
     "else": []
    },
    {
-    "type": "line",
-    "speaker": "",
-    "text": "Nothing new. A flyer from SUNNY offering a discount on happiness.",
-    "id": "hotel.6e5806"
+    "type": "if",
+    "cond": {
+     "flag": "mail_new",
+     "negate": true
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Nothing new. A flyer from SUNNY offering a discount on happiness.",
+      "id": "hotel.6e5806"
+     }
+    ],
+    "else": []
    }
   ],
   "vending": [

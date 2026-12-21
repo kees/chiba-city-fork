@@ -151,27 +151,30 @@ if !money_200
 
 === mail
 : The mail slot on 0917. Paper mail still comes here, because the copy changed every address except this one. #id:hotel.1fbeee
+# Read every letter that has arrived, in order, in one visit.
+$ clear mail_new
 if !read_letter_1
     : A letter in your own handwriting, addressed to Haru, returned for insufficient postage. You did not write it. #id:hotel.7a52e2
     : "Haru. I'm sorry about the umbrella, and the train, and the whole year after the train. I was scared, and I made you carry it. You were right. I hope you still keep plants." #id:hotel.6779e5
     : You never apologized for the umbrella. You never apologized for any of it. #id:hotel.79fedc
     $ set read_letter_1
-    -> END
+    $ set mail_new
 if knows_auction
     if !read_letter_2
         : A letter from Haru, to you. The envelope smells faintly of soil. #id:hotel.736f7c
         : "I didn't think you could write a letter like that. It sounds like you finally grew up. I still keep plants. Come see them, if you're brave." #id:hotel.f5c835
         : It was not addressed to the one who wrote it. It was addressed to the name on the door. #id:hotel.abe580
         $ set read_letter_2
-        -> END
+        $ set mail_new
 if act2_done
     if !read_letter_3
         : One last letter in your handwriting, posted the night the rack went dark. Addressed to Haru, but left here, unsent. #id:hotel.c30838
         : "If someone with my face comes to see the plants, be kind to them. They don't know yet that they're the lucky one. They got to keep the year after the train." #id:hotel.fd05fe
         $ set read_letter_3
         $ set read_letters
-        -> END
-: Nothing new. A flyer from SUNNY offering a discount on happiness. #id:hotel.6e5806
+        $ set mail_new
+if !mail_new
+    : Nothing new. A flyer from SUNNY offering a discount on happiness. #id:hotel.6e5806
 
 === vending
 : A SUNNY-brand vending machine. It is the only thing on this floor that is glad to see you. #id:hotel.5110ea
