@@ -10,6 +10,7 @@
   {"id": "racks", "label": "Server hall", "node": "racks"},
   {"id": "console", "label": "Maintenance console", "node": "console"},
   {"id": "reception", "label": "Reception", "node": "reception"},
+  {"id": "staff_door", "label": "Staff door", "node": "staff_door"},
   {"id": "turnstile", "label": "Turnstile", "node": "turnstile"},
   {"id": "robot", "label": "Security robot", "node": "robot"},
   {"id": "exit", "label": "Exit", "node": "exit"}

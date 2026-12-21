@@ -58,6 +58,12 @@ if copy_duel_won
 === racks
 : Racks to the back wall, each one somebody's business, somebody's memory, somebody's backup. They all blink at the same speed. #id:datacenter.f00a2c
 
+=== staff_door
+if dc_inside
+    : The staff door's card reader stays red for you. Behind it, presumably, the night shift and its coffee. What you came for is out among the racks. #id:datacenter.3bc956
+else
+    : A door marked STAFF ONLY, behind SUNNY and on the far side of the glass. From this side of the turnstile, it is a picture of a door. #id:datacenter.36163e
+
 === robot
 : A security robot. It glides over, scans you, and plays a recorded chime that means "I see you" in every language. #id:datacenter.09970f
 

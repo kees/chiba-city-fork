@@ -292,6 +292,31 @@
     "id": "datacenter.f00a2c"
    }
   ],
+  "staff_door": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "dc_inside",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The staff door's card reader stays red for you. Behind it, presumably, the night shift and its coffee. What you came for is out among the racks.",
+      "id": "datacenter.3bc956"
+     }
+    ],
+    "else": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "A door marked STAFF ONLY, behind SUNNY and on the far side of the glass. From this side of the turnstile, it is a picture of a door.",
+      "id": "datacenter.36163e"
+     }
+    ]
+   }
+  ],
   "robot": [
    {
     "type": "line",
