@@ -130,7 +130,7 @@ func run_deck(target: String) -> Dictionary:
 
 ## Go straight on to the next run of a chain, keeping integrity.
 func chain_to(target: String, integrity: int, pulled := "", skimmed := 0) -> void:
-	money += skimmed
+	gain_money(skimmed)
 	if pulled != "" and not programs.has(pulled):
 		programs[pulled] = 1
 	carry_integrity = integrity
@@ -251,8 +251,20 @@ func take_item(id: String) -> void:
 	journal_changed.emit()
 
 
-## A short notice at the top of the screen.
+## Add money the player earned, and say so at the top of the screen.
+func gain_money(amount: int) -> void:
+	if amount <= 0:
+		return
+	money += amount
+	toast("Received: \u00a5%d" % amount)
+
+
+var _toasts: Array[CanvasLayer] = []
+
+
+## A short notice at the top of the screen. Notices shown together stack.
 func toast(text: String) -> void:
+	_toasts = _toasts.filter(is_instance_valid)
 	var layer := CanvasLayer.new()
 	layer.layer = 45
 	var l := Label.new()
@@ -264,9 +276,10 @@ func toast(text: String) -> void:
 	l.add_theme_constant_override("outline_size", 8)
 	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	l.offset_top = 110
+	l.offset_top = 110 + 48 * _toasts.size()
 	layer.add_child(l)
 	get_tree().root.add_child(layer)
+	_toasts.append(layer)
 	Audio.play_sfx("click")
 	var tw := create_tween()
 	tw.tween_interval(2.2)
@@ -803,6 +816,9 @@ func jack_in(target: String, choose := true) -> void:
 func jack_out(won: bool, pulled := "", skimmed := 0, traced := false) -> void:
 	set_flag("combat_tutorial")
 	carry_integrity = -1
+	# Skimmed money counts before a trace fine, as it always has; the toast
+	# announces everything earned on the run at once, after the fine.
+	var earned := skimmed
 	money += skimmed
 	if traced:
 		# Being traced has a street cost: SUNNY bills the connection.
@@ -815,9 +831,12 @@ func jack_out(won: bool, pulled := "", skimmed := 0, traced := false) -> void:
 		var reward: Dictionary = Combat.ice_specs().get(cyber_target, {}).get("win", {})
 		if reward.has("flag"):
 			set_flag(reward["flag"])
+		earned += int(reward.get("money", 0))
 		money += int(reward.get("money", 0))
 		if reward.has("item"):
 			set_flag("item_" + reward["item"])
+	if earned > 0:
+		toast("Received: \u00a5%d" % earned)
 	if pulled != "" and not programs.has(pulled):
 		programs[pulled] = 1
 		if memory_used(loadout) + int(Combat.programs()[pulled]["size"]) <= int(deck["memory"]):
@@ -836,7 +855,10 @@ func run_command(cmd: String, args: Array) -> bool:
 		"clear":
 			set_flag(args[0], false)
 		"money":
-			money += int(args[0])
+			if int(args[0]) > 0:
+				gain_money(int(args[0]))
+			else:
+				money += int(args[0])
 		"give":
 			give_item(args[0])
 		"take":

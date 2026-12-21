@@ -441,6 +441,12 @@ func test_action(action: String) -> void:
 						+ h.size / 2
 		"talk":
 			_talk(parts[1])
+		"gain":
+			# gain:500 or gain:500:ITEM, as a dialog's $ money (and $ give).
+			var args := parts[1].split(":")
+			Game.run_command("money", [args[0]])
+			if args.size() > 1:
+				Game.give_item(args[1])
 		"keys":
 			# keys:space,1,esc presses keys a second apart (advance a line,
 			# pick a choice, close a panel). Numbers are their digit keys.
