@@ -428,12 +428,13 @@ class _MapLines:
 			if (k * 5) % 7 == 0:
 				draw_circle(c + lift, 1.6, Color(AMBER, 0.7))
 
-	## A thin mast with a light at its tip.
+	## A thin mast with a light at its tip, rising along the same slant as
+	## the buildings (UP), with a crossbar level like their roof edges.
 	func _antenna(at: Vector2, length: float, accent: float) -> void:
-		var tip := at + Vector2(0, -length)
+		var tip := at + UP * length
 		draw_line(at, tip, Color(CYAN, 0.55), 1.0)
-		draw_line(at + Vector2(-3, -length * 0.4), at + Vector2(3, -length * 0.4),
-			Color(CYAN, 0.4), 1.0)
+		var bar := at + UP * length * 0.4
+		draw_line(bar + Vector2(-3, 0), bar + Vector2(3, 0), Color(CYAN, 0.4), 1.0)
 		var light := Color(1.0, 0.2, 0.15) if accent < 0.5 else MAGENTA
 		draw_circle(tip, 1.8, Color(light, 0.9))
 		draw_circle(tip, 5.0, Color(light, 0.15))
