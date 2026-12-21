@@ -205,7 +205,8 @@ lib.hotspot("tv", (TVX, TVY, TVZ), (0.65, 0.5, 0.5))
 lib.hotspot("mesh", (2.7, D - 0.02, 1.42), (0.9, 0.04, 0.55))
 
 # ---------------------------------------------------------------- Juno
-lib.add_character("juno", (0.35, 3.6, 0.0), facing=(-0.1, -1.0), hotspot_min_z=1.1)
+# Close behind the bar, her right forearm resting on it (assets/characters/juno.json).
+lib.add_character("juno", (0.35, 3.45, 0.0), facing=(-0.1, -1.0), hotspot_min_z=1.1)
 lib.area_light("juno_key", (-0.4, 2.3, 2.1), 0.5, (1.0, 0.75, 0.5), 18,
                rot=(math.radians(50), 0, math.radians(-30)))
 

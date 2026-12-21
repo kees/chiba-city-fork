@@ -15,10 +15,13 @@
  "face": {"browOuterUpRight": 0.35, "mouthPressLeft": 0.25, "mouthSmileLeft": 0.12},
  "bones": {
   "upperarm01.L": [-14, 0, 12],
-  "upperarm01.R": [-14, 0, -12],
   "lowerarm01.L": [-35, 0, 0],
-  "lowerarm01.R": [-35, 0, 0],
   "head": [-3, 0, 4]
+ },
+ "aim": {
+  "upperarm01.R": [-0.15, -0.78, -0.6],
+  "lowerarm01.R": [0.88, -0.42, 0.1],
+  "wrist.R": [0.9, -0.3, -0.1]
  },
  "tint": {"male_casualsuit03": [0.3, 0.16, 0.18]},
  "skin": {"Brightness": -0.08, "Contrast": 0.12, "Clearcoat": 0.03,
