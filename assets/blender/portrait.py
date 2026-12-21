@@ -59,11 +59,13 @@ def portrait(spec, rig, out, res):
     center, fwd = head_frame(rig)
     side = fwd.cross(Vector((0, 0, 1)))
     turn = p.get("turn", 0.35)                     # three-quarter view
-    # Aim below the eyes so the face sits in the upper part of the frame.
-    look = center + Vector((0, 0, -0.13))
-    cam_pos = look + (fwd + side * turn).normalized() * p.get("distance", 1.0) \
-        + Vector((0, 0, 0.06))
-    lib.camera(tuple(cam_pos), tuple(look), lens=p.get("lens", 70))
+    # Collarbones up, so the face, and the eyes, fill the frame: an 85 mm
+    # lens at 0.85 m frames about 0.36 m, aimed a little below the head's
+    # center (from mid-chest up, at 70 mm and 1 m, the eyes were small).
+    look = center + Vector((0, 0, -0.05))
+    cam_pos = look + (fwd + side * turn).normalized() * p.get("distance", 0.85) \
+        + Vector((0, 0, 0.04))
+    lib.camera(tuple(cam_pos), tuple(look), lens=p.get("lens", 85))
 
     # A soft warm key from above and a little to one side, a fill from the
     # other that keeps the far cheek readable, and two colored rims for neon
