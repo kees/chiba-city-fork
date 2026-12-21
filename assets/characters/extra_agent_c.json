@@ -1,0 +1,26 @@
+{
+ "name": "Call center agent (extra)",
+ "human": {
+  "phenotype": {"gender": 0.0, "age": 0.55, "muscle": 0.35, "weight": 0.62,
+                "height": 0.4, "proportions": 0.5,
+                "race": {"asian": 0.8, "caucasian": 0.2, "african": 0.0}},
+  "skin_mhmat": "middleage_asian_female.mhmat",
+  "skin_material_type": "ENHANCED_SSS",
+  "eyebrows": "eyebrow012.mhclo",
+  "eyelashes": "eyelashes03.mhclo",
+  "hair": "long01.mhclo",
+  "clothes": ["male_casualsuit05.mhclo", "shoes02.mhclo"]
+ },
+ "pose": "standing02",
+ "aim": {"upperleg01.L": [0.1, -1, -0.12], "upperleg02.L": [0.1, -1, -0.12],
+         "upperleg01.R": [-0.1, -1, -0.12], "upperleg02.R": [-0.1, -1, -0.12],
+         "lowerleg01.L": [0.03, -0.1, -1], "lowerleg02.L": [0.03, -0.1, -1],
+         "lowerleg01.R": [-0.03, -0.1, -1], "lowerleg02.R": [-0.03, -0.1, -1],
+         "upperarm01.L": [0.12, -0.5, -0.86], "upperarm02.L": [0.12, -0.5, -0.86],
+         "upperarm01.R": [-0.12, -0.5, -0.86], "upperarm02.R": [-0.12, -0.5, -0.86],
+         "lowerarm01.L": [-0.25, -0.96, 0.1], "lowerarm02.L": [-0.25, -0.96, 0.1],
+         "lowerarm01.R": [0.25, -0.96, 0.1], "lowerarm02.R": [0.25, -0.96, 0.1],
+         "head": [0, -0.18, 1]},
+ "tint": {"male_casualsuit05": [0.55, 0.42, 0.36]},
+ "skin": {"Brightness": -0.04, "Contrast": 0.1, "Clearcoat": 0.03}
+}

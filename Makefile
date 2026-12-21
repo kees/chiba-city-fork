@@ -17,14 +17,21 @@ LOOK_STAMP := build/look.$(LOOK)
 $(shell mkdir -p build; [ -e $(LOOK_STAMP) ] || { rm -f build/look.*; touch $(LOOK_STAMP); })
 
 SCENES := $(filter-out lib character portrait render fx,$(basename $(notdir $(wildcard assets/blender/*.py))))
-# Each location's characters: the ids it places with lib.add_character().
-scene_chars = $(shell grep -oP 'add_character[^"]*"\K[a-z0-9_]+' assets/blender/$(1).py)
+# Each location's characters: the ids it places with lib.add_character(),
+# and the extras ("extra_..." ids) its crowds use.
+scene_chars = $(sort $(shell grep -oP 'add_character[^"]*"\K[a-z0-9_]+' assets/blender/$(1).py) \
+	$(shell grep -oP '"\Kextra_[a-z0-9_]+(?=")' assets/blender/$(1).py))
+# Each location's layers: one per lib.add_character() and one per
+# lib.add_crowd(), named by its layer id.
+scene_layers = $(shell grep -oP '(add_character|add_crowd)[^"]*"\K[a-z0-9_]+' assets/blender/$(1).py)
 BACKGROUNDS := $(SCENES:%=game/art/bg/%.png)
-LAYERS := $(foreach s,$(SCENES),$(foreach c,$(call scene_chars,$(s)),game/art/bg/$(s).$(c).png))
+LAYERS := $(foreach s,$(SCENES),$(foreach c,$(call scene_layers,$(s)),game/art/bg/$(s).$(c).png))
 REGIONS := $(SCENES:%=game/data/locations/%.regions.json)
 # The finish tools/paint.py gives each raw render, by look.
 FINISH := $(if $(filter textured,$(LOOK)),--photo,)
-CHARACTERS := $(basename $(notdir $(wildcard assets/characters/*.json)))
+# Extras (extra_*) are built like any character but never speak, so
+# they get no portrait; build/characters/%.blend covers them.
+CHARACTERS := $(filter-out extra_%,$(basename $(notdir $(wildcard assets/characters/*.json))))
 EMBLEMS := $(basename $(notdir $(wildcard assets/blender/portraits/*.py)))
 PORTRAITS := $(CHARACTERS:%=game/art/portraits/%.png) $(EMBLEMS:%=game/art/portraits/%.png)
 DIALOG_SRC := $(wildcard assets/dialog/*.dlg) assets/dialog/cast.json
@@ -84,7 +91,8 @@ characters: $(PORTRAITS)
 
 # Each location renders in one full run (tools/art.sh): the clean
 # background, one layer per character it places with lib.add_character()
-# (so it depends on those characters' .blend files), and its regions
+# and per crowd of extras it places with lib.add_crowd() (so it depends
+# on those characters' .blend files), and its regions
 # file, all made by one recipe (a grouped target). Each raw render in
 # build/render/ is then finished into game/art/bg/ by tools/paint.py, a
 # separate rule, so changing the finish never re-renders. Blender runs one
@@ -98,7 +106,7 @@ RENDER_DEPS := assets/blender/lib.py tools/art.sh $(LOOK_STAMP)
 ART_ENV = RES=$(RES) SAMPLES=$(SAMPLES) LOOK=$(LOOK) BLENDER=$(BLENDER)
 char_blends = $(patsubst %,build/characters/%.blend,$(call scene_chars,$(1)))
 scene_renders = build/render/$(1).png game/data/locations/$(1).regions.json \
-	$(foreach c,$(call scene_chars,$(1)),build/render/$(1).$(c).png)
+	$(foreach c,$(call scene_layers,$(1)),build/render/$(1).$(c).png)
 
 define scene_rules
 $(call scene_renders,$(1)) &: assets/blender/$(1).py $(RENDER_DEPS) $(call char_blends,$(1))
@@ -113,10 +121,10 @@ game/art/bg/$(1).$(2).png: build/render/$(1).$(2).png tools/paint.py $(LOOK_STAM
 endef
 
 $(foreach s,$(SCENES),$(eval $(call scene_rules,$(s))))
-$(foreach s,$(SCENES),$(foreach c,$(call scene_chars,$(s)),$(eval $(call layer_rules,$(s),$(c)))))
+$(foreach s,$(SCENES),$(foreach c,$(call scene_layers,$(s)),$(eval $(call layer_rules,$(s),$(c)))))
 
 RAW_RENDERS := $(SCENES:%=build/render/%.png) \
-	$(foreach s,$(SCENES),$(foreach c,$(call scene_chars,$(s)),build/render/$(s).$(c).png)) \
+	$(foreach s,$(SCENES),$(foreach c,$(call scene_layers,$(s)),build/render/$(s).$(c).png)) \
 	$(CHARACTERS:%=build/characters/%.portrait.png)
 .SECONDARY: $(RAW_RENDERS)
 

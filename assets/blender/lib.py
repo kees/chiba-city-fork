@@ -277,7 +277,7 @@ def world(color=(0.01, 0.012, 0.02), strength=1.0, haze=0.0, haze_color=(1, 1, 1
 
 HOTSPOTS = []      # (id, function returning world-space points)
 MARKERS = []
-CHARACTERS = {}    # id -> (collection, rig)
+CHARACTERS = {}    # layer id -> (collection, rig, or a crowd's list of rigs)
 BUILD_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                           "..", "..", "build"))
 
@@ -335,12 +335,7 @@ def add_character(char_id, loc, facing=(0, -1), hotspot_id=None, hotspot_min_z=N
     lean=(degrees, (x, y)) tips the whole body about its feet toward that
     direction, for a shoulder against a wall: stand the feet about
     1.45 * sin(degrees) plus half the shoulder width out from the wall."""
-    path = os.path.join(BUILD_DIR, "characters", f"{char_id}.blend")
-    with bpy.data.libraries.load(path, link=False) as (src, dst):
-        dst.collections = [f"char_{char_id}"]
-    coll = dst.collections[0]
-    bpy.context.scene.collection.children.link(coll)
-    rig = next(o for o in coll.objects if o.type == "ARMATURE")
+    coll, rig = _append_character(char_id, bpy.context.scene.collection)
     rig.location = loc
     rig.rotation_euler = (0, 0, math.atan2(facing[1], facing[0]) + math.pi / 2)
     if lean:
@@ -369,6 +364,48 @@ def add_character(char_id, loc, facing=(0, -1), hotspot_id=None, hotspot_min_z=N
     return rig
 
 
+def _append_character(char_id, parent):
+    """Append a character's collection from build/characters/ under
+    parent. Appending the same character again makes an independent copy
+    (its names gain numeric suffixes). Returns (collection, rig)."""
+    path = os.path.join(BUILD_DIR, "characters", f"{char_id}.blend")
+    with bpy.data.libraries.load(path, link=False) as (src, dst):
+        dst.collections = [f"char_{char_id}"]
+    coll = dst.collections[0]
+    parent.children.link(coll)
+    rig = next(o for o in coll.objects if o.type == "ARMATURE")
+    return coll, rig
+
+
+# How far a seated body's hip joints rest above the seat.
+HIP_OVER_SEAT = 0.09
+
+
+def add_crowd(layer_id, placements, seated=False):
+    """Extras rendered together as one layer, layer_id, which the game
+    shows or hides as a whole (a floor of agents that empties at once).
+    Each placement is (char_id, (x, y, z), facing); a character can be
+    placed any number of times, each an independent copy. With seated, z
+    is the seat's height, and each body drops until its hip joints rest
+    HIP_OVER_SEAT above it, whatever its build. A crowd has no hotspot
+    and no shadow catchers: it belongs behind furniture, which hides the
+    floor around it."""
+    crowd = bpy.data.collections.new(f"crowd_{layer_id}")
+    bpy.context.scene.collection.children.link(crowd)
+    rigs = []
+    for char_id, loc, facing in placements:
+        _, rig = _append_character(char_id, crowd)
+        rig.location = loc
+        rig.rotation_euler = (0, 0, math.atan2(facing[1], facing[0]) + math.pi / 2)
+        if seated:
+            bpy.context.view_layer.update()
+            hip = rig.matrix_world @ rig.pose.bones["upperleg01.L"].head
+            rig.location.z += loc[2] + HIP_OVER_SEAT - hip.z
+        rigs.append(rig)
+    CHARACTERS[layer_id] = (crowd, rigs)
+    return rigs
+
+
 def _screen_rect(scene, points, visible=False):
     """Screen bounds (x0, y0, x1, y1) of points, top-left origin. With
     visible, only points in front of the camera and inside the frame count
@@ -385,10 +422,11 @@ def _screen_rect(scene, points, visible=False):
 
 
 def _layer_pixels(scene, char_id, margin=0.04):
-    """Pixel-aligned crop (x0, y0, x1, y1), top-left origin, for a layer."""
+    """Pixel-aligned crop (x0, y0, x1, y1), top-left origin, for a layer:
+    one character, or a crowd's bodies in their child collections."""
     w, h = scene.render.resolution_x, scene.render.resolution_y
     coll, _ = CHARACTERS[char_id]
-    body = [o for o in coll.objects if not o.is_shadow_catcher]
+    body = [o for o in coll.all_objects if not o.is_shadow_catcher]
     x0, y0, x1, y1 = _screen_rect(scene, _mesh_points(body))
     x0, y0 = max(x0 - margin, 0), max(y0 - margin, 0)
     x1, y1 = min(x1 + margin, 1), min(y1 + margin * 0.3, 1)   # room for shadow

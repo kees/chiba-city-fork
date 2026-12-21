@@ -2,8 +2,9 @@
 """The Kanshin call center: SUNNY's human staff, late shift.
 
 Rows of desks under yellow monitor glow, each with a headset on a hook.
-A wall banner counts the day's five-star reviews. Motivational posters
-(SMILE: THEY CAN HEAR IT). Team Lead Aoki stands at the lead's desk in
+Agents sit at about half of them with their backs to us, one layer that
+the fire drill empties. A wall banner counts the day's five-star
+reviews. Motivational posters (SMILE: THEY CAN HEAR IT). Team Lead Aoki stands at the lead's desk in
 the foreground. Across the floor, the break room door is at the back
 left, and the exit doors are at the back right, beside the lobby kiosk
 that asks you to rate the building.
@@ -15,6 +16,8 @@ import math
 import os
 import random
 import sys
+
+from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib  # noqa: E402
@@ -50,6 +53,17 @@ for i in range(4):
     lib.area_light(f"tube_light_{i}", (0, 2.0 + i * 2.0, H - 0.08), (7.0, 0.4), TUBE, 90)
 
 # ---------------------------------------------------------------- desk rows
+# The agents on shift, seated with their backs to us: (row, col) -> which
+# extra. They are one layer, gone once the fire drill empties the floor.
+# Seats behind Aoki, and in the back rows under the break room, kiosk,
+# and exit, stay empty so nobody's head covers what can be clicked.
+SEATED = {(0, 0): "extra_agent_b", (0, 2): "extra_agent_c",
+          (1, -2): "extra_agent_a", (1, 0): "extra_agent_c", (1, 1): "extra_agent_b",
+          (1, 3): "extra_agent_a",
+          (2, -3): "extra_agent_b", (2, -1): "extra_agent_c", (2, 0): "extra_agent_a",
+          (2, 3): "extra_agent_c",
+          (3, -3): "extra_agent_c", (3, -1): "extra_agent_b", (3, 1): "extra_agent_a"}
+agents = []
 for row in range(4):
     y = 3.4 + row * 1.4
     for col in range(-3, 4):
@@ -61,15 +75,28 @@ for row in range(4):
             lib.box(f"monitor_{row}_{col}", (x, y + 0.15, 1.0), (0.45, 0.03, 0.3), m_dark)
             lib.box(f"screen_{row}_{col}", (x, y + 0.13, 1.0), (0.4, 0.01, 0.25),
                     lib.mat_emit(f"screen_{row}_{col}", GOLD, glow))
-        # A swivel chair, left wherever its last shift pushed it.
-        with lib.prop(f"chair_{row}_{col}", move=0.1, turn=25.0):
+        # A swivel chair, left wherever its last shift pushed it; an
+        # occupied one is pulled in to the desk, near square to it.
+        sitter = SEATED.get((row, col))
+        move, turn = (0.03, 7.0) if sitter else (0.1, 25.0)
+        with lib.prop(f"chair_{row}_{col}", move=move, turn=turn):
             cy = y - 0.55
             lib.cylinder(f"chair_base_{row}_{col}", (x, cy, 0.05), 0.27, 0.04, m_chair_frame)
             lib.cylinder(f"chair_post_{row}_{col}", (x, cy, 0.25), 0.025, 0.36, m_chair_frame)
-            lib.box(f"chair_seat_{row}_{col}", (x, cy, 0.46), (0.48, 0.46, 0.07), m_chair,
-                    bevel=0.02)
-            lib.box(f"chair_back_{row}_{col}", (x, cy - 0.24, 0.8), (0.44, 0.05, 0.5),
+            seat = lib.box(f"chair_seat_{row}_{col}", (x, cy, 0.46), (0.48, 0.46, 0.07),
+                           m_chair, bevel=0.02)
+            # A mid-height back, so a seated agent's shoulders show over it.
+            lib.box(f"chair_back_{row}_{col}", (x, cy - 0.24, 0.73), (0.44, 0.05, 0.38),
                     m_chair, bevel=0.02)
+        if sitter:
+            # Sit back in the chair as it ended up, facing where it faces.
+            # (A box's mesh holds its position: its origin is the world's.)
+            corners = [seat.matrix_world @ Vector(c) for c in seat.bound_box]
+            fwd = seat.matrix_world.to_3x3() @ Vector((0, 1, 0))
+            at = sum(corners, Vector()) / len(corners) - fwd * 0.06
+            top = max(c.z for c in corners)
+            agents.append((sitter, (at.x, at.y, top), (fwd.x, fwd.y)))
+lib.add_crowd("agents", agents, seated=True)
 lib.hotspot("floor_rows", (0, 5.5, 1.0), (7.5, 5.0, 0.8))
 
 # ---------------------------------------------------------------- the banner
@@ -92,6 +119,11 @@ lib.hotspot("poster", (-W / 2 + 0.03, 6.0, 1.72), (0.06, 1.0, 0.75))
 BRX = -3.5
 lib.box("break_frame", (BRX, D - 0.02, 1.08), (1.05, 0.04, 2.16), m_chair_frame)
 lib.box("break_door", (BRX, D - 0.05, 1.03), (0.9, 0.04, 2.06), m_divider)
+# A frosted window in the door, lit warm from the break room behind it
+# (the dialog looks "through the glass" at people eating).
+lib.box("break_window_frame", (BRX, D - 0.072, 1.52), (0.56, 0.01, 0.66), m_dark)
+lib.box("break_window", (BRX, D - 0.078, 1.52), (0.5, 0.01, 0.6),
+        lib.mat_emit("break_window", (1.0, 0.9, 0.74), 1.4))
 lib.box("break_sign", (BRX, D - 0.06, 2.3), (0.6, 0.02, 0.16), m_poster)
 lib.text("break_text", "BREAK ROOM", (BRX, D - 0.08, 2.3), 0.08, m_dark)
 lib.hotspot("break_room", (BRX, D - 0.03, 1.75), (1.0, 0.1, 1.3))

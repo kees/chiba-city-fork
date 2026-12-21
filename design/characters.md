@@ -114,7 +114,16 @@ lib.add_character("kuroda", (x, y, 0.0), facing=(-0.15, -1.0))
 The location then renders a clean background without characters, and
 one cropped RGBA layer per character in which the environment is a lit
 holdout (it lights and hides the character but renders transparent) and
-a shadow catcher keeps the floor shadow. `tools/paint.py --layer` paints
+a shadow catcher keeps the floor shadow. A crowd of extras is one layer:
+`lib.add_crowd("agents", [(char_id, (x, y, z), facing), ...],
+seated=True)` appends a copy of the character per placement, all shown
+or hidden together, with no hotspot and no shadow catchers. With
+`seated`, z is the seat's height, and each body drops until its hip
+joints rest just above it. Extras are `assets/characters/extra_*.json`,
+built like anyone else but given no portrait. The seated extras are
+`standing02` with `aim`s: thighs forward and a little down, shins down,
+and forearms forward to a keyboard (the MPFB `sit01` pose sits on the
+floor, leaning back on one arm). `tools/paint.py --layer` paints
 each layer to match the background. The game draws the layers in
 `game/data/locations/<id>.json` under `layers`, each shown or hidden by
 `show_if` / `hide_if` flags; hotspots accept the same keys.

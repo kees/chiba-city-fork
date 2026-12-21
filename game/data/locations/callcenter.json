@@ -16,6 +16,8 @@
    "node": "aoki"}
  ],
  "layers": [
+  {"id": "agents", "image": "res://art/bg/callcenter.agents.png",
+   "hide_if": "fire_drill"},
   {"id": "aoki", "image": "res://art/bg/callcenter.aoki.png"}
  ]
 }
