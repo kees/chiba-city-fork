@@ -19,7 +19,7 @@ lower code), across version bumps too.
 
 The presets carry the build to the exporters (the Windows version
 resource, Android's versionName and version code) and build.json to the
-game (the title screen); both are written files, git-ignored, so they
+game (the Settings screen); both are written files, git-ignored, so they
 never count toward the game's contents. Commit release.json after an
 export that bumped it.
 """

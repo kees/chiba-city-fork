@@ -112,21 +112,6 @@ func _ready() -> void:
 	quit.pressed.connect(func(): get_tree().quit())
 	row2.add_child(quit)
 
-	var note := Label.new()
-	# The build an export stamped (tools/release.py, data/build.json).
-	var version := ""
-	var build = JSON.parse_string(FileAccess.get_file_as_string("res://data/build.json"))
-	if build is Dictionary:
-		version = str(build.get("version", ""))
-	note.text = "PROTOTYPE %s //  work in progress" % (version + " " if version != "" else "")
-	note.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	note.offset_left = 140
-	note.offset_top = -70
-	note.add_theme_font_override("font", Game.FONT_MONO)
-	note.add_theme_font_size_override("font_size", 20)
-	note.add_theme_color_override("font_color", Game.COLOR_DIM)
-	add_child(note)
-
 	_build_portrait_picker()
 	Audio.play_music("res://audio/music/street_night.ogg", 2.0)
 

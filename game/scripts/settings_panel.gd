@@ -85,6 +85,19 @@ func _ready() -> void:
 	buttons.add_child(licenses)
 	back.grab_focus.call_deferred()
 
+	# The build an export stamped (tools/release.py, data/build.json);
+	# none in a run from the editor.
+	var version := ""
+	var build = JSON.parse_string(FileAccess.get_file_as_string("res://data/build.json"))
+	if build is Dictionary:
+		version = str(build.get("version", ""))
+	var note := Label.new()
+	note.text = "PROTOTYPE %s//  work in progress" % (version + " " if version != "" else "")
+	note.add_theme_font_override("font", Game.FONT_MONO)
+	note.add_theme_font_size_override("font_size", 18)
+	note.add_theme_color_override("font_color", Game.COLOR_DIM)
+	v.add_child(note)
+
 
 ## The licenses, over everything (LicensesPanel); Settings waits beneath.
 func _open_licenses() -> LicensesPanel:

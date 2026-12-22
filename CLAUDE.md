@@ -441,8 +441,9 @@ Debian packages:
   `game/export_presets.in.cfg`, with `@VERSION@`, `@WINDOWS_VERSION@`,
   and `@CODE@` where the build goes; each stamp writes the project's
   `export_presets.cfg` from it (the .exe's version resource, Android's
-  versionName and version code) and `game/data/build.json` (the title
-  screen's footnote), both git-ignored. (The editor ignores
+  versionName and version code) and `game/data/build.json` (the
+  "PROTOTYPE 0.1.N // work in progress" line at the bottom of Settings),
+  both git-ignored. (The editor ignores
   `override.cfg`, so a project-setting override never reached the
   exporters.) Edit presets in the template; a fresh clone has no
   `export_presets.cfg` until an export writes one. Android's version

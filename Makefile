@@ -222,7 +222,7 @@ ship_licenses = mkdir -p $(1)/LICENSES && cp $(SHIPPED_LICENSES) $(1)/LICENSES/
 # changed since the last build. The stamp writes the project's
 # export_presets.cfg from export_presets.in.cfg with it (the .exe's
 # version, Android's versionName and version code) and data/build.json
-# (the title screen); both are git-ignored. Commit release.json after an
+# (the Settings screen); both are git-ignored. Commit release.json after an
 # export that bumped it.
 stamp_release = $(PYTHON) tools/release.py stamp $(1)
 
