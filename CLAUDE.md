@@ -15,6 +15,11 @@ hotspot's label in a location (phones have no hover), a swipe left or
 right cycles the browsers as Tab does, the back gesture is Esc, text is
 1.4 times larger (`Game.fs`, plus a hook that scales every control's
 font size overrides), and only the current location's art stays loaded.
+Cyberspace on a phone draws its 3D world without MSAA at 0.6 of the
+screen's resolution: the desktop's 4x MSAA on the glow's HDR frame took
+over 100 MB at phone resolution, ran at a frame a second on the user's
+phone, and crashed. Cyberspace's `perf` test action prints draw calls,
+primitives, and video memory.
 
 The game will be free to play and published with full source.
 

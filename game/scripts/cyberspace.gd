@@ -7,6 +7,8 @@ const EDGE_SHADER := preload("res://shaders/edge_glow.gdshader")
 const HALO_SHADER := preload("res://shaders/halo.gdshader")
 const IceModel := preload("res://scripts/ice_model.gd")
 const Backdrop := preload("res://scripts/cyber_backdrop.gd")
+## The 3D world's resolution on a phone, as a fraction of the screen's.
+const MOBILE_3D_SCALE := 0.6
 
 const CYAN := Color(0.2, 0.85, 1.0)
 const GOLD := Color(1.0, 0.7, 0.25)
@@ -131,6 +133,14 @@ func _build_world() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
+	# A phone cannot afford the desktop's 4x MSAA on the HDR frame the glow
+	# needs, at its native resolution: that frame alone took over 100 MB,
+	# and a phone ran at a frame a second and then crashed. It draws the 3D
+	# world without MSAA and at a lower resolution, scaled up (the HUD stays
+	# sharp). Only cyberspace draws 3D, so the setting can stay.
+	if Game.mobile:
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+		get_viewport().scaling_3d_scale = MOBILE_3D_SCALE
 
 	var floor_mesh := PlaneMesh.new()
 	floor_mesh.size = Vector2(600, 600)
@@ -967,6 +977,18 @@ func pausable() -> bool:
 ## for input, for automated screenshots.
 func test_action(action: String) -> void:
 	var parts := action.split(":", true, 1)
+	if parts[0] == "perf":
+		# What a frame costs: draw calls, objects, primitives, video memory.
+		for i in 30:
+			await get_tree().process_frame
+		print("perf draw_calls=%d objects=%d primitives=%d video_mem_mb=%.0f texture_mem_mb=%.0f fps=%.1f" % [
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+			Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
+			Performance.get_monitor(Performance.TIME_FPS)])
+		return
 	if parts[0] != "play":
 		return
 	while busy and not combat.over:
