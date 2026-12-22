@@ -113,7 +113,9 @@ func _ready() -> void:
 	row2.add_child(quit)
 
 	var note := Label.new()
-	note.text = "PROTOTYPE  //  work in progress"
+	# The build an export stamped (tools/release.py, override.cfg).
+	var version: String = ProjectSettings.get_setting("application/config/version", "")
+	note.text = "PROTOTYPE %s //  work in progress" % (version + " " if version != "" else "")
 	note.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	note.offset_left = 140
 	note.offset_top = -70

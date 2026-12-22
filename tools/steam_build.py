@@ -14,7 +14,6 @@ this says so.
 
 import json
 import pathlib
-import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -27,10 +26,10 @@ def main():
     spec = json.loads((ROOT / "game" / "data" / "steam.json").read_text(encoding="utf-8"))
     app = int(spec.get("app_id", 0))
     depots = {k: int(v) for k, v in spec.get("depots", {}).items()}
-    rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
-                         capture_output=True, text=True).stdout.strip()
+    rel = json.loads((ROOT / "release.json").read_text(encoding="utf-8"))
+    build = f"{rel['version']}.{rel['build']}"
     OUT.mkdir(parents=True, exist_ok=True)
-    lines = ['"AppBuild"', "{", f'\t"AppID" "{app}"', f'\t"Desc" "Chiba City Fork {rev}"',
+    lines = ['"AppBuild"', "{", f'\t"AppID" "{app}"', f'\t"Desc" "Chiba City Fork {build}"',
              f'\t"BuildOutput" "{OUT / "output"}"', '\t"ContentRoot" ""', '\t"SetLive" ""',
              '\t"Depots"', "\t{"]
     for platform, folder in FOLDERS.items():

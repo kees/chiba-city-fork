@@ -429,6 +429,20 @@ Debian packages:
   shared libraries (Embree, Recast, ENet, OpenXR, libturbojpeg 3) and
   failed to run on the user's laptop. The exported binary takes the
   same test arguments, so `tools/shots.sh`-style checks work on it too.
+- Versions (user, 2026-12-22): `release.json` holds the version
+  (MAJOR.MINOR, bumped by hand, with `build` set back to 0), the build
+  number, the Android version code, and the fingerprint of the last
+  build's game. Every export runs `tools/release.py stamp`, which
+  fingerprints `game/` as it stands (git's tree hash, made in a
+  throwaway index, so committing the exported contents changes nothing)
+  and makes a new build only when the game changed: commits to the site
+  or tools never bump it, and every export of one game shares one
+  number. It writes the build as `config/version` into the project's
+  git-ignored `override.cfg`, which the .exe's version resource,
+  Android's versionName, and the title screen's footnote read; Android's
+  version code rises with every build and never resets. The site's
+  file names and the Steam build description use it too. Commit
+  `release.json` after an export that bumped it.
 - `export-windows`: the 64-bit Windows build in `build/export/windows/`
   (`chiba-city.exe` plus `chiba-city.pck`), from the official template:
   the folder a zip ships. Godot writes the icon and version resources
@@ -612,7 +626,8 @@ tools/           pipeline: dialog.py, voxcpm_voices.py, voice_gallery.py,
                  character.sh, fetch_*.sh, shipped_gallery.py, shots.sh,
                  simulate.py, android_stage.sh, android_keystore.sh,
                  site.py, godot_licenses.gd, fetch_godotsteam.sh,
-                 steam_build.py
+                 steam_build.py, release.py
+release.json     the version, build number, and Android version code
 site/            the game's website: index.html template and style.css
 build/           render intermediates and screenshots (git-ignored)
 keys/            the APK signing key (git-ignored; back it up)

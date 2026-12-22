@@ -16,8 +16,8 @@ packed with SHA-256 checksums. A missing export shows as coming soon.
 import datetime
 import hashlib
 import html
+import json
 import pathlib
-import re
 import shutil
 import subprocess
 import sys
@@ -60,11 +60,9 @@ def size_text(path):
 
 
 def version():
-    preset = (ROOT / "game" / "export_presets.cfg").read_text()
-    ver = re.search(r'^version/name="([^"]+)"', preset, re.M).group(1)
-    rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
-                         capture_output=True, text=True).stdout.strip()
-    return f"{ver}-{rev}" if rev else ver
+    """The build the exports were stamped with (release.json)."""
+    rel = json.loads((ROOT / "release.json").read_text(encoding="utf-8"))
+    return f"{rel['version']}.{rel['build']}"
 
 
 def shipped(folder, game_files):

@@ -217,8 +217,16 @@ build/licenses/GODOT-LICENSES.txt: tools/godot_licenses.gd game/scripts/licenses
 	@test -s $@
 ship_licenses = mkdir -p $(1)/LICENSES && cp $(SHIPPED_LICENSES) $(1)/LICENSES/
 
+# Every export stamps the build (tools/release.py, release.json): the
+# version and a build number that goes up only when the game's contents
+# changed since the last build, written into the project's override.cfg
+# as config/version (the .exe's version, Android's versionName, the
+# title screen). Commit release.json after an export that bumped it.
+stamp_release = $(PYTHON) tools/release.py stamp $(1)
+
 export-linux: import cache/godot-templates/linux_release.x86_64 $(SHIPPED_LICENSES)
 	@mkdir -p build/export/linux
+	$(call stamp_release,game)
 	$(GODOT) --headless --path game --export-release Linux \
 		../build/export/linux/chiba-city.x86_64
 	$(call ship_licenses,build/export/linux)
@@ -237,6 +245,7 @@ $(STEAM_TEMPLATES) &: tools/fetch_godotsteam.sh
 	tools/fetch_godotsteam.sh
 export-steam: import $(STEAM_TEMPLATES) $(SHIPPED_LICENSES)
 	@mkdir -p build/export/steam-windows build/export/steam-linux
+	$(call stamp_release,game)
 	$(GODOT) --headless --path game --export-release "Windows (Steam)" \
 		../build/export/steam-windows/chiba-city.exe
 	$(GODOT) --headless --path game --export-release "Linux (Steam)" \
@@ -258,6 +267,7 @@ site:
 # the icon and version resources into the .exe itself (no rcedit).
 export-windows: import cache/godot-templates/windows_release_x86_64.exe $(SHIPPED_LICENSES)
 	@mkdir -p build/export/windows
+	$(call stamp_release,game)
 	$(GODOT) --headless --path game --export-release Windows \
 		../build/export/windows/chiba-city.exe
 	$(call ship_licenses,build/export/windows)
@@ -287,6 +297,7 @@ export-android: cache/godot-templates/android_release.apk cache/android-sdk keys
 	@test -n "$(ANDROID_KEYSTORE_PASSWORD)" || { echo "no ANDROID_KEYSTORE_PASSWORD in local.mk"; exit 1; }
 	@mkdir -p build/export/android build/android/config
 	tools/android_stage.sh $(ANDROID_SRC)
+	$(call stamp_release,--android build/android/game)
 	$(GODOT) --headless --path build/android/game --import
 	@echo "exporting build/export/android/chiba-city.apk"   # the recipe holds the key's password
 	@XDG_CONFIG_HOME=$(abspath build/android/config) \
