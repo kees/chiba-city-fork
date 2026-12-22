@@ -14,7 +14,7 @@ const STAGE := Vector2(1920, 1080)
 const SCREEN_SHADER := preload("res://shaders/fx_screen.gdshader")
 const SHIMMER_SHADER := preload("res://shaders/fx_shimmer.gdshader")
 const SCREEN_STYLES := {"snow": 0, "scan": 1, "crawl": 2, "flicker": 3, "wipe": 4,
-	"pulse": 5, "spin": 6, "sweep": 7}
+	"pulse": 5, "spin": 6, "sweep": 7, "rain": 8, "fill": 9}
 
 ## Test override for light groups: "" animates them, "full" holds them
 ## as rendered, "off" holds them dark (--fx=full or --fx=off).
@@ -24,6 +24,10 @@ var _lights: Array[LightFx] = []
 var _animated: Array = []   # objects with step(t, dt)
 var _materials: Array[ShaderMaterial] = []
 var _nodes: Array[Node] = []
+## Effects shown only while a story flag holds ("when" in an effect's
+## declaration): [their nodes, the condition]. A light group's node is
+## its subtracted light, so a gated group shows as rendered when off.
+var _gates: Array = []
 
 
 ## Build the effects for a location under two parents: below (just above
@@ -41,6 +45,7 @@ func build(location: String, below: Control, above: Control) -> void:
 		var parent: Control = above if spec.get("over", false) else below
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("%s/%s" % [location, spec["id"]])
+		var first := _nodes.size()
 		match spec["kind"]:
 			"light":
 				_add_light(spec, parent, rng)
@@ -56,7 +61,16 @@ func build(location: String, below: Control, above: Control) -> void:
 				_add_spots(spec, parent, rng)
 			_:
 				push_error("unknown effect kind %s" % spec["kind"])
+		if spec.has("when"):
+			_gates.append([_nodes.slice(first), str(spec["when"])])
 	_update(0.0)
+
+
+## Whether a "when" condition holds: a flag, or "!flag" for its absence.
+static func _holds(when: String) -> bool:
+	if when.begins_with("!"):
+		return not Game.has_flag(when.substr(1))
+	return Game.has_flag(when)
 
 
 func clear() -> void:
@@ -67,6 +81,7 @@ func clear() -> void:
 	_lights.clear()
 	_animated.clear()
 	_materials.clear()
+	_gates.clear()
 
 
 ## For tests: what was built, and what is lit right now.
@@ -105,6 +120,12 @@ func _update(delta: float) -> void:
 		m.set_shader_parameter("time", time)
 	for item in _animated:
 		item.step(time, delta)
+	# Checked every frame, so an effect follows a conversation's flags at once.
+	for g in _gates:
+		var on := _holds(g[1])
+		for n in g[0]:
+			if is_instance_valid(n):
+				n.visible = on
 
 
 func _track(n: Node, parent: Node) -> void:
@@ -415,6 +436,11 @@ class PointsFx:
 				for i in n:
 					var ph := world[i].x * dir.x + world[i].y * dir.y
 					value[i] = depth * sin(TAU * (t / period - ph))
+			"steady":
+				# A lamp's glow held at "level" (a light that is new to the
+				# scene, such as a turnstile gone green).
+				for i in n:
+					value[i] = p.get("level", 0.6)
 		for i in n:
 			var v := value[i]
 			add.colors[i] = Color(col[i], maxf(v, 0.0) * 0.8)
@@ -466,8 +492,11 @@ func _add_screens(spec: Dictionary, parent: Control, rng: RandomNumberGenerator)
 		mask.polygon = pts
 		mask.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
 		_track(mask, parent)
+	# "grow" (fill) draws that many pixels past the quad; its rect already
+	# has a two-pixel margin.
+	var grow: float = p.get("grow", 2.0)
 	for quad in spec.get("quads", []):
-		var full := _quad_box(quad)
+		var full := _quad_box(quad).grow(maxf(ceilf(grow) - 2.0, 0.0))
 		var box := full.intersection(clip)
 		if box.size.x < 1 or box.size.y < 1:
 			continue
@@ -485,6 +514,8 @@ func _add_screens(spec: Dictionary, parent: Control, rng: RandomNumberGenerator)
 		var area: Array = p.get("area", [0, 0, 1, 1])
 		m.set_shader_parameter("area", Vector4(area[0], area[1], area[2], area[3]))
 		m.set_shader_parameter("dark_ink", p.get("dark_ink", false))
+		m.set_shader_parameter("dim", p.get("dim", 0.0))
+		m.set_shader_parameter("grow", grow)
 		r.material = m
 		if mask:
 			mask.add_child(r)

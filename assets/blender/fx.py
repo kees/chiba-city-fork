@@ -17,8 +17,9 @@ with that group dark, at the main render's seed and settings.
 tools/fx_finish.py turns those into the game's files.
 
 Every effect has an "id", a "kind", and optionally a "style" and
-"params" for the game (game/scripts/scene_fx.gd), which pass through, and
-"over": true to draw above the character layers. Kinds:
+"params" for the game (game/scripts/scene_fx.gd), which pass through, as
+do "over": true, to draw above the character layers, and "when": FLAG
+(or "!FLAG"), to show the effect only while a story flag holds. Kinds:
   light     emissive objects and lights that dim together; "box" is the
             world-space box their light lands in, which bounds the crop
   points    small lights the game draws: the centers of the emissive

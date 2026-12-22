@@ -5,6 +5,12 @@
   {"id": "robot_eye", "kind": "screen", "style": "sweep", "objects": ["robot_eye"],
    "params": {"color": [0.6, 0.95, 1.0], "strength": 0.6}},
   {"id": "reception", "kind": "screen", "style": "scan", "objects": ["sunny_panel"],
-   "params": {"color": [1.0, 0.85, 0.55], "strength": 0.1, "speed": 0.6}}
+   "params": {"color": [1.0, 0.85, 0.55], "strength": 0.1, "speed": 0.6}},
+  {"id": "turnstile", "kind": "screen", "style": "fill", "objects": ["turnstile_light"],
+   "when": "dc_inside", "params": {"color": [0.25, 1.0, 0.45], "strength": 1.0, "grow": 4}},
+  {"id": "turnstile_glow", "kind": "points", "style": "steady", "objects": ["turnstile_light"],
+   "when": "dc_inside", "params": {"color": [0.2, 1.0, 0.4], "glow": 1.6, "level": 0.35}},
+  {"id": "console", "kind": "screen", "style": "rain", "objects": ["console_screen"],
+   "params": {"color": [0.3, 1.0, 0.5], "strength": 1.6, "dim": 0.8, "rows": 14}}
  ]
 }

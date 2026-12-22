@@ -6,7 +6,8 @@
 // one shader can add light (alpha 0), tint (color and alpha), or dim
 // (black and alpha), and the rendered screen always shows through.
 // Styles: 0 snow, 1 scan, 2 crawl, 3 flicker, 4 wipe, 5 pulse, 6 spin,
-// 7 sweep. time is the scene's own clock, which stops while paused.
+// 7 sweep, 8 rain, 9 fill. time is the scene's own clock, which stops
+// while paused.
 shader_type canvas_item;
 render_mode blend_premul_alpha;
 
@@ -29,6 +30,11 @@ uniform float level = 0.0;
 // printed title alone; and for bright screens, text in dark ink.
 uniform vec4 area = vec4(0.0, 0.0, 1.0, 1.0);
 uniform bool dark_ink = false;
+// How much of the rendered screen to darken under the effect (rain).
+uniform float dim = 0.0;
+// How far past the quad to draw, in pixels (fill; the script widens the
+// rect to match).
+uniform float grow = 2.0;
 
 float cross2(vec2 a, vec2 b) {
 	return a.x * b.y - a.y * b.x;
@@ -150,6 +156,45 @@ void fragment() {
 		float x = 0.5 + 0.42 * sin(time * 1.6 * speed);
 		float spot = exp(-pow((uv.x - x) * 7.0, 2.0));
 		add = tint.rgb * strength * spot;
+	} else if (style == 8) {
+		// Rain: "rows" columns of glyphs falling, each a near-white head and
+		// a tail that fades, glyphs flipping now and then, over the screen
+		// dimmed by "dim" so they read on a lit panel. Cells are 3:5, so
+		// the rows down follow the quad's shape on screen.
+		float cols = rows;
+		float down = floor(cols * (fw.x / fw.y) * 0.6 + 0.5);
+		vec2 cell = vec2(floor(uv.x * cols), floor(uv.y * down));
+		vec2 in_cell = fract(uv * vec2(cols, down));
+		float c = cell.x;
+		float rate = mix(0.5, 1.4, hash(vec2(c, 1.0))) * speed;
+		// Each drop falls past the bottom, then the column waits a while.
+		float trail = mix(2.0, down * 0.8 + 2.0, hash(vec2(c, 2.0)));
+		float cycle = down + trail + mix(1.0, down * 1.5, hash(vec2(c, 4.0)));
+		float head = fract(time * rate * 0.12 + hash(vec2(c, 3.0))) * cycle;
+		float d = head - cell.y;
+		float lit = step(0.0, d) * step(d, trail);
+		float fade = d < 1.0 ? 1.0 : pow(1.0 - d / trail, 1.5) * 0.8;
+		// A 3x5 glyph that changes at its own pace.
+		float flip = floor(time * mix(1.0, 6.0, hash(cell + 7.0)) + hash(cell));
+		float glyph = hash(cell * 1.7 + flip * 13.1);
+		vec2 g = (in_cell - vec2(0.12, 0.1)) / vec2(0.76, 0.8);
+		float inside_g = step(0.0, g.x) * step(g.x, 1.0) * step(0.0, g.y) * step(g.y, 1.0);
+		float bit = floor(g.x * 3.0) + 3.0 * floor(g.y * 5.0);
+		float on = inside_g * step(0.45, hash(vec2(glyph * 31.0, bit)));
+		vec3 ink = mix(tint.rgb, vec3(0.85, 1.0, 0.9), d < 1.0 ? 0.7 : 0.0);
+		add = ink * strength * lit * fade * on;
+		over = vec4(0.0, 0.0, 0.0, dim);
+	} else if (style == 9) {
+		// Fill: the quad lit in another color, hottest at its middle, laid
+		// over the rendered one (a lamp that changes color).
+		vec2 m = min(abs(uv - 0.5) * 2.0, vec2(1.0));
+		float hot = 1.0 - 0.45 * max(m.x * m.x, m.y * m.y);
+		vec3 c = mix(tint.rgb, vec3(1.0), 0.35 * hot) * hot * strength;
+		// It runs "grow" pixels past the quad, over the old color's rim
+		// and the ends of a lamp seen at an angle.
+		vec2 out_px = max(-uv, uv - 1.0) / fw;
+		mask = 1.0 - smoothstep(grow - 1.0, grow, max(out_px.x, out_px.y));
+		over = vec4(c, 1.0);
 	}
 	add *= mask;
 	over *= mask;
