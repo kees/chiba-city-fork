@@ -84,7 +84,7 @@ def main():
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chiba City as it ships</title>
+<title>Chiba City Fork as it ships</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -105,7 +105,7 @@ img {{ display: block; width: 100%; height: auto; border: 1px solid #1c2a36; }}
 a:focus-visible img {{ outline: 2px solid var(--cyan); outline-offset: 2px; }}
 figcaption {{ color: var(--dim); font-size: 14px; margin-top: 6px; }}
 </style></head><body><main>
-<h1>Chiba City as it ships</h1>
+<h1>Chiba City Fork as it ships</h1>
 <p>Every location as the game first shows it, with its characters; the street map with
 every place known; and every dialog portrait. Click an image for full size. Animated
 scene effects are not shown.</p>

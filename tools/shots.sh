@@ -120,6 +120,7 @@ shot 48_epilogue --scene=ending --flags=copy_partner,sunny_retrained,kuroda_conv
 	--wait=1 --delay=2
 shot 49_epilogue_sunny --scene=ending --flags=copy_name,sunny_rated,claim_stalled \
 	--action=card:2 --wait=1 --delay=2
+shot 49b_credits --scene=ending --action=credits --wait=1 --delay=2
 P=HAMMER:1,DECOY:1,WORM:1,DRILL:2
 shot 17_deck --scene=street --flags=$V --programs=$P --action=deck --wait=2
 shot 18_jack_choose --scene=street --flags=$V --programs=$P --action=jack:bank_ledger \

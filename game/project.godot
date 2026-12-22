@@ -10,8 +10,10 @@ config_version=5
 
 [application]
 
-config/name="Chiba City"
+config/name="Chiba City Fork"
 config/description="An original cyberpunk adventure."
+config/use_custom_user_dir=true
+config/custom_user_dir_name="godot/app_userdata/Chiba City"
 run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 boot_splash/bg_color=Color(0.02, 0.027, 0.047, 1)

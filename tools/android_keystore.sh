@@ -16,6 +16,6 @@ grep -q '^ANDROID_KEYSTORE_PASSWORD' local.mk 2>/dev/null && {
 mkdir -p keys
 pass=$(openssl rand -hex 16)
 keytool -genkeypair -keystore "$key" -alias chiba -keyalg RSA -keysize 4096 \
-	-validity 10000 -storepass "$pass" -keypass "$pass" -dname "CN=Chiba City"
+	-validity 10000 -storepass "$pass" -keypass "$pass" -dname "CN=Chiba City Fork"
 printf '# Signs release APKs (keys/android-release.keystore); back up both.\nANDROID_KEYSTORE_PASSWORD = %s\n' "$pass" >> local.mk
 echo "created $key; back it up with local.mk"

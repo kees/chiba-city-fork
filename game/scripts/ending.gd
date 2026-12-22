@@ -1,15 +1,22 @@
 # SPDX-License-Identifier: Apache-2.0
 ## The epilogue: one card per outcome (the copy, SUNNY, Kuroda, Juno,
 ## and the sleepers), chosen by the flags the player earned, then the
-## credits and back to the title screen.
+## credits and back to the title screen. Each card, and the credits,
+## waits for a click, a tap, or the advance key.
 extends Control
 
-const CARD_TIME := 6.0
+const FADE_IN := 1.0
+const FADE_OUT := 0.6
 
 var _cards: Array = []
 var _box: VBoxContainer
+var _cue: Label
 var _index := -1
 var _tween: Tween
+## The card or the credits is fully shown and waits for a click.
+var _waiting := false
+## The card or the credits is fading out.
+var _leaving := false
 
 
 func _ready() -> void:
@@ -23,6 +30,21 @@ func _ready() -> void:
 	_box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_box)
+	# The dialog box's cue that a click continues, pulsing while it waits.
+	_cue = Label.new()
+	_cue.text = "▼"
+	_cue.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_cue.add_theme_font_size_override("font_size", 28)
+	_cue.add_theme_color_override("font_color", Game.COLOR_CYAN)
+	_cue.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_cue.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_cue.offset_top = -110
+	_cue.offset_bottom = -70
+	_cue.visible = false
+	add_child(_cue)
+	var pulse := create_tween().set_loops()
+	pulse.tween_property(_cue, "modulate:a", 0.3, 0.8)
+	pulse.tween_property(_cue, "modulate:a", 1.0, 0.8)
 	Audio.play_music("res://audio/music/faraday_lounge.ogg", 2.0)
 	_cards = epilogue()
 	Game.set_flag("game_finished")
@@ -94,16 +116,11 @@ func _next() -> void:
 	text.add_theme_font_override("font", Game.FONT_BODY)
 	text.add_theme_font_size_override("font_size", 32)
 	row.add_child(text)
-	row.modulate.a = 0.0
-	_tween = create_tween()
-	_tween.tween_property(row, "modulate:a", 1.0, 1.0)
-	_tween.tween_interval(CARD_TIME)
-	_tween.tween_property(row, "modulate:a", 0.0, 1.0)
-	_tween.tween_callback(_next)
+	_reveal()
 
 
 func _credits() -> void:
-	var lines := ["CHIBA CITY", "", "An original game.", "",
+	var lines := ["CHIBA CITY FORK", "", "A cyberpunk point-and-click adventure prototype.", "",
 		"Characters built with MakeHuman assets (CC0).",
 		"Voices made with VoxCPM2 (OpenBMB, Apache-2.0).",
 		"Fonts: Chakra Petch, IBM Plex Sans, Share Tech Mono, Noto Sans JP (OFL).",
@@ -116,27 +133,55 @@ func _credits() -> void:
 		l.add_theme_font_size_override("font_size", 64 if i == 0 else 28)
 		l.add_theme_color_override("font_color", Game.COLOR_CYAN if i == 0 else Game.COLOR_TEXT)
 		_box.add_child(l)
+	_reveal()
+
+
+## Fade in what _box now holds, then wait for a click.
+func _reveal() -> void:
+	_waiting = false
+	_leaving = false
+	_cue.visible = false
 	_box.modulate.a = 0.0
-	var tw := create_tween()
-	tw.tween_property(_box, "modulate:a", 1.0, 2.0)
-	tw.tween_interval(10.0)
-	tw.tween_property(_box, "modulate:a", 0.0, 2.0)
-	tw.tween_callback(func(): Game.goto_scene("res://scenes/title.tscn"))
+	if _tween:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(_box, "modulate:a", 1.0, FADE_IN)
+	_tween.tween_callback(_wait)
+
+
+func _wait() -> void:
+	_waiting = true
+	_cue.visible = true
+
+
+## Fade out, then the next card, or after the credits the title screen.
+func _leave() -> void:
+	_waiting = false
+	_leaving = true
+	_cue.visible = false
+	_tween = create_tween()
+	_tween.tween_property(_box, "modulate:a", 0.0, FADE_OUT)
+	if _index >= _cards.size():
+		_tween.tween_callback(func(): Game.goto_scene("res://scenes/title.tscn"))
+	else:
+		_tween.tween_callback(_next)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Advance a card early with a click or the advance key.
-	if event.is_action_pressed("advance") or (event is InputEventMouseButton and event.pressed):
-		if _index < _cards.size():
-			get_viewport().set_input_as_handled()
-			if _tween:
-				_tween.kill()
-			_next()
+	if not (event.is_action_pressed("advance") or Game.tapped(event)):
+		return
+	get_viewport().set_input_as_handled()
+	if _waiting:
+		_leave()
+	elif not _leaving and _tween:
+		# A click while the card fades in shows it at once.
+		_tween.custom_step(FADE_IN)
 
 
 func test_action(action: String) -> void:
 	if action.begins_with("card:"):
-		if _tween:
-			_tween.kill()
 		_index = int(action.substr(5)) - 1
+		_next()
+	elif action == "credits":
+		_index = _cards.size() - 1
 		_next()

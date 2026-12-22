@@ -30,7 +30,7 @@ func _ready() -> void:
 	add_child(col)
 
 	var title := Label.new()
-	title.text = "CHIBA CITY"
+	title.text = "CHIBA CITY FORK"
 	title.add_theme_font_override("font", Game.FONT_HEAD)
 	title.add_theme_font_size_override("font_size", 132)
 	title.add_theme_color_override("font_color", Game.COLOR_TEXT)

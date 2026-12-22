@@ -1,4 +1,4 @@
-# Chiba City
+# Chiba City Fork
 
 An original cyberpunk adventure/RPG. It belongs to the same genre as the
 late-1980s computer games that mixed a street-level adventure (talk to
@@ -28,6 +28,15 @@ primitives, and video memory.
 
 The game will be free to play and published with full source.
 
+The title is *Chiba City Fork* (user, 2026-12-22; it was *Chiba City*):
+the title screen, splash, credits, window, and Android label. The repo,
+export file names (`chiba-city.*`), and Android package
+(`org.chibacity.game`, which must never change, or phones cannot update
+over it) keep the old name. Godot names the desktop `user://` folder
+after the project, so `project.godot` pins it to the old one
+(`custom_user_dir_name="godot/app_userdata/Chiba City"`) and saves
+survive the rename; Android ignores it and keeps saves by package.
+
 ## Originality rule
 
 The project's inspiration is Interplay's *Neuromancer* (1988), but this is
@@ -48,7 +57,8 @@ not the original game's walkthroughs.
 
 Playable from start to finish: Acts 1 to 3, with the decision about the
 copy, the raid on Kanshin Customer Futures (a chained finale), SUNNY's
-fate, and an epilogue (`game/scripts/ending.gd`). Progression follows
+fate, and an epilogue (`game/scripts/ending.gd`: one card per outcome,
+then the credits, each waiting for a click). Progression follows
 `design/progression.md` (teach, then branch, then combine); the rest of
 the plot is planned in `design/plot-plan.md`. The opening is confined to
 floor 9 and the Faraday until a run on the housing registry returns the
@@ -151,6 +161,13 @@ Next steps:
    Wada, the ex's letters).
 3. Keep `make graph` (the puzzle dependency chart) and
    `design/progression.md` current with every dialog change.
+4. Nice to have (user, 2026-12-22): an iOS export. Godot 4.6 exports
+   iOS, and the official template bundle includes it
+   (`fetch_godot_templates.sh` keeps only Linux, Windows, and Android
+   today), but from Linux it only writes an Xcode project: building,
+   signing, and installing need a Mac with Xcode and an Apple account
+   (a free one signs for seven days). The phone work for Android
+   applies; the back gesture would need an iPhone equivalent.
 
 Characters can have facial expressions (`"face"` in their specs) from
 MakeHuman's `faceunits01` pack, which states no license; the user judged

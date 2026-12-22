@@ -121,7 +121,7 @@ def main():
     (OUT / "index.html").write_text(f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chiba City music and voices</title>
+<title>Chiba City Fork music and voices</title>
 <style>
 body {{ margin: 0; background: #0b0d12; color: #e6edf3; font: 16px/1.5 sans-serif; }}
 main {{ max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }}
@@ -133,7 +133,7 @@ li {{ margin: 10px 0; }} code {{ color: #556; font-size: 12px; margin-left: 8px;
 .v {{ display: flex; align-items: center; gap: 8px; margin: 4px 0; }}
 .v span {{ width: 140px; color: #8b9bab; font-size: 14px; }} audio {{ height: 32px; }}
 </style></head><body><main>
-<h1>Chiba City music and voices</h1>
+<h1>Chiba City Fork music and voices</h1>
 <p>{len(music)} music loops and {count} voiced lines, as the game plays them.</p>
 <nav><a href='#music'>music</a>{''.join(toc)}</nav>
 <h2 id=music>Music</h2>

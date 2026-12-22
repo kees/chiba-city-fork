@@ -129,11 +129,6 @@ for i in range(int(cor_len // MOD)):
             capsule_face(f"cap_{number}", (side * HALF, y, z0 + HATCH_H / 2 + 0.06),
                          (-side, 0), number, status)
             number += 1
-        # Ladder rungs to the upper tier, between modules
-        for r in range(3):
-            lib.box(f"rung_{side}_{i}_{r}",
-                    (side * (HALF - 0.05), y + MOD / 2, 0.35 + r * 0.32),
-                    (0.08, 0.3, 0.025), m_trim, bevel=0.01)
         # Tier divider ledge
         lib.box(f"ledge_{side}_{i}", (side * (HALF - 0.03), y, TIER_Z[1] - 0.02),
                 (0.06, MOD - 0.02, 0.04), m_trim)
