@@ -188,11 +188,25 @@
         "negate": false
        },
        {
-        "flag": "knows_auction",
+        "flag": "asked_gonda_lot",
         "negate": true
        }
       ],
       "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_gonda_lot"
+        ]
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "lot44_explained"
+        ]
+       },
        {
         "type": "line",
         "speaker": "gonda",

@@ -69,7 +69,7 @@ conditions test them like any flag. `[money_1500]` tests for at least
 
 | Item | Sources |
 |---|---|
-| `kuroda_card` | Kuroda, once the player knows about the auction |
+| `kuroda_card` | Kuroda, once he or Gonda has explained lot 44 (`lot44_explained`; Kuroda explains it however the player first heard the number, usually from the lease record) |
 | `bidder_paddle` | Tokiwa's shop (800 yen), once the player knows about the auction |
 | `lot44_file` | the auction records, by fee or by a run on Mizuchi's ledger |
 | `sunny_archive` | winning the run on SUNNY's tier one |

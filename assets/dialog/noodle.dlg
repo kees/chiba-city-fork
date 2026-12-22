@@ -30,7 +30,9 @@ gonda: Eighteen hours, that broth. Answers come free with it. That's the busines
     gonda: It asked me about Second Wind Continuity. Wanted to know who bought what. #id:noodle.393d8b
     $ set knows_second_wind
     -> gonda_menu
-* [knows_second_wind] [!knows_auction] What happened to Second Wind? #id:noodle.36f4fc
+* [knows_second_wind] [!asked_gonda_lot] What happened to Second Wind? #id:noodle.36f4fc
+    $ set asked_gonda_lot
+    $ set lot44_explained
     gonda: Went bust last spring. Mizuchi Asset Recovery auctioned off what was left. Furniture, servers, and the customers. #id:noodle.e97a02
     gonda: The backups went as one lot. Lot forty-four. A few thousand sleeping people, sold as is, no warranty. #id:noodle.d77d1e
     gonda: The buyer paid through a shell, and the shell paid through another shell. The auction house knows who it was. Auction houses always know. #id:noodle.c9f865

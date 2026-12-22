@@ -73,6 +73,10 @@ kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #i
 -> kuroda_menu
 
 === kuroda_menu
+# Kuroda explains lot 44 however the player first heard of it (the
+# housing registry's lease record names it, and that run usually comes
+# first), and the records request waits until he has, or Gonda has
+# (lot44_explained).
 * [note_copy_claim] [!asked_copy] Tell me about "the other one." #id:hotel.0acfd3
     $ set asked_copy
     $ set knows_second_wind
@@ -80,12 +84,11 @@ kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #i
     kuroda: Then Second Wind died. We liquidated it. Someone bought the backup lot at auction and switched one of them on. #id:hotel.8fbfba
     kuroda: Yours. Fourteen months old. It woke up with your passwords and a fresh identity certificate, and it has been very busy. #id:hotel.bac495
     -> kuroda_menu
-* [knows_second_wind] [!knows_auction] Where did Mizuchi sell the backups? #id:hotel.533f0f
-    $ set knows_auction
-    kuroda: Our auction house, on the harbor side. Lot forty-four, all the Second Wind customers, sold in one lot. #id:hotel.0fae50
-    kuroda: I'm not supposed to tell you the lot number. I have just noticed that I told you the lot number. #id:hotel.f72adb
-    -> kuroda_menu
-* [knows_auction] [!item_kuroda_card] I need to see the records for lot 44. #id:hotel.037b2f
+* [knows_second_wind] [!knows_auction] [!asked_kuroda_lot] Where did Mizuchi sell the backups? #id:hotel.533f0f
+    -> kuroda_lot
+* [knows_auction] [!asked_kuroda_lot] The lease record mentioned Mizuchi lot forty-four. What is that? #id:hotel.7de53a
+    -> kuroda_lot
+* [lot44_explained] [!item_kuroda_card] I need to see the records for lot 44. #id:hotel.037b2f
     kuroda: The records room only opens for staff, bidders, and clients of staff. #id:hotel.ad88a5
     kuroda: You are, technically, a client of mine. You are the client. Here. #id:hotel.90115e
     $ give kuroda_card
@@ -113,8 +116,19 @@ kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #i
     kuroda: Goodnight. Please don't leave the city. It makes the paperwork very sad. #id:hotel.e94dac
     if lease_recovered
         $ set kuroda_left
-        : He nods, straightens his tie, and walks to the elevator like a man with eleven more of you to visit tonight. #id:hotel.1cea9d
+        : He nods, straightens his tie, and takes the stairs down like a man with eleven more of you to visit tonight. #id:hotel.1cea9d
     -> END
+
+=== kuroda_lot
+$ set asked_kuroda_lot
+$ set lot44_explained
+kuroda: Our auction house, on the harbor side. Lot forty-four, all the Second Wind customers, sold in one lot. #id:hotel.0fae50
+if knows_auction
+    kuroda: I'm not supposed to confirm lot numbers. I have just noticed that I confirmed one. #id:hotel.cf3202
+else
+    kuroda: I'm not supposed to tell you the lot number. I have just noticed that I told you the lot number. #id:hotel.f72adb
+$ set knows_auction
+-> kuroda_menu
 
 === netbooth
 : A NetBooth. Two hundred yen a minute, cash only, no questions, sticky trodes. #id:hotel.a5bc52

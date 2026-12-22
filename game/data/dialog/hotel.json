@@ -506,31 +506,36 @@
        {
         "flag": "knows_auction",
         "negate": true
+       },
+       {
+        "flag": "asked_kuroda_lot",
+        "negate": true
        }
       ],
       "body": [
        {
-        "type": "cmd",
-        "cmd": "set",
-        "args": [
-         "knows_auction"
-        ]
+        "type": "goto",
+        "node": "kuroda_lot"
+       }
+      ]
+     },
+     {
+      "text": "The lease record mentioned Mizuchi lot forty-four. What is that?",
+      "id": "hotel.7de53a",
+      "cond": [
+       {
+        "flag": "knows_auction",
+        "negate": false
        },
        {
-        "type": "line",
-        "speaker": "kuroda",
-        "text": "Our auction house, on the harbor side. Lot forty-four, all the Second Wind customers, sold in one lot.",
-        "id": "hotel.0fae50"
-       },
-       {
-        "type": "line",
-        "speaker": "kuroda",
-        "text": "I'm not supposed to tell you the lot number. I have just noticed that I told you the lot number.",
-        "id": "hotel.f72adb"
-       },
+        "flag": "asked_kuroda_lot",
+        "negate": true
+       }
+      ],
+      "body": [
        {
         "type": "goto",
-        "node": "kuroda_menu"
+        "node": "kuroda_lot"
        }
       ]
      },
@@ -539,7 +544,7 @@
       "id": "hotel.037b2f",
       "cond": [
        {
-        "flag": "knows_auction",
+        "flag": "lot44_explained",
         "negate": false
        },
        {
@@ -735,7 +740,7 @@
          {
           "type": "line",
           "speaker": "",
-          "text": "He nods, straightens his tie, and walks to the elevator like a man with eleven more of you to visit tonight.",
+          "text": "He nods, straightens his tie, and takes the stairs down like a man with eleven more of you to visit tonight.",
           "id": "hotel.1cea9d"
          }
         ],
@@ -748,6 +753,62 @@
       ]
      }
     ]
+   }
+  ],
+  "kuroda_lot": [
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "asked_kuroda_lot"
+    ]
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "lot44_explained"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "kuroda",
+    "text": "Our auction house, on the harbor side. Lot forty-four, all the Second Wind customers, sold in one lot.",
+    "id": "hotel.0fae50"
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "knows_auction",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "kuroda",
+      "text": "I'm not supposed to confirm lot numbers. I have just noticed that I confirmed one.",
+      "id": "hotel.cf3202"
+     }
+    ],
+    "else": [
+     {
+      "type": "line",
+      "speaker": "kuroda",
+      "text": "I'm not supposed to tell you the lot number. I have just noticed that I told you the lot number.",
+      "id": "hotel.f72adb"
+     }
+    ]
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "knows_auction"
+    ]
+   },
+   {
+    "type": "goto",
+    "node": "kuroda_menu"
    }
   ],
   "netbooth": [

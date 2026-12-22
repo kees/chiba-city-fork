@@ -224,8 +224,8 @@ if act2_done
 : Copper mesh, nailed over every wall, the floor, and the ceiling, then painted over twice. You can feel the quiet in your fillings. #id:faraday.d9a4d8
 
 === door
-: The stairwell back up to floor nine. #id:faraday.26a721
-* Go up. #id:faraday.61598a
+: The stairwell back up into the Starlight Capsule Inn. #id:faraday.26a721
+* Up to the capsule hotel. #id:faraday.61598a
     $ goto hotel_corridor
 * Go up to the street. #id:faraday.e20895
     if lease_recovered

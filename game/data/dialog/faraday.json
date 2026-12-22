@@ -1462,14 +1462,14 @@
    {
     "type": "line",
     "speaker": "",
-    "text": "The stairwell back up to floor nine.",
+    "text": "The stairwell back up into the Starlight Capsule Inn.",
     "id": "faraday.26a721"
    },
    {
     "type": "choice",
     "options": [
      {
-      "text": "Go up.",
+      "text": "Up to the capsule hotel.",
       "id": "faraday.61598a",
       "cond": null,
       "body": [
