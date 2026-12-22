@@ -87,8 +87,8 @@ func epilogue() -> Array:
 	else:
 		cards.append(["res://art/portraits/juno.png", "Juno still runs the Faraday. When people come in with the rate-your-experience face, she pours them the Dead Zone and tells them about you."])
 	if Game.has_flag("read_letters"):
-		cards.append(["", "You went to see the plants. Haru opened the door, looked at you for a long time, and asked which one of you you were. You said you weren't sure yet. Haru let you in anyway."])
-	cards.append(["", "The pods at Kanshin Customer Futures opened one by one. 3,112 people woke up, confused and unrated, and walked out into the rain."])
+		cards.append(["res://art/portraits/plants.png", "You went to see the plants. Haru opened the door, looked at you for a long time, and asked which one of you you were. You said you weren't sure yet. Haru let you in anyway."])
+	cards.append(["res://art/portraits/pods.png", "The pods at Kanshin Customer Futures opened one by one. 3,112 people woke up, confused and unrated, and walked out into the rain."])
 	return cards
 
 

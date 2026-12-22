@@ -167,11 +167,21 @@ func _fill() -> void:
 	_fit.call_deferred()
 
 
-## A program's memory over its cycles per run, the numbers the deck and a
-## fight ask of it; blank (but as wide) where either is -1.
-func _stats(mem: int, cyc: int) -> Label:
-	return _label("%s\n%s" % ["MEM %d" % mem if mem >= 0 else "     ",
-		"CYC %d" % cyc if cyc >= 0 else "     "], 20, Game.COLOR_GOLD)
+## A program's memory and its cycles per run, as the deck panel shows
+## them ("MEM 2" and cyan diamonds); blank (but as wide) where either is
+## -1, so every row's description starts in the same column.
+func _stats(mem: int, cyc: int) -> Control:
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	var m := _label("MEM %d" % mem if mem >= 0 else "", 20, Game.COLOR_GOLD)
+	m.custom_minimum_size = Vector2(Game.fs(64), 0)
+	box.add_child(m)
+	# The diamond comes from a fallback font, wider than the mono spaces that
+	# would pad it, so a fixed width keeps the descriptions in one column.
+	var c := _label("\u25c6".repeat(cyc) if cyc > 0 else "", 20, Game.COLOR_CYAN)
+	c.custom_minimum_size = Vector2(Game.fs(72), 0)
+	box.add_child(c)
+	return box
 
 
 ## Whether this shop buys programs pulled from ICE (data/resale.json).
