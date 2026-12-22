@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 ## A shop: new programs, upgrades to owned programs, and deck parts, as
-## listed in data/shops.json. Prices come from data/programs.json.
+## listed in data/shops.json. Prices come from data/programs.json. The
+## shop named in data/resale.json also buys programs pulled from ICE
+## (SELL) and offers each one it bought back at the markup.
 class_name ShopPanel
 extends PanelContainer
 
@@ -95,6 +97,16 @@ func _offers() -> Array:
 			out.append({"label": "%s \u2192 %s" % [Combat.display_name(id, level),
 				Combat.display_name(id, level + 1)], "mem": 0, "desc": next["desc"],
 				"price": int(next["price"]), "buy": _upgrade.bind(id)})
+	# Pulled programs the player sold here, back on offer at the markup.
+	if _buys_pulled():
+		var resale := Game.resale()
+		for id in resale["prices"]:
+			if Game.has_flag("sold_" + id) and not Game.programs.has(id):
+				var p: Dictionary = Combat.programs()[id]
+				out.append({"label": id, "mem": int(p["size"]),
+					"desc": Combat.level_spec(id, 1)["desc"],
+					"price": int(resale["prices"][id]) * int(resale.get("markup", 2)),
+					"buy": _buy_back.bind(id)})
 	for item in _spec.get("items", []):
 		if Game.has_flag("item_" + item["id"]):
 			continue
@@ -127,7 +139,7 @@ func _fill() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 18)
 		var name_label := _label(offer["label"], 24, Game.COLOR_TEXT, Game.FONT_HEAD)
-		name_label.custom_minimum_size = Vector2(300, 0)
+		name_label.custom_minimum_size = Vector2(Game.fs(300), 0)
 		row.add_child(name_label)
 		row.add_child(_label("MEM %d" % offer["mem"] if offer["mem"] > 0 else "     ",
 			20, Game.COLOR_GOLD))
@@ -147,7 +159,48 @@ func _fill() -> void:
 			_fill())
 		row.add_child(b)
 		_list.add_child(row)
+	_fill_sell()
 	_fit.call_deferred()
+
+
+## Whether this shop buys programs pulled from ICE (data/resale.json).
+func _buys_pulled() -> bool:
+	return Game.resale().get("shop", "") == shop_id
+
+
+## Pulled programs the player owns, each with what the shop pays for it.
+func _fill_sell() -> void:
+	if not _buys_pulled():
+		return
+	var prices: Dictionary = Game.resale()["prices"]
+	var owned := Combat.programs().keys().filter(
+		func(id): return prices.has(id) and Game.programs.has(id))
+	if owned.is_empty():
+		return
+	var head := _label("SELL  //  programs pulled from ICE", 22, Game.COLOR_GOLD)
+	_list.add_child(head)
+	for id in owned:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 18)
+		var name_label := _label(id, 24, Game.COLOR_TEXT, Game.FONT_HEAD)
+		name_label.custom_minimum_size = Vector2(Game.fs(300), 0)
+		row.add_child(name_label)
+		row.add_child(_label("MEM %d" % int(Combat.programs()[id]["size"]), 20, Game.COLOR_GOLD))
+		var desc := _label(Combat.level_spec(id, 1)["desc"], 19, Game.COLOR_DIM, Game.FONT_BODY)
+		desc.custom_minimum_size = Vector2(640, 0)
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(desc)
+		var b := Button.new()
+		b.text = "SELL \u00a5%d" % int(prices[id])
+		b.custom_minimum_size = Vector2(150, 48)
+		b.mouse_entered.connect(func(): Audio.play_sfx("hover"))
+		b.pressed.connect(func():
+			Game.sell_program(id)
+			_status.text = "%s sold. Tokiwa will sell it back, at a markup." % id
+			Audio.play_sfx("win")
+			_fill())
+		row.add_child(b)
+		_list.add_child(row)
 
 
 ## Size the list to show every offer, or as many as fit on the screen with
@@ -172,7 +225,12 @@ func _buy_program(id: String) -> void:
 			func(p): return p in Game.loadout or p == id)
 		_status.text = "%s is loaded into your deck." % id
 	else:
-		_status.text = "%s won't fit in memory yet. Choose a loadout from the DECK menu." % id
+		_status.text = "%s won't fit in memory yet. Choose a loadout in your DECK." % id
+
+
+func _buy_back(id: String) -> void:
+	Game.set_flag("sold_" + id, false)
+	_buy_program(id)
 
 
 func _upgrade(id: String) -> void:

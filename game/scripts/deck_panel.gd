@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-## Choose which owned programs to load into the deck's memory. Opened from
-## the pause menu, and before a jack-in when not everything fits.
+## Choose which owned programs to load into the deck's memory. Opened as
+## the DECK browser, and before a jack-in when not everything fits.
 ## Emits closed(true) when confirmed with the primary button.
 class_name DeckPanel
 extends PanelContainer

@@ -250,8 +250,13 @@ window.
 
 So that no one can spend their way into a dead end (the extension fee,
 the VIP room, the records fee, booth fees, trace fines), Juno offers
-steady, badly paid work once the street is open (`juno_tickets`, "Know
-any work that pays?"; notebook `parking_job`). On Juno's tab (it costs
+steady, badly paid work as soon as the player knows the booth costs
+money (`knows_license`, from the NetBooth; `juno_tickets`, "Know any
+work that pays?"; notebook `parking_job`). It replaced her ¥200 loan
+(user, 2026-12-22): the player starts with nothing, and the first
+batch, which can only come off the NetBooth before the street opens,
+pays for the housing registry run; it is usually the player's first
+fight, and so the tutorial. On Juno's tab (it costs
 nothing to start), the player erases her regulars' parking tickets: the
 Municipal Parking Authority's CITATION ICE, which the starting deck
 beats in three or four rounds. It pays ¥250 a run and never runs out.
@@ -259,20 +264,23 @@ Grinding it is a fallback: the cheapest upgrade takes three runs, and
 the story's paying jobs pay ten times as much for one.
 
 The authority watches whatever terminal hit it last, so each run is
-assigned to a different jack-in point (user, 2026-12-21;
-`game/data/jobs.json`, `$ job parking`, flags `parking_at_LOCATION`).
-The pick is random among the points the player can use now: the
+assigned to a different jack-in point, and only Juno assigns one (user,
+2026-12-21 and 22; `game/data/jobs.json`, `$ job parking`). Her
+assignment sets `parking_at_LOCATION`, which alone opens that point's
+jack, and `parking_active`; winning the run closes it
+(`parking_last_LOCATION`, `parking_active` cleared), and the player
+goes back to her ("Got another batch of tickets?") for the next. The
+pick is random among the points the player can use now: the
 place is on the map and its terminal is open to them (the NetBooth
 always; Tokiwa's booth after her deal, the auction's catalog terminal
 with the paddle login, Kuroda's claims terminal once the claim is
 asked about, Encore's back room, Imai's terminal, the harbor kiosk
 with a reason to be there, and the data center's console once inside).
 None of those flags is ever cleared, so an assigned point stays usable.
-Winning a run assigns the next, never the same point twice running
-unless it is the only one; the toast after the run, Juno ("Where does
-the next batch come off?"), and the notebook name it. Each point's node
-opens with the option, before its own story, so a point stays usable
-after its story is done.
+The next point is never the last one unless it is the only one open,
+and Juno repeats an open assignment ("Where does this batch of tickets
+come off?"). Each point's node opens with the option, before its own
+story, so a point stays usable after its story is done.
 
 ## Act 2 entry
 

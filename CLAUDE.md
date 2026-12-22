@@ -51,9 +51,11 @@ copy, the raid on Kanshin Customer Futures (a chained finale), SUNNY's
 fate, and an epilogue (`game/scripts/ending.gd`). Progression follows
 `design/progression.md` (teach, then branch, then combine); the rest of
 the plot is planned in `design/plot-plan.md`. The opening is confined to
-floor 9 and the Faraday until the first run (the combat tutorial, with
-hints) returns the lease and opens the street map (`$ map`,
-`game/data/map.json`). Ten street locations: the Starlight's 9F
+floor 9 and the Faraday until a run on the housing registry returns the
+lease and opens the street map (`$ map`, `game/data/map.json`). The
+player starts broke, and the booth costs ¥200: Juno's parking job, from
+the NetBooth, pays for it (it replaced her loan, user, 2026-12-22), so
+that is usually the first run and the combat tutorial, with hints. Ten street locations: the Starlight's 9F
 corridor, the Faraday, Hoshikuzu Pachinko (Tokiwa's shop, `$ shop
 tokiwa`), Gonda's noodle stand, the Mizuchi Auction House (Ebara),
 Harbor Customs (Fuse), Encore karaoke (Mama Sakurai, a singing scene),
@@ -65,12 +67,17 @@ countering the player's most used program). Upgrades are required (user,
 2026-12-21): from the bank on, the starting deck loses every fight, and
 each era's fights need that era's purchases; Juno's parking tickets
 (`parking_authority`, ¥250 a run, on her tab) are a repeatable job so
-money can always be earned; each run is assigned at random to a
-different jack-in point the player can use (`game/data/jobs.json`,
-`$ job parking`, `{job_parking}` in narration and notes;
-`design/progression.md`). Items
-(`game/data/items.json`) are flags named `item_ID`, shown in the pause
-menu's ITEMS panel. Every NPC line is voiced with VoxCPM2, and the copy
+money can always be earned; Juno assigns each run, at random, to a
+different jack-in point the player can use, whose jack opens only until
+the run is won (`game/data/jobs.json`, `$ job parking`, `{job_parking}`
+in narration; `design/progression.md`). Tokiwa's window buys programs
+pulled from ICE and sells each one back at twice what she paid
+(`game/data/resale.json`, kept apart from the files `make difficulty`
+measures, since no fight depends on a pulled program; user,
+2026-12-22); selling REDIRECT closes the finale's "Make it rate itself"
+until it is bought back. Items
+(`game/data/items.json`) are flags named `item_ID`, shown in the ITEMS
+browser. Every NPC line is voiced with VoxCPM2, and the copy
 speaks through a synthetic filter.
 Characters are MakeHuman people built by the character pipeline
 (`design/characters.md`): Kuroda stands in the corridor as a separate
@@ -82,11 +89,12 @@ drill.
 The copy appears as a glitched version of the player's portrait. The
 game autosaves after every conversation and run (`user://save.json`)
 and has three manual slots (`user://slotN.json`); the title screen has
-Continue (latest save) and Load. Esc opens a pause menu with items,
-knowledge (the player's notebook: everything learned, trivia included,
-from `game/data/notes.json`; see `design/dialog-format.md`), the deck, save,
+Continue (latest save) and Load. Esc opens a pause menu with save,
 load, and settings (volume per bus, text speed, fullscreen, and scene
-effects, stored in `user://settings.cfg`). Every street location has
+effects, stored in `user://settings.cfg`); items, knowledge (the
+player's notebook: everything learned, trivia included, from
+`game/data/notes.json`; see `design/dialog-format.md`), and the deck
+are browsers instead (user, 2026-12-22, out of the pause menu). Every street location has
 animated scene effects (`make fx`; `game/scripts/scene_fx.gd`): lights
 that flicker, buzz, breathe, or blink with their spill, blinking LEDs
 and chasing lamps, live screens, steam, mirror-ball spots, and wet-ground
@@ -98,9 +106,9 @@ test action `map:ID` picks and travels); while
 the player is in a location, `Game.prefetch_nearby()` loads the art of
 every place on the map, so travel is usually instant. A boot splash
 (`game/art/splash.png`) covers engine startup. In a location, Tab cycles
-the items browser, the knowledge browser, the deck, and none (items and
-knowledge also open from the HUD
-buttons at top right), and the HUD marks each with a badge while it
+the items browser, the knowledge browser, the deck, and none (all three
+also open from the HUD buttons at top right), and the HUD marks items
+and knowledge with a badge while each
 holds something the player has not opened it on (`Game.read_items`,
 `read_notes`, saved). Every pipeline (art, characters, music and
 effects, voice, dialog) runs from `make`.
@@ -112,8 +120,8 @@ preference calls for them accumulate in `agentic/questions-for-user.md`
 Combat reads programs and ICE from `game/data/programs.json` and
 `game/data/ice.json`. The player has a deck (memory, cycles, integrity),
 owned programs with levels, and a loadout chosen in the deck panel
-(pause menu, or automatically before a jack-in when not everything is
-loaded).
+(the DECK browser, or automatically before a jack-in when not everything
+is loaded).
 
 In cyberspace (`game/scripts/cyberspace.gd`) the ICE
 (`game/scripts/ice_model.gd`) hangs in front of the target, a gold data
@@ -473,6 +481,12 @@ hover:ID, talk:ID, regions, fx:MODE, and dump), `--fx=off|full|none`,
   Its `bl_pkg` addon prints a harmless `cattrs` traceback.
 - Blender text objects face the opposite way from boxes; use
   `lib.text_rot()` and `lib.facing_rot()`.
+- An object can carry its rotation in its mesh (its transform applied),
+  so its `bound_box` is the world-aligned box around it, not its shape:
+  `fx.py` reads a screen's face from the mesh's own largest face toward
+  the camera. The auction terminal's tilted screen projected as an
+  upright rectangle, and its text crawled level and off the glass,
+  until it did.
 - Godot `unshaded` spatial shaders ignore `EMISSION`; write glow to
   `ALBEDO` (values above 1 feed the glow pass).
 - Controls built in code need `set_anchors_and_offsets_preset()`;

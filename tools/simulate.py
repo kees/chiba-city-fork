@@ -300,7 +300,9 @@ def relevant_flags():
     for job, spec in jobs.items():
         for loc, place in spec["places"].items():
             rel.add(f"{job}_at_{loc}")
+            rel.add(f"{job}_last_{loc}")
             rel.update(place["needs"])
+        rel.add(f"{job}_active")
     for spec in shops.values():
         for it in spec.get("items", []):
             if it.get("show_if"):
@@ -542,6 +544,14 @@ KNOWLEDGE_FLAGS = {f for hit in RULES_FOR.values() for _, _, flags, _ in hit
 RELEVANT = (relevant_flags() - cosmetic_flags()) | KNOWLEDGE_FLAGS
 # What fights read: the tracked purchases and the licenses they need.
 RELEVANT |= {p[2] for p in PURCHASES.values()} | {f for p in PURCHASES.values() for f in p[3]}
+# Selling pulled programs (data/resale.json) is modeled only for those
+# a condition reads (the finale's REDIRECT choice): selling one closes the
+# choice, and buying it back at the markup reopens it. The money from
+# selling the rest is left out, which never hides a shortage of money.
+RESALE = load(DATA / "resale.json")
+SELLABLE = {pid: int(price) for pid, price in RESALE["prices"].items()
+            if f"program_{pid}" in RELEVANT}
+RELEVANT |= {f"sold_{pid}" for pid in SELLABLE}
 
 
 def money_thresholds():
@@ -625,25 +635,36 @@ def check_known(file, node, opt, st):
 # ------------------------------------------------------------------ dialog
 
 def job_outcomes(st, job):
-    """States after assigning a job's next run (Game.assign_job): one per
-    place the player can use now (its map place shown, its needs held),
-    other than the current one; unchanged if there is none."""
+    """States after the giver assigns a job's next run (Game.assign_job):
+    one per place the player can use now (its map place shown, its needs
+    held), other than where the last run was unless nothing else is open;
+    unchanged if no place is open."""
     spec = jobs[job]
-    now = next((loc for loc in spec["places"] if has(st, f"{job}_at_{loc}")), "")
+    last = next((loc for loc in spec["places"] if has(st, f"{job}_last_{loc}")), "")
     shown = {p["location"]: not p.get("show_if") or has(st, p["show_if"])
              for p in mapdata["places"]}
-    options = [loc for loc, place in spec["places"].items()
-               if loc != now and shown.get(loc, False)
-               and all(has(st, f) for f in place["needs"])]
+    open_ = [loc for loc, place in spec["places"].items()
+             if shown.get(loc, False) and all(has(st, f) for f in place["needs"])]
+    options = [loc for loc in open_ if loc != last] or open_
     if not options:
         return [st]
-    if now:
-        st = setf(st, f"{job}_at_{now}", False)
+    for loc in spec["places"]:
+        st = setf(setf(st, f"{job}_at_{loc}", False), f"{job}_last_{loc}", False)
+    st = setf(st, f"{job}_active")
     out = []
     for loc in options:
         seen_flags.add(f"{job}_at_{loc}")
         out.append(setf(st, f"{job}_at_{loc}"))
     return out
+
+
+def finish_job(st, job):
+    """A won run closes (Game.finish_job): its jack shuts, it becomes the
+    last place, and the giver has the next."""
+    for loc in jobs[job]["places"]:
+        if has(st, f"{job}_at_{loc}"):
+            st = setf(setf(st, f"{job}_at_{loc}", False), f"{job}_last_{loc}")
+    return setf(st, f"{job}_active", False)
 
 
 def shop_outcomes(st, sid):
@@ -665,6 +686,15 @@ def shop_outcomes(st, sid):
         if all(has(st, f) for f in needs):
             seen_flags.add(flag)
             out.append(setf(st._replace(money=st.money - price), flag))
+    if sid == RESALE["shop"]:
+        for pid, price in SELLABLE.items():
+            if has(st, f"program_{pid}"):
+                sold = st._replace(money=st.money + price)
+                seen_flags.add(f"sold_{pid}")
+                out.append(setf(setf(sold, f"program_{pid}", False), f"sold_{pid}"))
+            elif has(st, f"sold_{pid}") and st.money >= price * RESALE["markup"]:
+                back = st._replace(money=st.money - price * RESALE["markup"])
+                out.append(setf(setf(back, f"sold_{pid}", False), f"program_{pid}"))
     if st.money > 0 and (spec.get("programs") or spec.get("upgrades") or spec.get("deck")):
         out.append(st._replace(money=0))
     return out
@@ -833,9 +863,10 @@ def win(st, target):
             st = setf(st, "program_" + spec["pull"])
         job = JOB_OF_ICE.get(target)
         target = spec.get("next")
-    # A job's run, won, sends the next one somewhere else (Game.jack_out).
-    states = job_outcomes(st, job) if job else [st]
-    return [out for s in states for out in run_node(s, locations[s.loc].get("returned", ""))]
+    # A job's run, won, is closed until the giver assigns the next (Game.jack_out).
+    if job:
+        st = finish_job(st, job)
+    return run_node(st, locations[st.loc].get("returned", ""))
 
 
 def resolve(outcomes):

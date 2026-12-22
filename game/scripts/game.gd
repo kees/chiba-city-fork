@@ -79,6 +79,32 @@ func shops() -> Dictionary:
 	return _shops
 
 
+var _resale := {}
+
+
+## What a shop pays for pulled programs and sells them back for
+## (data/resale.json): its shop, markup, and prices by program.
+func resale() -> Dictionary:
+	if _resale.is_empty():
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/resale.json"))
+		_resale = parsed if parsed is Dictionary else {}
+	return _resale
+
+
+## Sell an owned program back to the resale shop: it leaves the deck, and
+## the shop offers it again (sold_ID) at the markup.
+func sell_program(id: String) -> void:
+	money += int(resale()["prices"][id])
+	programs.erase(id)
+	loadout.erase(id)
+	if loadout.is_empty():
+		# Never leave the deck with nothing loaded: fill it in deck order.
+		for p in Combat.programs():
+			if programs.has(p) and memory_used(loadout + [p]) <= int(deck["memory"]):
+				loadout.append(p)
+	set_flag("sold_" + id)
+
+
 ## Open a shop over the current scene and wait until it closes.
 func open_shop(id: String) -> void:
 	var layer := CanvasLayer.new()
@@ -760,11 +786,10 @@ func load_game(path := SAVE_PATH) -> bool:
 		var when: String = note_specs()[id].get("when", "")
 		if when != "" and flags.get(when, false):
 			flags["note_" + id] = true
-	# A job taken before runs were assigned to places gets its first one.
+	# A run assigned before assignments were marked open is open.
 	for job in job_specs():
-		var given: String = job_specs()[job].get("given", "")
-		if given != "" and has_flag(given) and job_place(job) == "":
-			assign_job(job)
+		if job_place(job) != "":
+			flags[job + "_active"] = true
 	money = int(data.get("money", 0))
 	location = data.get("location", location)
 	deck = STARTING_DECK.duplicate()
@@ -982,7 +1007,6 @@ func jack_out(won: bool, pulled := "", skimmed := 0, traced := false) -> void:
 		flags["times_traced"] = int(flags.get("times_traced", 0)) + 1
 		toast("Traced. SUNNY has billed you \u00a5%d for an unauthorized connection." % fine
 			if fine > 0 else "Traced. SUNNY tried to bill you, and found nothing to bill.")
-	var next_run := ""
 	if won:
 		var reward: Dictionary = Combat.ice_specs().get(cyber_target, {}).get("win", {})
 		if reward.has("flag"):
@@ -993,11 +1017,10 @@ func jack_out(won: bool, pulled := "", skimmed := 0, traced := false) -> void:
 			set_flag("item_" + reward["item"])
 		for job in job_specs():
 			if job_specs()[job].get("ice", "") == cyber_target:
-				# A repeatable job's next run goes somewhere else.
-				assign_job(job)
-				next_run = ". Next batch: %s." % format_text("{job_%s}" % job)
+				# The run is done; the giver has the next one.
+				finish_job(job)
 	if earned > 0:
-		toast("Received: \u00a5%d%s" % [earned, next_run])
+		toast("Received: \u00a5%d" % earned)
 	if pulled != "" and not programs.has(pulled):
 		programs[pulled] = 1
 		if memory_used(loadout) + int(Combat.programs()[pulled]["size"]) <= int(deck["memory"]):
@@ -1061,8 +1084,11 @@ var _jobs := {}
 var _job_rng := RandomNumberGenerator.new()
 
 
-## Repeatable jobs (data/jobs.json): each run is assigned to one place,
-## flagged JOB_at_LOCATION, so the player jacks in somewhere new each time.
+## Repeatable jobs (data/jobs.json). The giver assigns each run to one
+## place ($ job JOB): JOB_at_LOCATION, which opens that place's jack, and
+## JOB_active, so the giver knows a run is out. Winning the run closes it
+## (finish_job): JOB_at_ becomes JOB_last_, which the next assignment
+## avoids, so the player jacks in somewhere new each time.
 func job_specs() -> Dictionary:
 	if _jobs.is_empty():
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/jobs.json"))
@@ -1070,10 +1096,11 @@ func job_specs() -> Dictionary:
 	return _jobs
 
 
-## Where a job's current run is assigned ("" before the first).
-func job_place(job: String) -> String:
+## Where a job's open run is assigned ("" when none is), or with kind
+## "last", where its last run was.
+func job_place(job: String, kind := "at") -> String:
 	for loc in job_specs().get(job, {}).get("places", {}):
-		if has_flag("%s_at_%s" % [job, loc]):
+		if has_flag("%s_%s_%s" % [job, kind, loc]):
 			return loc
 	return ""
 
@@ -1094,17 +1121,32 @@ func job_places(job: String) -> Array:
 	return out
 
 
-## Assign a job's next run to a random place it can go, never the one it
-## was just at unless no other will do.
+## Assign a job's next run to a random place it can go, never where the
+## last run was unless no other place will do.
 func assign_job(job: String) -> void:
-	var now := job_place(job)
-	var options := job_places(job).filter(func(loc): return loc != now)
+	var last := job_place(job, "last")
+	var open := job_places(job)
+	var options := open.filter(func(loc): return loc != last)
+	if options.is_empty():
+		options = open
 	if options.is_empty():
 		return
 	_job_rng.randomize()
-	if now != "":
-		set_flag("%s_at_%s" % [job, now], false)
+	for loc in job_specs()[job]["places"]:
+		set_flag("%s_at_%s" % [job, loc], false)
+		set_flag("%s_last_%s" % [job, loc], false)
 	set_flag("%s_at_%s" % [job, options[_job_rng.randi_range(0, options.size() - 1)]])
+	set_flag(job + "_active")
+
+
+## Close a job's run once won: its jack shuts, and the giver has the next.
+func finish_job(job: String) -> void:
+	var now := job_place(job)
+	if now == "":
+		return
+	set_flag("%s_at_%s" % [job, now], false)
+	set_flag("%s_last_%s" % [job, now])
+	set_flag(job + "_active", false)
 
 
 # ------------------------------------------------------------------ theme

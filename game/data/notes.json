@@ -505,10 +505,15 @@
 		"title": "Legal never loses",
 		"text": "Aoki's warning about SUNNY's Legal tier: it never loses. It just takes very long to win."
 	},
+	"tokiwa_buys": {
+		"topic": "Cyberspace",
+		"title": "Tokiwa buys pulled programs",
+		"text": "Tokiwa's prize window buys programs pulled from ICE, and sells any she bought back for twice what she paid."
+	},
 	"parking_job": {
 		"topic": "Cyberspace",
 		"title": "Juno's parking tickets",
-		"text": "Juno pays ¥250 a run to make her regulars' parking tickets disappear, on her tab. The parking authority watches whatever terminal hit it last, so each batch comes off a different one. The next comes off {job_parking}. It never pays well, and it never runs out.",
+		"text": "Juno pays ¥250 a run to make her regulars' parking tickets disappear, on her tab. The parking authority watches whatever terminal hit it last, so each batch comes off a different one, and Juno says which: ask her for each batch. It never pays well, and it never runs out.",
 		"when": "juno_tickets"
 	}
 }

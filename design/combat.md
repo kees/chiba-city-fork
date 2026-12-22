@@ -136,8 +136,8 @@ last era's.
 
 | Era | Targets, in story order | Money by then | Typical purchases (total) |
 |---|---|---|---|
-| Opening (floor 9 and the Faraday) | `housing_registry` (the tutorial), `sunny_support` (Juno's job, possibly first), `parking_authority` (Juno's tickets, once the street opens) | none (Juno lends the booth's 200) | none |
-| Act 1 (street open) | `bank_ledger` | ¥2,700 (Juno's loan, her 2,000 for tier 1, Tokiwa's 500) | DRILL II, SPIKE II (¥1,600) |
+| Opening (floor 9 and the Faraday) | `parking_authority` (Juno's tickets, the usual first run and so the tutorial; it pays the booth's 200), `housing_registry`, `sunny_support` (Juno's job) | none (the parking job earns the booth's 200) | none |
+| Act 1 (street open) | `bank_ledger` | ¥2,500 (Juno's 2,000 for tier 1, Tokiwa's 500) | DRILL II, SPIKE II (¥1,600) |
 | Early Act 2 | `sunny_escalation`, `licensing_bureau`, `mizuchi_ledger` | ¥4,800 (the bank's 3,000 less Tokiwa's 900) | + MIRROR II, PATCH II, DECOY (¥3,900) |
 | Mid Act 2 | `customs_ledger`, `claims_ledger`, `laundry_node`, `clinic_network` | ¥7,800 (Juno's 3,000 for tier 2) | + DRILL III, SPIKE III, licensed (¥6,800) |
 | Late Act 2 | `sunny_retention`, `sunny_legal`, `copy_duel` | ¥9,300 (the laundry's 1,500) | + memory expansion, GHOST II (¥9,300) |

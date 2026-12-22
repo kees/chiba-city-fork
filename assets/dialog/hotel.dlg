@@ -221,4 +221,4 @@ if lease_recovered
         $ set knows_second_wind
         $ set knows_auction
 else
-    : You come back to the hallway with a headache and nothing to show for it. The light on 0917 is still red. #id:hotel.31ecf6
+    : You come back to the hallway with a headache. Down the hall, the light on 0917 is still red. #id:hotel.31ecf6

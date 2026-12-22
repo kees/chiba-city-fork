@@ -34,10 +34,9 @@ func _ready() -> void:
 
 	var in_run := get_tree().current_scene.name == "Cyberspace"
 	var first := _button(v, "RESUME", close)
+	# Items, knowledge, and the deck open from the HUD (and Tab or a swipe),
+	# not from here.
 	if not in_run:
-		_button(v, "ITEMS" + _new_count(Game.unread_items()), _open_items)
-		_button(v, "KNOWLEDGE" + _new_count(Game.unread_notes()), _open_notebook)
-		_button(v, "DECK", _open_deck)
 		_button(v, "SAVE GAME", _open_saves.bind(true))
 	_button(v, "LOAD GAME", _open_saves.bind(false))
 	_button(v, "SETTINGS", _open_settings)
@@ -58,10 +57,6 @@ func _button(parent: Control, text: String, action: Callable) -> Button:
 	return b
 
 
-func _new_count(unread: Array) -> String:
-	return "  (%d new)" % unread.size() if unread.size() > 0 else ""
-
-
 func close() -> void:
 	get_tree().paused = false
 	Audio.play_sfx("click")
@@ -75,32 +70,11 @@ func _open_settings() -> void:
 	s.closed.connect(_panel.show)
 
 
-func _open_items() -> void:
-	_panel.hide()
-	var p := ItemsPanel.new()
-	add_child(p)
-	p.closed.connect(_panel.show)
-
-
-func _open_notebook() -> void:
-	_panel.hide()
-	var p := NotebookPanel.new()
-	add_child(p)
-	p.closed.connect(_panel.show)
-
-
 func _open_saves(save_mode: bool) -> void:
 	_panel.hide()
 	var s := SavePanel.new(save_mode)
 	add_child(s)
 	s.closed.connect(_panel.show)
-
-
-func _open_deck() -> void:
-	_panel.hide()
-	var d := DeckPanel.new()
-	add_child(d)
-	d.closed.connect(func(_confirmed): _panel.show())
 
 
 func _exit_to_title() -> void:

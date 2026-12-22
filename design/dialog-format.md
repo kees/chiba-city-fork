@@ -30,7 +30,8 @@ Commands: `set FLAG`, `clear FLAG`, `money N` (N may be negative),
 named `item_ID`), `note ID` (knowledge, for the notebook), `program
 ID`, `deck STAT N`, `shop ID`, `map`, `goto LOCATION`, `jack_in TARGET`,
 `job JOB` (assign a repeatable job's next run to a random place,
-`game/data/jobs.json`; it sets `JOB_at_LOCATION`), and `ending`.
+`game/data/jobs.json`; it sets `JOB_at_LOCATION`, which opens that
+place's jack, and `JOB_active`, until the run is won), and `ending`.
 
 Indent with four spaces. When a choice's block ends without a jump, the
 conversation continues after the menu. When a node ends without a jump,

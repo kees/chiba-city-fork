@@ -28,6 +28,11 @@ tokiwa: The rules of the window. I don't sell anything. You win prizes, I buy pr
 * Show me the prizes. #id:pachinko.720acd
     $ shop tokiwa
     -> tokiwa_menu
+* [combat_tutorial] [!note_tokiwa_buys] Do you buy programs? #id:pachinko.d0d73e
+    tokiwa: Programs pulled warm out of somebody's ICE? Those are prizes. I buy prizes. #id:pachinko.5cd602
+    tokiwa: I pay what one is worth to me, and I sell it back at what it's worth to you. That's twice as much. You'd be amazed how many people come back. #id:pachinko.739eec
+    $ note tokiwa_buys
+    -> tokiwa_menu
 * [!knows_clinic] Do you sell implants? #id:pachinko.808337
     tokiwa: Implants aren't prizes. They're surgery. Go to Imai, behind the coin laundry on the south side. He's the only doctor I'd let near my teeth. #id:pachinko.02aa69
     $ set knows_clinic

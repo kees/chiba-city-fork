@@ -1,0 +1,20 @@
+{
+	"_doc": "What Tokiwa pays for programs pulled from ICE (programs.json \"pulled\"), and sells them back for: price times markup, once sold. The starting programs, bought ones, and the copy's gift are never bought. Prices follow when in the story each is pulled. Kept out of programs.json and shops.json, which make difficulty measures: no fight depends on a pulled program.",
+	"shop": "tokiwa",
+	"markup": 2,
+	"prices": {
+		"EVICT": 150,
+		"REDIRECT": 200,
+		"FREEZE": 300,
+		"ECHO": 400,
+		"OVERCLOCK": 400,
+		"DEPRECIATE": 400,
+		"CLEARANCE": 500,
+		"RECLAIM": 500,
+		"SKIM": 500,
+		"STITCH": 500,
+		"UNSUBSCRIBE": 600,
+		"LOOPHOLE": 600,
+		"ALIAS": 700
+	}
+}

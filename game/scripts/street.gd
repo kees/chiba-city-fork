@@ -289,6 +289,7 @@ func _build_hud() -> void:
 	right.add_child(browse)
 	hud_items = _browse_button(browse, "ITEMS", "items")
 	hud_notes = _browse_button(browse, "KNOWLEDGE", "notes")
+	_browse_button(browse, "DECK", "deck").text = "DECK"
 	var tab := Label.new()
 	tab.text = "SWIPE" if Game.mobile else "TAB"
 	tab.add_theme_font_override("font", Game.FONT_MONO)
@@ -422,9 +423,7 @@ func test_action(action: String) -> void:
 		"loading":
 			Game._show_loading(0.4)
 		"notebook":
-			var nb := PauseMenu.new()
-			get_tree().root.add_child(nb)
-			nb._open_notebook()
+			Game.open_browser("notes")
 		"browse":
 			# Tab presses: browse:1 opens items, browse:2 knowledge.
 			for i in int(parts[1]) if parts.size() > 1 else 1:
@@ -466,9 +465,7 @@ func test_action(action: String) -> void:
 			get_tree().root.add_child(menu)
 			menu._open_settings()
 		"deck":
-			var menu := PauseMenu.new()
-			get_tree().root.add_child(menu)
-			menu._open_deck()
+			Game.open_browser("deck")
 		"jack":
 			Game.jack_in(parts[1])
 		"shop":
@@ -485,9 +482,7 @@ func test_action(action: String) -> void:
 			if where != "":
 				Game.travel(where)
 		"items":
-			var menu := PauseMenu.new()
-			get_tree().root.add_child(menu)
-			menu._open_items()
+			Game.open_browser("items")
 		"saveslot":
 			Game.save_game(Game.slot_path(int(parts[1])))
 		"saves":

@@ -156,6 +156,45 @@
       ]
      },
      {
+      "text": "Do you buy programs?",
+      "id": "pachinko.d0d73e",
+      "cond": [
+       {
+        "flag": "combat_tutorial",
+        "negate": false
+       },
+       {
+        "flag": "note_tokiwa_buys",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "tokiwa",
+        "text": "Programs pulled warm out of somebody's ICE? Those are prizes. I buy prizes.",
+        "id": "pachinko.5cd602"
+       },
+       {
+        "type": "line",
+        "speaker": "tokiwa",
+        "text": "I pay what one is worth to me, and I sell it back at what it's worth to you. That's twice as much. You'd be amazed how many people come back.",
+        "id": "pachinko.739eec"
+       },
+       {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "tokiwa_buys"
+        ]
+       },
+       {
+        "type": "goto",
+        "node": "tokiwa_menu"
+       }
+      ]
+     },
+     {
       "text": "Do you sell implants?",
       "id": "pachinko.808337",
       "cond": [
