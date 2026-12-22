@@ -154,10 +154,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
 	mobile = OS.has_feature("mobile") or "--mobile" in OS.get_cmdline_user_args()
+	get_tree().node_added.connect(_on_node_added)
 	if mobile:
-		get_tree().node_added.connect(_on_node_added)
-		# Controls under a CanvasLayer (the browsers, cyberspace's HUD) get
-		# Godot's default theme rather than ours.
+		# Whatever still falls back to Godot's default theme reads larger too.
 		var base := ThemeDB.get_default_theme()
 		base.default_font_size = fs(base.default_font_size)
 		ThemeDB.fallback_font_size = fs(ThemeDB.fallback_font_size)
@@ -866,14 +865,23 @@ func _notification(what: int) -> void:
 			Input.parse_input_event(e)
 
 
+## A theme passes from a control to its children and from the window to its
+## controls, but stops at a CanvasLayer: the controls directly under one
+## (the pause menu, the browsers, cyberspace's HUD, toasts) would get
+## Godot's default theme, so each gets ours.
 func _on_node_added(node: Node) -> void:
-	if node is Control:
+	if not node is Control:
+		return
+	if node.get_parent() is CanvasLayer and node.theme == null:
+		node.theme = theme
+	if mobile:
 		_scale_fonts.call_deferred(node)
 
 
 ## Every font size a control overrides, scaled once for a phone, after the
-## code that built it has set them.
-func _scale_fonts(node: Control) -> void:
+## code that built it has set them. Untyped: the control may have been
+## freed by then.
+func _scale_fonts(node) -> void:
 	if not is_instance_valid(node) or node.has_meta("phone_text"):
 		return
 	node.set_meta("phone_text", true)
@@ -1042,6 +1050,11 @@ func _build_theme() -> Theme:
 	t.set_color("font_disabled_color", "Button", Color(0.5, 0.5, 0.5))
 	t.set_font("font", "Button", FONT_HEAD)
 	t.set_font_size("font_size", "Button", fs(24))
+	# Toggles are a label and a switch, without a button's frame.
+	var flat := StyleBoxEmpty.new()
+	flat.set_content_margin_all(4)
+	for state in ["normal", "pressed", "hover", "hover_pressed", "focus", "disabled"]:
+		t.set_stylebox(state, "CheckButton", flat)
 	t.set_stylebox("panel", "PanelContainer",
 		_box(COLOR_PANEL, Color(COLOR_CYAN, 0.25), 1, 3, Vector4(28, 20, 28, 20)))
 	t.set_stylebox("normal", "LineEdit",

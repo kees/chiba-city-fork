@@ -10,6 +10,7 @@ var shop_id := ""
 var _spec: Dictionary
 var _money: Label
 var _list: VBoxContainer
+var _scroll: ScrollContainer
 var _status: Label
 
 
@@ -42,9 +43,13 @@ func _ready() -> void:
 	_money = _label("", 26, Game.COLOR_GOLD)
 	top.add_child(_money)
 	v.add_child(_label(_spec.get("greeting", ""), 20, Game.COLOR_DIM, Game.FONT_BODY))
+	# The list scrolls when the panel would be taller than the screen.
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(_scroll)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 8)
-	v.add_child(_list)
+	_scroll.add_child(_list)
 	_status = _label(" ", 20, Game.COLOR_GOLD)
 	v.add_child(_status)
 	var done := Button.new()
@@ -142,6 +147,21 @@ func _fill() -> void:
 			_fill())
 		row.add_child(b)
 		_list.add_child(row)
+	_fit.call_deferred()
+
+
+## Size the list to show every offer, or as many as fit on the screen with
+## the rest of the panel, and keep the panel centered.
+func _fit() -> void:
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	_scroll.custom_minimum_size.y = 0
+	var others := get_combined_minimum_size().y - _scroll.get_combined_minimum_size().y
+	var room := get_viewport_rect().size.y - 40 - others
+	_scroll.custom_minimum_size.y = minf(_list.get_combined_minimum_size().y, room)
+	reset_size()
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 
 
 func _buy_program(id: String) -> void:
