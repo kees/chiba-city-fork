@@ -756,11 +756,18 @@
       "id": "hotel.e0acf7",
       "cond": [
        {
-        "flag": "knows_depot",
+        "flag": "asked_kuroda_where",
         "negate": true
        }
       ],
       "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_kuroda_where"
+        ]
+       },
        {
         "type": "cmd",
         "cmd": "set",
@@ -814,27 +821,37 @@
          {
           "type": "if",
           "cond": {
-           "flag": "item_kuroda_card",
+           "flag": "asked_kuroda_where",
            "negate": false
           },
           "then": [
            {
-            "type": "goto",
-            "node": "kuroda_leaves"
-           }
-          ],
-          "else": []
-         },
-         {
-          "type": "if",
-          "cond": {
-           "flag": "lot44_found",
-           "negate": false
-          },
-          "then": [
+            "type": "if",
+            "cond": {
+             "flag": "item_kuroda_card",
+             "negate": false
+            },
+            "then": [
+             {
+              "type": "goto",
+              "node": "kuroda_leaves"
+             }
+            ],
+            "else": []
+           },
            {
-            "type": "goto",
-            "node": "kuroda_leaves"
+            "type": "if",
+            "cond": {
+             "flag": "lot44_found",
+             "negate": false
+            },
+            "then": [
+             {
+              "type": "goto",
+              "node": "kuroda_leaves"
+             }
+            ],
+            "else": []
            }
           ],
           "else": []
@@ -852,19 +869,6 @@
    }
   ],
   "kuroda_leaves": [
-   {
-    "type": "line",
-    "speaker": "kuroda",
-    "text": "If you need me, I'll be back at the depot, on the harbor side, next to the auction house. Come during the notice period.",
-    "id": "hotel.6e6df6"
-   },
-   {
-    "type": "cmd",
-    "cmd": "set",
-    "args": [
-     "knows_depot"
-    ]
-   },
    {
     "type": "cmd",
     "cmd": "set",

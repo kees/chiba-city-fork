@@ -125,9 +125,10 @@ center a second way, the copy's contact handle, and pays 1500 yen.
 The Mizuchi Repossession Depot is where the claim on the player is
 settled. It opens on the map once Kuroda leaves the Starlight's
 corridor for it (`kuroda_left`): at the end of a talk with him after
-the lease is back, once the player holds his card or the lot 44 file;
-until then he stays, so his card is never out of reach and he is never
-in two places. Three ways to settle it:
+the lease is back, once the player holds his card or the lot 44 file
+and has asked him where to find him (`asked_kuroda_where`); until then
+he stays, so his card is never out of reach, the player always knows
+where he went, and he is never in two places. Three ways to settle it:
 
 - **Void it:** a run on the REPOSSESSOR (claims ledger, from Kuroda's
   terminal while he makes tea) opens the claim (`claim_opened`); it holds

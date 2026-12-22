@@ -128,7 +128,8 @@ $ set knows_copy
     kuroda: It doesn't close my file. But I'll make a note. #id:hotel.eefd93
     kuroda: "Subject is resourceful. {They} {has} been informed of {their} options." #id:hotel.ab1798
     -> kuroda_menu
-* [!knows_depot] Where can I find you, if I need to talk about the claim? #id:hotel.e0acf7
+* [!asked_kuroda_where] Where can I find you, if I need to talk about the claim? #id:hotel.e0acf7
+    $ set asked_kuroda_where
     $ set knows_depot
     kuroda: The repossession depot, on the harbor side, next to the auction house. My office overlooks storage. #id:hotel.2fbc6a
     kuroda: Come during the notice period. After it, I'm afraid I come to you. #id:hotel.83db91
@@ -137,19 +138,19 @@ $ set knows_copy
 * Goodnight, Mr. Kuroda. #id:hotel.415f2c
     kuroda: Goodnight. Please don't leave the city. It makes the paperwork very sad. #id:hotel.e94dac
     # Once the lease is back he moves on, but not while the player still
-    # needs his card for the lot 44 records (neither card nor file yet).
-    # The depot appears on the map only once he has left (map.json), so
-    # he is never in two places.
+    # needs his card for the lot 44 records (neither card nor file yet),
+    # and not before the player has asked where to find him, so nobody
+    # loses track of him. The depot appears on the map only once he has
+    # left (map.json), so he is never in two places.
     if lease_recovered
-        if item_kuroda_card
-            -> kuroda_leaves
-        if lot44_found
-            -> kuroda_leaves
+        if asked_kuroda_where
+            if item_kuroda_card
+                -> kuroda_leaves
+            if lot44_found
+                -> kuroda_leaves
     -> END
 
 === kuroda_leaves
-kuroda: If you need me, I'll be back at the depot, on the harbor side, next to the auction house. Come during the notice period. #id:hotel.6e6df6
-$ set knows_depot
 $ set kuroda_left
 : He nods, straightens his tie, and takes the stairs down like a man with eleven more of you to visit tonight. #id:hotel.1cea9d
 -> END

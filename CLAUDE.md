@@ -6,7 +6,7 @@ people, buy gear, earn money, survive) with a second, abstract world of
 cyberspace where the player jacks in with a deck, cracks ICE around
 corporate databases, and eventually confronts rogue AIs.
 
-Primary platform is Linux. Windows is a later port, so avoid anything
+Primary platform is Linux. Windows is supported too, so avoid anything
 that would make it hard (Linux-only libraries, hardcoded paths, case
 sensitivity assumptions in asset names). Android phones are supported
 too (user, 2026-12-21; `make export-android`): on a phone (or with
@@ -264,9 +264,6 @@ resolution.
 
 - Whether a soft deadline (Kuroda's notice period) drives Act 2, or
   pressure comes only from the copy's escalation.
-- Windows: `make export-windows` builds it (user, 2026-12-22), but it
-  is untested: Wine is not currently installable on this Debian
-  (forky/sid), so testing needs a Windows machine.
 
 ## Toolchain
 
@@ -454,7 +451,9 @@ Debian packages:
   (`chiba-city.exe` plus `chiba-city.pck`), from the official template:
   the folder a zip ships. Godot writes the icon and version resources
   (product Chiba City Fork, company Saturnian Press) into the .exe
-  itself, without rcedit. Unsigned; untested here (no Wine).
+  itself, without rcedit. Unsigned, so SmartScreen asks first. Wine is
+  not installable on this Debian (forky/sid), so it cannot run here;
+  0.1.3 ran well on the user's Windows machine (2026-12-22).
 - `export-steam`: the Steam builds (`design/steam.md`), Windows and Linux
   from GodotSteam's export templates (`tools/fetch_godotsteam.sh`,
   Steamworks compiled into the engine; only copied, never run here) with
