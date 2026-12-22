@@ -216,6 +216,15 @@ func test_action(action: String) -> void:
 		_open_load()
 	elif action == "continue":
 		Game.continue_game()
+	elif action.begins_with("licenses"):
+		# licenses[:SECTION]: Settings, then the Licenses screen at a tab.
+		var settings := SettingsPanel.new()
+		_overlay(settings)
+		await get_tree().process_frame
+		var panel: LicensesPanel = settings._open_licenses()
+		if ":" in action:
+			await get_tree().process_frame
+			panel._show(action.get_slice(":", 1).replace("_", " "))
 
 
 func _begin() -> void:

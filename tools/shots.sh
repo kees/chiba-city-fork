@@ -62,6 +62,8 @@ shot 16_hud_unread --scene=street --flags=$U --wait=2
 shot 16_browse_items --scene=street --flags=$U --action=browse:1 --wait=2
 shot 16_browse_knowledge --scene=street --flags=$U --action=browse:2 --wait=2
 shot 11_settings --action=settings --wait=1.5
+shot 11b_licenses --action=licenses --wait=1.5
+shot 11c_licenses_engine --action=licenses:ENGINE_PARTS --wait=1.5
 shot 20_save_slots --scene=street --location=faraday --flags=visited_faraday --money=3000 \
 	--action="saveslot:2;saves:save" --wait=2
 shot 21_title_load --action=load --wait=1.5
@@ -70,6 +72,8 @@ shot 23_tokiwa --scene=street --location=pachinko --flags=visited_pachinko \
 	--action=talk:tokiwa --wait=2 --delay=2.5
 shot 24_shop --scene=street --location=pachinko --flags=visited_pachinko,met_tokiwa \
 	--money=2100 --action=shop:tokiwa --wait=2
+shot 24b_shop_raiju --scene=street --location=pachinko \
+	--flags=visited_pachinko,met_tokiwa,director_called --money=5000 --action=shop:tokiwa --wait=2
 shot 25_tokiwa_cut --scene=street --location=pachinko \
 	--flags=visited_pachinko,met_tokiwa,tokiwa_deal,bank_recovered --money=3000 \
 	--action=talk:tokiwa --wait=2 --delay=2.5
@@ -123,6 +127,8 @@ shot 49_epilogue_sunny --scene=ending --flags=copy_name,sunny_rated,claim_stalle
 shot 49b_credits --scene=ending --action=credits --wait=1 --delay=2
 P=HAMMER:1,DECOY:1,WORM:1,DRILL:2
 shot 17_deck --scene=street --flags=$V --programs=$P --action=deck --wait=2
+shot 17b_deck_raiju --scene=street --flags=$V --programs=$P --action="install:raiju;deck" \
+	--wait=2
 shot 18_jack_choose --scene=street --flags=$V --programs=$P --action=jack:bank_ledger \
 	--wait=2
 shot 19_cyber_loadout --scene=cyberspace --target=bank_ledger --programs=$P \

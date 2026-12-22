@@ -28,6 +28,7 @@ config/icon="res://art/icon.png"
 Settings="*res://scripts/settings.gd"
 Game="*res://scripts/game.gd"
 Audio="*res://scripts/audio.gd"
+Steamworks="*res://scripts/steam.gd"
 
 [display]
 

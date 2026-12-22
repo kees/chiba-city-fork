@@ -355,6 +355,10 @@ func toast(text: String) -> void:
 	tw.tween_callback(layer.queue_free)
 
 
+## A flag was set (steam.gd unlocks achievements on it).
+signal flag_set(flag: String)
+
+
 func set_flag(flag: String, value := true) -> void:
 	flags[flag] = value
 	# A story flag can carry a notebook fact ("when" in notes.json): the
@@ -363,6 +367,7 @@ func set_flag(flag: String, value := true) -> void:
 		for id in note_specs():
 			if note_specs()[id].get("when", "") == flag:
 				add_note(id)
+		flag_set.emit(flag)
 
 
 # ------------------------------------------------------------------ notebook
@@ -776,6 +781,10 @@ func new_game() -> void:
 	read_notes = []
 
 
+## The game was written to a save file (steam.gd checks achievements).
+signal saved
+
+
 ## Write the game to a save file (the autosave by default). Manual saves
 ## are written even in screenshot runs so the slot list can be checked.
 func save_game(path := SAVE_PATH) -> void:
@@ -795,6 +804,7 @@ func save_game(path := SAVE_PATH) -> void:
 		push_error("cannot write save: %s" % FileAccess.get_open_error())
 		return
 	f.store_string(JSON.stringify(data, " "))
+	saved.emit()
 
 
 ## Load a save (the autosave by default). Returns false if there is none

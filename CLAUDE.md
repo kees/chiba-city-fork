@@ -431,10 +431,32 @@ Debian packages:
   same test arguments, so `tools/shots.sh`-style checks work on it too.
 - `export-windows`: the 64-bit Windows build in `build/export/windows/`
   (`chiba-city.exe` plus `chiba-city.pck`), from the official template:
-  the folder a Steam depot or a zip ships. Godot writes the icon and
-  version resources (product Chiba City Fork, company Saturnian Press)
-  into the .exe itself, without rcedit. Unsigned; untested here (no
-  Wine).
+  the folder a zip ships. Godot writes the icon and version resources
+  (product Chiba City Fork, company Saturnian Press) into the .exe
+  itself, without rcedit. Unsigned; untested here (no Wine).
+- `export-steam`: the Steam builds (`design/steam.md`), Windows and Linux
+  from GodotSteam's export templates (`tools/fetch_godotsteam.sh`,
+  Steamworks compiled into the engine; only copied, never run here) with
+  the custom feature `steam`, beside Valve's Steamworks runtime, in
+  `build/export/steam-windows/` and `steam-linux/`, plus the SteamPipe
+  upload script `build/steam/app_build.vdf` (`tools/steam_build.py`).
+  `game/scripts/steam.gd` (autoload `Steamworks`) wakes only there: it
+  unlocks the achievements of `game/data/steam.json` from flags, and
+  `make sim` fails if one cannot be earned. Cloud saves are Steam
+  Auto-Cloud on the save folder, no code. Valve's runtime stays in
+  `cache/`, never in the repo; never enable Steam's DRM wrapper, which
+  CC BY-SA 4.0 forbids.
+- `licenses`: the license texts every build carries. `game/licenses/`
+  (copied from `LICENSE`, `LICENSE-ASSETS`, `assets/CREDITS.md`, and the
+  fonts' `OFL.txt`; committed, packed by the presets' `licenses/*`
+  filter) feeds the in-game Licenses screen (Settings, LICENSES;
+  `game/scripts/licenses_panel.gd`), which also shows the Godot
+  Engine's license and its bundled components' notices straight from the
+  running engine (`licenses.gd`, `Engine.get_license_text()` and
+  friends). The desktop exports copy those texts, plus the engine's
+  notices written by `tools/godot_licenses.gd`
+  (`build/licenses/GODOT-LICENSES.txt`), into `LICENSES/` beside the
+  game, and the site's archives include it.
 - `site`: the game's website in `build/site/` (`tools/site.py`, from
   `site/index.html` and `site/style.css`), to upload as is to
   https://saturnianpress.com/chiba-city-fork/ (every link is relative):
@@ -479,10 +501,18 @@ Debian packages:
   within the era's budget wins a required fight. The table is in
   `design/combat.md` ("Difficulty by progression"). Run after any change
   to `ice.json`, `programs.json`, `shops.json`, `combat.gd`, or
-  `eras.json`; `sim` refuses stale results. It takes about 40 minutes
-  (the finale chain is the slowest); start it in the background.
-  `tools/difficulty.py --only=TARGET,...` measures some targets without
-  writing the file.
+  `eras.json`; `sim` refuses stale results. Each target runs as three
+  parallel parts (the base measurements and the two cheapest-set
+  searches, `difficulty_test.gd --part`), and each part's result is
+  cached in `build/difficulty/cache/`, keyed on the shared rule files and
+  that target's own ICE entries, so tuning one ICE re-measures only its
+  fight and an unchanged re-run takes a second (`--fresh` ignores the
+  cache). Copying a fight skips its setup (`Combat.new()` with no target),
+  the beam scores each position once, and repeated measurements are
+  memoized; a full fresh run took 14 minutes (2026-12-22, down from 40),
+  with results identical to the old analyzer's. Start it in the
+  background. `tools/difficulty.py --only=TARGET,...` measures some
+  targets without writing the file.
   A script error leaves headless Godot idling, so each target has a
   timeout.
 - `sim`: `tools/simulate.py` plays the story from the game's own data
@@ -580,7 +610,8 @@ tools/           pipeline: dialog.py, voxcpm_voices.py, voice_gallery.py,
                  paint.py, audio.py, art.sh, fx.sh, fx_finish.py,
                  character.sh, fetch_*.sh, shipped_gallery.py, shots.sh,
                  simulate.py, android_stage.sh, android_keystore.sh,
-                 site.py
+                 site.py, godot_licenses.gd, fetch_godotsteam.sh,
+                 steam_build.py
 site/            the game's website: index.html template and style.css
 build/           render intermediates and screenshots (git-ignored)
 keys/            the APK signing key (git-ignored; back it up)

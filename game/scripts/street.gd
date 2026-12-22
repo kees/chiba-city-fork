@@ -414,6 +414,8 @@ func pausable() -> bool:
 func test_action(action: String) -> void:
 	var parts := action.split(":", true, 1)
 	match parts[0]:
+		"install":
+			Game.install_part(parts[1])
 		"pause":
 			get_tree().root.add_child(PauseMenu.new())
 		"save":

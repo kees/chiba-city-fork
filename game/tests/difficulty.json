@@ -244,10 +244,10 @@
 	"inputs": {
 		"data/ice.json": "bc1c40e9747ea5381892e3c97e56f3f7",
 		"data/programs.json": "d165870e2ad35a61d87ef53ec9b9455a",
-		"data/shops.json": "334b0d5dad79f85c52f3517cec997447",
-		"scripts/combat.gd": "c08a6e9681ea774f88e4f4a1017f59f7",
-		"tests/difficulty.gd": "e491aeb59b0eea7c52542cbd366e78bb",
-		"tests/difficulty_test.gd": "22a0494a4aed5f76c09576aac6e254da",
+		"data/shops.json": "0c737066f6952b405946ca5266e633f0",
+		"scripts/combat.gd": "275ad2c7636a8a473c51e14ea207db87",
+		"tests/difficulty.gd": "6f04dfb93fbe17ec7afeb1af20d530e1",
+		"tests/difficulty_test.gd": "ef37a163fd8fd3d805638b6c89e3f6c0",
 		"tests/eras.json": "e09f740d46f456d593a7f60afb484a0e"
 	}
 }

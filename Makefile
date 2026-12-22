@@ -42,7 +42,7 @@ DIALOG_SRC := $(wildcard assets/dialog/*.dlg) assets/dialog/cast.json
 
 FX := $(patsubst assets/fx/%.json,game/data/locations/%.fx.json,$(wildcard assets/fx/*.json))
 
-.PHONY: all dialog voice art fx characters audio import run export-linux export-windows export-android site shots graph sim test difficulty check clean
+.PHONY: all dialog voice art fx characters audio import run export-linux export-windows export-android export-steam licenses site shots graph sim test difficulty check clean
 # Locations append character .blend files; keep them between builds.
 .PRECIOUS: build/characters/%.blend
 all: dialog characters art fx audio import
@@ -183,10 +183,69 @@ run:
 cache/godot-templates/linux_release.x86_64 cache/godot-templates/windows_release_x86_64.exe:
 	tools/fetch_godot_templates.sh
 
-export-linux: import cache/godot-templates/linux_release.x86_64
+# The license texts every build carries (make licenses): packed into the
+# game from game/licenses/ for the Licenses screen (Settings, LICENSES;
+# game/scripts/licenses_panel.gd), including on phones, and copied with
+# the Godot Engine's notices into LICENSES/ beside each desktop build,
+# which a zip or a Steam depot ships whole. The Godot notices come from
+# the engine (tools/godot_licenses.gd), as the screen shows them.
+LICENSE_TEXTS := game/licenses/LICENSE.txt game/licenses/LICENSE-ASSETS.txt \
+	game/licenses/CREDITS.md $(patsubst %,game/licenses/OFL-%.txt,chakrapetch ibmplexsans \
+	sharetechmono notosansjp)
+SHIPPED_LICENSES := $(LICENSE_TEXTS) build/licenses/GODOT-LICENSES.txt
+licenses: $(SHIPPED_LICENSES)
+game/licenses/LICENSE.txt: LICENSE
+	@mkdir -p $(@D)
+	cp $< $@
+game/licenses/LICENSE-ASSETS.txt: LICENSE-ASSETS
+	@mkdir -p $(@D)
+	cp $< $@
+game/licenses/CREDITS.md: assets/CREDITS.md
+	@mkdir -p $(@D)
+	cp $< $@
+game/licenses/OFL-notosansjp.txt: assets/fonts/notosansjp/OFL.txt
+	@mkdir -p $(@D)
+	cp $< $@
+game/licenses/OFL-%.txt: game/fonts/%/OFL.txt
+	@mkdir -p $(@D)
+	cp $< $@
+# A script error leaves headless Godot idling, hence the timeout.
+build/licenses/GODOT-LICENSES.txt: tools/godot_licenses.gd game/scripts/licenses.gd
+	@mkdir -p $(@D)
+	@rm -f $@
+	timeout 120 $(GODOT) --headless --path game -s $(abspath tools/godot_licenses.gd) -- $(abspath $@)
+	@test -s $@
+ship_licenses = mkdir -p $(1)/LICENSES && cp $(SHIPPED_LICENSES) $(1)/LICENSES/
+
+export-linux: import cache/godot-templates/linux_release.x86_64 $(SHIPPED_LICENSES)
 	@mkdir -p build/export/linux
 	$(GODOT) --headless --path game --export-release Linux \
 		../build/export/linux/chiba-city.x86_64
+	$(call ship_licenses,build/export/linux)
+
+# The Steam builds (design/steam.md): Windows and Linux exported with
+# GodotSteam's templates (tools/fetch_godotsteam.sh: Steamworks compiled
+# into the engine; never run here, only copied) and the custom feature
+# "steam", which wakes game/scripts/steam.gd, each beside Valve's
+# Steamworks runtime and the licenses, in build/export/steam-windows/ and
+# steam-linux/: the content of the SteamPipe depots, whose upload script
+# tools/steam_build.py writes into build/steam/. For Steam only: Valve's
+# runtime may not be redistributed anywhere else.
+STEAM_TEMPLATES := cache/godotsteam/godotsteam.463.template.win64.exe \
+	cache/godotsteam/godotsteam.463.template.x86_64
+$(STEAM_TEMPLATES) &: tools/fetch_godotsteam.sh
+	tools/fetch_godotsteam.sh
+export-steam: import $(STEAM_TEMPLATES) $(SHIPPED_LICENSES)
+	@mkdir -p build/export/steam-windows build/export/steam-linux
+	$(GODOT) --headless --path game --export-release "Windows (Steam)" \
+		../build/export/steam-windows/chiba-city.exe
+	$(GODOT) --headless --path game --export-release "Linux (Steam)" \
+		../build/export/steam-linux/chiba-city.x86_64
+	cp cache/godotsteam/steam_api64.dll build/export/steam-windows/
+	cp cache/godotsteam/libsteam_api.so build/export/steam-linux/
+	$(call ship_licenses,build/export/steam-windows)
+	$(call ship_licenses,build/export/steam-linux)
+	$(PYTHON) tools/steam_build.py
 
 # The game's website in build/site/ (tools/site.py, from site/): upload
 # it as is. Downloads come from whichever exports exist in build/export/,
@@ -197,10 +256,11 @@ site:
 # The Windows build (x86_64), chiba-city.exe plus chiba-city.pck, from the
 # official template: the folder a Steam depot or a zip ships. Godot writes
 # the icon and version resources into the .exe itself (no rcedit).
-export-windows: import cache/godot-templates/windows_release_x86_64.exe
+export-windows: import cache/godot-templates/windows_release_x86_64.exe $(SHIPPED_LICENSES)
 	@mkdir -p build/export/windows
 	$(GODOT) --headless --path game --export-release Windows \
 		../build/export/windows/chiba-city.exe
+	$(call ship_licenses,build/export/windows)
 
 # A signed release APK for phones (arm64) in build/export/android/, from
 # the official template, Debian's apksigner (tools/fetch_android_tools.sh),
@@ -222,7 +282,8 @@ cache/android-sdk:
 keys/android-release.keystore:
 	tools/android_keystore.sh
 
-export-android: cache/godot-templates/android_release.apk cache/android-sdk keys/android-release.keystore
+export-android: cache/godot-templates/android_release.apk cache/android-sdk keys/android-release.keystore \
+		$(LICENSE_TEXTS)
 	@test -n "$(ANDROID_KEYSTORE_PASSWORD)" || { echo "no ANDROID_KEYSTORE_PASSWORD in local.mk"; exit 1; }
 	@mkdir -p build/export/android build/android/config
 	tools/android_stage.sh $(ANDROID_SRC)

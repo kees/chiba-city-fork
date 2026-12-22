@@ -186,6 +186,8 @@ REPEATABLE = {t for t, s in ice.items()
               if s.get("win", {}).get("money") and not s["win"].get("flag")}
 items = load(DATA / "items.json")
 notes = load(DATA / "notes.json") if (DATA / "notes.json").exists() else {}
+# Steam achievements, each earned by holding any one of its flags.
+achievements = load(DATA / "steam.json").get("achievements", [])
 TAUGHT_BY = {}
 for _id, _n in notes.items():
     if _n.get("when"):
@@ -874,6 +876,7 @@ def win(st, target):
             st = setf(st, "item_" + w["item"])
         st = st._replace(money=st.money + int(w.get("money", 0)))
         if spec.get("pull"):
+            seen_flags.add("program_" + spec["pull"])
             st = setf(st, "program_" + spec["pull"])
         job = JOB_OF_ICE.get(target)
         target = spec.get("next")
@@ -1164,7 +1167,9 @@ def reach_unreached(budget):
              + [(start, "location", loc, budget) for loc in locations
                 if loc not in seen_locations]
              + [(start, "flag", "item_" + i, budget) for i in items
-                if "item_" + i not in seen_flags])
+                if "item_" + i not in seen_flags]
+             + [(start, "flag", f, budget) for a in achievements
+                if not any(f in seen_flags for f in a["flags"]) for f in a["flags"]])
     run_tasks(reach_task, tasks)
 
 
@@ -1288,6 +1293,13 @@ def report_coverage(failed):
             print(f"note: unreached {label}: {', '.join(xs)}")
         else:
             print(f"ok   all {label} reachable")
+    # An achievement no playthrough can earn is a broken promise on Steam.
+    lost = [a["id"] for a in achievements if not any(f in taught for f in a["flags"])]
+    if lost:
+        failed = True
+        print(f"FAIL: achievements no playthrough earns: {', '.join(lost)}")
+    else:
+        print(f"ok   all {len(achievements)} achievements can be earned")
     sys.exit(1 if failed else 0)
 
 

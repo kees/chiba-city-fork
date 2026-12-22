@@ -67,6 +67,14 @@ def version():
     return f"{ver}-{rev}" if rev else ver
 
 
+def shipped(folder, game_files):
+    """A desktop build's files: the game's, then its LICENSES/ (make
+    licenses copies them beside each export), as (path, name in archive)."""
+    files = [(folder / f, f) for f in game_files]
+    files += [(p, f"LICENSES/{p.name}") for p in sorted((folder / "LICENSES").glob("*"))]
+    return files
+
+
 def pack(ver):
     """The downloads: (platform, file or None, how-to text, button label)."""
     dl = OUT / "download"
@@ -76,8 +84,8 @@ def pack(ver):
     if (linux / "chiba-city.x86_64").exists() and (linux / "chiba-city.pck").exists():
         path = dl / f"{NAME}-{ver}-linux-x86_64.tar.gz"
         with tarfile.open(path, "w:gz") as tar:
-            for f in ("chiba-city.x86_64", "chiba-city.pck"):
-                tar.add(linux / f, arcname=f"{NAME}/{f}")
+            for src, name in shipped(linux, ("chiba-city.x86_64", "chiba-city.pck")):
+                tar.add(src, arcname=f"{NAME}/{name}")
         out.append(("Linux", path, "64-bit, any desktop distribution with OpenGL 3.3. Extract, "
                     "then run <code>chiba-city.x86_64</code>; keep the .pck beside it.",
                     "Download for Linux"))
@@ -87,8 +95,8 @@ def pack(ver):
     if (win / "chiba-city.exe").exists() and (win / "chiba-city.pck").exists():
         path = dl / f"{NAME}-{ver}-windows-x86_64.zip"
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-            for f in ("chiba-city.exe", "chiba-city.pck"):
-                z.write(win / f, f"{NAME}/{f}")
+            for src, name in shipped(win, ("chiba-city.exe", "chiba-city.pck")):
+                z.write(src, f"{NAME}/{name}")
         out.append(("Windows", path, "64-bit Windows 10 or later. Unzip, then run "
                     "<code>chiba-city.exe</code>. The build is unsigned, so SmartScreen may "
                     "ask first: More info, then Run anyway.", "Download for Windows"))

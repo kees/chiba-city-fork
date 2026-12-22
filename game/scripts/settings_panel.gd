@@ -70,12 +70,36 @@ func _ready() -> void:
 		Settings.display_changed.emit())
 	v.add_child(fx)
 
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	v.add_child(buttons)
 	var back := Button.new()
 	back.text = "BACK"
 	back.custom_minimum_size = Vector2(220, 56)
 	back.pressed.connect(close)
-	v.add_child(back)
+	buttons.add_child(back)
+	var licenses := Button.new()
+	licenses.text = "LICENSES"
+	licenses.custom_minimum_size = Vector2(220, 56)
+	licenses.pressed.connect(_open_licenses)
+	buttons.add_child(licenses)
 	back.grab_focus.call_deferred()
+
+
+## The licenses, over everything (LicensesPanel); Settings waits beneath.
+func _open_licenses() -> LicensesPanel:
+	Audio.play_sfx("click")
+	var panel := LicensesPanel.new()
+	var layer := CanvasLayer.new()
+	layer.layer = 100
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	layer.add_child(panel)
+	get_tree().root.add_child(layer)
+	set_process_unhandled_input(false)
+	panel.closed.connect(func():
+		layer.queue_free()
+		set_process_unhandled_input(true))
+	return panel
 
 
 func _slider_row(grid: GridContainer, title: String, lo: float, hi: float,
