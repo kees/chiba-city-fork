@@ -8,7 +8,13 @@ corporate databases, and eventually confronts rogue AIs.
 
 Primary platform is Linux. Windows is a later port, so avoid anything
 that would make it hard (Linux-only libraries, hardcoded paths, case
-sensitivity assumptions in asset names).
+sensitivity assumptions in asset names). Android phones are supported
+too (user, 2026-12-21; `make export-android`): on a phone (or with
+`--mobile`), taps act when the finger lifts, a long press toggles every
+hotspot's label in a location (phones have no hover), a swipe left or
+right cycles the browsers as Tab does, the back gesture is Esc, text is
+1.4 times larger (`Game.fs`, plus a hook that scales every control's
+font size overrides), and only the current location's art stays loaded.
 
 The game will be free to play and published with full source.
 
@@ -361,6 +367,25 @@ Debian packages:
   shared libraries (Embree, Recast, ENet, OpenXR, libturbojpeg 3) and
   failed to run on the user's laptop. The exported binary takes the
   same test arguments, so `tools/shots.sh`-style checks work on it too.
+- `export-android`: a signed release APK for arm64 phones,
+  `build/export/android/chiba-city.apk`, sideloaded by copying it to the
+  phone. Without root or Google's SDK installer: Godot's official
+  Android template (`fetch_godot_templates.sh`), Debian's apksigner
+  unpacked into `cache/android-sdk/` with a placeholder adb
+  (`tools/fetch_android_tools.sh`), the system JDK (OpenJDK 25 works),
+  and a release key, `keys/android-release.keystore`, whose password is
+  in `local.mk` (`tools/android_keystore.sh`; both git-ignored). Android
+  installs updates only over the same key, and uninstalling loses the
+  saves, so the user backs up both. It exports a staged copy,
+  `build/android/game/`, whose location art is resized to 1920x1080
+  (`tools/android_stage.sh`; the desktop build keeps 2560x1440), from
+  `ANDROID_SRC` (default `game`; a clean checkout's `game/` builds a
+  release without uncommitted work). Godot reads the SDK path only from
+  editor settings, so the export uses its own settings directory.
+  `--mobile --resolution 2400x1080` screenshots preview the phone build
+  on the desktop; the street's `touch:X,Y,X2,Y2,HOLD` test action
+  sends a real press, move, and release (also `swipe:1`, `longpress`,
+  and `back`).
 - `shots`: screenshots of key game states into `build/shots/` via
   `tools/shots.sh`; check them, and the `.err` files, after changes.
   `ONLY=regex tools/shots.sh` runs a subset.
@@ -437,8 +462,9 @@ game/            Godot project: scripts/, scenes/, shaders/, data/, art/
 tools/           pipeline: dialog.py, voxcpm_voices.py, voice_gallery.py,
                  paint.py, audio.py, art.sh, fx.sh, fx_finish.py,
                  character.sh, fetch_*.sh, shipped_gallery.py, shots.sh,
-                 simulate.py
+                 simulate.py, android_stage.sh, android_keystore.sh
 build/           render intermediates and screenshots (git-ignored)
+keys/            the APK signing key (git-ignored; back it up)
 cache/           MPFB, MakeHuman assets, downloads (git-ignored)
 agentic/         scratch notes and temp files (git-ignored, not shared)
 ```

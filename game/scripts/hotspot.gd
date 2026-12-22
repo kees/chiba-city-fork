@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 ## A clickable region of a street scene. Draws HUD-style corner brackets
-## while hovered.
+## while hovered, and its label too while revealed.
 class_name Hotspot
 extends Control
 
@@ -9,6 +9,7 @@ signal hover_changed(hotspot: Hotspot, hovered: bool)
 
 var spec := {}
 var hovered := false
+var revealed := false
 ## For a character drawn as its own layer: which of the layer's pixels are
 ## solid (alpha above half, so not its shadow), and how layer pixels map
 ## to this control. Clicks elsewhere pass through to what is behind.
@@ -57,8 +58,10 @@ func _has_point(point: Vector2) -> bool:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	mouse_entered.connect(_set_hover.bind(true))
-	mouse_exited.connect(_set_hover.bind(false))
+	# A touchscreen has no hover; a long press reveals instead.
+	if not Game.mobile:
+		mouse_entered.connect(_set_hover.bind(true))
+		mouse_exited.connect(_set_hover.bind(false))
 
 
 func label() -> String:
@@ -79,14 +82,29 @@ func _set_hover(on: bool) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed \
-			and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
-		activated.emit(self)
+		if Game.tapped(event) and _has_point(event.position):
+			activated.emit(self)
+
+
+## Show the brackets and the label, as a phone's long press does for
+## every hotspot at once.
+func reveal(on: bool) -> void:
+	revealed = on
+	queue_redraw()
 
 
 func _draw() -> void:
-	if not hovered:
+	if revealed:
+		var text := label()
+		var font: Font = Game.FONT_HEAD
+		var px := Game.fs(22)
+		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var at := Vector2((size.x - w) / 2, size.y / 2 + px / 3.0)
+		draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 8, Color.BLACK)
+		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Game.COLOR_CYAN)
+	if not hovered and not revealed:
 		return
 	var c := Color(Game.COLOR_CYAN, 0.9)
 	var r := Rect2(Vector2.ZERO, size).grow(-4)

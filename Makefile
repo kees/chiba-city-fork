@@ -38,7 +38,7 @@ DIALOG_SRC := $(wildcard assets/dialog/*.dlg) assets/dialog/cast.json
 
 FX := $(patsubst assets/fx/%.json,game/data/locations/%.fx.json,$(wildcard assets/fx/*.json))
 
-.PHONY: all dialog voice art fx characters audio import run export-linux shots graph sim test check clean
+.PHONY: all dialog voice art fx characters audio import run export-linux export-android shots graph sim test check clean
 # Locations append character .blend files; keep them between builds.
 .PRECIOUS: build/characters/%.blend
 all: dialog characters art fx audio import
@@ -176,6 +176,41 @@ export-linux: import cache/godot-templates/linux_release.x86_64
 	@mkdir -p build/export/linux
 	$(GODOT) --headless --path game --export-release Linux \
 		../build/export/linux/chiba-city.x86_64
+
+# A signed release APK for phones (arm64) in build/export/android/, from
+# the official template, Debian's apksigner (tools/fetch_android_tools.sh),
+# and the release key (tools/android_keystore.sh; back up keys/ and
+# local.mk). It exports a staged copy of the project with location art
+# at 1920x1080 (tools/android_stage.sh), from ANDROID_SRC: the working
+# tree's game/ by default, or a clean checkout's. Godot reads the SDK path
+# only from editor settings, so the export gets its own settings
+# directory, seeded from ANDROID_HOME and JAVA_HOME.
+JAVA_HOME ?= $(patsubst %/bin/java,%,$(realpath $(shell command -v java)))
+ANDROID_SRC ?= game
+
+cache/godot-templates/android_release.apk:
+	tools/fetch_godot_templates.sh
+
+cache/android-sdk:
+	tools/fetch_android_tools.sh
+
+keys/android-release.keystore:
+	tools/android_keystore.sh
+
+export-android: cache/godot-templates/android_release.apk cache/android-sdk keys/android-release.keystore
+	@test -n "$(ANDROID_KEYSTORE_PASSWORD)" || { echo "no ANDROID_KEYSTORE_PASSWORD in local.mk"; exit 1; }
+	@mkdir -p build/export/android build/android/config
+	tools/android_stage.sh $(ANDROID_SRC)
+	$(GODOT) --headless --path build/android/game --import
+	@echo "exporting build/export/android/chiba-city.apk"   # the recipe holds the key's password
+	@XDG_CONFIG_HOME=$(abspath build/android/config) \
+	ANDROID_HOME=$(abspath cache/android-sdk) \
+	JAVA_HOME=$(JAVA_HOME) \
+	GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$(abspath keys/android-release.keystore) \
+	GODOT_ANDROID_KEYSTORE_RELEASE_USER=chiba \
+	GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$(ANDROID_KEYSTORE_PASSWORD) \
+	$(GODOT) --headless --path build/android/game --export-release Android \
+		$(abspath build/export/android/chiba-city.apk)
 
 shots:
 	tools/shots.sh

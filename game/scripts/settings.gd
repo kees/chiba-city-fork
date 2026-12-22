@@ -58,6 +58,8 @@ func apply() -> void:
 		var v: float = volume[bus]
 		AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(v, 0.0001)))
 		AudioServer.set_bus_mute(idx, v <= 0.001)
-	if DisplayServer.get_name() != "headless":
+	# A phone is always full screen (immersive); windowed would bring back
+	# its system bars.
+	if DisplayServer.get_name() != "headless" and not OS.has_feature("mobile"):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen
 			else DisplayServer.WINDOW_MODE_WINDOWED)

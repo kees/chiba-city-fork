@@ -56,7 +56,8 @@ func _ready() -> void:
 	fs.toggled.connect(func(on: bool) -> void:
 		Settings.fullscreen = on
 		Settings.apply())
-	v.add_child(fs)
+	if not Game.mobile:
+		v.add_child(fs)
 
 	var fx := CheckButton.new()
 	fx.text = "SCENE EFFECTS"

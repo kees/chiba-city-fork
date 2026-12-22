@@ -10,3 +10,5 @@
 /assets/**/__pycache__/
 /cache/
 local.mk
+# The APK signing key (tools/android_keystore.sh).
+/keys/

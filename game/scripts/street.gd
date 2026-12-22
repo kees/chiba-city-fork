@@ -62,6 +62,7 @@ func _ready() -> void:
 		_add_rain()
 	for spec in data["hotspots"]:
 		_add_hotspot(spec)
+	Game.long_pressed.connect(_toggle_reveal)
 	_build_hud()
 
 	dialog = DialogBox.new()
@@ -289,7 +290,7 @@ func _build_hud() -> void:
 	hud_items = _browse_button(browse, "ITEMS", "items")
 	hud_notes = _browse_button(browse, "KNOWLEDGE", "notes")
 	var tab := Label.new()
-	tab.text = "TAB"
+	tab.text = "SWIPE" if Game.mobile else "TAB"
 	tab.add_theme_font_override("font", Game.FONT_MONO)
 	tab.add_theme_font_size_override("font_size", 16)
 	tab.add_theme_color_override("font_color", Color(Game.COLOR_DIM, 0.7))
@@ -344,6 +345,24 @@ func _process(_delta: float) -> void:
 		hover_label.position = get_local_mouse_position() + Vector2(24, 18)
 
 
+## A phone's long press: show or hide every hotspot's label, which stays
+## until the next long press (and hides during a conversation).
+var _reveal := false
+
+
+func _toggle_reveal() -> void:
+	if busy or get_tree().paused or get_tree().root.has_node("Browser"):
+		return
+	_reveal = not _reveal
+	Audio.play_sfx("hover")
+	_show_reveal()
+
+
+func _show_reveal() -> void:
+	for h in hotspots:
+		h.reveal(_reveal and not busy)
+
+
 func _on_hotspot(h: Hotspot) -> void:
 	if busy:
 		return
@@ -356,6 +375,7 @@ func _talk(node: String) -> void:
 		return
 	busy = true
 	hover_label.visible = false
+	_show_reveal()
 	for h in hotspots:
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.hovered = false
@@ -379,6 +399,7 @@ func _talk(node: String) -> void:
 		h.visible = _present(h.spec)
 		h.mouse_filter = Control.MOUSE_FILTER_STOP
 	busy = false
+	_show_reveal()
 	Game.save_game()   # autosave after every conversation
 	Game.prefetch_nearby()   # it may have revealed new places
 
@@ -408,6 +429,38 @@ func test_action(action: String) -> void:
 			# Tab presses: browse:1 opens items, browse:2 knowledge.
 			for i in int(parts[1]) if parts.size() > 1 else 1:
 				Game.cycle_browser()
+		"swipe":
+			# swipe:1 swipes left (forward, as Tab), swipe:-1 right.
+			Game.swipe(int(parts[1]) if parts.size() > 1 else 1)
+		"longpress":
+			Game.long_pressed.emit()
+		"touch":
+			# touch:X,Y,X2,Y2,HOLD presses at X,Y (viewport pixels), holds for
+			# HOLD seconds, moves to X2,Y2, and lifts, as a finger would.
+			var n := Array(parts[1].split(",")).map(func(s): return float(s))
+			var at := Vector2(n[0], n[1])
+			var to := Vector2(n[2], n[3])
+			var down := InputEventMouseButton.new()
+			down.button_index = MOUSE_BUTTON_LEFT
+			down.pressed = true
+			down.position = at
+			down.global_position = at
+			Input.parse_input_event(down)
+			await get_tree().create_timer(n[4]).timeout
+			for k in range(1, 5):
+				var move := InputEventMouseMotion.new()
+				move.button_mask = MOUSE_BUTTON_MASK_LEFT
+				move.position = at.lerp(to, k / 4.0)
+				move.global_position = move.position
+				Input.parse_input_event(move)
+				await get_tree().process_frame
+			var up := down.duplicate()
+			up.pressed = false
+			up.position = to
+			up.global_position = to
+			Input.parse_input_event(up)
+		"back":
+			Game._notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 		"settings":
 			var menu := PauseMenu.new()
 			get_tree().root.add_child(menu)

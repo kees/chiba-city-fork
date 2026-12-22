@@ -274,10 +274,11 @@ func _finish_or_advance() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed \
-			and event.button_index == MOUSE_BUTTON_LEFT:
-		_finish_or_advance()
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT \
+			and (event.pressed or Game.mobile):
 		accept_event()
+		if Game.tapped(event):
+			_finish_or_advance()
 
 
 func _unhandled_input(event: InputEvent) -> void:

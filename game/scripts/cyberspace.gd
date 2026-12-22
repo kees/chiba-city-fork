@@ -441,7 +441,7 @@ func _build_hud() -> void:
 
 	# ICE (right)
 	var ice_box := _panel(true)
-	ice_box.custom_minimum_size = Vector2(380, 0)
+	ice_box.custom_minimum_size = Vector2(Game.fs(380), 0)
 	ice_box.add_child(_label(combat.ice_name, 22, ice_color, Game.FONT_HEAD))
 	# The bars wear the colors of the shapes they measure: the shell
 	# plates and the core.
@@ -458,7 +458,7 @@ func _build_hud() -> void:
 	lbl_intent = RichTextLabel.new()
 	lbl_intent.bbcode_enabled = true
 	lbl_intent.fit_content = true
-	lbl_intent.custom_minimum_size = Vector2(380, 0)
+	lbl_intent.custom_minimum_size = Vector2(Game.fs(380), 0)
 	lbl_intent.add_theme_font_override("normal_font", Game.FONT_MONO)
 	lbl_intent.add_theme_font_size_override("normal_font_size", 21)
 	ice_box.add_child(lbl_intent)

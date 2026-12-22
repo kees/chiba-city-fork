@@ -153,6 +153,14 @@ func _ready() -> void:
 	# Scene loads must finish even if a change starts while paused.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
+	mobile = OS.has_feature("mobile") or "--mobile" in OS.get_cmdline_user_args()
+	if mobile:
+		get_tree().node_added.connect(_on_node_added)
+		# Controls under a CanvasLayer (the browsers, cyberspace's HUD) get
+		# Godot's default theme rather than ours.
+		var base := ThemeDB.get_default_theme()
+		base.default_font_size = fs(base.default_font_size)
+		ThemeDB.fallback_font_size = fs(ThemeDB.fallback_font_size)
 	theme = _build_theme()
 	get_tree().root.theme = theme
 	_parse_test_args()
@@ -411,7 +419,7 @@ func page_scroll(event: InputEvent, scroll: ScrollContainer) -> bool:
 ## The key hint beside a browser's BACK button.
 func browse_hint(text: String) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = text.replace("TAB", "SWIPE") if mobile else text
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	l.add_theme_font_override("font", FONT_MONO)
 	l.add_theme_font_size_override("font_size", 18)
@@ -419,14 +427,18 @@ func browse_hint(text: String) -> Label:
 	return l
 
 
-## Tab cycles the browsers: items, knowledge, the deck, then none.
-func cycle_browser() -> void:
+## Tab cycles the browsers: items, knowledge, the deck, then none. A step
+## of -1 (a swipe to the right on a phone) goes the other way.
+const BROWSERS := ["", "items", "notes", "deck"]
+
+
+func cycle_browser(step := 1) -> void:
 	var open := get_tree().root.get_node_or_null("Browser")
-	# Items, then knowledge, then the deck, then nothing.
-	var next := "items"
+	var at := 0
 	if open:
-		next = {"items": "notes", "notes": "deck"}.get(open.get_meta("kind"), "")
+		at = maxi(0, BROWSERS.find(open.get_meta("kind")))
 		open.close()
+	var next: String = BROWSERS[posmod(at + step, BROWSERS.size())]
 	if next != "":
 		open_browser(next)
 
@@ -481,11 +493,13 @@ func goto_scene(path: String) -> void:
 ## Load, in the background, what the player can reach next: the art of
 ## every place on the city map, and the street and cyberspace scenes.
 ## Called when a location opens and after each conversation (which can
-## reveal places). Art for places no longer reachable is released.
+## reveal places). Art for places no longer reachable is released. A
+## phone has the memory for one location at a time: it keeps only the
+## current one and loads the next when the player goes there.
 func prefetch_nearby() -> void:
 	var wanted: Array[String] = ["res://scenes/street.tscn", "res://scenes/cyberspace.tscn"]
 	wanted.append_array(_location_art(location))
-	var f := FileAccess.open("res://data/map.json", FileAccess.READ)
+	var f := FileAccess.open("res://data/map.json", FileAccess.READ) if not mobile else null
 	if f:
 		var map: Dictionary = JSON.parse_string(f.get_as_text())
 		for place in map.get("places", []):
@@ -761,13 +775,112 @@ func continue_game(path := "") -> void:
 ## Tab, before the GUI can take it for focus: cycle the browsers in the
 ## street, or close one that is open.
 func _input(event: InputEvent) -> void:
+	if mobile:
+		_track_touch(event)
 	if not event.is_action_pressed("browse"):
 		return
-	var open := get_tree().root.get_node_or_null("Browser")
-	var scene := get_tree().current_scene
-	if open or (scene and scene.name == "Street" and not get_tree().paused):
+	if _can_browse():
 		get_viewport().set_input_as_handled()
 		cycle_browser()
+
+
+func _can_browse() -> bool:
+	var open := get_tree().root.get_node_or_null("Browser")
+	var scene := get_tree().current_scene
+	return open != null or (scene != null and scene.name == "Street" and not get_tree().paused)
+
+
+# ------------------------------------------------------------------ phones
+
+## On a phone (or with --mobile, to try it on a desktop), taps act when the
+## finger lifts, so a swipe or a long press is never also a click. A long
+## press toggles every hotspot's label in a location (there is no hover),
+## a swipe left or right cycles the browsers as Tab does, the back gesture
+## is Esc, text is larger, and only the current location's art stays
+## loaded (prefetch_nearby). Touches arrive as emulated mouse events.
+var mobile := false
+const MOBILE_TEXT_SCALE := 1.4
+const LONG_PRESS := 0.5        # seconds held in place
+const TAP_SLOP := 32.0         # how far a tap may drift, in viewport pixels
+const SWIPE := 160.0           # how far sideways a swipe must travel
+signal long_pressed
+var _touch_from := Vector2.ZERO
+var _touch_down := false
+var _touch_gesture := false    # the current touch moved or was held
+var _touch_serial := 0
+
+
+## A font size, or the width of a box sized for text, larger on a phone.
+func fs(size: int) -> int:
+	return roundi(size * MOBILE_TEXT_SCALE) if mobile else size
+
+
+## Whether a mouse event is a click on what it hits: a left press on a
+## desktop, a left release that ends a tap on a phone. Controls that act
+## on clicks should also accept the press, so they receive the release.
+func tapped(event: InputEvent) -> bool:
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+		return false
+	if not mobile:
+		return event.pressed
+	return not event.pressed and not _touch_gesture
+
+
+func _track_touch(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and _touch_down:
+		if event.position.distance_to(_touch_from) > TAP_SLOP:
+			_touch_gesture = true
+		return
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if event.pressed:
+		_touch_from = event.position
+		_touch_down = true
+		_touch_gesture = false
+		_touch_serial += 1
+		var serial := _touch_serial
+		get_tree().create_timer(LONG_PRESS).timeout.connect(func():
+			if _touch_down and not _touch_gesture and serial == _touch_serial:
+				_touch_gesture = true
+				long_pressed.emit())
+		return
+	_touch_down = false
+	var d: Vector2 = event.position - _touch_from
+	if absf(d.x) >= SWIPE and absf(d.x) > 2.0 * absf(d.y):
+		swipe(1 if d.x < 0 else -1)
+
+
+## A sideways swipe: forward (as Tab) when the finger moves left.
+func swipe(step: int) -> void:
+	if _can_browse():
+		cycle_browser(step)
+
+
+func _notification(what: int) -> void:
+	# Android's back gesture (project setting quit_on_go_back is off) is Esc.
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		for pressed in [true, false]:
+			var e := InputEventAction.new()
+			e.action = "ui_cancel"
+			e.pressed = pressed
+			Input.parse_input_event(e)
+
+
+func _on_node_added(node: Node) -> void:
+	if node is Control:
+		_scale_fonts.call_deferred(node)
+
+
+## Every font size a control overrides, scaled once for a phone, after the
+## code that built it has set them.
+func _scale_fonts(node: Control) -> void:
+	if not is_instance_valid(node) or node.has_meta("phone_text"):
+		return
+	node.set_meta("phone_text", true)
+	for prop in ["font_size", "normal_font_size", "italics_font_size",
+			"bold_font_size", "bold_italics_font_size", "mono_font_size"]:
+		if node.has_theme_font_size_override(prop):
+			node.add_theme_font_size_override(prop, fs(node.get_theme_font_size(prop)))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -911,7 +1024,7 @@ func _box(bg: Color, border: Color, width := 1, radius := 2,
 func _build_theme() -> Theme:
 	var t := Theme.new()
 	t.default_font = FONT_BODY
-	t.default_font_size = 26
+	t.default_font_size = fs(26)
 	t.set_color("font_color", "Label", COLOR_TEXT)
 	t.set_color("default_color", "RichTextLabel", COLOR_TEXT)
 	t.set_stylebox("normal", "Button",
@@ -928,7 +1041,7 @@ func _build_theme() -> Theme:
 	t.set_color("font_hover_color", "Button", Color.WHITE)
 	t.set_color("font_disabled_color", "Button", Color(0.5, 0.5, 0.5))
 	t.set_font("font", "Button", FONT_HEAD)
-	t.set_font_size("font_size", "Button", 24)
+	t.set_font_size("font_size", "Button", fs(24))
 	t.set_stylebox("panel", "PanelContainer",
 		_box(COLOR_PANEL, Color(COLOR_CYAN, 0.25), 1, 3, Vector4(28, 20, 28, 20)))
 	t.set_stylebox("normal", "LineEdit",
@@ -936,7 +1049,7 @@ func _build_theme() -> Theme:
 	t.set_stylebox("focus", "LineEdit",
 		_box(Color(0.02, 0.03, 0.05, 0.95), COLOR_CYAN))
 	t.set_font("font", "LineEdit", FONT_MONO)
-	t.set_font_size("font_size", "LineEdit", 30)
+	t.set_font_size("font_size", "LineEdit", fs(30))
 	t.set_color("font_color", "LineEdit", COLOR_TEXT)
 	return t
 
@@ -946,6 +1059,7 @@ func _build_theme() -> Theme:
 ## Command line options after "--", for automated screenshots:
 ##   --scene=street|cyberspace   start there instead of the title
 ##   --flags=a,b                 set story flags
+##   --mobile                    behave as on a phone (touch, larger text)
 var test_args := {}
 
 
