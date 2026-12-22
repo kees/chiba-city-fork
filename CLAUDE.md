@@ -11,10 +11,15 @@ that would make it hard (Linux-only libraries, hardcoded paths, case
 sensitivity assumptions in asset names). Android phones are supported
 too (user, 2026-12-21; `make export-android`): on a phone (or with
 `--mobile`), taps act when the finger lifts, a long press toggles every
-hotspot's label in a location (phones have no hover), a swipe left or
-right cycles the browsers as Tab does, the back gesture is Esc, text is
-1.4 times larger (`Game.fs`, plus a hook that scales every control's
-font size overrides), and only the current location's art stays loaded.
+hotspot's label in a location (phones have no hover) and shows a
+program's description in cyberspace (without running it; test action
+`hold:PROGRAM`), a swipe left or right cycles the browsers as Tab does,
+the back gesture is Esc, text is 1.4 times larger (`Game.fs`, plus a
+hook that scales every control's font size overrides; the street map
+instead scales as a whole, so its labels keep their places, and marks
+them `phone_text` so the hook skips them), panels that can outgrow the
+screen (shop, deck) scroll, and only the current location's art stays
+loaded.
 Cyberspace on a phone draws its 3D world without MSAA at 0.6 of the
 screen's resolution: the desktop's 4x MSAA on the glow's HDR frame took
 over 100 MB at phone resolution, ran at a frame a second on the user's

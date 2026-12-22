@@ -78,6 +78,8 @@ var result_panel: PanelContainer
 var tutorial := false
 var hint_panel: PanelContainer
 var hint_label: Label
+var tip_panel: PanelContainer
+var tip_label: Label
 
 var _cam_base := Vector3(0, 5.5, 19)
 var _shake := 0.0
@@ -430,6 +432,22 @@ func _build_hud() -> void:
 	hint_panel.visible = false
 	root.add_child(hint_panel)
 
+	# A program's description, over its button, after a long press on a
+	# phone (the desktop shows it as the button's tooltip).
+	tip_panel = PanelContainer.new()
+	var tsb: StyleBoxFlat = hsb.duplicate()
+	tsb.border_color = Game.COLOR_CYAN
+	tip_panel.add_theme_stylebox_override("panel", tsb)
+	tip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tip_label = _label("", 22, Game.COLOR_TEXT, Game.FONT_BODY)
+	tip_label.custom_minimum_size = Vector2(Game.fs(560), 0)
+	tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tip_panel.add_child(tip_label)
+	tip_panel.visible = false
+	root.add_child(tip_panel)
+	if Game.mobile:
+		Game.long_pressed.connect(_on_long_press)
+
 	# Deck (left)
 	var deck := _panel(false)
 	var who := HBoxContainer.new()
@@ -495,8 +513,15 @@ func _build_hud() -> void:
 	for p in combat.loadout:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(width, 120)
-		b.tooltip_text = combat.desc(p)
-		b.pressed.connect(_on_program.bind(p))
+		if Game.mobile:
+			# A phone has no hover: a long press shows the tip (_on_long_press)
+			# and its release does not run the program.
+			b.pressed.connect(func():
+				if not Game.gesture():
+					_on_program(p))
+		else:
+			b.tooltip_text = combat.desc(p)
+			b.pressed.connect(_on_program.bind(p))
 		b.mouse_entered.connect(func(): Audio.play_sfx("hover"))
 		bottom.add_child(b)
 		program_buttons[p] = b
@@ -581,6 +606,31 @@ func _refresh() -> void:
 	btn_out.disabled = busy or (c.retained and not c.over)
 	btn_out.text = "ON HOLD" if c.retained and not c.over else "JACK OUT"
 	_update_hint()
+
+
+## On a phone, a long press on a program shows what it does over its
+## button, until the next touch.
+func _on_long_press() -> void:
+	for p in program_buttons:
+		var b: Button = program_buttons[p]
+		if not b.visible or not b.get_global_rect().has_point(Game.touch_start()):
+			continue
+		Audio.play_sfx("hover")
+		tip_label.text = "%s\n%s" % [Combat.display_name(p, combat.levels[p]), combat.desc(p)]
+		tip_panel.visible = true
+		tip_panel.reset_size()
+		tip_panel.size = tip_panel.get_combined_minimum_size()
+		var r := b.get_global_rect()
+		var room := get_viewport().get_visible_rect().size
+		tip_panel.global_position = Vector2(
+			clampf(r.get_center().x - tip_panel.size.x / 2, 20, room.x - tip_panel.size.x - 20),
+			r.position.y - tip_panel.size.y - 12)
+		return
+
+
+func _input(event: InputEvent) -> void:
+	if tip_panel and tip_panel.visible and event is InputEventMouseButton and event.pressed:
+		tip_panel.visible = false
 
 
 ## The tutorial's advice for the current state of the first fight.
@@ -988,6 +1038,27 @@ func test_action(action: String) -> void:
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 			Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
 			Performance.get_monitor(Performance.TIME_FPS)])
+		return
+	if parts[0] == "hold":
+		# hold:PROGRAM presses its button, holds past a long press, and lifts;
+		# on a phone that shows the tip and runs nothing.
+		while busy or not _intro_done:
+			await get_tree().process_frame
+		var at: Vector2 = program_buttons[parts[1]].get_global_rect().get_center()
+		var cycles := combat.cycles
+		var down := InputEventMouseButton.new()
+		down.button_index = MOUSE_BUTTON_LEFT
+		down.pressed = true
+		down.position = at
+		down.global_position = at
+		Input.parse_input_event(down)
+		await get_tree().create_timer(Game.LONG_PRESS + 0.2).timeout
+		var up := down.duplicate()
+		up.pressed = false
+		Input.parse_input_event(up)
+		await get_tree().create_timer(0.2).timeout
+		print("hold %s: tip %s, cycles %d -> %d" % [parts[1],
+			"shown" if tip_panel.visible else "hidden", cycles, combat.cycles])
 		return
 	if parts[0] != "play":
 		return

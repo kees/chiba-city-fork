@@ -17,6 +17,8 @@ var _memory_label: Label
 var _memory_bar: ProgressBar
 var _rows := {}
 var _confirm: Button
+var _scroll: ScrollContainer
+var _body: VBoxContainer
 
 
 func _init(confirm := "") -> void:
@@ -60,13 +62,22 @@ func _ready() -> void:
 	_memory_bar.add_theme_stylebox_override("fill", fill)
 	v.add_child(_memory_bar)
 
+	# Programs and installed parts scroll when they outgrow the screen
+	# (_fit), so the buttons below stay reachable.
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(_scroll)
+	_body = VBoxContainer.new()
+	_body.add_theme_constant_override("separation", 12)
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_body)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 6)
-	v.add_child(list)
+	_body.add_child(list)
 	for id in Combat.programs():
 		if Game.programs.has(id):
 			list.add_child(_row(id))
-	_add_installed(v)
+	_add_installed(_body)
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 16)
@@ -87,6 +98,21 @@ func _ready() -> void:
 		buttons.add_child(_confirm)
 	_confirm.grab_focus.call_deferred()
 	_refresh()
+	_fit.call_deferred()
+
+
+## Size the scroll area to show everything, or as much as fits on the screen
+## with the rest of the panel, and keep the panel centered.
+func _fit() -> void:
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	_scroll.custom_minimum_size.y = 0
+	var others := get_combined_minimum_size().y - _scroll.get_combined_minimum_size().y
+	var room := get_viewport_rect().size.y - 40 - others
+	_scroll.custom_minimum_size.y = minf(_body.get_combined_minimum_size().y, room)
+	reset_size()
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 
 
 ## What the player has bought for the deck and their nervous system (data/
@@ -160,7 +186,11 @@ func _row(id: String) -> Control:
 		_refresh())
 	row.add_child(toggle)
 	row.add_child(_label("MEM %d" % spec["size"], 20, Game.COLOR_GOLD))
-	row.add_child(_label("\u25c6".repeat(int(spec["cost"])).rpad(3), 20, Game.COLOR_CYAN))
+	# The diamond comes from a fallback font, wider than the mono spaces that
+	# would pad it, so a fixed width keeps the descriptions in one column.
+	var cost := _label("\u25c6".repeat(int(spec["cost"])), 20, Game.COLOR_CYAN)
+	cost.custom_minimum_size = Vector2(Game.fs(72), 0)
+	row.add_child(cost)
 	var desc := _label(Combat.level_spec(id, level)["desc"], 19, Game.COLOR_DIM, Game.FONT_BODY)
 	desc.custom_minimum_size = Vector2(760, 0)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

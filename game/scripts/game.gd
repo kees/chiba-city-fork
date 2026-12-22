@@ -825,6 +825,17 @@ func tapped(event: InputEvent) -> bool:
 	return not event.pressed and not _touch_gesture
 
 
+## Whether the current or last touch moved or was held, so that its
+## release is a gesture, not a tap. Always false on a desktop.
+func gesture() -> bool:
+	return mobile and _touch_gesture
+
+
+## Where the current or last touch began, in viewport pixels.
+func touch_start() -> Vector2:
+	return _touch_from
+
+
 func _track_touch(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and _touch_down:
 		if event.position.distance_to(_touch_from) > TAP_SLOP:

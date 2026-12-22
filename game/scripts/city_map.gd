@@ -43,6 +43,14 @@ func _ready() -> void:
 	sb.set_border_width_all(2)
 	board.add_theme_stylebox_override("panel", sb)
 	add_child(board)
+	if Game.mobile:
+		# A phone scales the whole map to fill the screen, labels and streets
+		# together, so labels keep their places. Growing only the text, as
+		# the phone hook does elsewhere, ran neighboring labels into each
+		# other; each label is marked phone_text so the hook skips it.
+		var room := get_viewport_rect().size - Vector2(40, 20)
+		board.pivot_offset = SIZE / 2
+		board.scale = Vector2.ONE * minf(room.x / SIZE.x, room.y / SIZE.y)
 
 	var lines := _MapLines.new()
 	lines.data = _data
@@ -87,6 +95,7 @@ func _label(text: String, size: int, color: Color, font: Font) -> Label:
 	l.add_theme_constant_override("outline_size", 10)
 	l.add_theme_color_override("font_outline_color", HALO)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.set_meta("phone_text", true)
 	return l
 
 
@@ -119,6 +128,7 @@ func _marker(place: Dictionary) -> Control:
 		# end on the marker whenever it resizes.
 		b.resized.connect(func(): b.position.x = pos[0] + 14 - b.size.x)
 	b.set_meta("here", here)
+	b.set_meta("phone_text", true)
 	b.mouse_entered.connect(func():
 		Audio.play_sfx("hover")
 		_note.text = place.get("note", ""))
