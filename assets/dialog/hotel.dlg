@@ -59,7 +59,7 @@ sunny: Before you go, how would you rate this interaction, on a scale of one to 
 if kuroda_here
     -> END
 $ set kuroda_here
-: Halfway back down the hall, a man in a dark suit is standing between the capsules with his arms folded, as if he has been waiting a long time and doesn't mind. #id:hotel.023546
+: As you turn from the hatch, a man in a dark suit steps out from between the capsules and into the hall. He folds his arms and waits, as if he has been waiting a long time and doesn't mind. #id:hotel.023546
 -> END
 
 === kuroda
@@ -105,7 +105,7 @@ kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #i
     $ give kuroda_card
     kuroda: Please don't do anything with it that I would have to write down. #id:hotel.8bf9a2
     -> kuroda_menu
-* [!asked_lease] How do I get my capsule back? #id:hotel.6b5672
+* [!asked_lease] [!lease_recovered] How do I get my capsule back? #id:hotel.6b5672
     $ set asked_lease
     kuroda: The lease is a record. Records live in the housing registry. #id:hotel.2718ef
     kuroda: I'm told the registry's security was installed when I was young and hopeful. I didn't tell you that. #id:hotel.4fffac
@@ -151,7 +151,7 @@ $ set knows_license
 if !money_200
     : You count your change. Not quite two hundred yen. #id:hotel.f10e58
 * [!lease_recovered] [money_200] Jack in to the housing registry (¥200). #id:hotel.ff191e
-    : You feed it your last two hundred yen, press the trodes to your forehead, and plug in your deck. One minute. Make it count. #id:hotel.162a0d
+    : You feed it your hard-earned yen, press the trodes to your forehead, and plug in your deck. One minute. Make it count. #id:hotel.162a0d
     $ money -200
     $ jack_in housing_registry
 * [juno_job] [!sunny_proof] [money_200] Jack in to SUNNY's customer care archive (¥200). #id:hotel.fcabcc
@@ -263,6 +263,6 @@ if lease_recovered
         # Kuroda now.
         if !kuroda_here
             $ set kuroda_here
-            : Between you and the green light, a man in a dark suit is standing with his arms folded, looking at 0917 as if it owes him paperwork. #id:hotel.c7e1ec
+            : A man in a dark suit steps into the hall from the stairwell and stops between you and the green light, looking at 0917 as if it owes him paperwork. #id:hotel.c7e1ec
 else
     : You come back to the hallway with a headache. Down the hall, the light on 0917 is still red. #id:hotel.31ecf6

@@ -71,7 +71,7 @@ func epilogue() -> Array:
 	elif Game.has_flag("sunny_rated"):
 		cards.append(["res://art/portraits/sunny.png", "SUNNY rated itself one star and closed its own account. Somewhere in its last log is the word sorry, four billion times."])
 	if Game.has_flag("claim_voided"):
-		cards.append(["res://art/portraits/kuroda.png", "Mr. Kuroda's claim on you was voided. He framed the void notice and hung it beside his twelfth Employee of the Month plaque."])
+		cards.append(["res://art/portraits/kuroda.png", "Mr. Kuroda's claim on you was voided. He framed the void notice and hung it on the empty twelfth hook, beside eleven Employee of the Month plaques."])
 	elif Game.has_flag("kuroda_convinced"):
 		cards.append(["res://art/portraits/kuroda.png", "Mr. Kuroda withdrew the claim, his third withdrawal in thirty years. He sends you a card every New Year, with no notice period."])
 	elif Game.has_flag("claim_stalled"):
@@ -81,7 +81,7 @@ func epilogue() -> Array:
 	if Game.has_flag("mizuchi_job"):
 		cards.append(["res://art/portraits/mizuchi.png", "You work in Collections now. You are very good at finding people, and you always give them a day's head start. The Director calls this inefficiency. He has not fired you. Nobody is sure why, least of all him."])
 	if Game.has_flag("juno_paid4"):
-		cards.append(["res://art/portraits/juno.png", "With SUNNY's own legal policy in evidence, the Board dissolved Kanshin Customer Futures. Juno testified for two days. On the third she reopened the Faraday, and put a television back up. It still shows nothing."])
+		cards.append(["res://art/portraits/juno.png", "With SUNNY's own legal policy in evidence, the Board dissolved Kanshin Customer Futures. Juno testified for two days. On the third she reopened the Faraday. The television still shows nothing, and she has stopped trying to change the channel."])
 	elif Game.has_flag("juno_paid2"):
 		cards.append(["res://art/portraits/juno.png", "The Consumer Protection Board opened a case on Kanshin. Juno testified for nine hours, then went back to the Faraday and turned off the television."])
 	else:

@@ -341,7 +341,7 @@
    {
     "type": "line",
     "speaker": "",
-    "text": "Halfway back down the hall, a man in a dark suit is standing between the capsules with his arms folded, as if he has been waiting a long time and doesn't mind.",
+    "text": "As you turn from the hatch, a man in a dark suit steps out from between the capsules and into the hall. He folds his arms and waits, as if he has been waiting a long time and doesn't mind.",
     "id": "hotel.023546"
    },
    {
@@ -634,6 +634,10 @@
       "cond": [
        {
         "flag": "asked_lease",
+        "negate": true
+       },
+       {
+        "flag": "lease_recovered",
         "negate": true
        }
       ],
@@ -928,7 +932,7 @@
        {
         "type": "line",
         "speaker": "",
-        "text": "You feed it your last two hundred yen, press the trodes to your forehead, and plug in your deck. One minute. Make it count.",
+        "text": "You feed it your hard-earned yen, press the trodes to your forehead, and plug in your deck. One minute. Make it count.",
         "id": "hotel.162a0d"
        },
        {
@@ -1691,7 +1695,7 @@
          {
           "type": "line",
           "speaker": "",
-          "text": "Between you and the green light, a man in a dark suit is standing with his arms folded, looking at 0917 as if it owes him paperwork.",
+          "text": "A man in a dark suit steps into the hall from the stairwell and stops between you and the green light, looking at 0917 as if it owes him paperwork.",
           "id": "hotel.c7e1ec"
          }
         ],

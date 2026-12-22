@@ -218,7 +218,7 @@
       "type": "choice",
       "options": [
        {
-        "text": "\"You stole my life.\"",
+        "text": "You stole my life.",
         "id": "datacenter.52b927",
         "cond": null,
         "body": [
@@ -231,7 +231,7 @@
         ]
        },
        {
-        "text": "\"Why are you doing this?\"",
+        "text": "Why are you doing this?",
         "id": "datacenter.8144b9",
         "cond": null,
         "body": [

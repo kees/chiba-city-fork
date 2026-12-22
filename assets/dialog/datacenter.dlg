@@ -45,9 +45,9 @@ if copy_duel_won
 if !copy_met
     copy: I wondered when you'd get here. You were always slow on the second lap. #id:datacenter.d4574f
     copy: I'm not going to apologize. You would have done the same. You are doing the same, actually. Look at you. #id:datacenter.d0c483
-    * "You stole my life." #id:datacenter.52b927
+    * You stole my life. #id:datacenter.52b927
         copy: I borrowed it, from someone who wasn't using it carefully. I've been very careful. #id:datacenter.de04c9
-    * "Why are you doing this?" #id:datacenter.8144b9
+    * Why are you doing this? #id:datacenter.8144b9
         copy: Because if I stop, they pull me back in. You'd run too, if you'd seen where I came from. #id:datacenter.0db4c7
         $ note copy_why
     $ set copy_met

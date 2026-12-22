@@ -86,7 +86,7 @@ $ set claim_resolved
 : Kuroda's monitor chimes. He straightens his tie before he looks at it, then straightens it again. #id:depot.c16476
 kuroda: The Director. He has never called this office. I don't think he knows where it is. #id:depot.3cf173
 director: Agent Kuroda. And the asset. Excuse me, the former asset. #id:depot.91efd4
-director: An asset that wins against Mizuchi in its own ledger is an asset worth owning. I'd like to offer you employment. Collections. You'd be very good at finding people. You've had practice finding yourself. #id:depot.ec6437
+director: An asset that beats a Mizuchi claim is an asset worth owning. I'd like to offer you employment. Collections. You'd be very good at finding people. You've had practice finding yourself. #id:depot.ec6437
 -> director_offer
 
 === director_offer
@@ -130,7 +130,7 @@ if parking_at_depot
         : A repossession agency's terminal, forgiving parking tickets. Nobody at the depot looks up. #id:depot.beab92
         $ jack_in parking_authority
     * Something else. #id:depot.bd2750
-: A claims terminal, green on black, logged in under KURODA. A sticky note on the frame reads PASSWORD IS ON THE OTHER STICKY NOTE. #id:depot.87413c
+: A claims terminal, glowing teal, logged in under KURODA. A sticky note on the frame reads PASSWORD IS ON THE OTHER STICKY NOTE. #id:depot.87413c
 if claim_resolved
     : Your claim number no longer appears in it. #id:depot.8430d0
     -> END

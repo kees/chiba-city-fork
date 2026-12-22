@@ -43,7 +43,7 @@ var pending_return := false
 var cyber_target := ""
 
 ## The player's deck: memory slots, cycles per turn, and integrity.
-## Broke: the NetBooth's minute (¥200) is Juno's loan, found by exploring.
+## Broke: the NetBooth's minute (¥200) comes from Juno's parking job.
 const STARTING_MONEY := 0
 ## leak: trace a leaky deck adds every round, on top of the ICE's own.
 const STARTING_DECK := {"name": "TANUKI MK2", "memory": 8, "cycles": 3, "integrity": 20,
@@ -1031,6 +1031,14 @@ func jack_in(target: String, choose := true) -> void:
 	goto_scene("res://scenes/cyberspace.tscn")
 
 
+## Who bills a traced connection: the jack it came through, by location.
+const JACK_SITES := {"hotel_corridor": "The NetBooth", "pachinko": "Tokiwa's booth",
+	"auction": "The catalog terminal", "depot": "Kuroda's claims terminal",
+	"karaoke": "Encore's karaoke machine", "clinic": "Imai's records terminal",
+	"harbor": "The customs kiosk", "datacenter": "The maintenance console",
+	"callcenter": "Aoki's terminal", "kcf": "The onboarding console"}
+
+
 ## Leave cyberspace, applying the target's rewards (data/ice.json "win")
 ## after a win.
 func jack_out(won: bool, pulled := "", skimmed := 0, traced := false) -> void:
@@ -1041,12 +1049,13 @@ func jack_out(won: bool, pulled := "", skimmed := 0, traced := false) -> void:
 	var earned := skimmed
 	money += skimmed
 	if traced:
-		# Being traced has a street cost: SUNNY bills the connection.
+		# Being traced has a street cost: the jack bills the connection.
 		var fine := mini(money, 500)
 		money -= fine
 		flags["times_traced"] = int(flags.get("times_traced", 0)) + 1
-		toast("Traced. SUNNY has billed you \u00a5%d for an unauthorized connection." % fine
-			if fine > 0 else "Traced. SUNNY tried to bill you, and found nothing to bill.")
+		var site: String = JACK_SITES.get(location, "The connection")
+		toast("Traced. %s bills you \u00a5%d for an unauthorized connection." % [site, fine]
+			if fine > 0 else "Traced. %s tried to bill you, and found nothing to bill." % site)
 	if won:
 		var reward: Dictionary = Combat.ice_specs().get(cyber_target, {}).get("win", {})
 		if reward.has("flag"):

@@ -122,6 +122,12 @@
         "id": "callcenter.4ead3c"
        },
        {
+        "type": "line",
+        "speaker": "aoki",
+        "text": "If they stop you at Customer Futures, say my name. It's still good until they resolve me, too.",
+        "id": "callcenter.8b05df"
+       },
+       {
         "type": "cmd",
         "cmd": "set",
         "args": [
@@ -551,7 +557,7 @@
    {
     "type": "line",
     "speaker": "",
-    "text": "TODAY'S FIVE-STAR REVIEWS: 41,207. The number ticks up as you watch. Someone on the floor sighs with relief.",
+    "text": "TODAY'S FIVE-STAR REVIEWS: 49,962 OF 50,000. The number ticks up as you watch. Someone on the floor sighs with relief.",
     "id": "callcenter.1e00bc"
    }
   ],

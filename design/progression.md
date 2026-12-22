@@ -203,8 +203,9 @@ can't hear us" (the notebook's "A passenger" says where).
   Reading all three (`read_letters`) adds an epilogue card.
 - **Director Mizuchi** calls Kuroda's office once the claim is settled
   and offers the player a job in collections (flavor; `director_called`).
-- **Being traced** costs money: SUNNY bills up to 500 yen per traced
-  run (`times_traced` counts them).
+- **Being traced** costs money: the jack the run came through (the
+  NetBooth, Tokiwa's booth, a terminal; `Game.JACK_SITES`) bills up to
+  500 yen per traced run (`times_traced` counts them).
 
 ## Fact combinations
 
