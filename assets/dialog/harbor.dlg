@@ -83,7 +83,7 @@ if manifest_found
 === kiosk
 : A SUNNY kiosk, for drivers waiting on clearance. It offers weather, directions, and the chance to rate your customs experience. #id:harbor.cd353b
 if parking_at_harbor
-    : The kiosk's maintenance port talks to every city system that has ever issued a fine. Tonight's batch of Juno's tickets comes off this one. #id:harbor.6b0988
+    : The kiosk's maintenance port talks to every city system that has ever issued a fine. Tonight's batch of Juno's tickets has to be cleared from this one. #id:harbor.6b0988
     * Clear Juno's parking tickets from here. #id:harbor.9fe726
         : You crouch, as if your shoe needs tying. The kiosk thanks you for your continued patience. #id:harbor.e5f067
         $ jack_in parking_authority

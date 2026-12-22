@@ -46,7 +46,7 @@ $ set knows_medical
 
 === terminal
 if parking_at_clinic
-    : Imai's login reaches the city network, parking authority included. Tonight's batch of Juno's tickets comes off this terminal. #id:clinic.28ac54
+    : Imai's login reaches the city network, parking authority included. Tonight's batch of Juno's tickets has to be cleared from this terminal. #id:clinic.28ac54
     * Clear Juno's parking tickets from here. #id:clinic.6d9d2a
         : A clinic that does not exist, forgiving parking tickets for people who were never here. The washers keep time. #id:clinic.1ee384
         $ jack_in parking_authority

@@ -87,7 +87,7 @@ if met_tokiwa
 
 === booth
 if parking_at_pachinko
-    : Tokiwa's line reaches the parking authority as easily as anything else. Tonight's batch of Juno's tickets comes off this booth. #id:pachinko.c19875
+    : Tokiwa's line reaches the parking authority as easily as anything else. Tonight's batch of Juno's tickets has to be cleared from this booth. #id:pachinko.c19875
     * Clear Juno's parking tickets from here. #id:pachinko.b9a469
         : Tokiwa, without looking up: "Parking. Tell Juno the line's on her tab, not mine." #id:pachinko.999673
         $ jack_in parking_authority

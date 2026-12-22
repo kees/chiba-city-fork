@@ -28,7 +28,7 @@ else
 
 === console
 if parking_at_datacenter
-    : The maintenance console has a line to every city system, parking authority included. Tonight's batch of Juno's tickets comes off this one. #id:datacenter.42a028
+    : The maintenance console has a line to every city system, parking authority included. Tonight's batch of Juno's tickets has to be cleared from this one. #id:datacenter.42a028
     * Clear Juno's parking tickets from here. #id:datacenter.98ccab
         : You fix parking tickets from the building where your other self lives. It feels petty. It is. #id:datacenter.3730e7
         $ jack_in parking_authority

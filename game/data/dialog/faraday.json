@@ -630,7 +630,7 @@
        {
         "type": "line",
         "speaker": "juno",
-        "text": "Make the tickets go away. The authority watches whatever terminal hit it last, so every batch comes off a different one. Come see me for each batch and I'll tell you which. The line goes on my tab, and I pay two hundred fifty a run. It's not much. It never runs out.",
+        "text": "Make the tickets go away. The authority watches whatever terminal hit it last, so every batch has to be cleared from a different one. Come see me for each batch and I'll tell you which. The line goes on my tab, and I pay two hundred fifty a run. It's not much. It never runs out.",
         "id": "faraday.871ce8"
        },
        {
@@ -657,7 +657,7 @@
        {
         "type": "line",
         "speaker": "",
-        "text": "Juno writes on a coaster and slides it over: the first batch comes off {job_parking}.",
+        "text": "Juno writes on a coaster and slides it over: clear the first batch from {job_parking}.",
         "id": "faraday.30bda5"
        },
        {
@@ -667,7 +667,7 @@
       ]
      },
      {
-      "text": "Where does this batch of tickets come off?",
+      "text": "Where do I clear this batch from?",
       "id": "faraday.9fe637",
       "cond": [
        {
@@ -724,7 +724,7 @@
        {
         "type": "line",
         "speaker": "",
-        "text": "She writes on a fresh coaster and takes the old one back: this batch comes off {job_parking}.",
+        "text": "She writes on a fresh coaster and takes the old one back: clear this batch from {job_parking}.",
         "id": "faraday.763575"
        },
        {

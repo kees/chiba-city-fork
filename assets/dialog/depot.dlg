@@ -125,7 +125,7 @@ kuroda: In thirty years he has never offered me anything but a plaque. I think y
 
 === terminal
 if parking_at_depot
-    : The claims terminal sits on the city network, parking authority included. Tonight's batch of Juno's tickets comes off this one. #id:depot.1641ce
+    : The claims terminal sits on the city network, parking authority included. Tonight's batch of Juno's tickets has to be cleared from this one. #id:depot.1641ce
     * Clear Juno's parking tickets from here. #id:depot.eeabfa
         : A repossession agency's terminal, forgiving parking tickets. Nobody at the depot looks up. #id:depot.beab92
         $ jack_in parking_authority

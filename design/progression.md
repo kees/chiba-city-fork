@@ -275,7 +275,8 @@ steady, badly paid work as soon as the player knows the booth costs
 money (`knows_license`, from the NetBooth; `juno_tickets`, "Know any
 work that pays?"; notebook `parking_job`). It replaced her ¥200 loan
 (user, 2026-12-22): the player starts with nothing, and the first
-batch, which can only come off the NetBooth before the street opens,
+batch, which can only be cleared from the NetBooth before the street
+opens,
 pays for the housing registry run; it is usually the player's first
 fight, and so the tutorial. On Juno's tab (it costs
 nothing to start), the player erases her regulars' parking tickets: the
@@ -299,8 +300,8 @@ asked about, Encore's back room, Imai's terminal, the harbor kiosk
 with a reason to be there, and the data center's console once inside).
 None of those flags is ever cleared, so an assigned point stays usable.
 The next point is never the last one unless it is the only one open,
-and Juno repeats an open assignment ("Where does this batch of tickets
-come off?"). Each point's node opens with the option, before its own
+and Juno repeats an open assignment ("Where do I clear this batch
+from?"). Each point's node opens with the option, before its own
 story, so a point stays usable after its story is done.
 
 ## Act 2 entry

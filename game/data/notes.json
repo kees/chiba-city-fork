@@ -524,7 +524,7 @@
 	"parking_job": {
 		"topic": "Cyberspace",
 		"title": "Juno's parking tickets",
-		"text": "Juno pays ¥250 a run to make her regulars' parking tickets disappear, on her tab. The parking authority watches whatever terminal hit it last, so each batch comes off a different one, and Juno says which: ask her for each batch. It never pays well, and it never runs out.",
+		"text": "Juno pays ¥250 a run to make her regulars' parking tickets disappear, on her tab. The parking authority watches whatever terminal hit it last, so each batch has to be cleared from a different one, and Juno says which: ask her for each batch. It never pays well, and it never runs out.",
 		"when": "juno_tickets"
 	}
 }

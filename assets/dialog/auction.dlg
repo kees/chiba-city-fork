@@ -86,7 +86,7 @@ $ set copy_was_here
 
 === terminal
 if parking_at_auction
-    : Paddle 88's login reaches the city network, parking authority included. Tonight's batch of Juno's tickets comes off this terminal. #id:auction.ec3425
+    : Paddle 88's login reaches the city network, parking authority included. Tonight's batch of Juno's tickets has to be cleared from this terminal. #id:auction.ec3425
     * Clear Juno's parking tickets from here. #id:auction.237269
         : You browse Thursday's lots with one hand and un-issue parking tickets with the other. #id:auction.c6526a
         $ jack_in parking_authority
