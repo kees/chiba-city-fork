@@ -56,6 +56,7 @@ any achievement's flags are all unreachable.
 | `COPY_MERGED` | One Person Again | Merge with the copy (`copy_merge`). |
 | `COPY_PARTNER` | Two of Us, One Name | Make the copy your partner (`copy_partner`). |
 | `COPY_NAME` | Somebody New | Let the copy keep the name (`copy_name`). |
+| `LAST_FERRY` | Last Ferry | Sing "Last Ferry" right at Encore (`sang_passed`). |
 | `PLANTS` | Plants | Read every letter in the mail slot (`read_letters`). |
 
 More can be added the same way; ending flags (`sunny_shutdown`,

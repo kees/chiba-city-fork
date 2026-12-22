@@ -38,6 +38,9 @@
 		{"id": "COPY_NAME", "name": "Somebody New",
 			"desc": "Let the copy keep the name.",
 			"flags": ["copy_name"]},
+		{"id": "LAST_FERRY", "name": "Last Ferry",
+			"desc": "Sing \"Last Ferry\" at Encore the way it was written, not like it's about a ferry.",
+			"flags": ["sang_passed"]},
 		{"id": "PLANTS", "name": "Plants",
 			"desc": "Read every letter in the mail slot.",
 			"flags": ["read_letters"]}
