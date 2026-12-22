@@ -1,0 +1,17 @@
+{
+	"parking": {
+		"_doc": "Juno's parking tickets. Each run is assigned to one of these places, flagged parking_at_LOCATION, at random among those the player can use now: its map place is shown and its needs are held. Winning a run against ice assigns another. where fills {job_parking}. A save that has the given flag but no assignment gets one when loaded.",
+		"ice": "parking_authority",
+		"given": "juno_tickets",
+		"places": {
+			"hotel_corridor": {"needs": [], "where": "the NetBooth on floor nine of the Starlight"},
+			"pachinko": {"needs": ["tokiwa_deal"], "where": "Tokiwa's booth at Hoshikuzu Pachinko"},
+			"auction": {"needs": ["terminal_allowed"], "where": "the catalog terminal at the Mizuchi Auction House"},
+			"depot": {"needs": ["asked_claim"], "where": "Kuroda's claims terminal at the repossession depot"},
+			"karaoke": {"needs": ["encore_backroom"], "where": "the karaoke machine in Encore's back room"},
+			"clinic": {"needs": ["imai_terminal"], "where": "Dr. Imai's records terminal at the laundromat"},
+			"harbor": {"needs": ["fuse_reason", "kiosk_hint"], "where": "the SUNNY kiosk at Harbor Customs"},
+			"datacenter": {"needs": ["dc_inside"], "where": "the maintenance console at Makuhari Digital Harbor"}
+		}
+	}
+}

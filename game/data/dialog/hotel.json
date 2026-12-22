@@ -1018,11 +1018,11 @@
       ]
      },
      {
-      "text": "Fix parking tickets for Juno's regulars (on Juno's tab).",
+      "text": "Clear tonight's batch of Juno's parking tickets (on Juno's tab).",
       "id": "hotel.883649",
       "cond": [
        {
-        "flag": "juno_tickets",
+        "flag": "parking_at_hotel_corridor",
         "negate": false
        }
       ],

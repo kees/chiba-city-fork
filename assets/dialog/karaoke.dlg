@@ -96,6 +96,12 @@ sakurai: The back room's open. The machine with the red tape on it is the one yo
 -> sakurai_menu
 
 === backroom
+if parking_at_karaoke
+    : The karaoke machine's port reaches the city network, parking authority included. Tonight's batch of Juno's tickets comes off this one. #id:karaoke.8421d6
+    * Clear Juno's parking tickets from here. #id:karaoke.6245f1
+        : The machine insists on a song first. You pick a ballad about an empty parking lot and plug in during the intro. #id:karaoke.4ecfdb
+        $ jack_in parking_authority
+    * Something else. #id:karaoke.32d27e
 if !encore_backroom
     : A door marked STAFF, padded like the VIP room and locked like a bank. #id:karaoke.a93dc1
     -> END

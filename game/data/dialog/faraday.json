@@ -664,7 +664,7 @@
        {
         "type": "line",
         "speaker": "juno",
-        "text": "Make the tickets go away from the NetBooth upstairs. The booth goes on my tab, and I pay two hundred fifty a run. It's not much. It never runs out.",
+        "text": "Make the tickets go away. The authority watches whatever terminal hit it last, so every batch comes off a different one, and I'll tell you which. The line goes on my tab, and I pay two hundred fifty a run. It's not much. It never runs out.",
         "id": "faraday.871ce8"
        },
        {
@@ -676,10 +676,51 @@
        },
        {
         "type": "cmd",
+        "cmd": "job",
+        "args": [
+         "parking"
+        ]
+       },
+       {
+        "type": "cmd",
         "cmd": "note",
         "args": [
          "parking_job"
         ]
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Juno writes on a coaster and slides it over: the first batch comes off {job_parking}.",
+        "id": "faraday.30bda5"
+       },
+       {
+        "type": "goto",
+        "node": "juno_menu"
+       }
+      ]
+     },
+     {
+      "text": "Where does the next batch of tickets come off?",
+      "id": "faraday.9fe637",
+      "cond": [
+       {
+        "flag": "juno_tickets",
+        "negate": false
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "I wrote it on a coaster. You were holding the coaster.",
+        "id": "faraday.66c611"
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "She writes it again, slower: {job_parking}.",
+        "id": "faraday.ecd1b5"
        },
        {
         "type": "goto",

@@ -525,6 +525,53 @@
    {
     "type": "if",
     "cond": {
+     "flag": "parking_at_auction",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Paddle 88's login reaches the city network, parking authority included. Tonight's batch of Juno's tickets comes off this terminal.",
+      "id": "auction.ec3425"
+     },
+     {
+      "type": "choice",
+      "options": [
+       {
+        "text": "Clear Juno's parking tickets from here.",
+        "id": "auction.237269",
+        "cond": null,
+        "body": [
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "You browse Thursday's lots with one hand and un-issue parking tickets with the other.",
+          "id": "auction.c6526a"
+         },
+         {
+          "type": "cmd",
+          "cmd": "jack_in",
+          "args": [
+           "parking_authority"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Something else.",
+        "id": "auction.fe8d88",
+        "cond": null,
+        "body": []
+       }
+      ]
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
      "flag": "item_lot44_file",
      "negate": false
     },

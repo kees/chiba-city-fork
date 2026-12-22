@@ -91,9 +91,15 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
 * [lease_recovered] [!juno_tickets] Know any work that pays? #id:faraday.fb69fa
     juno: Honest work, no. Dishonest work that pays badly, always. #id:faraday.22753a
     juno: My regulars park the way they drink. The city writes them a ticket a minute, and the parking authority's ICE is older than my liquor license. #id:faraday.4255b8
-    juno: Make the tickets go away from the NetBooth upstairs. The booth goes on my tab, and I pay two hundred fifty a run. It's not much. It never runs out. #id:faraday.871ce8
+    juno: Make the tickets go away. The authority watches whatever terminal hit it last, so every batch comes off a different one, and I'll tell you which. The line goes on my tab, and I pay two hundred fifty a run. It's not much. It never runs out. #id:faraday.871ce8
     $ set juno_tickets
+    $ job parking
     $ note parking_job
+    : Juno writes on a coaster and slides it over: the first batch comes off {job_parking}. #id:faraday.30bda5
+    -> juno_menu
+* [juno_tickets] Where does the next batch of tickets come off? #id:faraday.9fe637
+    juno: I wrote it on a coaster. You were holding the coaster. #id:faraday.66c611
+    : She writes it again, slower: {job_parking}. #id:faraday.ecd1b5
     -> juno_menu
 * [!knows_tokiwa] I need programs. And I'm broke. #id:faraday.f0f014
     juno: Then you want Tokiwa. Hoshikuzu Pachinko, across the street from the Starlight. She runs the prize window. #id:faraday.054cce

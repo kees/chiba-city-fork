@@ -474,7 +474,16 @@ func test_action(action: String) -> void:
 		"shop":
 			Game.open_shop(parts[1])
 		"map":
-			Game.open_map()
+			# map:ID picks ID half a second after the map opens and travels
+			# there, as the dialog's $ map does.
+			if parts.size() > 1:
+				get_tree().create_timer(0.5).timeout.connect(func():
+					for m in get_tree().root.find_children("*", "", true, false):
+						if m is CityMap:
+							m._pick(parts[1]))
+			var where: String = await Game.open_map()
+			if where != "":
+				Game.travel(where)
 		"items":
 			var menu := PauseMenu.new()
 			get_tree().root.add_child(menu)

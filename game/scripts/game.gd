@@ -94,6 +94,11 @@ func open_shop(id: String) -> void:
 	layer.queue_free()
 
 
+## The map after a place is picked, kept over the old place until the
+## new one is on screen.
+var _travel_cover: CanvasLayer
+
+
 ## Show the street map and wait for a choice. Returns the chosen location
 ## id, or "" if the player stays.
 func open_map() -> String:
@@ -103,7 +108,12 @@ func open_map() -> String:
 	layer.add_child(map)
 	get_tree().root.add_child(layer)
 	var picked: String = await map.closed
-	layer.queue_free()
+	if picked == "":
+		layer.queue_free()
+	else:
+		# The map stays up until the new place is on screen (_process), so
+		# the old one never shows while the new one loads.
+		_travel_cover = layer
 	return picked
 
 
@@ -448,10 +458,15 @@ func open_browser(kind: String) -> void:
 	get_tree().root.add_child(b)
 
 
-## Replace {name} and pronoun tokens for the chosen pronoun set.
+## Replace {name}, {copy}, {job_JOB} (where a repeatable job's run is
+## assigned), and pronoun tokens for the chosen pronoun set.
 func format_text(text: String) -> String:
 	var table: Dictionary = PRONOUNS[pronouns]
 	var out := text.replace("{name}", player_name).replace("{copy}", copy_name())
+	if "{job_" in out:
+		for job in job_specs():
+			var place: Dictionary = job_specs()[job]["places"].get(job_place(job), {})
+			out = out.replace("{job_%s}" % job, place.get("where", "nowhere yet"))
 	for token in table:
 		var word: String = table[token]
 		out = out.replace("{%s}" % token, word)
@@ -585,6 +600,9 @@ func _process(delta: float) -> void:
 	if _load_ui:
 		_load_ui.queue_free()
 		_load_ui = null
+	if is_instance_valid(_travel_cover):
+		_travel_cover.queue_free()
+	_travel_cover = null
 
 
 func _show_loading(fraction: float) -> void:
@@ -742,6 +760,11 @@ func load_game(path := SAVE_PATH) -> bool:
 		var when: String = note_specs()[id].get("when", "")
 		if when != "" and flags.get(when, false):
 			flags["note_" + id] = true
+	# A job taken before runs were assigned to places gets its first one.
+	for job in job_specs():
+		var given: String = job_specs()[job].get("given", "")
+		if given != "" and has_flag(given) and job_place(job) == "":
+			assign_job(job)
 	money = int(data.get("money", 0))
 	location = data.get("location", location)
 	deck = STARTING_DECK.duplicate()
@@ -959,6 +982,7 @@ func jack_out(won: bool, pulled := "", skimmed := 0, traced := false) -> void:
 		flags["times_traced"] = int(flags.get("times_traced", 0)) + 1
 		toast("Traced. SUNNY has billed you \u00a5%d for an unauthorized connection." % fine
 			if fine > 0 else "Traced. SUNNY tried to bill you, and found nothing to bill.")
+	var next_run := ""
 	if won:
 		var reward: Dictionary = Combat.ice_specs().get(cyber_target, {}).get("win", {})
 		if reward.has("flag"):
@@ -967,8 +991,13 @@ func jack_out(won: bool, pulled := "", skimmed := 0, traced := false) -> void:
 		money += int(reward.get("money", 0))
 		if reward.has("item"):
 			set_flag("item_" + reward["item"])
+		for job in job_specs():
+			if job_specs()[job].get("ice", "") == cyber_target:
+				# A repeatable job's next run goes somewhere else.
+				assign_job(job)
+				next_run = ". Next batch: %s." % format_text("{job_%s}" % job)
 	if earned > 0:
-		toast("Received: \u00a5%d" % earned)
+		toast("Received: \u00a5%d%s" % [earned, next_run])
 	if pulled != "" and not programs.has(pulled):
 		programs[pulled] = 1
 		if memory_used(loadout) + int(Combat.programs()[pulled]["size"]) <= int(deck["memory"]):
@@ -1019,9 +1048,63 @@ func run_command(cmd: String, args: Array) -> bool:
 		"goto":
 			travel.call_deferred(args[0])
 			return true
+		"job":
+			assign_job(args[0])
 		_:
 			push_error("unknown dialog command: %s" % cmd)
 	return false
+
+
+# ------------------------------------------------------------------ jobs
+
+var _jobs := {}
+var _job_rng := RandomNumberGenerator.new()
+
+
+## Repeatable jobs (data/jobs.json): each run is assigned to one place,
+## flagged JOB_at_LOCATION, so the player jacks in somewhere new each time.
+func job_specs() -> Dictionary:
+	if _jobs.is_empty():
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/jobs.json"))
+		_jobs = parsed if parsed is Dictionary else {}
+	return _jobs
+
+
+## Where a job's current run is assigned ("" before the first).
+func job_place(job: String) -> String:
+	for loc in job_specs().get(job, {}).get("places", {}):
+		if has_flag("%s_at_%s" % [job, loc]):
+			return loc
+	return ""
+
+
+## The places a job's run can go now: the map shows them, and the player
+## can use their terminal (the place's "needs" flags).
+func job_places(job: String) -> Array:
+	var shown := {}
+	var f := FileAccess.open("res://data/map.json", FileAccess.READ)
+	var parsed = JSON.parse_string(f.get_as_text()) if f else null
+	for place in (parsed.get("places", []) if parsed is Dictionary else []):
+		shown[place["location"]] = not place.has("show_if") or has_flag(place["show_if"])
+	var out := []
+	var places: Dictionary = job_specs().get(job, {}).get("places", {})
+	for loc in places:
+		if shown.get(loc, false) and places[loc]["needs"].all(has_flag):
+			out.append(loc)
+	return out
+
+
+## Assign a job's next run to a random place it can go, never the one it
+## was just at unless no other will do.
+func assign_job(job: String) -> void:
+	var now := job_place(job)
+	var options := job_places(job).filter(func(loc): return loc != now)
+	if options.is_empty():
+		return
+	_job_rng.randomize()
+	if now != "":
+		set_flag("%s_at_%s" % [job, now], false)
+	set_flag("%s_at_%s" % [job, options[_job_rng.randi_range(0, options.size() - 1)]])
 
 
 # ------------------------------------------------------------------ theme

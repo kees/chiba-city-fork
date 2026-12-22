@@ -320,6 +320,12 @@
     "else": []
    },
    {
+    "type": "goto",
+    "node": "rate"
+   }
+  ],
+  "rate": [
+   {
     "type": "choice",
     "options": [
      {
@@ -351,6 +357,57 @@
         "args": [
          "fire_drill"
         ]
+       }
+      ]
+     },
+     {
+      "text": "Rate it two stars.",
+      "id": "callcenter.1e93a9",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "Two stars! That's not a rating, that's a growth opportunity! Let's grow together. Please rate again!",
+        "id": "callcenter.6ec202"
+       },
+       {
+        "type": "goto",
+        "node": "rate"
+       }
+      ]
+     },
+     {
+      "text": "Rate it three stars.",
+      "id": "callcenter.077c55",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "Three stars means \"fine,\" and nobody here has ever settled for fine! Take a deep breath and give it another try!",
+        "id": "callcenter.d11289"
+       },
+       {
+        "type": "goto",
+        "node": "rate"
+       }
+      ]
+     },
+     {
+      "text": "Rate it four stars.",
+      "id": "callcenter.7934ea",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "Four stars! So close! Picture the fifth star. Believe in the fifth star. Now press it!",
+        "id": "callcenter.18d9a4"
+       },
+       {
+        "type": "goto",
+        "node": "rate"
        }
       ]
      },

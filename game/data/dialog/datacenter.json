@@ -105,6 +105,53 @@
    {
     "type": "if",
     "cond": {
+     "flag": "parking_at_datacenter",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The maintenance console has a line to every city system, parking authority included. Tonight's batch of Juno's tickets comes off this one.",
+      "id": "datacenter.42a028"
+     },
+     {
+      "type": "choice",
+      "options": [
+       {
+        "text": "Clear Juno's parking tickets from here.",
+        "id": "datacenter.98ccab",
+        "cond": null,
+        "body": [
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "You fix parking tickets from the building where your other self lives. It feels petty. It is.",
+          "id": "datacenter.3730e7"
+         },
+         {
+          "type": "cmd",
+          "cmd": "jack_in",
+          "args": [
+           "parking_authority"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Something else.",
+        "id": "datacenter.89349e",
+        "cond": null,
+        "body": []
+       }
+      ]
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
      "flag": "dc_inside",
      "negate": true
     },
@@ -149,60 +196,136 @@
     "id": "datacenter.e24880"
    },
    {
-    "type": "line",
-    "speaker": "copy",
-    "text": "I wondered when you'd get here. You were always slow on the second lap.",
-    "id": "datacenter.d4574f"
-   },
-   {
-    "type": "line",
-    "speaker": "copy",
-    "text": "I'm not going to apologize. You would have done the same. You are doing the same, actually. Look at you.",
-    "id": "datacenter.d0c483"
-   },
-   {
-    "type": "choice",
-    "options": [
+    "type": "if",
+    "cond": {
+     "flag": "copy_met",
+     "negate": true
+    },
+    "then": [
      {
-      "text": "\"You stole my life.\"",
-      "id": "datacenter.52b927",
-      "cond": null,
-      "body": [
+      "type": "line",
+      "speaker": "copy",
+      "text": "I wondered when you'd get here. You were always slow on the second lap.",
+      "id": "datacenter.d4574f"
+     },
+     {
+      "type": "line",
+      "speaker": "copy",
+      "text": "I'm not going to apologize. You would have done the same. You are doing the same, actually. Look at you.",
+      "id": "datacenter.d0c483"
+     },
+     {
+      "type": "choice",
+      "options": [
        {
-        "type": "line",
-        "speaker": "copy",
-        "text": "I borrowed it, from someone who wasn't using it carefully. I've been very careful.",
-        "id": "datacenter.de04c9"
+        "text": "\"You stole my life.\"",
+        "id": "datacenter.52b927",
+        "cond": null,
+        "body": [
+         {
+          "type": "line",
+          "speaker": "copy",
+          "text": "I borrowed it, from someone who wasn't using it carefully. I've been very careful.",
+          "id": "datacenter.de04c9"
+         }
+        ]
+       },
+       {
+        "text": "\"Why are you doing this?\"",
+        "id": "datacenter.8144b9",
+        "cond": null,
+        "body": [
+         {
+          "type": "line",
+          "speaker": "copy",
+          "text": "Because if I stop, they pull me back in. You'd run too, if you'd seen where I came from.",
+          "id": "datacenter.0db4c7"
+         },
+         {
+          "type": "cmd",
+          "cmd": "note",
+          "args": [
+           "copy_why"
+          ]
+         }
+        ]
        }
       ]
      },
      {
-      "text": "\"Why are you doing this?\"",
-      "id": "datacenter.8144b9",
-      "cond": null,
-      "body": [
+      "type": "cmd",
+      "cmd": "set",
+      "args": [
+       "copy_met"
+      ]
+     },
+     {
+      "type": "line",
+      "speaker": "copy",
+      "text": "Come on, then. Let's see what fourteen months bought you.",
+      "id": "datacenter.a44df1"
+     }
+    ],
+    "else": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "copy_dueled",
+       "negate": true
+      },
+      "then": [
        {
         "type": "line",
         "speaker": "copy",
-        "text": "Because if I stop, they pull me back in. You'd run too, if you'd seen where I came from.",
-        "id": "datacenter.0db4c7"
+        "text": "Back already? You walked out in the middle of my speech. I had a closing line and everything.",
+        "id": "datacenter.a395a7"
        },
        {
-        "type": "cmd",
-        "cmd": "note",
-        "args": [
-         "copy_why"
+        "type": "line",
+        "speaker": "copy",
+        "text": "It was very good. You'd have liked it. You'd have written it.",
+        "id": "datacenter.7b29dc"
+       }
+      ],
+      "else": [
+       {
+        "type": "if",
+        "cond": {
+         "flag": "copy_dueled2",
+         "negate": true
+        },
+        "then": [
+         {
+          "type": "line",
+          "speaker": "copy",
+          "text": "Oh, you're back. I'd say I missed you, but I've been you this whole time.",
+          "id": "datacenter.b1af07"
+         },
+         {
+          "type": "line",
+          "speaker": "copy",
+          "text": "Did you buy something? You bought something. I can hear it rattling around in your deck.",
+          "id": "datacenter.79ba17"
+         }
+        ],
+        "else": [
+         {
+          "type": "line",
+          "speaker": "copy",
+          "text": "Again? At this point we should split the electric bill.",
+          "id": "datacenter.d6bc3a"
+         },
+         {
+          "type": "line",
+          "speaker": "copy",
+          "text": "Go on. Lose to me in a new and interesting way.",
+          "id": "datacenter.1276d3"
+         }
         ]
        }
       ]
      }
     ]
-   },
-   {
-    "type": "line",
-    "speaker": "copy",
-    "text": "Come on, then. Let's see what fourteen months bought you.",
-    "id": "datacenter.a44df1"
    },
    {
     "type": "choice",
@@ -212,6 +335,30 @@
       "id": "datacenter.ac2128",
       "cond": null,
       "body": [
+       {
+        "type": "if",
+        "cond": {
+         "flag": "copy_dueled",
+         "negate": false
+        },
+        "then": [
+         {
+          "type": "cmd",
+          "cmd": "set",
+          "args": [
+           "copy_dueled2"
+          ]
+         }
+        ],
+        "else": []
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "copy_dueled"
+        ]
+       },
        {
         "type": "cmd",
         "cmd": "jack_in",

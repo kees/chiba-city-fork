@@ -118,6 +118,12 @@ kuroda: In thirty years he has never offered me anything but a plaque. I think y
 -> kuroda_menu
 
 === terminal
+if parking_at_depot
+    : The claims terminal sits on the city network, parking authority included. Tonight's batch of Juno's tickets comes off this one. #id:depot.1641ce
+    * Clear Juno's parking tickets from here. #id:depot.eeabfa
+        : A repossession agency's terminal, forgiving parking tickets. Nobody at the depot looks up. #id:depot.beab92
+        $ jack_in parking_authority
+    * Something else. #id:depot.bd2750
 : A claims terminal, green on black, logged in under KURODA. A sticky note on the frame reads PASSWORD IS ON THE OTHER STICKY NOTE. #id:depot.87413c
 if claim_resolved
     : Your claim number no longer appears in it. #id:depot.8430d0

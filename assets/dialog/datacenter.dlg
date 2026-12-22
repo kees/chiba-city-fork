@@ -27,6 +27,12 @@ else
     : The turnstile light is red. It does not care how you feel about that. #id:datacenter.96307f
 
 === console
+if parking_at_datacenter
+    : The maintenance console has a line to every city system, parking authority included. Tonight's batch of Juno's tickets comes off this one. #id:datacenter.42a028
+    * Clear Juno's parking tickets from here. #id:datacenter.98ccab
+        : You fix parking tickets from the building where your other self lives. It feels petty. It is. #id:datacenter.3730e7
+        $ jack_in parking_authority
+    * Something else. #id:datacenter.89349e
 if !dc_inside
     : The maintenance console is past the turnstile. From here you can only look at it. #id:datacenter.bd8e9e
     -> END
@@ -34,15 +40,33 @@ if copy_duel_won
     : The console shows rack 0917: EMPTY. Someone has already moved out. #id:datacenter.4256bb
     -> END
 : The maintenance console lists every rack and its tenant. Rack 0917, tenant of record: {copy}. #id:datacenter.e24880
-copy: I wondered when you'd get here. You were always slow on the second lap. #id:datacenter.d4574f
-copy: I'm not going to apologize. You would have done the same. You are doing the same, actually. Look at you. #id:datacenter.d0c483
-* "You stole my life." #id:datacenter.52b927
-    copy: I borrowed it, from someone who wasn't using it carefully. I've been very careful. #id:datacenter.de04c9
-* "Why are you doing this?" #id:datacenter.8144b9
-    copy: Because if I stop, they pull me back in. You'd run too, if you'd seen where I came from. #id:datacenter.0db4c7
-    $ note copy_why
-copy: Come on, then. Let's see what fourteen months bought you. #id:datacenter.a44df1
+# The whole speech once; after that the copy greets a return, a lost
+# fight, and a habit of losing fights (copy_met, copy_dueled, copy_dueled2).
+if !copy_met
+    copy: I wondered when you'd get here. You were always slow on the second lap. #id:datacenter.d4574f
+    copy: I'm not going to apologize. You would have done the same. You are doing the same, actually. Look at you. #id:datacenter.d0c483
+    * "You stole my life." #id:datacenter.52b927
+        copy: I borrowed it, from someone who wasn't using it carefully. I've been very careful. #id:datacenter.de04c9
+    * "Why are you doing this?" #id:datacenter.8144b9
+        copy: Because if I stop, they pull me back in. You'd run too, if you'd seen where I came from. #id:datacenter.0db4c7
+        $ note copy_why
+    $ set copy_met
+    copy: Come on, then. Let's see what fourteen months bought you. #id:datacenter.a44df1
+else
+    if !copy_dueled
+        copy: Back already? You walked out in the middle of my speech. I had a closing line and everything. #id:datacenter.a395a7
+        copy: It was very good. You'd have liked it. You'd have written it. #id:datacenter.7b29dc
+    else
+        if !copy_dueled2
+            copy: Oh, you're back. I'd say I missed you, but I've been you this whole time. #id:datacenter.b1af07
+            copy: Did you buy something? You bought something. I can hear it rattling around in your deck. #id:datacenter.79ba17
+        else
+            copy: Again? At this point we should split the electric bill. #id:datacenter.d6bc3a
+            copy: Go on. Lose to me in a new and interesting way. #id:datacenter.1276d3
 * Jack in to rack 0917. #id:datacenter.ac2128
+    if copy_dueled
+        $ set copy_dueled2
+    $ set copy_dueled
     $ jack_in copy_duel
 * Not yet. #id:datacenter.468491
 

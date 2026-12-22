@@ -57,11 +57,24 @@ aoki: Hi there! I'm Aoki, team lead, late shift. Are you here for an interview? 
 if fire_drill
     : It is flashing red now and does not want your opinion anymore. #id:callcenter.0bf7a6
     -> END
+-> rate
+
+# Two to four stars are not ratings SUNNY accepts: it asks again.
+=== rate
 * Rate the building one star. #id:callcenter.2c331a
     : You press one star. The kiosk thinks about it, then the whole floor's lights turn red. #id:callcenter.6e5eb4
     sunny: Oh no! A one-star review on site is a safety event. Everyone please proceed calmly to the stairs and think about what you did! #id:callcenter.fe19c9
     : Two hundred headsets come off at once. The floor empties toward the stairwell. The break room door swings open behind them. #id:callcenter.2601c4
     $ set fire_drill
+* Rate it two stars. #id:callcenter.1e93a9
+    sunny: Two stars! That's not a rating, that's a growth opportunity! Let's grow together. Please rate again! #id:callcenter.6ec202
+    -> rate
+* Rate it three stars. #id:callcenter.077c55
+    sunny: Three stars means "fine," and nobody here has ever settled for fine! Take a deep breath and give it another try! #id:callcenter.d11289
+    -> rate
+* Rate it four stars. #id:callcenter.7934ea
+    sunny: Four stars! So close! Picture the fifth star. Believe in the fifth star. Now press it! #id:callcenter.18d9a4
+    -> rate
 * Rate it five stars. #id:callcenter.6c4c24
     sunny: Thank you! You are a valued visitor. #id:callcenter.6a3d01
 * Leave it. #id:callcenter.22444b

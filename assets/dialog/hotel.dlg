@@ -146,7 +146,7 @@ if !money_200
     : The last record. The one with your name on it, or the copy's. #id:hotel.cd3664
     $ money -200
     $ jack_in civil_registry
-* [juno_tickets] Fix parking tickets for Juno's regulars (on Juno's tab). #id:hotel.883649
+* [parking_at_hotel_corridor] Clear tonight's batch of Juno's parking tickets (on Juno's tab). #id:hotel.883649
     : The booth bills the minute to an account called THE FARADAY, and sulks about it. #id:hotel.40eb1b
     $ jack_in parking_authority
 * Not now. #id:hotel.bc4daa

@@ -64,8 +64,11 @@ Act 2). Twelve ICE targets in `game/data/ice.json`, each teaching a rule
 countering the player's most used program). Upgrades are required (user,
 2026-12-21): from the bank on, the starting deck loses every fight, and
 each era's fights need that era's purchases; Juno's parking tickets
-(`parking_authority`, ¥250 a run from the NetBooth, on her tab) are a
-repeatable job so money can always be earned. Items
+(`parking_authority`, ¥250 a run, on her tab) are a repeatable job so
+money can always be earned; each run is assigned at random to a
+different jack-in point the player can use (`game/data/jobs.json`,
+`$ job parking`, `{job_parking}` in narration and notes;
+`design/progression.md`). Items
 (`game/data/items.json`) are flags named `item_ID`, shown in the pause
 menu's ITEMS panel. Every NPC line is voiced with VoxCPM2, and the copy
 speaks through a synthetic filter.
@@ -89,7 +92,9 @@ that flicker, buzz, breathe, or blink with their spill, blinking LEDs
 and chasing lamps, live screens, steam, mirror-ball spots, and wet-ground
 shimmer; the "Scene effects" setting (default on) turns them all off for
 slow machines. Scene changes go through `Game.goto_scene()`,
-which loads on background threads with a progress bar when slow; while
+which loads on background threads with a progress bar when slow (the
+street map stays over the old place until the new one is on screen;
+test action `map:ID` picks and travels); while
 the player is in a location, `Game.prefetch_nearby()` loads the art of
 every place on the map, so travel is usually instant. A boot splash
 (`game/art/splash.png`) covers engine startup. In a location, Tab cycles
@@ -320,8 +325,13 @@ Debian packages:
   scene script gives: `light` (a group of emitters and lights that
   flickers, buzzes, breathes, blinks, or wavers), `points` (LEDs, ring
   lamps), `screen` (quads with a canvas shader: snow, scan, crawl,
-  flicker, wipe, pulse, spin, sweep), `shimmer` (wet ground), `steam`,
-  and `spots` (mirror-ball reflections ray cast from the ball).
+  flicker, wipe, pulse, spin, sweep, rain of glyphs, and fill, which
+  relights a lamp in another color), `shimmer` (wet ground), `steam`,
+  and `spots` (mirror-ball reflections ray cast from the ball). An
+  effect with `"when": FLAG` (or `"!FLAG"`) shows only while that story
+  flag holds, checked every frame, so a scene changes the moment a
+  conversation sets it: the data center's turnstile light turns green
+  once SUNNY lets the player in (`dc_inside`).
   `assets/blender/fx.py` runs after the scene script (`--no-render`, so
   it applies the textures itself) and projects every position and quad
   through the camera. For a light group it turns the group dark (emitters
@@ -428,6 +438,10 @@ Debian packages:
   rules: a best-first solver proves the ending reachable, and adversarial
   random playthroughs (wasting money, giving items away, settling things
   early) check the ending stays reachable from every state they reach.
+  Random play rarely gets everywhere, so ten more playthroughs start from
+  each repeatable job place, at a state the solver finds where the job's
+  run is first assigned there (`directed`), and a place no state assigns
+  is reported.
   It tracks what the player buys (`bought_ID`, `program_ID`, and its own
   `upgrade_ID_LEVEL` flags) and wins a fight only if those cover a
   winning set from `make difficulty`; otherwise the fight is lost, with

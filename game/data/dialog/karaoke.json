@@ -591,6 +591,53 @@
    {
     "type": "if",
     "cond": {
+     "flag": "parking_at_karaoke",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The karaoke machine's port reaches the city network, parking authority included. Tonight's batch of Juno's tickets comes off this one.",
+      "id": "karaoke.8421d6"
+     },
+     {
+      "type": "choice",
+      "options": [
+       {
+        "text": "Clear Juno's parking tickets from here.",
+        "id": "karaoke.6245f1",
+        "cond": null,
+        "body": [
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "The machine insists on a song first. You pick a ballad about an empty parking lot and plug in during the intro.",
+          "id": "karaoke.4ecfdb"
+         },
+         {
+          "type": "cmd",
+          "cmd": "jack_in",
+          "args": [
+           "parking_authority"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Something else.",
+        "id": "karaoke.32d27e",
+        "cond": null,
+        "body": []
+       }
+      ]
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
      "flag": "encore_backroom",
      "negate": true
     },

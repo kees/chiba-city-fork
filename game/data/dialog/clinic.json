@@ -232,6 +232,53 @@
    {
     "type": "if",
     "cond": {
+     "flag": "parking_at_clinic",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Imai's login reaches the city network, parking authority included. Tonight's batch of Juno's tickets comes off this terminal.",
+      "id": "clinic.28ac54"
+     },
+     {
+      "type": "choice",
+      "options": [
+       {
+        "text": "Clear Juno's parking tickets from here.",
+        "id": "clinic.6d9d2a",
+        "cond": null,
+        "body": [
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "A clinic that does not exist, forgiving parking tickets for people who were never here. The washers keep time.",
+          "id": "clinic.1ee384"
+         },
+         {
+          "type": "cmd",
+          "cmd": "jack_in",
+          "args": [
+           "parking_authority"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Something else.",
+        "id": "clinic.37635d",
+        "cond": null,
+        "body": []
+       }
+      ]
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
      "flag": "medical_recovered",
      "negate": false
     },

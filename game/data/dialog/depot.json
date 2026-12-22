@@ -679,6 +679,53 @@
   ],
   "terminal": [
    {
+    "type": "if",
+    "cond": {
+     "flag": "parking_at_depot",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The claims terminal sits on the city network, parking authority included. Tonight's batch of Juno's tickets comes off this one.",
+      "id": "depot.1641ce"
+     },
+     {
+      "type": "choice",
+      "options": [
+       {
+        "text": "Clear Juno's parking tickets from here.",
+        "id": "depot.eeabfa",
+        "cond": null,
+        "body": [
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "A repossession agency's terminal, forgiving parking tickets. Nobody at the depot looks up.",
+          "id": "depot.beab92"
+         },
+         {
+          "type": "cmd",
+          "cmd": "jack_in",
+          "args": [
+           "parking_authority"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Something else.",
+        "id": "depot.bd2750",
+        "cond": null,
+        "body": []
+       }
+      ]
+     }
+    ],
+    "else": []
+   },
+   {
     "type": "line",
     "speaker": "",
     "text": "A claims terminal, green on black, logged in under KURODA. A sticky note on the frame reads PASSWORD IS ON THE OTHER STICKY NOTE.",

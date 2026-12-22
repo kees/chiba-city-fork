@@ -54,7 +54,7 @@ SCRIPTS = ROOT / "game" / "scripts"
 EFFECT_CMDS = {"money", "give", "take", "program", "deck"}
 # The dialog commands and computed-flag prefixes this simulator models.
 SIM_COMMANDS = {"set", "clear", "money", "give", "take", "program", "deck",
-                "shop", "map", "goto", "jack_in", "ending", "note"}
+                "shop", "map", "goto", "jack_in", "ending", "note", "job"}
 SIM_PREFIXES = {"money_", "program_"}
 
 
@@ -182,6 +182,10 @@ for _id, _n in notes.items():
         TAUGHT_BY.setdefault(_n["when"], []).append("note_" + _id)
 shops = load(DATA / "shops.json")
 mapdata = load(DATA / "map.json")
+# Repeatable jobs: each run is assigned at random to a place the player can
+# use (Game.assign_job), so every possible assignment is a successor state.
+jobs = load(DATA / "jobs.json")
+JOB_OF_ICE = {spec["ice"]: job for job, spec in jobs.items() if spec.get("ice")}
 locations = {}
 dialogs = {}
 for f in sorted((DATA / "locations").glob("*.json")):
@@ -293,6 +297,10 @@ def relevant_flags():
     for p in mapdata["places"]:
         if p.get("show_if"):
             rel.add(p["show_if"])
+    for job, spec in jobs.items():
+        for loc, place in spec["places"].items():
+            rel.add(f"{job}_at_{loc}")
+            rel.update(place["needs"])
     for spec in shops.values():
         for it in spec.get("items", []):
             if it.get("show_if"):
@@ -616,6 +624,28 @@ def check_known(file, node, opt, st):
 
 # ------------------------------------------------------------------ dialog
 
+def job_outcomes(st, job):
+    """States after assigning a job's next run (Game.assign_job): one per
+    place the player can use now (its map place shown, its needs held),
+    other than the current one; unchanged if there is none."""
+    spec = jobs[job]
+    now = next((loc for loc in spec["places"] if has(st, f"{job}_at_{loc}")), "")
+    shown = {p["location"]: not p.get("show_if") or has(st, p["show_if"])
+             for p in mapdata["places"]}
+    options = [loc for loc, place in spec["places"].items()
+               if loc != now and shown.get(loc, False)
+               and all(has(st, f) for f in place["needs"])]
+    if not options:
+        return [st]
+    if now:
+        st = setf(st, f"{job}_at_{now}", False)
+    out = []
+    for loc in options:
+        seen_flags.add(f"{job}_at_{loc}")
+        out.append(setf(st, f"{job}_at_{loc}"))
+    return out
+
+
 def shop_outcomes(st, sid):
     """States after one visit to a shop: buy one progress item or one
     purchase some fight's winning set uses, spend everything on the rest,
@@ -726,6 +756,9 @@ def converse(file, node, st0):
             elif cmd == "shop":
                 for shop_st in shop_outcomes(st, args[0]):
                     work.append((here, shop_st, visited))
+            elif cmd == "job":
+                for job_st in job_outcomes(st, args[0]):
+                    work.append((here, job_st, visited))
             elif cmd == "map":
                 outcomes.add(("map", st, None))
                 work.append((here, st, visited))          # or stay
@@ -784,6 +817,7 @@ def win(st, target):
     if target in REPEATABLE and st.money >= GRIND_CAP:
         # Grinding past the dearest thing in the game changes nothing.
         return run_node(st, locations[st.loc].get("returned", ""))
+    job = None
     while target:
         seen_fights.add(target)
         spec = ice[target]
@@ -797,8 +831,11 @@ def win(st, target):
         st = st._replace(money=st.money + int(w.get("money", 0)))
         if spec.get("pull"):
             st = setf(st, "program_" + spec["pull"])
+        job = JOB_OF_ICE.get(target)
         target = spec.get("next")
-    return run_node(st, locations[st.loc].get("returned", ""))
+    # A job's run, won, sends the next one somewhere else (Game.jack_out).
+    states = job_outcomes(st, job) if job else [st]
+    return [out for s in states for out in run_node(s, locations[s.loc].get("returned", ""))]
 
 
 def resolve(outcomes):
@@ -892,32 +929,84 @@ def solve(start, budget):
     return None, True
 
 
+def seek(start, want, budget):
+    """Best-first search, as solve does, for the nearest state that
+    satisfies want(state). Returns (state, path), or (None, None) when no
+    state within the budget does."""
+    import heapq
+    if want(start):
+        return start, []
+    parent = {start: None}
+    heap = [(-progress(start), -start.money, 0, start)]
+    tick = 0
+    while heap:
+        _, _, _, st = heapq.heappop(heap)
+        for hid, kind, nst in successors(st):
+            if kind == "goal" or nst in parent:
+                continue
+            parent[nst] = (st, f"{st.loc}:{hid}")
+            if want(nst):
+                return nst, path_to(parent, nst)
+            if len(parent) > budget:
+                return None, None
+            tick += 1
+            heapq.heappush(heap, (-progress(nst), -nst.money, tick, nst))
+    return None, None
+
+
+def walk(st, path, length, budget, rng, found):
+    """One random playthrough from st: arbitrary choices (wasting money,
+    handing items over, settling things early), checking every eighth
+    click that the ending is still reachable. found holds the deadlocks,
+    the undecided states, and the states already checked."""
+    deadlocks, undecided, checked = found
+    for i in range(length):
+        moves = [(hid, kind, nst) for hid, kind, nst in successors(st) if kind != "goal"]
+        if not moves:
+            break
+        hid, _, nst = rng.choice(moves)
+        path.append(f"{st.loc}:{hid}")
+        st = nst
+        if i % 8 == 7 and st not in checked:
+            checked.add(st)
+            route, exhausted = solve(st, budget)
+            if route is None:
+                (deadlocks if exhausted else undecided).append((st, list(path)))
+                break
+
+
 def adversarial(walks, length, budget, seed=1):
-    """Random playthroughs that make arbitrary choices (wasting money,
-    handing items over, settling things early), checking at checkpoints
-    that the ending is still reachable. Returns (deadlocks, undecided),
-    each a list of (state, path)."""
+    """Random playthroughs from the start. Returns (deadlocks, undecided,
+    states checked); deadlocks and undecided are lists of (state, path)."""
     import random
     rng = random.Random(seed)
-    deadlocks, undecided = [], []
-    checked = set()
+    found = ([], [], set())
     start = arrive(State(START, 0, START_MONEY), START)[0][1]
     for w in range(walks):
-        st, path = start, []
-        for i in range(length):
-            moves = [(hid, kind, nst) for hid, kind, nst in successors(st) if kind != "goal"]
-            if not moves:
-                break
-            hid, _, nst = rng.choice(moves)
-            path.append(f"{st.loc}:{hid}")
-            st = nst
-            if i % 8 == 7 and st not in checked:
-                checked.add(st)
-                found, exhausted = solve(st, budget)
-                if found is None:
-                    (deadlocks if exhausted else undecided).append((st, list(path)))
-                    break
-    return deadlocks, undecided, len(checked)
+        walk(start, [], length, budget, rng, found)
+    return found[0], found[1], len(found[2])
+
+
+def directed(walks, length, budget, seed=2):
+    """Random playthroughs from where each repeatable job's run is first
+    assigned to each of its places (a state reached by best-first search),
+    so every place is walked from however rarely random play gets there.
+    Returns (deadlocks, undecided, states checked, places never assigned)."""
+    import random
+    rng = random.Random(seed)
+    found = ([], [], set())
+    start = arrive(State(START, 0, START_MONEY), START)[0][1]
+    missing = []
+    for job, spec in jobs.items():
+        for loc in spec["places"]:
+            flag = f"{job}_at_{loc}"
+            st, path = seek(start, lambda s, f=flag: has(s, f), 2_000_000)
+            if st is None:
+                missing.append(flag)
+                continue
+            for w in range(walks):
+                walk(st, list(path), length, budget, rng, found)
+    return found[0], found[1], len(found[2]), missing
 
 
 def report_state(st, path):
@@ -957,6 +1046,23 @@ def main():
               f"({checked} states checked)")
     if undecided:
         print(f"note: {len(undecided)} states too large to decide within the budget")
+        for st, path in undecided[:3]:
+            report_state(st, path)
+    places = sum(len(spec["places"]) for spec in jobs.values())
+    deadlocks, undecided, checked, missing = directed(10, 80, 300_000)
+    if deadlocks:
+        failed = True
+        print(f"FAIL: {len(deadlocks)} deadlocks found walking from the job places "
+              f"({checked} states checked)")
+        for st, path in deadlocks[:5]:
+            report_state(st, path)
+    else:
+        print(f"ok   no deadlocks in 10 playthroughs from each of {places - len(missing)} "
+              f"job places ({checked} states checked)")
+    if missing:
+        print(f"note: job places never assigned: {', '.join(missing)}")
+    if undecided:
+        print(f"note: {len(undecided)} states from the job places too large to decide")
         for st, path in undecided[:3]:
             report_state(st, path)
     report_coverage(failed)

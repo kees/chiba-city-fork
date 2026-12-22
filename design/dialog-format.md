@@ -29,7 +29,8 @@ Commands: `set FLAG`, `clear FLAG`, `money N` (N may be negative),
 `give ITEM`, `take ITEM` (items in `game/data/items.json`, held as flags
 named `item_ID`), `note ID` (knowledge, for the notebook), `program
 ID`, `deck STAT N`, `shop ID`, `map`, `goto LOCATION`, `jack_in TARGET`,
-and `ending`.
+`job JOB` (assign a repeatable job's next run to a random place,
+`game/data/jobs.json`; it sets `JOB_at_LOCATION`), and `ending`.
 
 Indent with four spaces. When a choice's block ends without a jump, the
 conversation continues after the menu. When a node ends without a jump,
@@ -52,6 +53,9 @@ line's text keeps its ID and regenerates its voice.
   (verb endings). Example: `{They} {has} been informed of {their}
   options.` Voiced lines with pronoun tokens get one recording per
   pronoun set.
+- `{job_JOB}` is where a repeatable job's current run is assigned (the
+  place's `where` in `game/data/jobs.json`). It changes from run to run,
+  so only narration and notebook text may use it.
 
 ## Knowledge
 

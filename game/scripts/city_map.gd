@@ -16,6 +16,7 @@ const DOT_GAP := "  "
 
 var _data: Dictionary
 var _note: Label
+var _picked := false
 
 
 func _ready() -> void:
@@ -138,10 +139,14 @@ func _marker(place: Dictionary) -> Control:
 	return b
 
 
+## Report the choice once. Whoever opened the map removes it (Game.open_map
+## keeps it up until the next place is on screen).
 func _pick(location: String) -> void:
+	if _picked:
+		return
+	_picked = true
 	Audio.play_sfx("click")
 	closed.emit(location)
-	queue_free()
 
 
 func _unhandled_input(event: InputEvent) -> void:

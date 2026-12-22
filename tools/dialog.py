@@ -86,7 +86,7 @@ def tag_file(path):
 
 def tokens_of(text):
     toks = set(TOKEN_RE.findall(text))
-    unknown = toks - PRONOUN_TOKENS - PLAYER_TOKENS
+    unknown = toks - PRONOUN_TOKENS - PLAYER_TOKENS - JOB_TOKENS
     return toks, unknown
 
 
@@ -105,6 +105,18 @@ def note_ids():
 
 
 NOTES = note_ids()
+
+
+def job_tokens():
+    """{job_ID} names where a repeatable job's run is assigned
+    (game/data/jobs.json); it changes from run to run, so it is never
+    voiced."""
+    path = pathlib.Path(__file__).resolve().parent.parent / "game" / "data" / "jobs.json"
+    return {"job_" + j for j in json.loads(path.read_text(encoding="utf-8"))} \
+        if path.exists() else set()
+
+
+JOB_TOKENS = job_tokens()
 
 
 class Parser:
@@ -145,6 +157,9 @@ class Parser:
         if voiced and toks & PLAYER_TOKENS:
             self.fail(n, "voiced lines cannot contain {name}; "
                          "rephrase so the voice never says it")
+        if voiced and toks & JOB_TOKENS:
+            self.fail(n, "voiced lines cannot name a job's place ({job_ID}); "
+                         "put it in narration")
 
     def parse(self):
         nodes = {}

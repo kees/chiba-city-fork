@@ -45,6 +45,12 @@ $ set knows_medical
     -> END
 
 === terminal
+if parking_at_clinic
+    : Imai's login reaches the city network, parking authority included. Tonight's batch of Juno's tickets comes off this terminal. #id:clinic.28ac54
+    * Clear Juno's parking tickets from here. #id:clinic.6d9d2a
+        : A clinic that does not exist, forgiving parking tickets for people who were never here. The washers keep time. #id:clinic.1ee384
+        $ jack_in parking_authority
+    * Something else. #id:clinic.37635d
 if medical_recovered
     : Patient 0917: you. Allergies: none. Next of kin: you, crossed out, then you again. #id:clinic.e7790d
     -> END

@@ -235,7 +235,7 @@ at the lobby kiosk).
 |---|---|
 | Capsule lease (`lease_recovered`) | NetBooth run on the housing registry, any time |
 | Money (`bank_recovered`, ¥3000 less Tokiwa's 30%) | Tokiwa's booth run on the Kawase ledger, after her offer and an upgrade |
-| Money, any amount (`juno_tickets`) | Juno's parking tickets: a repeatable NetBooth run, ¥250 each (see below) |
+| Money, any amount (`juno_tickets`) | Juno's parking tickets: a repeatable run, ¥250 each, from a different terminal each time (see below) |
 | Programs and upgrades | Tokiwa's shop and Dr. Imai's implants (money); pulling from ICE broken while exposed |
 
 Upgrades are required (user, 2026-12-21): from the bank on, the
@@ -251,13 +251,28 @@ window.
 So that no one can spend their way into a dead end (the extension fee,
 the VIP room, the records fee, booth fees, trace fines), Juno offers
 steady, badly paid work once the street is open (`juno_tickets`, "Know
-any work that pays?"; notebook `parking_job`). From the NetBooth on
-floor nine, on Juno's tab (it costs nothing to start), the player
-erases her regulars' parking tickets: the Municipal Parking Authority's
-CITATION ICE, which the starting deck beats in three or four rounds. It
-pays ¥250 a run, sets no flag, and never runs out. Grinding it is a
-fallback: the cheapest upgrade takes three runs, and the story's paying
-jobs pay ten times as much for one.
+any work that pays?"; notebook `parking_job`). On Juno's tab (it costs
+nothing to start), the player erases her regulars' parking tickets: the
+Municipal Parking Authority's CITATION ICE, which the starting deck
+beats in three or four rounds. It pays ¥250 a run and never runs out.
+Grinding it is a fallback: the cheapest upgrade takes three runs, and
+the story's paying jobs pay ten times as much for one.
+
+The authority watches whatever terminal hit it last, so each run is
+assigned to a different jack-in point (user, 2026-12-21;
+`game/data/jobs.json`, `$ job parking`, flags `parking_at_LOCATION`).
+The pick is random among the points the player can use now: the
+place is on the map and its terminal is open to them (the NetBooth
+always; Tokiwa's booth after her deal, the auction's catalog terminal
+with the paddle login, Kuroda's claims terminal once the claim is
+asked about, Encore's back room, Imai's terminal, the harbor kiosk
+with a reason to be there, and the data center's console once inside).
+None of those flags is ever cleared, so an assigned point stays usable.
+Winning a run assigns the next, never the same point twice running
+unless it is the only one; the toast after the run, Juno ("Where does
+the next batch come off?"), and the notebook name it. Each point's node
+opens with the option, before its own story, so a point stays usable
+after its story is done.
 
 ## Act 2 entry
 

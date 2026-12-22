@@ -508,7 +508,7 @@
 	"parking_job": {
 		"topic": "Cyberspace",
 		"title": "Juno's parking tickets",
-		"text": "Juno pays ¥250 a run to make her regulars' parking tickets disappear, from the NetBooth on floor nine, on her tab. It never pays well, and it never runs out.",
+		"text": "Juno pays ¥250 a run to make her regulars' parking tickets disappear, on her tab. The parking authority watches whatever terminal hit it last, so each batch comes off a different one. The next comes off {job_parking}. It never pays well, and it never runs out.",
 		"when": "juno_tickets"
 	}
 }

@@ -469,6 +469,53 @@
    {
     "type": "if",
     "cond": {
+     "flag": "parking_at_pachinko",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Tokiwa's line reaches the parking authority as easily as anything else. Tonight's batch of Juno's tickets comes off this booth.",
+      "id": "pachinko.c19875"
+     },
+     {
+      "type": "choice",
+      "options": [
+       {
+        "text": "Clear Juno's parking tickets from here.",
+        "id": "pachinko.b9a469",
+        "cond": null,
+        "body": [
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "Tokiwa, without looking up: \"Parking. Tell Juno the line's on her tab, not mine.\"",
+          "id": "pachinko.999673"
+         },
+         {
+          "type": "cmd",
+          "cmd": "jack_in",
+          "args": [
+           "parking_authority"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Something else.",
+        "id": "pachinko.10efd7",
+        "cond": null,
+        "body": []
+       }
+      ]
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
      "flag": "tokiwa_deal",
      "negate": true
     },
