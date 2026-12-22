@@ -190,12 +190,37 @@ def local_box(ob):
 
 def face_corners(ob):
     """The four world corners of a flat object's face toward the camera,
-    in screen order: top left, top right, bottom right, bottom left."""
+    in screen order: top left, top right, bottom right, bottom left. A
+    mesh's own largest four-cornered face toward the camera, so a screen
+    whose rotation was applied to its mesh (a prop set off true) keeps its
+    tilt. Only boxes and planes (at most six faces, all four-cornered):
+    a cylinder's largest quad is a sliver of its side, so round screens
+    (washer doors) take the face of their bounding box."""
+    cam = CAM.matrix_world.translation
+    if ob.type == "MESH" and 0 < len(ob.data.polygons) <= 6 \
+            and all(len(p.vertices) == 4 for p in ob.data.polygons):
+        mw = ob.matrix_world
+        best = None
+        for poly in ob.data.polygons:
+            if len(poly.vertices) != 4:
+                continue
+            pts = [mw @ ob.data.vertices[i].co for i in poly.vertices]
+            center = sum(pts, Vector()) / 4
+            normal = (pts[1] - pts[0]).cross(pts[3] - pts[0])
+            area = normal.length
+            if area <= 0 or normal.dot(cam - center) <= 0:
+                continue
+            if best is None or area > best[0]:
+                best = (area, pts)
+        if best:
+            p = best[1]
+            # Around the face: (0, 0), (1, 0), (1, 1), (0, 1).
+            corners = {(0, 0): p[0], (1, 0): p[1], (1, 1): p[2], (0, 1): p[3]}
+            return screen_order({k: project(v)[:2] for k, v in corners.items()})
     lo, hi = local_box(ob)
     size = hi - lo
     thin = min(range(3), key=lambda i: size[i])
     a, b = [i for i in range(3) if i != thin]
-    cam = CAM.matrix_world.translation
     best = None
     for side in (lo[thin], hi[thin]):
         corners = {}

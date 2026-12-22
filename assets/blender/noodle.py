@@ -136,6 +136,11 @@ def on_sign(dx, z, out=0.022):
 
 
 lib.box("rating_sign", (SX, SY, 0.62), (0.7, 0.03, 0.95), m_sign, rot=(0, 0, turn))
+# A steel post behind the sign holds it up, on a round iron base that sits
+# on the road; the post stops short of the sign's top edge.
+post = (SX - front[0] * 0.04, SY - front[1] * 0.04)
+lib.cylinder("rating_post", (*post, 0.5), 0.022, 1.0, m_steel)
+lib.cylinder("rating_base", (*post, 0.02), 0.2, 0.04, m_dark)
 for line, z in (("SUNNY RATING", 0.96), ("ASK ME WHY", 0.36)):
     lib.text(f"rating_{z}", line, on_sign(0, z), 0.075, m_sign_ink,
              rot=(math.radians(90), 0, turn))

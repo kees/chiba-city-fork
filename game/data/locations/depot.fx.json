@@ -1,4 +1,4 @@
 {"effects": [
-{"id": "terminal", "kind": "screen", "quads": [[[1.12635, 0.72973], [1.25255, 0.72873], [1.25013, 0.91456], [1.12433, 0.91629]]], "style": "crawl", "params": {"color": [0.03, 0.2, 0.18], "strength": 0.5, "dark_ink": true, "rows": 8, "speed": 0.6}},
+{"id": "terminal", "kind": "screen", "quads": [[[1.05436, 0.69749], [1.23365, 0.72314], [1.23788, 0.91365], [1.05498, 0.86743]]], "style": "crawl", "params": {"color": [0.03, 0.2, 0.18], "strength": 0.5, "dark_ink": true, "rows": 8, "speed": 0.6}},
 {"id": "capsules", "kind": "light", "style": "breathe", "params": {"period": 7.0, "depth": 0.35}, "rect": [0.05977, 0.17639, 0.81641, 0.69236], "image": "res://art/fx/depot.capsules.png"}
 ]}
