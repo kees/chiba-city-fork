@@ -1,8 +1,10 @@
 # Godot
 .godot/
 /game/export/
-# Written by each export (tools/release.py): the build's config/version.
-/game/override.cfg
+# Written by each export from export_presets.in.cfg (tools/release.py),
+# with the build's version, and the build for the game itself.
+/game/export_presets.cfg
+/game/data/build.json
 *.translation
 # Build output
 /build/

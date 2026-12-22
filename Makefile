@@ -219,9 +219,11 @@ ship_licenses = mkdir -p $(1)/LICENSES && cp $(SHIPPED_LICENSES) $(1)/LICENSES/
 
 # Every export stamps the build (tools/release.py, release.json): the
 # version and a build number that goes up only when the game's contents
-# changed since the last build, written into the project's override.cfg
-# as config/version (the .exe's version, Android's versionName, the
-# title screen). Commit release.json after an export that bumped it.
+# changed since the last build. The stamp writes the project's
+# export_presets.cfg from export_presets.in.cfg with it (the .exe's
+# version, Android's versionName and version code) and data/build.json
+# (the title screen); both are git-ignored. Commit release.json after an
+# export that bumped it.
 stamp_release = $(PYTHON) tools/release.py stamp $(1)
 
 export-linux: import cache/godot-templates/linux_release.x86_64 $(SHIPPED_LICENSES)
@@ -297,7 +299,7 @@ export-android: cache/godot-templates/android_release.apk cache/android-sdk keys
 	@test -n "$(ANDROID_KEYSTORE_PASSWORD)" || { echo "no ANDROID_KEYSTORE_PASSWORD in local.mk"; exit 1; }
 	@mkdir -p build/export/android build/android/config
 	tools/android_stage.sh $(ANDROID_SRC)
-	$(call stamp_release,--android build/android/game)
+	$(call stamp_release,build/android/game)
 	$(GODOT) --headless --path build/android/game --import
 	@echo "exporting build/export/android/chiba-city.apk"   # the recipe holds the key's password
 	@XDG_CONFIG_HOME=$(abspath build/android/config) \

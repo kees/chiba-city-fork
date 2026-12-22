@@ -437,11 +437,17 @@ Debian packages:
   throwaway index, so committing the exported contents changes nothing)
   and makes a new build only when the game changed: commits to the site
   or tools never bump it, and every export of one game shares one
-  number. It writes the build as `config/version` into the project's
-  git-ignored `override.cfg`, which the .exe's version resource,
-  Android's versionName, and the title screen's footnote read; Android's
-  version code rises with every build and never resets. The site's
-  file names and the Steam build description use it too. Commit
+  number. The export presets are a committed template,
+  `game/export_presets.in.cfg`, with `@VERSION@`, `@WINDOWS_VERSION@`,
+  and `@CODE@` where the build goes; each stamp writes the project's
+  `export_presets.cfg` from it (the .exe's version resource, Android's
+  versionName and version code) and `game/data/build.json` (the title
+  screen's footnote), both git-ignored. (The editor ignores
+  `override.cfg`, so a project-setting override never reached the
+  exporters.) Edit presets in the template; a fresh clone has no
+  `export_presets.cfg` until an export writes one. Android's version
+  code rises with every build and never resets. The site's file names
+  and the Steam build description use the build too. Commit
   `release.json` after an export that bumped it.
 - `export-windows`: the 64-bit Windows build in `build/export/windows/`
   (`chiba-city.exe` plus `chiba-city.pck`), from the official template:
