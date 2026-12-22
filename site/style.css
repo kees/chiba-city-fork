@@ -83,15 +83,6 @@ h2 { font: 600 30px/1.1 var(--head); color: var(--gold); margin: 0 0 12px; lette
 .disclosure p:last-child { margin-bottom: 0; }
 .disclosure strong { color: var(--text); }
 
-.rate { display: flex; align-items: center; gap: 22px; background: var(--panel);
-  border: 1px solid var(--line); border-left: 2px solid var(--gold); padding: 20px 24px; max-width: 46rem; }
-.rate img { flex: none; border: 1px solid var(--line); }
-.sunny-says { margin: 0 0 10px; color: var(--text); }
-.stars { display: flex; gap: 6px; }
-.stars button { font-size: 30px; line-height: 1; background: none; border: 0; padding: 4px;
-  color: #3a4654; cursor: pointer; }
-.stars button:hover, .stars button.on { color: var(--gold); }
-
 footer { position: relative; z-index: 4; max-width: 1200px; margin: 0 auto; padding: 24px 24px 60px;
   border-top: 1px solid var(--line); color: var(--dim); font-size: 15px; }
 footer .small { font: 14px var(--mono); }
@@ -103,5 +94,4 @@ footer .small { font: 14px var(--mono); }
 @media (max-width: 560px) {
   body { font-size: 17px; }
   .shots { grid-template-columns: minmax(0, 1fr); }
-  .rate { flex-direction: column; align-items: flex-start; }
 }

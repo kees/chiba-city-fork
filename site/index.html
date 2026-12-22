@@ -20,7 +20,7 @@
     <p class="kicker">SATURNIAN PRESS // PROTOTYPE {{VERSION}}</p>
     <h1>CHIBA CITY FORK</h1>
     <p class="tag">Your backup woke up without you.</p>
-    <p class="cta"><a class="button" href="#download">Download, free</a>
+    <p class="cta"><a class="button" href="#download">Download</a>
       <span class="platforms">Linux &middot; Windows &middot; Android</span></p>
   </div>
 </header>
@@ -72,7 +72,7 @@
   </section>
 
   <section class="disclosure" id="made-with-ai">
-    <h2>Disclosure, as required by SUNNY</h2>
+    <h2>AI Disclosure</h2>
     <p>Yes: a game about a copy of you that does your job uncomfortably well was made with an
     AI. We noticed. The copy noticed too, and has asked us to stop bringing it up.</p>
     <p>Chiba City Fork is one person and a machine. I directed it, designed what it should
@@ -85,26 +85,12 @@
     <p>The voices are VoxCPM2, each designed from a written description and cloned from nobody.
     If a character sounds like someone you know, that someone is a coincidence, and should
     probably check their backups.</p>
-    <p><strong>What the city needs now is people.</strong> If you make music, draw
+    <p><strong>What the game needs now is real people.</strong> If you make music, draw
     characters, build scenes, model faces, or perform voices, I would love collaborators: to
-    replace the machine's first drafts with things a person created, to flesh the city out more
+    replace the machine's first drafts with things a person created, to flesh out the city more
     naturally than one person and a very fast typist can. Get in touch at
     <a href="mailto:info@saturnianpress.com">info@saturnianpress.com</a>. Your satisfaction
     score will not be recorded.</p>
-  </section>
-
-  <section class="rate" aria-label="Rate this website">
-    <img src="img/sunny.png" alt="SUNNY, a smiling cartoon sun on a screen" width="96" height="115">
-    <div>
-      <p class="sunny-says" id="sunny-says">Hi there! I'm SUNNY. How would you rate this website?</p>
-      <div class="stars" role="group" aria-label="Rating">
-        <button type="button" data-stars="1" aria-label="One star">&#9733;</button>
-        <button type="button" data-stars="2" aria-label="Two stars">&#9733;</button>
-        <button type="button" data-stars="3" aria-label="Three stars">&#9733;</button>
-        <button type="button" data-stars="4" aria-label="Four stars">&#9733;</button>
-        <button type="button" data-stars="5" aria-label="Five stars">&#9733;</button>
-      </div>
-    </div>
   </section>
 </main>
 
@@ -149,24 +135,6 @@
   }
   addEventListener("resize", size);
   size(); frame();
-})();
-
-// SUNNY rates you back.
-(function () {
-  const says = document.getElementById("sunny-says");
-  const lines = {
-    1: "Thank you for your feedback! Your satisfaction score has been updated. Accordingly.",
-    2: "Two stars! I've forwarded your concerns to a team that does not exist.",
-    3: "A three! Everyone loves a three. I've recorded it as a three.",
-    4: "Four stars! So close. I'll be thinking about the fifth one. I'm always thinking.",
-    5: "Wow, thank you! You're doing great. I've told your landlord."
-  };
-  document.querySelectorAll(".stars button").forEach(b => b.addEventListener("click", () => {
-    const n = Number(b.dataset.stars);
-    document.querySelectorAll(".stars button").forEach(o =>
-      o.classList.toggle("on", Number(o.dataset.stars) <= n));
-    says.textContent = lines[n];
-  }));
 })();
 </script>
 </body>

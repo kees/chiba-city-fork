@@ -5,7 +5,7 @@ links everything relatively, so any directory works, such as
 https://saturnianpress.com/chiba-city-fork/).
 
 The page (site/index.html, site/style.css) gets the game's fonts with
-their licenses, the capsule corridor as its backdrop, SUNNY, screenshots
+their licenses, the capsule corridor as its backdrop, screenshots
 from build/shots/ (tools/shots.sh), and a download for each export that
 exists in build/export/ (make export-linux export-windows export-android),
 packed with SHA-256 checksums. A missing export shows as coming soon.
@@ -36,7 +36,7 @@ FONTS = [("chakrapetch", "ChakraPetch-SemiBold.ttf"), ("ibmplexsans", "IBMPlexSa
 GALLERY = [
     ("03_street_hover", "The Starlight Capsule Inn, floor nine. Someone is waiting."),
     ("06_cyber_fight", "Cyberspace: the housing registry's ICE, shell and core."),
-    ("14_faraday_juno", "The Faraday, the one room in Chiba SUNNY cannot hear."),
+    ("14_faraday_juno", "The Faraday: copper in the walls, and nobody listening."),
     ("28_gonda", "Gonda's noodle stand, under the expressway."),
     ("24_shop", "Tokiwa's prize window, where the prizes are software."),
     ("37_karaoke", "Encore karaoke. Mama Sakurai takes requests."),
@@ -158,8 +158,6 @@ def main():
     magick(ROOT / "game" / "art" / "bg" / "hotel_corridor.png", "-resize", "1920x",
            "-quality", "82", OUT / "img" / "hero.jpg")
     magick(ROOT / "game" / "art" / "icon.png", "-resize", "256x256", OUT / "img" / "icon.png")
-    magick(ROOT / "game" / "art" / "portraits" / "sunny.png", "-resize", "192x",
-           OUT / "img" / "sunny.png")
     ver = version()
     page = (ROOT / "site" / "index.html").read_text()
     page = (page.replace("{{VERSION}}", html.escape(ver))

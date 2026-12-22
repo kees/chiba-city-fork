@@ -461,10 +461,11 @@ Debian packages:
   `site/index.html` and `site/style.css`), to upload as is to
   https://saturnianpress.com/chiba-city-fork/ (every link is relative):
   the game's fonts and palette, rain, the corridor as backdrop,
-  screenshots from `build/shots/`, a SUNNY rating widget, an AI
-  disclosure, and a download per export present in `build/export/`
-  (Linux tar.gz, Windows zip, Android APK) with `SHA256SUMS.txt`.
-  For a release, build the exports and screenshots first.
+  screenshots from `build/shots/`, an AI disclosure, and a download per
+  export present in `build/export/` (Linux tar.gz, Windows zip, Android
+  APK) with `SHA256SUMS.txt`. It names nothing that needs the game to
+  make sense, such as SUNNY (user, 2026-12-22). For a release, build
+  the exports and screenshots first.
 - `export-android`: a signed release APK for arm64 phones,
   `build/export/android/chiba-city.apk`, sideloaded by copying it to the
   phone. Without root or Google's SDK installer: Godot's official
