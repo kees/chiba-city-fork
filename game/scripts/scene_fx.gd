@@ -14,7 +14,7 @@ const STAGE := Vector2(1920, 1080)
 const SCREEN_SHADER := preload("res://shaders/fx_screen.gdshader")
 const SHIMMER_SHADER := preload("res://shaders/fx_shimmer.gdshader")
 const SCREEN_STYLES := {"snow": 0, "scan": 1, "crawl": 2, "flicker": 3, "wipe": 4,
-	"pulse": 5, "spin": 6, "sweep": 7, "rain": 8, "fill": 9}
+	"pulse": 5, "spin": 6, "sweep": 7, "rain": 8, "fill": 9, "picture": 10}
 
 ## Test override for light groups: "" animates them, "full" holds them
 ## as rendered, "off" holds them dark (--fx=full or --fx=off).
@@ -66,11 +66,14 @@ func build(location: String, below: Control, above: Control) -> void:
 	_update(0.0)
 
 
-## Whether a "when" condition holds: a flag, or "!flag" for its absence.
+## Whether a "when" condition holds: flags separated by spaces, each
+## "flag" or "!flag" for its absence, all of which must hold.
 static func _holds(when: String) -> bool:
-	if when.begins_with("!"):
-		return not Game.has_flag(when.substr(1))
-	return Game.has_flag(when)
+	for term in when.split(" ", false):
+		var neg := term.begins_with("!")
+		if Game.has_flag(term.substr(1) if neg else term) == neg:
+			return false
+	return true
 
 
 func clear() -> void:
@@ -516,6 +519,14 @@ func _add_screens(spec: Dictionary, parent: Control, rng: RandomNumberGenerator)
 		m.set_shader_parameter("dark_ink", p.get("dark_ink", false))
 		m.set_shader_parameter("dim", p.get("dim", 0.0))
 		m.set_shader_parameter("grow", grow)
+		if p.has("picture"):
+			# "@copy": the player's portrait, as the copy wears it.
+			var src: String = p["picture"]
+			m.set_shader_parameter("picture",
+				load(Game.portrait_path() if src == "@copy" else src))
+			m.set_shader_parameter("aspect", p.get("aspect", 1.33))
+			m.set_shader_parameter("focus", p.get("focus", 0.5))
+			m.set_shader_parameter("zoom", p.get("zoom", 1.0))
 		r.material = m
 		if mask:
 			mask.add_child(r)

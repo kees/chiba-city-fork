@@ -423,6 +423,25 @@
         "args": [
          "act2_done"
         ]
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Your deck lists a process you didn't load. It is using very little memory, politely.",
+        "id": "datacenter.f869af"
+       },
+       {
+        "type": "line",
+        "speaker": "copy",
+        "text": "Not here. Somewhere it can't hear us.",
+        "id": "datacenter.48b598"
+       },
+       {
+        "type": "cmd",
+        "cmd": "note",
+        "args": [
+         "copy_stowaway"
+        ]
        }
       ],
       "else": []

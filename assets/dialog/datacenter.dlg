@@ -78,6 +78,9 @@ if copy_duel_won
         : Your copy didn't just escape a sandbox. Somebody built the sandbox. Somebody owns the backups. And they want the rest of you back. #id:datacenter.643dfa
         $ set knows_kcf
         $ set act2_done
+        : Your deck lists a process you didn't load. It is using very little memory, politely. #id:datacenter.f869af
+        copy: Not here. Somewhere it can't hear us. #id:datacenter.48b598
+        $ note copy_stowaway
 
 === racks
 : Racks to the back wall, each one somebody's business, somebody's memory, somebody's backup. They all blink at the same speed. #id:datacenter.f00a2c

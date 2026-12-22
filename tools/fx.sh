@@ -27,12 +27,13 @@ painted) ;;
 esac
 [ -e "build/render/$scene.png" ] || { echo "no build/render/$scene.png: run make art" >&2; exit 1; }
 # The Blender pass depends on the effects' geometry, not on how the game
-# animates them: tuning a style or its params skips straight to the finish.
+# animates them: tuning a style, its params, or when it shows skips
+# straight to the finish.
 key=$( {
 	python3 -c 'import json, sys
 d = json.load(open(sys.argv[1]))
 for fx in d["effects"]:
-    for k in ("style", "params", "over"):
+    for k in ("style", "params", "over", "when"):
         fx.pop(k, None)
 print(json.dumps(d, sort_keys=True))' "assets/fx/$scene.json"
 	cat assets/blender/fx.py assets/blender/lib.py "assets/blender/$scene.py"

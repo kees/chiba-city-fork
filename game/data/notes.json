@@ -295,6 +295,17 @@
 		"text": "The copy's rack was leased by Kanshin Customer Futures. It escaped a sandbox, and somebody built the sandbox.",
 		"when": "act2_done"
 	},
+	"copy_stowaway": {
+		"topic": "The copy",
+		"title": "A passenger",
+		"text": "I beat the copy, and it hid in my deck. It wants to talk somewhere SUNNY can't hear us. There's one room in Chiba like that, under the Starlight.",
+		"when": "act2_done"
+	},
+	"name_filed": {
+		"topic": "The copy",
+		"title": "A name to walk in with",
+		"text": "The civil registry still files my name under the copy; it put it there. Any jack reaches the registry: the NetBooth upstairs, or Tokiwa's line. Kanshin's onboarding console won't take me as myself until I fix it."
+	},
 	"name_back": {
 		"topic": "The copy",
 		"title": "My name back",

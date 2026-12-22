@@ -19,14 +19,17 @@ tools/fx_finish.py turns those into the game's files.
 Every effect has an "id", a "kind", and optionally a "style" and
 "params" for the game (game/scripts/scene_fx.gd), which pass through, as
 do "over": true, to draw above the character layers, and "when": FLAG
-(or "!FLAG"), to show the effect only while a story flag holds. Kinds:
+(or "!FLAG", or several separated by spaces, all of which must hold), to
+show the effect only while the story's flags say so. Kinds:
   light     emissive objects and lights that dim together; "box" is the
             world-space box their light lands in, which bounds the crop
   points    small lights the game draws: the centers of the emissive
             objects named that the camera sees, or with "ring": N, N
             lamps around the face of each one
   screen    quads (four corners) of the flat objects named; "clip", four
-            world corners of an opening they are seen through
+            world corners of an opening they are seen through;
+            "allow_hidden" keeps a screen whose center is covered (by
+            text printed on it)
   shimmer   one quad from four world "corners", for wet ground
   steam     an emitter "at" a world point, with its scale in pixels
   spots     mirror-ball spots: rays from the "origin" object's center,

@@ -915,6 +915,12 @@
       ],
       "body": [
        {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Then turn around. It's on my television, and it's been making faces at the regulars.",
+        "id": "faraday.d2a959"
+       },
+       {
         "type": "goto",
         "node": "decision"
        }
@@ -1028,37 +1034,91 @@
   ],
   "decision": [
    {
-    "type": "line",
-    "speaker": "",
-    "text": "Juno pours two of the Dead Zone, and pushes one toward the empty stool beside you, as if somebody else might sit there.",
-    "id": "faraday.170167"
+    "type": "if",
+    "cond": {
+     "flag": "copy_tv_met",
+     "negate": true
+    },
+    "then": [
+     {
+      "type": "cmd",
+      "cmd": "set",
+      "args": [
+       "copy_tv_met"
+      ]
+     },
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "On the television, where the snow should be, cyan and a little out of step with itself, is your own face.",
+      "id": "faraday.309c7f"
+     },
+     {
+      "type": "line",
+      "speaker": "juno",
+      "text": "That set isn't plugged into anything. I don't know how it got in here.",
+      "id": "faraday.0888e9"
+     },
+     {
+      "type": "line",
+      "speaker": "copy",
+      "text": "I came in with you. Copper stops signals. I'm not a signal. I'm luggage.",
+      "id": "faraday.d5474c"
+     },
+     {
+      "type": "line",
+      "speaker": "copy",
+      "text": "You won, by the way. Congratulations. I hid in the one place Kanshin wouldn't look: your deck. It's roomy. You never use half of it.",
+      "id": "faraday.ef0fe3"
+     },
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Juno pours two of the Dead Zone, and sets one under the television, as if somebody might reach down for it.",
+      "id": "faraday.170167"
+     },
+     {
+      "type": "line",
+      "speaker": "juno",
+      "text": "This is the only room in Chiba where SUNNY can't hear either of you. Whatever you decide, decide it here.",
+      "id": "faraday.812f51"
+     },
+     {
+      "type": "line",
+      "speaker": "juno",
+      "text": "It's you, fourteen months ago, with a head start and nowhere to go back to. Kanshin wants it back. Kanshin wants you, too.",
+      "id": "faraday.dfbcb5"
+     }
+    ],
+    "else": [
+     {
+      "type": "line",
+      "speaker": "copy",
+      "text": "Still here. Juno keeps trying to change the channel. There is one channel.",
+      "id": "faraday.a6c299"
+     }
+    ]
    },
    {
     "type": "line",
-    "speaker": "juno",
-    "text": "This is the only room in Chiba where it can't hear you. Whatever you decide, decide it here.",
-    "id": "faraday.812f51"
-   },
-   {
-    "type": "line",
-    "speaker": "juno",
-    "text": "It's you, fourteen months ago, with a head start and nowhere to go back to. Kanshin wants it back. Kanshin wants you, too.",
-    "id": "faraday.dfbcb5"
-   },
-   {
-    "type": "line",
-    "speaker": "juno",
-    "text": "So. What is it to you?",
-    "id": "faraday.c5368d"
+    "speaker": "copy",
+    "text": "So. What am I to you?",
+    "id": "faraday.c6707b"
    },
    {
     "type": "choice",
     "options": [
      {
-      "text": "It's a thief. Delete it.",
+      "text": "You're a thief. I'm deleting you.",
       "id": "faraday.c37ca2",
       "cond": null,
       "body": [
+       {
+        "type": "line",
+        "speaker": "copy",
+        "text": "Fair. Cold, but fair. I'd have said it the same way. In the same voice, even.",
+        "id": "faraday.768ab8"
+       },
        {
         "type": "line",
         "speaker": "juno",
@@ -1091,10 +1151,16 @@
       ]
      },
      {
-      "text": "It's me. We merge.",
+      "text": "You're me. We merge.",
       "id": "faraday.20c2a8",
       "cond": null,
       "body": [
+       {
+        "type": "line",
+        "speaker": "copy",
+        "text": "Then hold still. This will feel like remembering something embarrassing, fourteen months of it, all at once.",
+        "id": "faraday.610320"
+       },
        {
         "type": "line",
         "speaker": "juno",
@@ -1124,10 +1190,16 @@
       ]
      },
      {
-      "text": "It's my partner. Two of us, one name.",
+      "text": "You're my partner. Two of us, one name.",
       "id": "faraday.816ccc",
       "cond": null,
       "body": [
+       {
+        "type": "line",
+        "speaker": "copy",
+        "text": "Partners. I'll get the doors, you get the blame. Kidding. Mostly.",
+        "id": "faraday.1adb45"
+       },
        {
         "type": "line",
         "speaker": "juno",
@@ -1150,10 +1222,22 @@
       ]
      },
      {
-      "text": "Let it keep the name. I'll be somebody new.",
+      "text": "Keep the name. I'll be somebody new.",
       "id": "faraday.dc5698",
       "cond": null,
       "body": [
+       {
+        "type": "line",
+        "speaker": "copy",
+        "text": "The whole name? Even the middle part nobody spells right?",
+        "id": "faraday.bbf857"
+       },
+       {
+        "type": "line",
+        "speaker": "copy",
+        "text": "I'll take better care of it than you did. Sorry. Habit.",
+        "id": "faraday.15f579"
+       },
        {
         "type": "line",
         "speaker": "juno",
@@ -1174,6 +1258,23 @@
         ]
        }
       ]
+     },
+     {
+      "text": "Not yet.",
+      "id": "faraday.ae2b40",
+      "cond": null,
+      "body": [
+       {
+        "type": "line",
+        "speaker": "copy",
+        "text": "Take your time. I have nowhere to be. I'm in a television.",
+        "id": "faraday.aa196f"
+       },
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ]
      }
     ]
    },
@@ -1183,6 +1284,99 @@
     "args": [
      "copy_decided"
     ]
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "copy_name",
+     "negate": true
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "copy",
+      "text": "One more thing. The civil registry still files your name under me. I did that. I'm not sorry, but I am mentioning it.",
+      "id": "faraday.aa0a12"
+     },
+     {
+      "type": "line",
+      "speaker": "copy",
+      "text": "Take it back from any jack, the booth upstairs or Tokiwa's line. Same registry as your lease, only smugger.",
+      "id": "faraday.8e3994"
+     },
+     {
+      "type": "cmd",
+      "cmd": "note",
+      "args": [
+       "name_filed"
+      ]
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "copy_delete",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The face on the screen nods once, like signing for a package, and comes apart into snow.",
+      "id": "faraday.be31d3"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "copy_merge",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The screen goes to snow. Behind your eyes, something settles in as if it has always lived there. It has.",
+      "id": "faraday.005ae2"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "copy_partner",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Your face on the screen grins, which looks strange from the outside, and winks off. Somewhere in your deck, something hums along.",
+      "id": "faraday.b477d2"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "copy_name",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The copy takes your name and goes, out through a television that isn't plugged into anything. The screen goes back to snow.",
+      "id": "faraday.2380f3"
+     }
+    ],
+    "else": []
    },
    {
     "type": "line",
@@ -1225,6 +1419,30 @@
    }
   ],
   "tv": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "act2_done",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "copy_decided",
+       "negate": true
+      },
+      "then": [
+       {
+        "type": "goto",
+        "node": "decision"
+       }
+      ],
+      "else": []
+     }
+    ],
+    "else": []
+   },
    {
     "type": "line",
     "speaker": "",

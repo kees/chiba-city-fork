@@ -127,8 +127,10 @@ through a window. The copy physically runs here.
 ## Act 3: Merge conflict
 
 - **The decision about the copy** happens before the raid, at the
-  Faraday, the one place neither SUNNY nor the copy can listen: delete,
-  merge, partner, or give it the name. The choice changes the raid
+  Faraday, the one place SUNNY cannot listen. The beaten copy rode in
+  hidden in the player's deck ("Copper stops signals. I'm not a signal.
+  I'm luggage.") and argues for itself from the bar's unplugged
+  television: delete, merge, partner, or give it the name. The choice changes the raid
   (partner: the copy runs the cyberspace half with you; merge: you gain
   its programs; delete: you go alone, with its deck; give it the name:
   you raid as nobody, which SUNNY cannot rate).

@@ -152,18 +152,25 @@ fights with your old habits: READ makes its next hit stronger, and
 COUNTER locks the program you have run most across the whole game
 (`Game.program_use`), so players who leaned on one trick must adapt.
 Winning ends Act 2 (`act2_done`) and reveals Kanshin Customer Futures
-(`knows_kcf`, also from the harbor manifest).
+(`knows_kcf`, also from the harbor manifest). The beaten copy hides in
+the player's deck and asks, in the player's voice, to talk "somewhere it
+can't hear us" (the notebook's "A passenger" says where).
 
 ## Act 3
 
-1. **The decision** (`copy_decided`), with Juno at the Faraday once Act
-   2 is over: delete the copy (`copy_delete`: +2 memory, +4 integrity),
-   merge (`copy_merge`: the FORK program), partner (`copy_partner`: +1
-   cycle in the finale, and the copy opens Kanshin's doors), or give it
-   the name (`copy_name`: you raid as nobody, and SUNNY's trace stands
-   still in the finale).
-2. **The last registry:** the civil REGISTRAR, from either jack
-   (`identity_recovered`), unless the copy has the name.
+1. **The decision** (`copy_decided`), with the copy itself on the
+   Faraday's NO SIGNAL television once Act 2 is over (its face shows
+   there until the decision; Juno's "I found my copy" points at it):
+   delete the copy (`copy_delete`: +2 memory, +4 integrity), merge
+   (`copy_merge`: the FORK program), partner (`copy_partner`: +1 cycle
+   in the finale, and the copy opens Kanshin's doors), or give it the
+   name (`copy_name`: you raid as nobody, and SUNNY's trace stands still
+   in the finale). Unless it gets the name, the copy then admits it
+   filed the player's name under itself and says where to take it back
+   (`note_name_filed`).
+2. **The last registry:** the civil REGISTRAR, from either jack, the
+   NetBooth or Tokiwa's (`identity_recovered`), unless the copy has the
+   name.
 3. **Kanshin Customer Futures** (on the map after the decision). Its
    onboarding console needs a way in (a Kanshin staff badge, Aoki's
    trust, the copy as partner, or Inspector Wada's Board warrant, given

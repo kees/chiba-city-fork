@@ -333,13 +333,18 @@ Debian packages:
   scene script gives: `light` (a group of emitters and lights that
   flickers, buzzes, breathes, blinks, or wavers), `points` (LEDs, ring
   lamps), `screen` (quads with a canvas shader: snow, scan, crawl,
-  flicker, wipe, pulse, spin, sweep, rain of glyphs, and fill, which
-  relights a lamp in another color), `shimmer` (wet ground), `steam`,
-  and `spots` (mirror-ball reflections ray cast from the ball). An
-  effect with `"when": FLAG` (or `"!FLAG"`) shows only while that story
-  flag holds, checked every frame, so a scene changes the moment a
-  conversation sets it: the data center's turnstile light turns green
-  once SUNNY lets the player in (`dc_inside`).
+  flicker, wipe, pulse, spin, sweep, rain of glyphs, fill, which
+  relights a lamp in another color, and picture, an image as a bad
+  signal; `allow_hidden` keeps a screen whose center is covered by text
+  printed on it), `shimmer` (wet ground), `steam`, and `spots`
+  (mirror-ball reflections ray cast from the ball). An effect with
+  `"when": FLAG` (or `"!FLAG"`, or several separated by spaces, all of
+  which must hold) shows only while those story flags hold, checked
+  every frame, so a scene changes the moment a conversation sets them:
+  the data center's turnstile light turns green once SUNNY lets the
+  player in (`dc_inside`), and the copy's glitched face is on the
+  Faraday's television between the duel and the decision
+  (`"act2_done !copy_decided"`, the picture `@copy`).
   `assets/blender/fx.py` runs after the scene script (`--no-render`, so
   it applies the textures itself) and projects every position and quad
   through the camera. For a light group it turns the group dark (emitters

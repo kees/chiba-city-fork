@@ -6,8 +6,8 @@
 // one shader can add light (alpha 0), tint (color and alpha), or dim
 // (black and alpha), and the rendered screen always shows through.
 // Styles: 0 snow, 1 scan, 2 crawl, 3 flicker, 4 wipe, 5 pulse, 6 spin,
-// 7 sweep, 8 rain, 9 fill. time is the scene's own clock, which stops
-// while paused.
+// 7 sweep, 8 rain, 9 fill, 10 picture. time is the scene's own clock,
+// which stops while paused.
 shader_type canvas_item;
 render_mode blend_premul_alpha;
 
@@ -35,6 +35,14 @@ uniform float dim = 0.0;
 // How far past the quad to draw, in pixels (fill; the script widens the
 // rect to match).
 uniform float grow = 2.0;
+// Picture: an image shown on the screen as a bad signal, cropped to fill
+// it. aspect is the screen's own width over height; focus, where the
+// crop centers down the image; zoom below 1 shows more of the image,
+// black beyond its edges.
+uniform sampler2D picture : source_color, filter_linear, repeat_disable;
+uniform float aspect = 1.33;
+uniform float focus = 0.5;
+uniform float zoom = 1.0;
 
 float cross2(vec2 a, vec2 b) {
 	return a.x * b.y - a.y * b.x;
@@ -195,6 +203,38 @@ void fragment() {
 		vec2 out_px = max(-uv, uv - 1.0) / fw;
 		mask = 1.0 - smoothstep(grow - 1.0, grow, max(out_px.x, out_px.y));
 		over = vec4(c, 1.0);
+	} else if (style == 10) {
+		// Picture: the image cropped to cover the screen, its slices jumping
+		// sideways in bursts, its channels split, tinted cold, under
+		// scanlines and a little snow, now and then rolling or dropping
+		// out to snow for a moment.
+		vec2 size = vec2(textureSize(picture, 0));
+		float img = size.x / size.y;
+		vec2 span = (aspect > img ? vec2(1.0, img / aspect) : vec2(aspect / img, 1.0)) / zoom;
+		vec2 p = uv;
+		float t = floor(time * 12.0);
+		float burst = step(0.7, hash(vec2(t, 5.0)));
+		float band = floor(p.y * 20.0);
+		p.x += (hash(vec2(band, t)) - 0.5) * 0.1 * burst * step(0.55, hash(vec2(band * 3.1, t)));
+		// A roll every so often: the frame slides up and wraps.
+		float roll = step(0.985, hash(vec2(floor(time * 2.0), 9.0)));
+		p.y = fract(p.y + roll * fract(time * 2.0) * 0.6);
+		vec2 iuv = vec2(0.5, focus) + (p - 0.5) * span;
+		float split = 0.006 * (1.0 + 3.0 * burst);
+		vec3 c = vec3(texture(picture, iuv + vec2(split, 0.0)).r, texture(picture, iuv).g,
+			texture(picture, iuv - vec2(split, 0.0)).b);
+		c *= step(0.0, iuv.x) * step(iuv.x, 1.0) * step(0.0, iuv.y) * step(iuv.y, 1.0);
+		float lum = dot(c, vec3(0.299, 0.587, 0.114));
+		c = mix(c, lum * tint.rgb * 1.3, 0.75);
+		c *= 0.75 + 0.25 * step(0.5, fract((uv.y + time * 0.05) * 70.0));
+		vec2 cells = max(vec2(48.0, 36.0), 0.5 / fw);
+		float n = hash(floor(uv * cells) + floor(time * 24.0) * vec2(17.0, 31.0));
+		float drop = step(0.97, hash(vec2(floor(time * 3.0), 2.0)));
+		c = mix(c + (n - 0.5) * 0.12, tint.rgb * mix(0.35, 1.0, n) * 0.8, drop);
+		// The tube darkens toward its edges.
+		vec2 e = abs(uv - 0.5) * 2.0;
+		c *= 1.0 - 0.35 * pow(max(e.x, e.y), 3.0);
+		over = vec4(c * strength, 1.0);
 	}
 	add *= mask;
 	over *= mask;

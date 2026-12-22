@@ -159,15 +159,16 @@ def main():
     work = os.path.join(ROOT, "build", "fx", args.scene)
     with open(os.path.join(work, "fx.json"), encoding="utf-8") as f:
         raw = json.load(f)
-    # How each effect animates comes from the declaration as it is now
+    # How and when each effect animates comes from the declaration as it is now
     # (tools/fx.sh skips the Blender pass when only that changed).
     with open(os.path.join(ROOT, "assets", "fx", f"{args.scene}.json"), encoding="utf-8") as f:
         decl = {fx["id"]: fx for fx in json.load(f)["effects"]}
     effects = []
     for fx in raw["effects"]:
         entry = {k: v for k, v in fx.items()
-                 if k not in ("crop", "off", "style", "params", "over", "mask", "mask_crop")}
-        for k in ("style", "params", "over"):
+                 if k not in ("crop", "off", "style", "params", "over", "when", "mask",
+                              "mask_crop")}
+        for k in ("style", "params", "over", "when"):
             if k in decl[fx["id"]]:
                 entry[k] = decl[fx["id"]][k]
         if fx["kind"] == "light":
