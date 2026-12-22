@@ -1,8 +1,10 @@
 # Encore, the karaoke bar where the copy's money mules meet. Thread C of
 # Act 2 (design/plot-plan.md). The back room, and the laundering node's
-# jack, open by singing well (two good lines of three), Gonda's old
-# police ID, or paying for the VIP room. The song, "Last Ferry," and all
-# its lyrics are written for this game.
+# jack, open by singing "Last Ferry" right (all three lines; Mama
+# comments on each line of a miss), Gonda's old police ID, or paying for
+# the VIP room. The song stays on offer until it is sung right, even with
+# the back room open (the LAST_FERRY achievement). The song and all its
+# lyrics are written for this game.
 
 === intro
 : Encore is the size of a closet with ambitions. Behind three glass doors, three rooms of strangers sing three different songs badly. #id:karaoke.5ae99a
@@ -29,10 +31,10 @@ sakurai: You have the face of someone who came here to ask a question. People wh
         -> sakurai_menu
     sakurai: Sing for me. If you can carry "Last Ferry," you can carry a secret. #id:karaoke.51bf7f
     -> sakurai_menu
-* [!encore_backroom] [!sang_tried] Sing "Last Ferry." #id:karaoke.340f24
+* [!sang_tried] Sing "Last Ferry." #id:karaoke.340f24
     $ set sang_tried
     -> song
-* [!encore_backroom] [sang_tried] [!sang_passed] Try "Last Ferry" again. #id:karaoke.b43398
+* [sang_tried] [!sang_passed] Try "Last Ferry" again. #id:karaoke.b43398
     $ clear song_1
     $ clear song_2
     $ clear song_3
@@ -76,23 +78,34 @@ sakurai: You have the face of someone who came here to ask a question. People wh
 -> song_score
 
 === song_score
+# All three lines right is the song. Otherwise Mama says, line by line,
+# which were right, and nudges toward the wrong ones without quoting.
 if song_1
     if song_2
-        -> song_pass
-    if song_3
-        -> song_pass
+        if song_3
+            -> song_pass
+if song_1
+    sakurai: You opened it right, darling. An empty pier. #id:karaoke.a088f6
+else
+    sakurai: It doesn't open on a party, darling. It opens on a pier with nobody on it. #id:karaoke.dd66f6
 if song_2
-    if song_3
-        -> song_pass
-sakurai: You sang every word, darling. Not all of them were the right words. Have a drink and try again. #id:karaoke.310847
+    sakurai: The second line, yes. The key. That's the whole song, really. #id:karaoke.7c9861
+else
+    sakurai: The second line is about something you can't get back. Not something you can review. #id:karaoke.3c5fd9
+if song_3
+    sakurai: And you let it sleep at the end. Good. #id:karaoke.77f4a1
+else
+    sakurai: The last line isn't about winning anything. It's about the water. #id:karaoke.10ce89
+sakurai: Have a drink, darling, and try again. #id:karaoke.310847
 -> sakurai_menu
 
 === song_pass
-$ set sang_passed
-$ set encore_backroom
 : The room is quiet. Somewhere a glass is set down very carefully. #id:karaoke.650d00
 sakurai: Nobody sings that song right anymore. They sing it like it's about a ferry. #id:karaoke.cc7245
-sakurai: The back room's open. The machine with the red tape on it is the one you want. #id:karaoke.58ca8d
+if !encore_backroom
+    sakurai: The back room's open. The machine with the red tape on it is the one you want. #id:karaoke.58ca8d
+$ set sang_passed
+$ set encore_backroom
 -> sakurai_menu
 
 === backroom

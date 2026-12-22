@@ -142,10 +142,6 @@
       "id": "karaoke.340f24",
       "cond": [
        {
-        "flag": "encore_backroom",
-        "negate": true
-       },
-       {
         "flag": "sang_tried",
         "negate": true
        }
@@ -168,10 +164,6 @@
       "text": "Try \"Last Ferry\" again.",
       "id": "karaoke.b43398",
       "cond": [
-       {
-        "flag": "encore_backroom",
-        "negate": true
-       },
        {
         "flag": "sang_tried",
         "negate": false
@@ -491,22 +483,18 @@
       },
       "then": [
        {
-        "type": "goto",
-        "node": "song_pass"
-       }
-      ],
-      "else": []
-     },
-     {
-      "type": "if",
-      "cond": {
-       "flag": "song_3",
-       "negate": false
-      },
-      "then": [
-       {
-        "type": "goto",
-        "node": "song_pass"
+        "type": "if",
+        "cond": {
+         "flag": "song_3",
+         "negate": false
+        },
+        "then": [
+         {
+          "type": "goto",
+          "node": "song_pass"
+         }
+        ],
+        "else": []
        }
       ],
       "else": []
@@ -517,31 +505,76 @@
    {
     "type": "if",
     "cond": {
+     "flag": "song_1",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "sakurai",
+      "text": "You opened it right, darling. An empty pier.",
+      "id": "karaoke.a088f6"
+     }
+    ],
+    "else": [
+     {
+      "type": "line",
+      "speaker": "sakurai",
+      "text": "It doesn't open on a party, darling. It opens on a pier with nobody on it.",
+      "id": "karaoke.dd66f6"
+     }
+    ]
+   },
+   {
+    "type": "if",
+    "cond": {
      "flag": "song_2",
      "negate": false
     },
     "then": [
      {
-      "type": "if",
-      "cond": {
-       "flag": "song_3",
-       "negate": false
-      },
-      "then": [
-       {
-        "type": "goto",
-        "node": "song_pass"
-       }
-      ],
-      "else": []
+      "type": "line",
+      "speaker": "sakurai",
+      "text": "The second line, yes. The key. That's the whole song, really.",
+      "id": "karaoke.7c9861"
      }
     ],
-    "else": []
+    "else": [
+     {
+      "type": "line",
+      "speaker": "sakurai",
+      "text": "The second line is about something you can't get back. Not something you can review.",
+      "id": "karaoke.3c5fd9"
+     }
+    ]
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "song_3",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "sakurai",
+      "text": "And you let it sleep at the end. Good.",
+      "id": "karaoke.77f4a1"
+     }
+    ],
+    "else": [
+     {
+      "type": "line",
+      "speaker": "sakurai",
+      "text": "The last line isn't about winning anything. It's about the water.",
+      "id": "karaoke.10ce89"
+     }
+    ]
    },
    {
     "type": "line",
     "speaker": "sakurai",
-    "text": "You sang every word, darling. Not all of them were the right words. Have a drink and try again.",
+    "text": "Have a drink, darling, and try again.",
     "id": "karaoke.310847"
    },
    {
@@ -550,20 +583,6 @@
    }
   ],
   "song_pass": [
-   {
-    "type": "cmd",
-    "cmd": "set",
-    "args": [
-     "sang_passed"
-    ]
-   },
-   {
-    "type": "cmd",
-    "cmd": "set",
-    "args": [
-     "encore_backroom"
-    ]
-   },
    {
     "type": "line",
     "speaker": "",
@@ -577,10 +596,34 @@
     "id": "karaoke.cc7245"
    },
    {
-    "type": "line",
-    "speaker": "sakurai",
-    "text": "The back room's open. The machine with the red tape on it is the one you want.",
-    "id": "karaoke.58ca8d"
+    "type": "if",
+    "cond": {
+     "flag": "encore_backroom",
+     "negate": true
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "sakurai",
+      "text": "The back room's open. The machine with the red tape on it is the one you want.",
+      "id": "karaoke.58ca8d"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "sang_passed"
+    ]
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "encore_backroom"
+    ]
    },
    {
     "type": "goto",

@@ -114,7 +114,8 @@ center (`knows_datacenter`).
 
 Encore (`knows_encore`, from Gonda's question about the copy's money or
 Tokiwa's about what it bought) hides the laundering node behind its back
-room, opened by singing "Last Ferry" well (two good lines of three;
+room, opened by singing "Last Ferry" right (all three lines; after a
+miss Mama says which lines were right and nudges toward the others;
 retries allowed), Gonda's old police ID (Gonda lends it with the
 lead), or the VIP room (2000 yen). The run on LAUNDRY reveals the data
 center a second way, the copy's contact handle, and pays 1500 yen.
