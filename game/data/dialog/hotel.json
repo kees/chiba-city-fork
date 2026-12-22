@@ -130,6 +130,13 @@
     ]
    },
    {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "heard_two"
+    ]
+   },
+   {
     "type": "choice",
     "options": [
      {
@@ -435,24 +442,8 @@
       "cond": null,
       "body": [
        {
-        "type": "line",
-        "speaker": "kuroda",
-        "text": "You did. The other one. The paperwork is extremely tidy. I wish all my clients filed like you.",
-        "id": "hotel.7c9aad"
-       },
-       {
-        "type": "cmd",
-        "cmd": "note",
-        "args": [
-         "copy_claim"
-        ]
-       },
-       {
-        "type": "cmd",
-        "cmd": "set",
-        "args": [
-         "knows_copy"
-        ]
+        "type": "goto",
+        "node": "kuroda_claimant"
        }
       ]
      },
@@ -483,10 +474,52 @@
     "node": "kuroda_menu"
    }
   ],
+  "kuroda_claimant": [
+   {
+    "type": "line",
+    "speaker": "kuroda",
+    "text": "You did. The other one. The paperwork is extremely tidy. I wish all my clients filed like you.",
+    "id": "hotel.7c9aad"
+   },
+   {
+    "type": "cmd",
+    "cmd": "note",
+    "args": [
+     "copy_claim"
+    ]
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "knows_copy"
+    ]
+   },
+   {
+    "type": "goto",
+    "node": "kuroda_menu"
+   }
+  ],
   "kuroda_menu": [
    {
     "type": "choice",
     "options": [
+     {
+      "text": "Who filed the claim?",
+      "id": "hotel.58d339",
+      "cond": [
+       {
+        "flag": "note_copy_claim",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "goto",
+        "node": "kuroda_claimant"
+       }
+      ]
+     },
      {
       "text": "Tell me about \"the other one.\"",
       "id": "hotel.0acfd3",
@@ -779,17 +812,32 @@
         },
         "then": [
          {
-          "type": "cmd",
-          "cmd": "set",
-          "args": [
-           "kuroda_left"
-          ]
+          "type": "if",
+          "cond": {
+           "flag": "item_kuroda_card",
+           "negate": false
+          },
+          "then": [
+           {
+            "type": "goto",
+            "node": "kuroda_leaves"
+           }
+          ],
+          "else": []
          },
          {
-          "type": "line",
-          "speaker": "",
-          "text": "He nods, straightens his tie, and takes the stairs down like a man with eleven more of you to visit tonight.",
-          "id": "hotel.1cea9d"
+          "type": "if",
+          "cond": {
+           "flag": "lot44_found",
+           "negate": false
+          },
+          "then": [
+           {
+            "type": "goto",
+            "node": "kuroda_leaves"
+           }
+          ],
+          "else": []
          }
         ],
         "else": []
@@ -801,6 +849,38 @@
       ]
      }
     ]
+   }
+  ],
+  "kuroda_leaves": [
+   {
+    "type": "line",
+    "speaker": "kuroda",
+    "text": "If you need me, I'll be back at the depot, on the harbor side, next to the auction house. Come during the notice period.",
+    "id": "hotel.6e6df6"
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "knows_depot"
+    ]
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "kuroda_left"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "He nods, straightens his tie, and takes the stairs down like a man with eleven more of you to visit tonight.",
+    "id": "hotel.1cea9d"
+   },
+   {
+    "type": "goto",
+    "node": "END"
    }
   ],
   "kuroda_lot": [
@@ -1627,6 +1707,13 @@
     "cmd": "set",
     "args": [
      "knows_copy"
+    ]
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "heard_two"
     ]
    }
   ],

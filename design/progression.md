@@ -59,7 +59,7 @@ one path?"
 | Mizuchi Auction House | `knows_auction` | street map, once known |
 | Harbor Customs | `knows_harbor` | street map, from the lot 44 file |
 | Encore karaoke | `knows_encore` | street map, from Gonda or Tokiwa |
-| Repossession depot | `knows_depot` | street map, from Kuroda or Ebara |
+| Repossession depot | `kuroda_left` | street map, once Kuroda leaves the corridor for it (after the lease, with his card or the lot 44 file), so he is never in two places |
 | Kanshin call center | `knows_callcenter` | street map, from Juno or the hotel's vending machine |
 | Dr. Imai's clinic | `knows_clinic` | street map, from Tokiwa or Juno |
 | Makuhari data center | `knows_datacenter` | street map, from the harbor manifest or the Encore laundry |
@@ -122,8 +122,12 @@ center a second way, the copy's contact handle, and pays 1500 yen.
 
 ## The depot (thread D)
 
-The Mizuchi Repossession Depot (`knows_depot`, from Kuroda or Ebara) is
-where the claim on the player is settled, three ways:
+The Mizuchi Repossession Depot is where the claim on the player is
+settled. It opens on the map once Kuroda leaves the Starlight's
+corridor for it (`kuroda_left`): at the end of a talk with him after
+the lease is back, once the player holds his card or the lot 44 file;
+until then he stays, so his card is never out of reach and he is never
+in two places. Three ways to settle it:
 
 - **Void it:** a run on the REPOSSESSOR (claims ledger, from Kuroda's
   terminal while he makes tea) opens the claim (`claim_opened`); it holds

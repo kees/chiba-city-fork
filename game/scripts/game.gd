@@ -830,6 +830,14 @@ func load_game(path := SAVE_PATH) -> bool:
 	# began waiting for the hatch to refuse the player.
 	if int(data.get("version", 0)) < 3:
 		flags["kuroda_here"] = true
+	# The depot opens on the map once Kuroda has left the corridor; a save
+	# that has already been there has him at his office.
+	if flags.get("met_depot", false):
+		flags["kuroda_left"] = true
+	# SUNNY's duplicate line (heard_two) was heard by anyone it rated or
+	# turned away at the street door.
+	if flags.get("rated_sunny", false) or flags.get("street_locked", false):
+		flags["heard_two"] = true
 	money = int(data.get("money", 0))
 	location = data.get("location", location)
 	deck = STARTING_DECK.duplicate()

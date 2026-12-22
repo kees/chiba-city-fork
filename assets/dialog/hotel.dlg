@@ -22,6 +22,9 @@ sunny: Hi there! I'm SUNNY, and I'm here to make your stay effortless. #id:hotel
 sunny: I'm showing that capsule 0917 is leased to a valued customer. I'm also showing that you are that valued customer. #id:hotel.a9aa76
 sunny: That's one more of you than our records support! #id:hotel.49b265
 $ set knows_copy
+# What Juno's "SUNNY says there are two of me" builds on, heard however
+# the player answers (the street door says it too).
+$ set heard_two
 * Open the hatch. #id:hotel.ef4bcf
     sunny: I'd love to! Unfortunately, this lease was transferred to the other you at 3:12 this morning. #id:hotel.6d8f75
     sunny: The other you has a newer identity certificate. Newer is better! That's just science. #id:hotel.a44086
@@ -75,12 +78,18 @@ kuroda: Good evening. Kuroda, Mizuchi Asset Recovery. I'm sorry to bother you at
 kuroda: A claim has been filed against certain hardware associated with a Second Wind Continuity backup. #id:hotel.33ebcb
 kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #id:hotel.dcddaf
 * Who filed the claim? #id:hotel.4569ef
-    kuroda: You did. The other one. The paperwork is extremely tidy. I wish all my clients filed like you. #id:hotel.7c9aad
-    $ note copy_claim
-    $ set knows_copy
+    -> kuroda_claimant
 * You're not taking me anywhere. #id:hotel.172cc9
     kuroda: Not tonight. Tonight I only serve notice. There is a notice period. I'm a great believer in notice periods. #id:hotel.13103a
     $ note notice_period
+-> kuroda_menu
+
+# Who filed the claim, asked at the first meeting or later from the menu,
+# so "the other one" opens whichever answer the player gave first.
+=== kuroda_claimant
+kuroda: You did. The other one. The paperwork is extremely tidy. I wish all my clients filed like you. #id:hotel.7c9aad
+$ note copy_claim
+$ set knows_copy
 -> kuroda_menu
 
 === kuroda_menu
@@ -88,6 +97,8 @@ kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #i
 # housing registry's lease record names it, and that run usually comes
 # first), and the records request waits until he has, or Gonda has
 # (lot44_explained).
+* [!note_copy_claim] Who filed the claim? #id:hotel.58d339
+    -> kuroda_claimant
 * [note_copy_claim] [!asked_copy] Tell me about "the other one." #id:hotel.0acfd3
     $ set asked_copy
     $ set knows_second_wind
@@ -125,10 +136,23 @@ kuroda: The hardware is you. I've seen the photos. It's a very good likeness. #i
     -> kuroda_menu
 * Goodnight, Mr. Kuroda. #id:hotel.415f2c
     kuroda: Goodnight. Please don't leave the city. It makes the paperwork very sad. #id:hotel.e94dac
+    # Once the lease is back he moves on, but not while the player still
+    # needs his card for the lot 44 records (neither card nor file yet).
+    # The depot appears on the map only once he has left (map.json), so
+    # he is never in two places.
     if lease_recovered
-        $ set kuroda_left
-        : He nods, straightens his tie, and takes the stairs down like a man with eleven more of you to visit tonight. #id:hotel.1cea9d
+        if item_kuroda_card
+            -> kuroda_leaves
+        if lot44_found
+            -> kuroda_leaves
     -> END
+
+=== kuroda_leaves
+kuroda: If you need me, I'll be back at the depot, on the harbor side, next to the auction house. Come during the notice period. #id:hotel.6e6df6
+$ set knows_depot
+$ set kuroda_left
+: He nods, straightens his tie, and takes the stairs down like a man with eleven more of you to visit tonight. #id:hotel.1cea9d
+-> END
 
 === kuroda_lot
 $ set asked_kuroda_lot
@@ -249,6 +273,7 @@ sunny: Our records show you are not currently a resident. The other you is, thou
 : The door stays shut. Somewhere upstairs, a public terminal could change what the records show. #id:hotel.4338fa
 $ set street_locked
 $ set knows_copy
+$ set heard_two
 
 === returned
 if lease_recovered

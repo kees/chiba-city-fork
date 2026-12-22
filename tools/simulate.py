@@ -439,7 +439,7 @@ KNOWLEDGE = [
      ["knows_copy",
       "lease_recovered"], []),      # the registry's tenant of record is "{copy}"
     ("what SUNNY said about two of me", r"\bSUNNY says there are two\b",
-     ["rated_sunny",                # the door's greeting, before either answer that rates it
+     ["heard_two",                  # SUNNY's greeting at the hatch, or the street door
       "note_copy_lease", "note_duplicate_policy", "street_locked"], []),
     ("SUNNY", r"\bSUNNY\b",
      ["met_juno",                   # Juno: "Including SUNNY. Especially SUNNY."

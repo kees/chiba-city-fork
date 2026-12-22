@@ -113,12 +113,13 @@ lib.box("side_table", (TX, TY, 0.4), (0.8, 0.6, 0.8), m_desk)
 lib.box("terminal", (TX, TY + 0.1, 1.06), (0.56, 0.06, 0.42), m_dark,
         rot=(math.radians(-10), 0, TURN))
 lib.box("terminal_screen", (TX - 0.018, TY + 0.07, 1.06), (0.5, 0.01, 0.36),
-        lib.mat_emit("terminal_screen", TEAL, 4.0), rot=(math.radians(-10), 0, TURN))
+        lib.mat_emit("terminal_screen", TEAL, 1.8), rot=(math.radians(-10), 0, TURN))
 lib.point_light("terminal_spill", (TX - 0.25, TY - 0.45, 1.1), TEAL, 15, 0.2)
 lib.cylinder("kettle", (TX + 0.27, TY - 0.15, 0.9), 0.08, 0.18, lib.mat_basic(
     "kettle", (0.7, 0.7, 0.72), rough=0.2, metal=1.0))
-# The hotspot hugs the terminal, clear of the desk in front and the door.
-lib.hotspot("terminal", (TX - 0.02, TY + 0.06, 1.08), (0.6, 0.3, 0.52))
+# The hotspot hugs the terminal, clear of the door, and starts above the
+# desk's top edge in front of it.
+lib.hotspot("terminal", (TX - 0.02, TY + 0.06, 1.17), (0.6, 0.3, 0.34))
 lib.box("cabinet", (-2.2, 3.6, 0.65), (0.6, 0.6, 1.3), m_desk)
 lib.hotspot("cabinet", (-2.2, 3.6, 0.65), (0.65, 0.65, 1.35))
 # The door out, on the right wall near the back corner, under a lit sign.

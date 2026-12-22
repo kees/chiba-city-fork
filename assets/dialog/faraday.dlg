@@ -31,7 +31,7 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
     -> juno_sunny
 * [juno_past] [!asked_sunny] [met_sunny] Everything upstairs calls itself SUNNY. You worked for it? #id:faraday.00c741
     -> juno_sunny
-* [rated_sunny] [!asked_duplicate] SUNNY says there are two of me. #id:faraday.b4183c
+* [heard_two] [!asked_duplicate] SUNNY says there are two of me. #id:faraday.b4183c
     $ set asked_duplicate
     juno: Then one of you is getting closed. That's the duplicate policy. Lower score loses. #id:faraday.d6ace9
     juno: If I were you, I'd want to know who the other one is. And I'd want to be a lot happier than them. #id:faraday.8eb216

@@ -189,7 +189,7 @@
       "id": "faraday.b4183c",
       "cond": [
        {
-        "flag": "rated_sunny",
+        "flag": "heard_two",
         "negate": false
        },
        {
