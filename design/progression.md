@@ -13,7 +13,11 @@ one path?"
    inside the plot. Floor 9 and the Faraday only, because SUNNY's street
    door opens for residents: hotspots and narration (the corridor),
    conversation and choices (SUNNY at the door), a goal and a hint
-   (Kuroda), a safe hub (the Faraday). The NetBooth run on the housing
+   (Kuroda, who waits in the hallway once the hatch has turned the
+   player away, `kuroda_here`, or arrives with the lease if the player
+   wins it back without trying the hatch), a safe hub (the Faraday,
+   where Juno explains SUNNY to a player who has not met it, and talks
+   about working for it to one who has, `met_sunny`). The NetBooth run on the housing
    registry is the combat tutorial, with hints that follow the fight.
    Winning it returns the lease and opens the street.
 2. **Then branch.** With the street open, the pachinko parlor, the noodle

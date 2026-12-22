@@ -6,6 +6,7 @@
 $ note capsule_0917
 
 === door
+$ set met_sunny
 if lease_recovered
     sunny: Welcome home! Our records show that you have always lived here. #id:hotel.32b276
     sunny: Is there anything else I can help you with today? #id:hotel.1b12b8
@@ -33,11 +34,11 @@ $ set knows_copy
     sunny: I'm sure that won't be you! #id:hotel.59369a
     -> door_rate
 * Leave it. #id:hotel.f2de78
-    -> END
+    -> kuroda_arrives
 
 === door_rate
 if rated_sunny
-    -> END
+    -> kuroda_arrives
 $ set rated_sunny
 sunny: Before you go, how would you rate this interaction, on a scale of one to five stars? #id:hotel.6d1ee8
 * Five stars. #id:hotel.f247e1
@@ -50,6 +51,16 @@ sunny: Before you go, how would you rate this interaction, on a scale of one to 
 * Say nothing. #id:hotel.f1c1c2
     sunny: No problem! I've recorded that as a three. Everyone loves a three. #id:hotel.18e48e
     $ note three_stars
+-> kuroda_arrives
+
+# Kuroda waits in the hallway only once the hatch has turned the player
+# away (hotel_corridor.json shows his layer and hotspot on kuroda_here).
+=== kuroda_arrives
+if kuroda_here
+    -> END
+$ set kuroda_here
+: Halfway back down the hall, a man in a dark suit is standing between the capsules with his arms folded, as if he has been waiting a long time and doesn't mind. #id:hotel.023546
+-> END
 
 === kuroda
 if met_kuroda
@@ -195,6 +206,7 @@ if !mail_new
 
 === vending
 : A SUNNY-brand vending machine. It is the only thing on this floor that is glad to see you. #id:hotel.5110ea
+$ set met_sunny
 sunny: Hi again! Can I interest you in an ice-cold Hydra-Lyte? Now with fifteen percent more electrolytes than you need. #id:hotel.9c67b7
 * Buy one. #id:hotel.f0e183
     sunny: Oh no! Your payment account belongs to someone else. Have you tried being them? #id:hotel.96ca14
@@ -219,6 +231,7 @@ if !visited_faraday
 * Not now. #id:hotel.151d99
 
 === street_door
+$ set met_sunny
 sunny: Leaving so soon? The street door is for residents only, for your safety and comfort! #id:hotel.eed3ff
 sunny: Our records show you are not currently a resident. The other you is, though. Would you like me to call them? #id:hotel.60784e
 : The door stays shut. Somewhere upstairs, a public terminal could change what the records show. #id:hotel.4338fa
@@ -231,8 +244,13 @@ if lease_recovered
     if !lease_news
         $ set lease_news
         : You come back to the hallway with the taste of copper in your mouth. Down the hall, the light on 0917 has turned green. #id:hotel.2cbdb7
-        : The lease record's history said the transfer was authorized under a claim on Mizuchi lot forty-four. Somebody bought you at auction. #id:hotel.0435b1
+        : The lease record's history said the transfer was authorized under a claim on Mizuchi lot forty-four: the customer backups of Second Wind Continuity, bankrupt, sold as one lot. Somebody bought you at auction. #id:hotel.0435b1
         $ set knows_second_wind
         $ set knows_auction
+        # A player who won the lease without trying the hatch meets
+        # Kuroda now.
+        if !kuroda_here
+            $ set kuroda_here
+            : Between you and the green light, a man in a dark suit is standing with his arms folded, looking at 0917 as if it owes him paperwork. #id:hotel.c7e1ec
 else
     : You come back to the hallway with a headache. Down the hall, the light on 0917 is still red. #id:hotel.31ecf6

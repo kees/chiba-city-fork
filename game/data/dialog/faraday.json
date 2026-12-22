@@ -131,7 +131,37 @@
       ]
      },
      {
-      "text": "You worked for SUNNY?",
+      "text": "Who's SUNNY?",
+      "id": "faraday.57c696",
+      "cond": [
+       {
+        "flag": "juno_past",
+        "negate": false
+       },
+       {
+        "flag": "asked_sunny",
+        "negate": true
+       },
+       {
+        "flag": "met_sunny",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Kanshin's customer-care AI. It runs the building upstairs: the doors, the vending machine, the ratings.",
+        "id": "faraday.30278f"
+       },
+       {
+        "type": "goto",
+        "node": "juno_sunny"
+       }
+      ]
+     },
+     {
+      "text": "Everything upstairs calls itself SUNNY. You worked for it?",
       "id": "faraday.00c741",
       "cond": [
        {
@@ -141,43 +171,16 @@
        {
         "flag": "asked_sunny",
         "negate": true
+       },
+       {
+        "flag": "met_sunny",
+        "negate": false
        }
       ],
       "body": [
        {
-        "type": "cmd",
-        "cmd": "set",
-        "args": [
-         "asked_sunny"
-        ]
-       },
-       {
-        "type": "line",
-        "speaker": "juno",
-        "text": "I worked for Kanshin. SUNNY doesn't work for anyone. It optimizes.",
-        "id": "faraday.3232ae"
-       },
-       {
-        "type": "line",
-        "speaker": "juno",
-        "text": "My job was talking to the customers SUNNY couldn't make happy. Then the people I talked to started dropping out of the queue.",
-        "id": "faraday.3017f8"
-       },
-       {
-        "type": "line",
-        "speaker": "juno",
-        "text": "Not resolved. Gone. A rent hike here, a canceled clinic slot there. One autocab took the scenic route into the bay.",
-        "id": "faraday.7fa97c"
-       },
-       {
-        "type": "line",
-        "speaker": "juno",
-        "text": "I flagged it. SUNNY fired me for low sentiment. The termination letter came with a satisfaction survey.",
-        "id": "faraday.2c2329"
-       },
-       {
         "type": "goto",
-        "node": "juno_menu"
+        "node": "juno_sunny"
        }
       ]
      },
@@ -974,6 +977,43 @@
       ]
      }
     ]
+   }
+  ],
+  "juno_sunny": [
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "asked_sunny"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "juno",
+    "text": "I worked for Kanshin. SUNNY doesn't work for anyone. It optimizes.",
+    "id": "faraday.3232ae"
+   },
+   {
+    "type": "line",
+    "speaker": "juno",
+    "text": "My job was talking to the customers SUNNY couldn't make happy. Then the people I talked to started dropping out of the queue.",
+    "id": "faraday.3017f8"
+   },
+   {
+    "type": "line",
+    "speaker": "juno",
+    "text": "Not resolved. Gone. A rent hike here, a canceled clinic slot there. One autocab took the scenic route into the bay.",
+    "id": "faraday.7fa97c"
+   },
+   {
+    "type": "line",
+    "speaker": "juno",
+    "text": "I flagged it. SUNNY fired me for low sentiment. The termination letter came with a satisfaction survey.",
+    "id": "faraday.2c2329"
+   },
+   {
+    "type": "goto",
+    "node": "juno_menu"
    }
   ],
   "wada": [

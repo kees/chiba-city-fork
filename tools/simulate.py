@@ -36,7 +36,14 @@ Abstractions, chosen so they can hide nothing that blocks progress:
   pays out money or items, in which case they are kept so the payout
   stays one-time.
 
-    tools/simulate.py [--verbose]
+The search reuses what it has learned within a run: successors are
+cached by state, and every state on a route to the ending found by one
+search ends any later search that reaches it. The random playthroughs
+run in parallel, one worker process per core unless --jobs says
+otherwise; each has its own seed, so the results do not depend on the
+number of workers.
+
+    tools/simulate.py [--verbose] [--walks=N] [--jobs=N]
 
 Exits 1 if the ending is unreachable or any deadlock is found.
 """
@@ -44,10 +51,13 @@ Exits 1 if the ending is unreachable or any deadlock is found.
 import collections
 import hashlib
 import json
+import os
 import pathlib
 import re
 import sys
 
+# Worker processes for the playthroughs (--jobs=N); 1 runs them here.
+JOBS = os.cpu_count() or 1
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "game" / "data"
 SCRIPTS = ROOT / "game" / "scripts"
@@ -457,6 +467,7 @@ KNOWLEDGE = [
     ("Haru", r"\bHaru\b", ["read_letter_1"], []),
     ("Second Wind", r"\bSecond Wind\b|\bbackups?\b",
      ["met_kuroda",                 # his greeting names a Second Wind Continuity backup
+      "lease_news",                 # the lease record's history names it
       "asked_face", "lot44_found", "manifest_found"], []),
     ("lot 44", r"\blot (44|forty-four)\b|\b44-B\b",
      ["knows_auction", "lot44_found"], []),
@@ -884,8 +895,7 @@ def resolve(outcomes):
             yield from win(st, arg)
 
 
-def successors(st):
-    """Every state one hotspot click away, with the hotspot clicked."""
+def _successors(st):
     loc = locations[st.loc]
     for h in loc["hotspots"]:
         if not h["clickable"] or not present(st, h):
@@ -893,6 +903,36 @@ def successors(st):
         for kind, nst in run_node(st, h["node"]):
             if nst != st or kind == "goal":
                 yield h["id"], kind, nst
+
+
+# successors() depends only on the state, and the searches along the
+# random playthroughs revisit the same states many times over, so its
+# results are kept, and dropped all at once past the cap. Coverage is
+# recorded the first time; recording it again would change nothing.
+SUCC_CACHE_MAX = 500_000
+_succ_cache = {}
+
+
+def successors(st):
+    """Every state one hotspot click away: (hotspot clicked, kind, state)."""
+    out = _succ_cache.get(st)
+    if out is None:
+        if len(_succ_cache) >= SUCC_CACHE_MAX:
+            _succ_cache.clear()
+        out = _succ_cache[st] = tuple(_successors(st))
+    return out
+
+
+# States proven to reach the ending: every state on a route a search has
+# found. A later search that reaches one of them has found a route too.
+GOOD = set()
+
+
+def mark_good(parent, st):
+    """Mark st and the states a search went through to reach it."""
+    while st is not None:
+        GOOD.add(st)
+        st = parent[st][0] if parent.get(st) else None
 
 
 def explore(verbose=False):
@@ -937,10 +977,13 @@ def progress(st):
 
 def solve(start, budget):
     """Best-first search from start toward the ending, most progress
-    first. Returns (path, exhausted): path is the clicks to the ending or
-    None; exhausted is True when every reachable state was searched, so a
-    None path is a proven deadlock rather than a budget limit."""
+    first. Returns (path, exhausted): path is the clicks to the ending, or
+    to a state already proven to reach it (GOOD), or None; exhausted is
+    True when every reachable state was searched, so a None path is a
+    proven deadlock rather than a budget limit."""
     import heapq
+    if start in GOOD:
+        return [], True
     parent = {start: None}
     heap = [(-progress(start), -start.money, 0, start)]
     tick = 0
@@ -949,9 +992,13 @@ def solve(start, budget):
         for hid, kind, nst in successors(st):
             step = f"{st.loc}:{hid}"
             if kind == "goal":
+                mark_good(parent, st)
                 return path_to(parent, st) + [step], True
             if nst not in parent:
                 parent[nst] = (st, step)
+                if nst in GOOD:
+                    mark_good(parent, nst)
+                    return path_to(parent, nst), True
                 if len(parent) > budget:
                     return None, False
                 tick += 1
@@ -984,12 +1031,13 @@ def seek(start, want, budget):
     return None, None
 
 
-def walk(st, path, length, budget, rng, found):
+def walk(st, path, length, budget, rng):
     """One random playthrough from st: arbitrary choices (wasting money,
     handing items over, settling things early), checking every eighth
-    click that the ending is still reachable. found holds the deadlocks,
-    the undecided states, and the states already checked."""
-    deadlocks, undecided, checked = found
+    click that the ending is still reachable. Returns (deadlocks,
+    undecided, states checked); deadlocks and undecided are lists of
+    (state, path)."""
+    deadlocks, undecided, checked = [], [], set()
     for i in range(length):
         moves = [(hid, kind, nst) for hid, kind, nst in successors(st) if kind != "goal"]
         if not moves:
@@ -1003,40 +1051,117 @@ def walk(st, path, length, budget, rng, found):
             if route is None:
                 (deadlocks if exhausted else undecided).append((st, list(path)))
                 break
+    return deadlocks, undecided, checked
 
 
-def adversarial(walks, length, budget, seed=1):
-    """Random playthroughs from the start. Returns (deadlocks, undecided,
-    states checked); deadlocks and undecided are lists of (state, path)."""
+# ------------------------------------------------------------------ workers
+#
+# The playthroughs are independent, so they run in worker processes, one
+# per core by default (--jobs=N). Workers are forked after the first
+# solve, so each starts with its routes (GOOD) and cached successors, and
+# each returns the coverage it recorded. Every playthrough has its own
+# seed, so the playthroughs are the same however many workers run them.
+
+def coverage():
+    return (seen_nodes, seen_fights, seen_flags, seen_locations, lost_fights,
+            {(f, n): st for f, n, st in stuck}, unknown)
+
+
+def merge_coverage(cov):
+    nodes, fights, flags, locs, lost, stk, unk = cov
+    seen_nodes.update(nodes)
+    seen_fights.update(fights)
+    seen_flags.update(flags)
+    seen_locations.update(locs)
+    lost_fights.update(lost)
+    have = {(f, n) for f, n, _ in stuck}
+    stuck.extend((f, n, st) for (f, n), st in stk.items() if (f, n) not in have)
+    for key, val in unk.items():
+        unknown.setdefault(key, val)
+
+
+def walk_task(task):
     import random
-    rng = random.Random(seed)
-    found = ([], [], set())
+    st, path, length, budget, seed = task
+    return walk(st, list(path), length, budget, random.Random(seed)), coverage()
+
+
+def seek_task(task):
+    start, flag, budget = task
+    return seek(start, lambda s: has(s, flag), budget), coverage()
+
+
+def reach_task(task):
+    """Search for a state whose conversation records key in a coverage set
+    (the searches record coverage as they compute successors)."""
+    start, kind, key, budget = task
+    seen = {"node": seen_nodes, "fight": seen_fights, "flag": seen_flags,
+            "location": seen_locations}[kind]
+    seek(start, lambda s: key in seen, budget)
+    return key in seen, coverage()
+
+
+def run_tasks(fn, tasks):
+    """fn over tasks, in worker processes; results in task order, with the
+    workers' coverage merged into this process's."""
+    if JOBS <= 1 or len(tasks) <= 1:
+        return [fn(t)[0] for t in tasks]
+    import multiprocessing
+    out = []
+    with multiprocessing.get_context("fork").Pool(min(JOBS, len(tasks))) as pool:
+        for result, cov in pool.imap(fn, tasks):
+            merge_coverage(cov)
+            out.append(result)
+    return out
+
+
+def walks(tasks):
+    """Run walk tasks. Returns (deadlocks, undecided, states checked)."""
+    deadlocks, undecided, checked = [], [], set()
+    for d, u, c in run_tasks(walk_task, tasks):
+        deadlocks += d
+        undecided += u
+        checked |= c
+    return deadlocks, undecided, len(checked)
+
+
+def adversarial(count, length, budget, seed=1):
+    """Random playthroughs from the start. Returns (deadlocks, undecided,
+    states checked)."""
     start = arrive(State(START, 0, START_MONEY), START)[0][1]
-    for w in range(walks):
-        walk(start, [], length, budget, rng, found)
-    return found[0], found[1], len(found[2])
+    return walks([(start, [], length, budget, seed * 1_000_003 + w)
+                  for w in range(count)])
 
 
-def directed(walks, length, budget, seed=2):
+def directed(count, length, budget, seed=2):
     """Random playthroughs from where each repeatable job's run is first
     assigned to each of its places (a state reached by best-first search),
     so every place is walked from however rarely random play gets there.
     Returns (deadlocks, undecided, states checked, places never assigned)."""
-    import random
-    rng = random.Random(seed)
-    found = ([], [], set())
     start = arrive(State(START, 0, START_MONEY), START)[0][1]
-    missing = []
-    for job, spec in jobs.items():
-        for loc in spec["places"]:
-            flag = f"{job}_at_{loc}"
-            st, path = seek(start, lambda s, f=flag: has(s, f), 2_000_000)
-            if st is None:
-                missing.append(flag)
-                continue
-            for w in range(walks):
-                walk(st, list(path), length, budget, rng, found)
-    return found[0], found[1], len(found[2]), missing
+    flags = [f"{job}_at_{loc}" for job, spec in jobs.items() for loc in spec["places"]]
+    found = run_tasks(seek_task, [(start, flag, 2_000_000) for flag in flags])
+    missing = [flag for flag, (st, _) in zip(flags, found) if st is None]
+    tasks = [(st, path, length, budget, seed * 1_000_003 + i * count + w)
+             for i, (st, path) in enumerate(found) if st is not None
+             for w in range(count)]
+    return (*walks(tasks), missing)
+
+
+def reach_unreached(budget):
+    """Search directly for every dialog node, fight, location, and item
+    nothing has reached yet. Coverage would otherwise depend on how far
+    the searches happened to wander, and each stops as soon as it meets a
+    state proven to reach the ending."""
+    start = arrive(State(START, 0, START_MONEY), START)[0][1]
+    tasks = ([(start, "node", (f, n), budget) for f, ns in dialogs.items() for n in ns
+              if (f, n) not in seen_nodes]
+             + [(start, "fight", t, budget) for t in ice if t not in seen_fights]
+             + [(start, "location", loc, budget) for loc in locations
+                if loc not in seen_locations]
+             + [(start, "flag", "item_" + i, budget) for i in items
+                if "item_" + i not in seen_flags])
+    run_tasks(reach_task, tasks)
 
 
 def report_state(st, path):
@@ -1048,10 +1173,12 @@ def report_state(st, path):
 
 
 def main():
+    global JOBS
     verbose = "--verbose" in sys.argv
     if "--exhaustive" in sys.argv:
         return main_exhaustive(verbose)
-    walks = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--walks=")), 300))
+    count = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--walks=")), 300))
+    JOBS = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--jobs=")), JOBS))
     failed = False
 
     start = arrive(State(START, 0, START_MONEY), START)[0][1]
@@ -1064,15 +1191,15 @@ def main():
         if verbose:
             print("     " + " > ".join(route))
 
-    deadlocks, undecided, checked = adversarial(walks, 160, 300_000)
+    deadlocks, undecided, checked = adversarial(count, 160, 300_000)
     if deadlocks:
         failed = True
         print(f"FAIL: {len(deadlocks)} deadlocks found ({checked} states checked "
-              f"along {walks} adversarial playthroughs)")
+              f"along {count} adversarial playthroughs)")
         for st, path in deadlocks[:5]:
             report_state(st, path)
     else:
-        print(f"ok   no deadlocks in {walks} adversarial playthroughs "
+        print(f"ok   no deadlocks in {count} adversarial playthroughs "
               f"({checked} states checked)")
     if undecided:
         print(f"note: {len(undecided)} states too large to decide within the budget")
@@ -1095,6 +1222,7 @@ def main():
         print(f"note: {len(undecided)} states from the job places too large to decide")
         for st, path in undecided[:3]:
             report_state(st, path)
+    reach_unreached(2_000_000)
     report_coverage(failed)
 
 

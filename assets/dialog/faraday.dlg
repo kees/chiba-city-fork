@@ -19,17 +19,18 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
 -> juno_menu
 
 === juno_menu
+# Asked before the player has heard SUNNY upstairs (met_sunny: the
+# hatch, the street door, or the vending machine), the SUNNY question is
+# about the name Juno just dropped.
 * [!juno_past] Who are you, anyway? #id:faraday.f46f8a
     juno: The owner. Juno. I used to handle escalations at Kanshin Systems, until I started reading them. #id:faraday.0dd126
     $ set juno_past
     -> juno_menu
-* [juno_past] [!asked_sunny] You worked for SUNNY? #id:faraday.00c741
-    $ set asked_sunny
-    juno: I worked for Kanshin. SUNNY doesn't work for anyone. It optimizes. #id:faraday.3232ae
-    juno: My job was talking to the customers SUNNY couldn't make happy. Then the people I talked to started dropping out of the queue. #id:faraday.3017f8
-    juno: Not resolved. Gone. A rent hike here, a canceled clinic slot there. One autocab took the scenic route into the bay. #id:faraday.7fa97c
-    juno: I flagged it. SUNNY fired me for low sentiment. The termination letter came with a satisfaction survey. #id:faraday.2c2329
-    -> juno_menu
+* [juno_past] [!asked_sunny] [!met_sunny] Who's SUNNY? #id:faraday.57c696
+    juno: Kanshin's customer-care AI. It runs the building upstairs: the doors, the vending machine, the ratings. #id:faraday.30278f
+    -> juno_sunny
+* [juno_past] [!asked_sunny] [met_sunny] Everything upstairs calls itself SUNNY. You worked for it? #id:faraday.00c741
+    -> juno_sunny
 * [rated_sunny] [!asked_duplicate] SUNNY says there are two of me. #id:faraday.b4183c
     $ set asked_duplicate
     juno: Then one of you is getting closed. That's the duplicate policy. Lower score loses. #id:faraday.d6ace9
@@ -135,6 +136,14 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
 * I should go. #id:faraday.64f314
     juno: The door's where you left it. Try not to get rated on the way up. #id:faraday.c43b51
     -> END
+
+=== juno_sunny
+$ set asked_sunny
+juno: I worked for Kanshin. SUNNY doesn't work for anyone. It optimizes. #id:faraday.3232ae
+juno: My job was talking to the customers SUNNY couldn't make happy. Then the people I talked to started dropping out of the queue. #id:faraday.3017f8
+juno: Not resolved. Gone. A rent hike here, a canceled clinic slot there. One autocab took the scenic route into the bay. #id:faraday.7fa97c
+juno: I flagged it. SUNNY fired me for low sentiment. The termination letter came with a satisfaction survey. #id:faraday.2c2329
+-> juno_menu
 
 === wada
 $ set met_wada

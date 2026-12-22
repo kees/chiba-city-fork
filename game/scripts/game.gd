@@ -674,8 +674,9 @@ func _show_loading(fraction: float) -> void:
 ## The autosave; manual slots are slot_path(1..SAVE_SLOTS).
 const SAVE_PATH := "user://save.json"
 const SAVE_SLOTS := 3
-## Version 2 added deck, programs, and loadout.
-const SAVE_VERSION := 2
+## Version 2 added deck, programs, and loadout; version 3 has Kuroda
+## wait for the hatch (kuroda_here).
+const SAVE_VERSION := 3
 ## Automated screenshot runs do not save unless given --save.
 var saving_enabled := true
 
@@ -790,6 +791,10 @@ func load_game(path := SAVE_PATH) -> bool:
 	for job in job_specs():
 		if job_place(job) != "":
 			flags[job + "_active"] = true
+	# Kuroda stood in the hallway from the start until version 3, when he
+	# began waiting for the hatch to refuse the player.
+	if int(data.get("version", 0)) < 3:
+		flags["kuroda_here"] = true
 	money = int(data.get("money", 0))
 	location = data.get("location", location)
 	deck = STARTING_DECK.duplicate()

@@ -81,7 +81,8 @@ browser. Every NPC line is voiced with VoxCPM2, and the copy
 speaks through a synthetic filter.
 Characters are MakeHuman people built by the character pipeline
 (`design/characters.md`): Kuroda stands in the corridor as a separate
-layer and leaves when the story says so, speakers have dialog portraits,
+layer, arrives once the hatch has turned the player away, and leaves
+when the story says so, speakers have dialog portraits,
 and the player picks one of eight portrait presets on the title screen.
 Generic extras (`extra_*`, no portraits) fill scenes as one crowd layer
 (`lib.add_crowd`): the call center's seated agents, gone after the fire
@@ -470,6 +471,14 @@ Debian packages:
   prefixes from the game scripts and refuses to run if they no longer
   match what it models. Run after every dialog change; `--exhaustive`
   enumerates every state but does not scale to the whole game.
+  Within a run it caches successors by state and stops any search that
+  reaches a state an earlier search proved can reach the ending, and
+  it runs the playthroughs in one worker process per core (`--jobs=N`;
+  each playthrough has its own seed, so results do not depend on the
+  worker count). Single-threaded and without the caches it took 77
+  minutes (2026-12-22). Conclusions are not kept between runs: whether
+  a state can reach the ending depends on every location's dialog, so
+  a small edit anywhere can change any of them.
 
 Scenes accept test arguments after `--` (see `game/scripts/game.gd`):
 `--scene=street|cyberspace`, `--target=ICE`, `--location=ID`,

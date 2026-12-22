@@ -23,6 +23,13 @@
   ],
   "door": [
    {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "met_sunny"
+    ]
+   },
+   {
     "type": "if",
     "cond": {
      "flag": "lease_recovered",
@@ -198,7 +205,7 @@
       "body": [
        {
         "type": "goto",
-        "node": "END"
+        "node": "kuroda_arrives"
        }
       ]
      }
@@ -215,7 +222,7 @@
     "then": [
      {
       "type": "goto",
-      "node": "END"
+      "node": "kuroda_arrives"
      }
     ],
     "else": []
@@ -303,6 +310,43 @@
       ]
      }
     ]
+   },
+   {
+    "type": "goto",
+    "node": "kuroda_arrives"
+   }
+  ],
+  "kuroda_arrives": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "kuroda_here",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "kuroda_here"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "Halfway back down the hall, a man in a dark suit is standing between the capsules with his arms folded, as if he has been waiting a long time and doesn't mind.",
+    "id": "hotel.023546"
+   },
+   {
+    "type": "goto",
+    "node": "END"
    }
   ],
   "kuroda": [
@@ -1303,6 +1347,13 @@
     "id": "hotel.5110ea"
    },
    {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "met_sunny"
+    ]
+   },
+   {
     "type": "line",
     "speaker": "sunny",
     "text": "Hi again! Can I interest you in an ice-cold Hydra-Lyte? Now with fifteen percent more electrolytes than you need.",
@@ -1454,6 +1505,13 @@
   ],
   "street_door": [
    {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "met_sunny"
+    ]
+   },
+   {
     "type": "line",
     "speaker": "sunny",
     "text": "Leaving so soon? The street door is for residents only, for your safety and comfort!",
@@ -1517,7 +1575,7 @@
        {
         "type": "line",
         "speaker": "",
-        "text": "The lease record's history said the transfer was authorized under a claim on Mizuchi lot forty-four. Somebody bought you at auction.",
+        "text": "The lease record's history said the transfer was authorized under a claim on Mizuchi lot forty-four: the customer backups of Second Wind Continuity, bankrupt, sold as one lot. Somebody bought you at auction.",
         "id": "hotel.0435b1"
        },
        {
@@ -1533,6 +1591,29 @@
         "args": [
          "knows_auction"
         ]
+       },
+       {
+        "type": "if",
+        "cond": {
+         "flag": "kuroda_here",
+         "negate": true
+        },
+        "then": [
+         {
+          "type": "cmd",
+          "cmd": "set",
+          "args": [
+           "kuroda_here"
+          ]
+         },
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "Between you and the green light, a man in a dark suit is standing with his arms folded, looking at 0917 as if it owes him paperwork.",
+          "id": "hotel.c7e1ec"
+         }
+        ],
+        "else": []
        }
       ],
       "else": []

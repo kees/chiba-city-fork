@@ -10,14 +10,14 @@
   {"id": "door", "label": "Capsule 0917", "node": "door"},
   {"id": "kuroda", "label": "Man in a dark suit",
    "label_if": {"met_kuroda": "Mr. Kuroda"}, "node": "kuroda",
-   "hide_if": "kuroda_left"},
+   "show_if": "kuroda_here", "hide_if": "kuroda_left"},
   {"id": "netbooth", "label": "NetBooth", "node": "netbooth"},
   {"id": "vending", "label": "SUNNY vending machine", "node": "vending"},
   {"id": "stairs", "label": "Stairwell", "node": "stairs"}
  ],
  "layers": [
   {"id": "kuroda", "image": "res://art/bg/hotel_corridor.kuroda.png",
-   "hide_if": "kuroda_left"}
+   "show_if": "kuroda_here", "hide_if": "kuroda_left"}
  ],
  "lights": [
   {"marker": "hatch_light", "color": "ff2a2a",

@@ -26,11 +26,13 @@ shot() {
 }
 
 V=visited_hotel_corridor
+# Kuroda waits in the hallway once the hatch has refused the player.
+K=$V,kuroda_here
 shot 01_title --wait=1.5
 shot 02_street_intro --scene=street --wait=3.5 --delay=0.5
-shot 03_street_hover --scene=street --flags=$V --action=hover:kuroda --wait=2
+shot 03_street_hover --scene=street --flags=$K --action=hover:kuroda --wait=2
 shot 04_street_choice --scene=street --flags=$V --action="talk:door" --wait=2 --delay=0.2
-shot 04b_street_kuroda --scene=street --flags=$V --portrait=3 --action="talk:kuroda" \
+shot 04b_street_kuroda --scene=street --flags=$K --portrait=3 --action="talk:kuroda" \
 	--wait=2 --delay=2.5
 shot 05_cyber_start --scene=cyberspace --target=housing_registry --wait=4
 shot 06_cyber_fight --scene=cyberspace --target=housing_registry \
@@ -43,7 +45,7 @@ shot 07b_bank_fight --scene=cyberspace --target=bank_ledger \
 shot 07c_bank_win --scene=cyberspace --target=bank_ledger \
 	--action="play:PROBE,SPIKE,SPIKE,END,DRILL,SPIKE,END,PROBE,DRILL,END,SPIKE,SPIKE,GHOST,END,SPIKE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE" \
 	--wait=1 --delay=30
-shot 08_street_after --scene=street --flags=$V,lease_recovered,met_kuroda \
+shot 08_street_after --scene=street --flags=$K,lease_recovered,met_kuroda \
 	--action=hover:door --wait=2
 shot 09_street_kuroda_left --scene=street --flags=$V,lease_recovered,met_kuroda,kuroda_left \
 	--wait=2
