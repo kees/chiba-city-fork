@@ -96,9 +96,12 @@ lot 44 file) needs:
 - **a reason to be there:** the operator license (`license_recovered`,
   the licensing bureau run) or Tokiwa's forged inspection order (1200
   yen, once the harbor is known), and
-- **the manifest:** Mizuchi's SOLD AS IS stamp for Inspector Fuse's
-  collection (Ebara gives it away once the harbor is known) or a run on
-  the customs INSPECTOR through the yard's SUNNY kiosk.
+- **the manifest:** asked for, Fuse refuses and mentions stamps, and the
+  yard's SUNNY kiosk catches the eye (`kiosk_hint`). Then Mizuchi's SOLD
+  AS IS stamp for his collection (Ebara gives it away only once Fuse has
+  asked for one) or a run on the customs INSPECTOR through the kiosk.
+  Because every player is refused first, both routes are always on
+  offer, and the kiosk can take Juno's parking runs.
 
 It reveals Kanshin Customer Futures (`knows_kcf`, Act 3) and the data
 center (`knows_datacenter`).

@@ -242,11 +242,11 @@
       ]
      },
      {
-      "text": "Customs will want paperwork. Can you help?",
+      "text": "The customs inspector collects stamps. Got one he doesn't?",
       "id": "auction.b44302",
       "cond": [
        {
-        "flag": "knows_harbor",
+        "flag": "kiosk_hint",
         "negate": false
        },
        {
@@ -269,13 +269,13 @@
        {
         "type": "line",
         "speaker": "ebara",
-        "text": "Customs doesn't want paperwork. Customs wants stamps. The night inspector at the harbor collects them.",
+        "text": "Fuse? He's asked after our SOLD AS IS die for years. Every time we ship, he asks again, in writing.",
         "id": "auction.5e70fc"
        },
        {
         "type": "line",
         "speaker": "ebara",
-        "text": "Here. Our SOLD AS IS stamp. Requisitions has sent me four replacements, and I'm tired of this one judging me.",
+        "text": "Here. Requisitions has sent me four replacements, and I'm tired of this one judging me.",
         "id": "auction.e9947a"
        },
        {

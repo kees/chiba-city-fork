@@ -471,8 +471,7 @@ KNOWLEDGE = [
     ("Harbor Customs", r"\bcustoms\b|\bwarehouse 6\b|\bmanifest",
      ["knows_harbor"], []),
     ("Fuse's stamps", r"\bstamps?\b",
-     ["kiosk_hint",                 # Fuse: "I own most stamps."
-      "asked_stamp"], []),          # Ebara: the night inspector collects them
+     ["kiosk_hint"], []),           # Fuse: "I own most stamps."
     ("Encore", r"\bEncore\b|\bkaraoke\b", ["knows_encore"], []),
     ("Last Ferry", r"\bLast Ferry\b", ["@karaoke"], []),       # Encore's lyric screen
     ("the VIP room", r"\bVIP\b", ["@karaoke"], []),            # its door is signed VIP
