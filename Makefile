@@ -38,7 +38,7 @@ DIALOG_SRC := $(wildcard assets/dialog/*.dlg) assets/dialog/cast.json
 
 FX := $(patsubst assets/fx/%.json,game/data/locations/%.fx.json,$(wildcard assets/fx/*.json))
 
-.PHONY: all dialog voice art fx characters audio import run export-linux export-android shots graph sim test check clean
+.PHONY: all dialog voice art fx characters audio import run export-linux export-android shots graph sim test difficulty check clean
 # Locations append character .blend files; keep them between builds.
 .PRECIOUS: build/characters/%.blend
 all: dialog characters art fx audio import
@@ -229,6 +229,13 @@ sim: dialog
 # Headless rule checks (game/tests/).
 test:
 	$(GODOT) --headless --path game --script res://tests/combat_test.gd
+
+# Every ICE against the decks of its era (design/combat.md, "Difficulty by
+# progression"), one Godot per target in parallel. Writes
+# game/tests/difficulty.json, which sim reads; rerun after any change to
+# ice.json, programs.json, shops.json, combat.gd, or game/tests/eras.json.
+difficulty:
+	GODOT=$(GODOT) $(PYTHON) tools/difficulty.py
 
 check:
 	@! git grep -nI '[[:space:]]$$' -- ':!*.import' ':!*/OFL.txt' || { echo "trailing whitespace"; exit 1; }

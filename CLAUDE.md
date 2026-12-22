@@ -56,7 +56,11 @@ the Mizuchi Repossession Depot (Kuroda's office, three ways to settle
 the claim), and the Makuhari data center (the duel with the copy, end of
 Act 2). Twelve ICE targets in `game/data/ice.json`, each teaching a rule
 (deflect, quizzes, multi-turn locks, seizing, mimicry, the copy
-countering the player's most used program). Items
+countering the player's most used program). Upgrades are required (user,
+2026-12-21): from the bank on, the starting deck loses every fight, and
+each era's fights need that era's purchases; Juno's parking tickets
+(`parking_authority`, ¥250 a run from the NetBooth, on her tab) are a
+repeatable job so money can always be earned. Items
 (`game/data/items.json`) are flags named `item_ID`, shown in the pause
 menu's ITEMS panel. Every NPC line is voiced with VoxCPM2, and the copy
 speaks through a synthetic filter.
@@ -394,15 +398,38 @@ Debian packages:
 - `shots`: screenshots of key game states into `build/shots/` via
   `tools/shots.sh`; check them, and the `.err` files, after changes.
   `ONLY=regex tools/shots.sh` runs a subset.
-- `test`: headless scripted fights (`game/tests/combat_test.gd`) with
-  expected outcomes; run after any combat or ICE change.
+- `test`: headless checks of each ICE's rule, every era's typical
+  purchases winning its fights, and the starting deck losing every fight
+  after the opening (`game/tests/combat_test.gd`); run after any combat
+  or ICE change.
+- `difficulty`: `tools/difficulty.py` runs one Godot per target in
+  parallel (`game/tests/difficulty_test.gd`, `difficulty.gd`): each ICE
+  against the starting deck, the previous era's purchases, and its own
+  era's typical purchases (`game/tests/eras.json`), autopilot to beam
+  search, then searches down from those purchases for the cheapest sets
+  that still win. It writes `game/tests/difficulty.json` for `sim`, and
+  fails if the starting deck wins a fight after the opening or no set
+  within the era's budget wins a required fight. The table is in
+  `design/combat.md` ("Difficulty by progression"). Run after any change
+  to `ice.json`, `programs.json`, `shops.json`, `combat.gd`, or
+  `eras.json`; `sim` refuses stale results. It takes about 40 minutes
+  (the finale chain is the slowest); start it in the background.
+  `tools/difficulty.py --only=TARGET,...` measures some targets without
+  writing the file.
+  A script error leaves headless Godot idling, so each target has a
+  timeout.
 - `sim`: `tools/simulate.py` plays the story from the game's own data
   (compiled dialog, locations, map, ICE, shops, items) with the game's
   rules: a best-first solver proves the ending reachable, and adversarial
   random playthroughs (wasting money, giving items away, settling things
   early) check the ending stays reachable from every state they reach.
-  It clicks only hotspots whose screen rect (from the regions files) is
-  big enough to click, and fails on any that are not. It also reports
+  It tracks what the player buys (`bought_ID`, `program_ID`, and its own
+  `upgrade_ID_LEVEL` flags) and wins a fight only if those cover a
+  winning set from `make difficulty`; otherwise the fight is lost, with
+  the trace fine. Juno's repeatable parking job lets it grind for money
+  up to the dearest price in the game. It clicks only hotspots whose
+  screen rect (from the regions files) is big enough to click, and fails
+  on any that are not. It also reports
   conversations that cannot end and unreachable content,
   and fails if a visible choice names something the player has not
   learned yet (its `KNOWLEDGE` table maps each concept's text pattern

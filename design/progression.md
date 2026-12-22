@@ -234,11 +234,30 @@ at the lobby kiosk).
 | Goal | Solutions |
 |---|---|
 | Capsule lease (`lease_recovered`) | NetBooth run on the housing registry, any time |
-| Money (`bank_recovered`, ¥3000 less Tokiwa's 30%) | Tokiwa's booth run on the Kawase ledger, any time after her offer |
-| Programs | Tokiwa's shop (money); pulling from ICE broken while exposed |
+| Money (`bank_recovered`, ¥3000 less Tokiwa's 30%) | Tokiwa's booth run on the Kawase ledger, after her offer and an upgrade |
+| Money, any amount (`juno_tickets`) | Juno's parking tickets: a repeatable NetBooth run, ¥250 each (see below) |
+| Programs and upgrades | Tokiwa's shop and Dr. Imai's implants (money); pulling from ICE broken while exposed |
 
-The two Act 1 runs (housing, bank) can be done in either order, before
-or after meeting Juno or Gonda.
+Upgrades are required (user, 2026-12-21): from the bank on, the
+starting deck loses every fight, and each era's fights need that era's
+purchases (`design/combat.md`, "Difficulty by progression"). The
+housing registry and SUNNY's tier one are won with the starting deck;
+tier one's ¥2000 from Juno, with Tokiwa's ¥500, pays for the first
+upgrades, so the bank comes after the lease and a visit to Tokiwa's
+window.
+
+## Repeatable work: Juno's parking tickets
+
+So that no one can spend their way into a dead end (the extension fee,
+the VIP room, the records fee, booth fees, trace fines), Juno offers
+steady, badly paid work once the street is open (`juno_tickets`, "Know
+any work that pays?"; notebook `parking_job`). From the NetBooth on
+floor nine, on Juno's tab (it costs nothing to start), the player
+erases her regulars' parking tickets: the Municipal Parking Authority's
+CITATION ICE, which the starting deck beats in three or four rounds. It
+pays ¥250 a run, sets no flag, and never runs out. Grinding it is a
+fallback: the cheapest upgrade takes three runs, and the story's paying
+jobs pay ten times as much for one.
 
 ## Act 2 entry
 

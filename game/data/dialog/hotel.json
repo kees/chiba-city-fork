@@ -1018,6 +1018,31 @@
       ]
      },
      {
+      "text": "Fix parking tickets for Juno's regulars (on Juno's tab).",
+      "id": "hotel.883649",
+      "cond": [
+       {
+        "flag": "juno_tickets",
+        "negate": false
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "The booth bills the minute to an account called THE FARADAY, and sulks about it.",
+        "id": "hotel.40eb1b"
+       },
+       {
+        "type": "cmd",
+        "cmd": "jack_in",
+        "args": [
+         "parking_authority"
+        ]
+       }
+      ]
+     },
+     {
       "text": "Not now.",
       "id": "hotel.bc4daa",
       "cond": null,

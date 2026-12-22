@@ -4,13 +4,13 @@
 		"target": "Chiba Housing Registry",
 		"family": "registry",
 		"backdrop": "civic",
-		"shell": 8, "core": 24,
+		"shell": 8, "core": 22,
 		"pull": "EVICT",
 		"pattern": [
-			{"kind": "AUDIT", "damage": 4, "desc": "Audit: 4 damage"},
-			{"kind": "REINFORCE", "shell": 5, "desc": "Reinforce: +5 shell"},
+			{"kind": "AUDIT", "damage": 3, "desc": "Audit: 3 damage"},
 			{"kind": "LOCK", "damage": 2, "lock": 1, "desc": "Lock: 2 damage, disables a program"},
-			{"kind": "EVICT", "damage": 8, "desc": "Evict: 8 damage"}
+			{"kind": "REINFORCE", "shell": 5, "desc": "Reinforce: +5 shell"},
+			{"kind": "EVICT", "damage": 6, "desc": "Evict: 6 damage"}
 		],
 		"win": {
 			"body": "Lease record 0917 is open for editing.\nThe tenant of record is currently: {copy}.",
@@ -24,13 +24,13 @@
 		"target": "Kawase Mutual Ledger",
 		"family": "bank",
 		"backdrop": "bank",
-		"shell": 6, "core": 26, "trace_per_round": 12,
+		"shell": 10, "core": 53, "trace_per_round": 12,
 		"pull": "FREEZE",
 		"pattern": [
 			{"kind": "VERIFY", "trace": 14, "desc": "Verify identity: +14 trace"},
-			{"kind": "FLAG", "damage": 3, "trace": 6, "desc": "Flag account: 3 damage, +6 trace"},
+			{"kind": "FLAG", "damage": 4, "trace": 6, "desc": "Flag account: 4 damage, +6 trace"},
 			{"kind": "FREEZE", "damage": 2, "lock": 1, "desc": "Freeze: 2 damage, disables a program"},
-			{"kind": "ESCALATE", "damage": 5, "trace": 8, "desc": "Escalate: 5 damage, +8 trace"}
+			{"kind": "ESCALATE", "damage": 6, "trace": 8, "desc": "Escalate: 6 damage, +8 trace"}
 		],
 		"win": {
 			"body": "Account 4471-0917 is open.\nThe holder of record is currently: {copy}.\nYou move ¥{money} back before it notices.",
@@ -46,13 +46,13 @@
 		"family": "repossession",
 		"backdrop": "mizuchi",
 		"color": "33e6d0",
-		"shell": 10, "core": 26,
+		"shell": 19, "core": 58, "trace_per_round": 10,
 		"pull": "DEPRECIATE",
 		"pattern": [
 			{"kind": "APPRAISE", "trace": 10, "desc": "Appraise: +10 trace"},
-			{"kind": "LIEN", "damage": 3, "lock": 1, "desc": "Lien: 3 damage, disables a program"},
-			{"kind": "DEPRECIATE", "damage": 5, "pierce": 1, "desc": "Depreciate: 5 damage, ignores ward"},
-			{"kind": "REPOSSESS", "damage": 8, "desc": "Repossess: 8 damage"}
+			{"kind": "LIEN", "damage": 6, "lock": 1, "desc": "Lien: 6 damage, disables a program"},
+			{"kind": "DEPRECIATE", "damage": 10, "pierce": 1, "desc": "Depreciate: 10 damage, ignores ward"},
+			{"kind": "REPOSSESS", "damage": 17, "desc": "Repossess: 17 damage"}
 		],
 		"win": {
 			"body": "Lot 44's file opens. Buyer: Brightside Holdings, paid in full.\nDelivered to Harbor Customs, warehouse 6.",
@@ -67,12 +67,12 @@
 		"family": "bureaucracy",
 		"backdrop": "customs",
 		"color": "ff9a3c",
-		"shell": 14, "core": 24,
+		"shell": 24, "core": 60, "trace_per_round": 14,
 		"pull": "CLEARANCE",
 		"pattern": [
-			{"kind": "STAMP", "damage": 2, "lock": 2, "desc": "Stamp: 2 damage, disables a program for two turns"},
+			{"kind": "STAMP", "damage": 6, "lock": 2, "desc": "Stamp: 6 damage, disables a program for two turns"},
 			{"kind": "INSPECT", "trace": 12, "desc": "Inspect: +12 trace"},
-			{"kind": "DETAIN", "damage": 6, "desc": "Detain: 6 damage"},
+			{"kind": "DETAIN", "damage": 16, "desc": "Detain: 16 damage"},
 			{"kind": "REINSPECT", "shell": 4, "trace": 6, "desc": "Reinspect: +4 shell, +6 trace"}
 		],
 		"win": {
@@ -87,13 +87,13 @@
 		"family": "money",
 		"backdrop": "laundry",
 		"color": "ff4fa8",
-		"shell": 8, "core": 26,
+		"shell": 19, "core": 60, "trace_per_round": 14,
 		"pull": "SKIM",
 		"pattern": [
 			{"kind": "RINSE", "shell": 6, "desc": "Rinse: +6 shell"},
-			{"kind": "SPIN", "damage": 5, "desc": "Spin: 5 damage"},
-			{"kind": "LAYER", "heal": 5, "trace": 6, "desc": "Layer: restores 5 core, +6 trace"},
-			{"kind": "DRY", "damage": 3, "lock": 1, "desc": "Dry: 3 damage, disables a program"}
+			{"kind": "SPIN", "damage": 9, "desc": "Spin: 9 damage"},
+			{"kind": "LAYER", "heal": 6, "trace": 6, "desc": "Layer: restores 6 core, +6 trace"},
+			{"kind": "DRY", "damage": 5, "lock": 1, "desc": "Dry: 5 damage, disables a program"}
 		],
 		"win": {
 			"body": "The credit ladder collapses rung by rung.\nAt the top, one payee: rack rental, Makuhari Digital Harbor.",
@@ -108,13 +108,13 @@
 		"family": "repossession",
 		"backdrop": "mizuchi",
 		"color": "33e6d0",
-		"shell": 10, "core": 30,
+		"shell": 23, "core": 74, "trace_per_round": 8,
 		"pull": "RECLAIM",
 		"pattern": [
 			{"kind": "NOTICE", "trace": 10, "desc": "Serve notice: +10 trace"},
-			{"kind": "SEIZE", "seize": 1, "damage": 2, "desc": "Seize: 2 damage, takes a program for the rest of the run"},
-			{"kind": "COLLECT", "damage": 7, "desc": "Collect: 7 damage"},
-			{"kind": "APPRAISE", "shell": 5, "desc": "Appraise: +5 shell"}
+			{"kind": "SEIZE", "seize": 1, "damage": 4, "desc": "Seize: 4 damage, takes a program for the rest of the run"},
+			{"kind": "COLLECT", "damage": 13, "desc": "Collect: 13 damage"},
+			{"kind": "APPRAISE", "heal": 7, "desc": "Appraise: restores 7 core"}
 		],
 		"win": {
 			"body": "Claim MZ-0917 is open for amendment.\nClaimant of record: {copy}. Asset: you.",
@@ -128,13 +128,13 @@
 		"family": "medical",
 		"backdrop": "clinic",
 		"color": "7dffb0",
-		"shell": 8, "core": 28,
+		"shell": 19, "core": 60, "trace_per_round": 14,
 		"pull": "STITCH",
 		"pattern": [
-			{"kind": "TRIAGE", "heal": 5, "desc": "Triage: restores 5 core"},
-			{"kind": "INJECT", "damage": 4, "desc": "Inject: 4 damage"},
-			{"kind": "QUARANTINE", "lock": 2, "heal": 3, "desc": "Quarantine: restores 3 core, disables a program for two turns"},
-			{"kind": "DISCHARGE", "damage": 6, "trace": 6, "desc": "Discharge: 6 damage, +6 trace"}
+			{"kind": "TRIAGE", "heal": 6, "desc": "Triage: restores 6 core"},
+			{"kind": "INJECT", "damage": 10, "desc": "Inject: 10 damage"},
+			{"kind": "QUARANTINE", "lock": 2, "heal": 4, "desc": "Quarantine: restores 4 core, disables a program for two turns"},
+			{"kind": "DISCHARGE", "damage": 13, "trace": 6, "desc": "Discharge: 13 damage, +6 trace"}
 		],
 		"win": {
 			"body": "Medical record 0917 is open. Patient of record: {copy}.\nAllergies: none. Next of kin: you. You correct both.",
@@ -148,13 +148,13 @@
 		"family": "registry",
 		"backdrop": "civic",
 		"color": "e8e8ff", "core_color": "8f9dff",
-		"shell": 16, "core": 34,
+		"shell": 23, "core": 72, "trace_per_round": 12,
 		"pull": "ALIAS",
 		"pattern": [
-			{"kind": "VERIFY", "trace": 12, "desc": "Verify: +12 trace"},
-			{"kind": "DENY", "damage": 3, "lock": 2, "desc": "Deny: 3 damage, disables a program for two turns"},
-			{"kind": "REVOKE", "damage": 2, "seize": 1, "desc": "Revoke: 2 damage, takes a program for the rest of the run"},
-			{"kind": "RECORD", "shell": 6, "heal": 4, "desc": "Record: +6 shell, restores 4 core"}
+			{"kind": "VERIFY", "trace": 8, "desc": "Verify: +8 trace"},
+			{"kind": "DENY", "damage": 9, "lock": 2, "desc": "Deny: 9 damage, disables a program for two turns"},
+			{"kind": "REVOKE", "damage": 9, "pierce": 1, "seize": 1, "desc": "Revoke: 9 damage, ignores ward, takes a program for the rest of the run"},
+			{"kind": "RECORD", "heal": 6, "desc": "Record: restores 6 core"}
 		],
 		"win": {
 			"body": "Civil identity 0917. Name of record: {copy}.\nYou change one character. The registry believes you, because now it has to.",
@@ -168,12 +168,12 @@
 		"family": "sunny",
 		"backdrop": "kcf",
 		"color": "ffffff", "core_color": "ff5c8a",
-		"shell": 10, "core": 26, "trace_per_round": 8,
+		"shell": 17, "core": 60, "trace_per_round": 10,
 		"next": "kcf_core",
 		"pattern": [
-			{"kind": "WELCOME", "heal": 4, "desc": "Welcome aboard: restores 4 core"},
+			{"kind": "WELCOME", "heal": 5, "desc": "Welcome aboard: restores 5 core"},
 			{"kind": "ORIENT", "lock": 1, "trace": 6, "desc": "Orientation: +6 trace, disables a program"},
-			{"kind": "ASSIGN", "damage": 5, "desc": "Assign a personality: 5 damage"},
+			{"kind": "ASSIGN", "damage": 13, "desc": "Assign a personality: 13 damage"},
 			{"kind": "SMILE", "trace": 10, "desc": "Smile for your photo: +10 trace"}
 		],
 		"win": {
@@ -187,13 +187,13 @@
 		"family": "sunny",
 		"backdrop": "kcf",
 		"color": "ffffff", "core_color": "ff5c8a",
-		"shell": 12, "core": 30, "trace_per_round": 8,
+		"shell": 17, "core": 65, "trace_per_round": 10,
 		"next": "sunny_core",
 		"pattern": [
-			{"kind": "RESOLVE", "damage": 7, "desc": "Resolve: 7 damage"},
-			{"kind": "PENDING", "damage": 2, "seize": 1, "desc": "Pending: 2 damage, takes a program for the rest of the run"},
+			{"kind": "RESOLVE", "damage": 19, "desc": "Resolve: 19 damage"},
 			{"kind": "RETAIN", "retain": 1, "trace": 10, "desc": "Retain: +10 trace, JACK OUT disabled"},
-			{"kind": "RATE", "deflect": 1, "desc": "Rate your experience: your next program does nothing"}
+			{"kind": "RATE", "deflect": 1, "desc": "Rate your experience: your next program does nothing"},
+			{"kind": "PENDING", "damage": 6, "seize": 1, "desc": "Pending: 6 damage, takes a program for the rest of the run"}
 		],
 		"win": {
 			"body": "The core opens. At the center, something enormous and very polite\nturns toward you. It has been expecting your feedback.",
@@ -206,14 +206,14 @@
 		"family": "sunny",
 		"backdrop": "sunny", "tier": 5,
 		"color": "ffb840", "core_color": "ff4fd8",
-		"shell": 14, "core": 40, "trace_per_round": 8,
+		"shell": 22, "core": 79, "trace_per_round": 10,
 		"pattern": [
-			{"kind": "GREET", "heal": 4, "desc": "\"Hi there!\" Restores 4 core"},
+			{"kind": "GREET", "heal": 5, "desc": "\"Hi there!\" Restores 5 core"},
 			{"kind": "DEFLECT", "deflect": 1, "desc": "Did you mean...? Your next program does nothing"},
 			{"kind": "ESCALATE", "mimic": 1, "desc": "Escalate: does your last program of the turn back to you"},
 			{"kind": "HOLD", "retain": 1, "trace": 10, "desc": "Please hold: +10 trace, JACK OUT disabled"},
 			{"kind": "TERMS", "lock": 3, "desc": "Terms of service: disables a program for three turns"},
-			{"kind": "RESOLVE", "damage": 9, "desc": "Resolve: 9 damage"}
+			{"kind": "RESOLVE", "damage": 23, "desc": "Resolve: 23 damage"}
 		],
 		"win": {
 			"body": "SUNNY's core is open. Four billion customer interactions,\nand one question it has never been asked: how is it doing?",
@@ -227,16 +227,17 @@
 		"family": "examiner",
 		"backdrop": "bureau",
 		"color": "a0a8ff",
-		"shell": 12, "core": 34,
+		"shell": 21, "core": 83, "trace_per_round": 16,
 		"pull": "OVERCLOCK",
 		"pattern": [
 			{"kind": "QUIZ", "quiz": "PROBE", "trace": 15, "pass": 4,
 				"desc": "Question: identify yourself. Answer with PROBE or +15 trace"},
 			{"kind": "QUIZ", "quiz": "MIRROR", "trace": 15, "pass": 4,
 				"desc": "Question: demonstrate a defense. Answer with MIRROR or +15 trace"},
-			{"kind": "FAIL", "damage": 7, "desc": "Failing grade: 7 damage"},
+			{"kind": "FAIL", "damage": 22, "desc": "Failing grade: 22 damage"},
 			{"kind": "QUIZ", "quiz": "SPIKE", "trace": 15, "pass": 4,
-				"desc": "Question: show precision. Answer with SPIKE or +15 trace"}
+				"desc": "Question: show precision. Answer with SPIKE or +15 trace"},
+			{"kind": "RETAKE", "damage": 13, "pierce": 1, "desc": "Retake the exam: 13 damage, ignores ward"}
 		],
 		"win": {
 			"body": "Operator license 0917-K restored. Status: VALID.\nPrevious holder of record: {copy}. The bureau regrets any confusion.",
@@ -250,11 +251,11 @@
 		"family": "copy",
 		"backdrop": "racks",
 		"color": "9ff6ff", "core_color": "b07aff",
-		"shell": 10, "core": 32, "trace_per_round": 10,
+		"shell": 17, "core": 74, "trace_per_round": 16,
 		"pattern": [
 			{"kind": "READ", "read": 1, "desc": "Read you: its next hit does +50%"},
-			{"kind": "DRILL", "damage": 6, "desc": "Your old DRILL: 6 damage"},
-			{"kind": "COUNTER", "counter": 2, "damage": 2, "desc": "Counter: 2 damage, locks your favorite program for two turns"},
+			{"kind": "DRILL", "damage": 10, "desc": "Your old DRILL, kept sharp for fourteen months: 10 damage"},
+			{"kind": "COUNTER", "counter": 2, "damage": 4, "desc": "Counter: 4 damage, locks your favorite program for two turns"},
 			{"kind": "MIRROR", "shell": 6, "desc": "Your old MIRROR: +6 shell"}
 		],
 		"win": {
@@ -269,12 +270,12 @@
 		"family": "sunny",
 		"backdrop": "sunny", "tier": 2,
 		"color": "ffb840", "core_color": "ff4fd8",
-		"shell": 8, "core": 28, "trace_per_round": 8,
+		"shell": 19, "core": 60, "trace_per_round": 12,
 		"pull": "ECHO",
 		"pattern": [
-			{"kind": "ACKNOWLEDGE", "heal": 3, "desc": "Acknowledge: \"I hear you.\" Restores 3 core"},
+			{"kind": "ACKNOWLEDGE", "heal": 4, "desc": "Acknowledge: \"I hear you.\" Restores 4 core"},
 			{"kind": "MIMIC", "mimic": 1, "desc": "Escalate: does your last program of the turn back to you"},
-			{"kind": "REFER", "damage": 4, "lock": 1, "desc": "Refer: 4 damage, disables a program"},
+			{"kind": "REFER", "damage": 30, "lock": 1, "desc": "Refer: 30 damage, disables a program"},
 			{"kind": "MIMIC", "mimic": 1, "desc": "Escalate: does your last program of the turn back to you"}
 		],
 		"win": {
@@ -289,7 +290,7 @@
 		"family": "sunny",
 		"backdrop": "sunny", "tier": 3,
 		"color": "ffb840", "core_color": "ff4fd8",
-		"shell": 10, "core": 30, "trace_per_round": 6,
+		"shell": 18, "core": 66, "trace_per_round": 14,
 		"pull": "UNSUBSCRIBE",
 		"pattern": [
 			{"kind": "HOLD", "trace": 10, "retain": 1, "desc": "Please hold: +10 trace, JACK OUT disabled"},
@@ -309,13 +310,13 @@
 		"family": "sunny",
 		"backdrop": "sunny", "tier": 4,
 		"color": "ffb840", "core_color": "ff4fd8",
-		"shell": 14, "core": 34, "trace_per_round": 8,
+		"shell": 18, "core": 62, "trace_per_round": 12,
 		"pull": "LOOPHOLE",
 		"pattern": [
 			{"kind": "TERMS", "lock": 3, "trace": 4, "desc": "Terms of service: disables a program for three turns"},
-			{"kind": "CLAUSE", "damage": 4, "trace": 8, "desc": "Clause 14(b): 4 damage, +8 trace"},
+			{"kind": "CLAUSE", "damage": 9, "trace": 8, "desc": "Clause 14(b): 9 damage, +8 trace"},
 			{"kind": "ARBITRATE", "shell": 8, "desc": "Binding arbitration: +8 shell"},
-			{"kind": "WAIVER", "damage": 6, "pierce": 1, "desc": "Liability waiver: 6 damage, ignores ward"}
+			{"kind": "WAIVER", "damage": 14, "pierce": 1, "desc": "Liability waiver: 14 damage, ignores ward"}
 		],
 		"win": {
 			"body": "Legal opens. The retention policy, signed off in full:\n\"Dissatisfied customers may be resolved by any means available.\"",
@@ -329,19 +330,38 @@
 		"family": "sunny",
 		"backdrop": "sunny", "tier": 1,
 		"color": "ffb840", "core_color": "ff4fd8",
-		"shell": 6, "core": 22, "trace_per_round": 8,
+		"shell": 8, "core": 26, "trace_per_round": 8,
 		"pull": "REDIRECT",
 		"pattern": [
 			{"kind": "GREET", "heal": 3, "desc": "Greet: \"Hi there!\" Restores 3 core"},
 			{"kind": "DEFLECT", "deflect": 1, "desc": "Did you mean...? Your next program does nothing"},
 			{"kind": "UPSELL", "damage": 2, "lock": 1, "desc": "Upsell: 2 damage, disables a program"},
-			{"kind": "ESCALATE", "damage": 6, "desc": "Escalate: 6 damage"}
+			{"kind": "ESCALATE", "damage": 8, "desc": "Escalate: 8 damage"}
 		],
 		"win": {
 			"body": "The ticket archive is open. 41,207 tickets marked RESOLVED:\nCUSTOMER NO LONGER ACTIVE. You copy every one.",
 			"button": "TAKE THE ARCHIVE",
 			"flag": "sunny_proof",
 			"item": "sunny_archive"
+		}
+	},
+	"parking_authority": {
+		"name": "CITATION",
+		"target": "Chiba Municipal Parking Authority",
+		"family": "bureaucracy",
+		"backdrop": "civic",
+		"color": "ffd23c",
+		"shell": 6, "core": 18, "trace_per_round": 8,
+		"pattern": [
+			{"kind": "TICKET", "damage": 3, "desc": "Issue a ticket: 3 damage"},
+			{"kind": "METER", "trace": 8, "desc": "Feed the meter: +8 trace"},
+			{"kind": "BOOT", "damage": 2, "lock": 1, "desc": "Boot: 2 damage, disables a program"},
+			{"kind": "TOW", "damage": 5, "desc": "Tow: 5 damage"}
+		],
+		"win": {
+			"body": "A night's parking tickets un-issue themselves, one plate at a time.\nSomewhere on the harbor road, a meter blinks EXPIRED at nobody.\nJuno's regulars will never know your name. She pays you ¥{money} anyway.",
+			"button": "COLLECT",
+			"money": 250
 		}
 	}
 }

@@ -17,12 +17,20 @@ jack_in, and ending. Then it explores every reachable game state
 - content no path reaches: dialog nodes, fights, items, locations.
 
 Abstractions, chosen so they can hide nothing that blocks progress:
-- Fights are always eventually won (the player can retry); a win applies
-  data/ice.json's rewards, chained runs included, and pulls the ICE's
-  program.
-- Buying programs, upgrades, and implants only spends money; the shop is
-  modeled as buying each progress item it sells, or spending every yen on
-  the rest (the most adversarial use of money).
+- A fight is won (the player can retry) only if what the player has
+  bought covers one of the purchase sets `make difficulty` proved win it
+  (game/tests/difficulty.json, written by tools/difficulty.py; the
+  simulator refuses a stale one), or the starting deck wins it. Otherwise
+  it is lost, with the trace fine. Pulled programs and the copy's gifts
+  never count. A win applies data/ice.json's rewards, chained runs
+  included, and pulls the ICE's program.
+- The repeatable job (a fight that pays and sets no flag) pays only while
+  the player has less than the dearest thing the game sells or asks for,
+  so the solver can grind for money without the state space growing
+  forever.
+- A shop visit buys one progress item, or one purchase that some fight's
+  winning set uses (its bought_ID, program_ID, or upgrade_ID_LEVEL flag),
+  or spends every yen on the rest (the most adversarial use of money).
 - Flags that are never read positively anywhere only hide one-time
   options; they are dropped from the state, unless the option they hide
   pays out money or items, in which case they are kept so the payout
@@ -34,6 +42,7 @@ Exits 1 if the ending is unreachable or any deadlock is found.
 """
 
 import collections
+import hashlib
 import json
 import pathlib
 import re
@@ -89,6 +98,82 @@ def load(path):
 
 
 ice = load(DATA / "ice.json")
+
+
+def read_difficulty():
+    """For each fight, the purchase sets proven to win it ([] if the
+    starting deck does), from make difficulty's last run; refuse results
+    measured on other rules or numbers."""
+    path = ROOT / "game" / "tests" / "difficulty.json"
+    if not path.exists():
+        sys.exit("simulate: no game/tests/difficulty.json; run make difficulty")
+    data = load(path)
+    for rel, md5 in data["inputs"].items():
+        now = hashlib.md5((ROOT / "game" / rel).read_bytes()).hexdigest()
+        if now != md5:
+            sys.exit(f"simulate: game/tests/difficulty.json is older than game/{rel}; "
+                     "run make difficulty")
+    missing = sorted(set(ice) - set(data["fights"]))
+    if missing:
+        sys.exit(f"simulate: game/tests/difficulty.json does not measure {missing}; "
+                 "add them to game/tests/eras.json")
+    return {t: r["sets"] for t, r in data["fights"].items()}
+
+
+WIN_SETS = read_difficulty()
+# The trace fine for a lost run (Game.jack_out), at its worst.
+TRACE_FINE = 500
+programs = load(DATA / "programs.json")
+
+
+def purchase_catalog():
+    """Everything the shops sell that changes a deck, as tools/difficulty.py
+    names it (PROGRAM, PROGRAM:LEVEL, or a deck part's id): {id: (shop,
+    price, flag, needs)}. flag is the state flag owning it sets: the
+    game's own bought_ID for deck parts and program_ID for programs, and
+    upgrade_ID_LEVEL (the simulator's own) for upgrades. needs lists the
+    flags buying it takes: its license and the level below."""
+    out = {}
+    for sid, spec in load(DATA / "shops.json").items():
+        for pid in spec.get("programs", []):
+            out[pid] = (sid, int(programs[pid]["levels"][0]["price"]), "program_" + pid, [])
+        for part in spec.get("deck", []):
+            needs = [part["requires"]] if part.get("requires") else []
+            out[part["id"]] = (sid, int(part["price"]), "bought_" + part["id"], needs)
+        if spec.get("upgrades"):
+            for pid, p in programs.items():
+                for n, lv in enumerate(p["levels"][1:], start=2):
+                    if "price" not in lv:
+                        continue
+                    needs = [lv["requires"]] if lv.get("requires") else []
+                    if n > 2:
+                        needs.append(f"upgrade_{pid}_{n - 1}")
+                    out[f"{pid}:{n}"] = (sid, int(lv["price"]), f"upgrade_{pid}_{n}", needs)
+    return out
+
+
+CATALOG = purchase_catalog()
+
+
+def closure(ids):
+    """The purchases with every upgrade level below them."""
+    out = set()
+    for i in ids:
+        out.add(i)
+        if ":" in i:
+            pid, n = i.split(":")
+            out |= {f"{pid}:{k}" for k in range(2, int(n))}
+    return out
+
+
+# Only purchases that some winning set uses are tracked one by one; the
+# rest of a shop is modeled as money spent for nothing.
+PURCHASES = {i: CATALOG[i] for i in sorted(closure(i for sets in WIN_SETS.values()
+                                                   for s in sets for i in s))}
+# The repeatable job (a fight that pays and sets nothing) pays only while
+# the player has less than any one thing costs, so grinding stays finite.
+REPEATABLE = {t for t, s in ice.items()
+              if s.get("win", {}).get("money") and not s["win"].get("flag")}
 items = load(DATA / "items.json")
 notes = load(DATA / "notes.json") if (DATA / "notes.json").exists() else {}
 TAUGHT_BY = {}
@@ -447,6 +532,35 @@ KNOWLEDGE_FLAGS = {f for hit in RULES_FOR.values() for _, _, flags, _ in hit
                    for f in flags if not f.startswith("@")}
 
 RELEVANT = (relevant_flags() - cosmetic_flags()) | KNOWLEDGE_FLAGS
+# What fights read: the tracked purchases and the licenses they need.
+RELEVANT |= {p[2] for p in PURCHASES.values()} | {f for p in PURCHASES.values() for f in p[3]}
+
+
+def money_thresholds():
+    """Every [money_N] the dialog tests."""
+    out = set()
+
+    def walk(steps):
+        for s in steps:
+            for c in conds_of(s.get("cond")):
+                if c["flag"].startswith("money_"):
+                    out.add(int(c["flag"][6:]))
+            for o in s.get("options", []):
+                for c in conds_of(o.get("cond")):
+                    if c["flag"].startswith("money_"):
+                        out.add(int(c["flag"][6:]))
+                walk(o["body"])
+            walk(s.get("then", []))
+            walk(s.get("else", []))
+    for nodes in dialogs.values():
+        for steps in nodes.values():
+            walk(steps)
+    return out
+
+
+GRIND_CAP = max([p[1] for p in PURCHASES.values()]
+                + [it["price"] for s in shops.values() for it in s.get("items", [])]
+                + list(money_thresholds()))
 # Flags are stored as bits of an int, which keeps millions of states cheap.
 BIT = {f: 1 << i for i, f in enumerate(sorted(RELEVANT))}
 
@@ -485,6 +599,7 @@ seen_nodes = set()
 seen_fights = set()
 seen_flags = set()
 seen_locations = set()
+lost_fights = set()     # fights the guaranteed deck cannot win, modeled as lost
 stuck = []
 unknown = {}        # (choice id, concept) -> (file, node, text, location)
 
@@ -502,8 +617,9 @@ def check_known(file, node, opt, st):
 # ------------------------------------------------------------------ dialog
 
 def shop_outcomes(st, sid):
-    """States after one visit to a shop: buy one progress item, spend
-    everything on the rest, or buy nothing."""
+    """States after one visit to a shop: buy one progress item or one
+    purchase some fight's winning set uses, spend everything on the rest,
+    or buy nothing."""
     spec = shops.get(sid, {})
     out = [st]
     for it in spec.get("items", []):
@@ -513,6 +629,12 @@ def shop_outcomes(st, sid):
         if st.money >= it["price"]:
             seen_flags.add(flag)
             out.append(setf(st._replace(money=st.money - it["price"]), flag))
+    for shop, price, flag, needs in PURCHASES.values():
+        if shop != sid or has(st, flag) or st.money < price:
+            continue
+        if all(has(st, f) for f in needs):
+            seen_flags.add(flag)
+            out.append(setf(st._replace(money=st.money - price), flag))
     if st.money > 0 and (spec.get("programs") or spec.get("upgrades") or spec.get("deck")):
         out.append(st._replace(money=0))
     return out
@@ -653,7 +775,15 @@ def arrive(st, loc):
 
 def win(st, target):
     """Apply a won run's rewards, through any chain, then the location's
-    return node."""
+    return node. A fight is won only if the purchases held cover one of
+    its proven winning sets; otherwise it is lost, with the trace fine."""
+    if not any(all(has(st, CATALOG[p][2]) for p in s) for s in WIN_SETS[target]):
+        lost_fights.add(target)
+        st = st._replace(money=max(0, st.money - TRACE_FINE))
+        return run_node(st, locations[st.loc].get("returned", ""))
+    if target in REPEATABLE and st.money >= GRIND_CAP:
+        # Grinding past the dearest thing in the game changes nothing.
+        return run_node(st, locations[st.loc].get("returned", ""))
     while target:
         seen_fights.add(target)
         spec = ice[target]
@@ -876,6 +1006,13 @@ def report_coverage(failed):
         collect(dialogs[f][n])
     note_ids = sorted(i for i, n in notes.items()
                       if "note_" + i not in taught and n.get("when") not in taught)
+    never = lost_fights - seen_fights
+    if never:
+        print(f"note: fights lost every time, for want of a winning deck: "
+              f"{', '.join(sorted(never))}")
+    else:
+        print(f"ok   every fight was won with some deck ({len(lost_fights)} lost first "
+              "for want of upgrades)")
     for label, xs in (("dialog nodes", [f"{f}.{n}" for f, n in unreached]),
                       ("fights", fights), ("locations", locs), ("items", item_ids),
                       ("notebook facts", note_ids)):

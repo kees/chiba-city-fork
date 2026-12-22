@@ -504,5 +504,11 @@
 		"topic": "Cyberspace",
 		"title": "Legal never loses",
 		"text": "Aoki's warning about SUNNY's Legal tier: it never loses. It just takes very long to win."
+	},
+	"parking_job": {
+		"topic": "Cyberspace",
+		"title": "Juno's parking tickets",
+		"text": "Juno pays ¥250 a run to make her regulars' parking tickets disappear, from the NetBooth on floor nine, on her tab. It never pays well, and it never runs out.",
+		"when": "juno_tickets"
 	}
 }

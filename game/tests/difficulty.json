@@ -1,0 +1,253 @@
+{
+	"fights": {
+		"bank_ledger": {
+			"cheapest": 700,
+			"era": "act1",
+			"sets": [
+				[
+					"SPIKE:2"
+				]
+			],
+			"starter": false
+		},
+		"civil_registry": {
+			"cheapest": 4000,
+			"era": "act3",
+			"sets": [
+				[
+					"DECOY",
+					"memory_1",
+					"DRILL:2",
+					"SPIKE:2"
+				]
+			],
+			"starter": false
+		},
+		"claims_ledger": {
+			"cheapest": 1600,
+			"era": "act2_mid",
+			"sets": [
+				[
+					"DRILL:2",
+					"SPIKE:2"
+				]
+			],
+			"starter": false
+		},
+		"clinic_network": {
+			"cheapest": 2200,
+			"era": "act2_mid",
+			"sets": [
+				[
+					"DRILL:2",
+					"SPIKE:2",
+					"MIRROR:2"
+				]
+			],
+			"starter": false
+		},
+		"copy_duel": {
+			"cheapest": 3800,
+			"era": "act2_late",
+			"sets": [
+				[
+					"DRILL:2",
+					"DRILL:3",
+					"SPIKE:2",
+					"MIRROR:2"
+				]
+			],
+			"starter": false
+		},
+		"customs_ledger": {
+			"cheapest": 3800,
+			"era": "act2_mid",
+			"sets": [
+				[
+					"DECOY",
+					"DRILL:2",
+					"SPIKE:2",
+					"SPIKE:3"
+				],
+				[
+					"HAMMER",
+					"DECOY",
+					"memory_1",
+					"DRILL:2",
+					"SPIKE:2"
+				]
+			],
+			"starter": false
+		},
+		"housing_registry": {
+			"cheapest": null,
+			"era": "opening",
+			"sets": [
+				[]
+			],
+			"starter": true
+		},
+		"kcf_core": {
+			"cheapest": 2300,
+			"era": "act3",
+			"sets": [
+				[
+					"SPIKE:2",
+					"MIRROR:2",
+					"GHOST:2"
+				],
+				[
+					"DECOY",
+					"memory_1",
+					"DRILL:2",
+					"SPIKE:2"
+				]
+			],
+			"starter": false
+		},
+		"kcf_sandbox": {
+			"cheapest": 2300,
+			"era": "act3",
+			"sets": [
+				[
+					"SPIKE:2",
+					"MIRROR:2",
+					"GHOST:2"
+				],
+				[
+					"DECOY",
+					"memory_1",
+					"DRILL:2",
+					"SPIKE:2"
+				]
+			],
+			"starter": false
+		},
+		"laundry_node": {
+			"cheapest": 2600,
+			"era": "act2_mid",
+			"sets": [
+				[
+					"DRILL:2",
+					"SPIKE:2",
+					"SPIKE:3"
+				],
+				[
+					"DRILL:2",
+					"SPIKE:2",
+					"GHOST:2"
+				]
+			],
+			"starter": false
+		},
+		"licensing_bureau": {
+			"cheapest": 2200,
+			"era": "act2_early",
+			"sets": [
+				[
+					"DRILL:2",
+					"SPIKE:2",
+					"MIRROR:2"
+				]
+			],
+			"starter": false
+		},
+		"mizuchi_ledger": {
+			"cheapest": 2200,
+			"era": "act2_early",
+			"sets": [
+				[
+					"DRILL:2",
+					"SPIKE:2",
+					"MIRROR:2"
+				]
+			],
+			"starter": false
+		},
+		"parking_authority": {
+			"cheapest": null,
+			"era": "opening",
+			"sets": [
+				[]
+			],
+			"starter": true
+		},
+		"sunny_core": {
+			"cheapest": 2300,
+			"era": "act3",
+			"sets": [
+				[
+					"SPIKE:2",
+					"MIRROR:2",
+					"GHOST:2"
+				],
+				[
+					"DECOY",
+					"memory_1",
+					"DRILL:2",
+					"SPIKE:2"
+				]
+			],
+			"starter": false
+		},
+		"sunny_escalation": {
+			"cheapest": 2200,
+			"era": "act2_early",
+			"sets": [
+				[
+					"DRILL:2",
+					"SPIKE:2",
+					"MIRROR:2"
+				]
+			],
+			"starter": false
+		},
+		"sunny_legal": {
+			"cheapest": 2500,
+			"era": "act2_late",
+			"sets": [
+				[
+					"DRILL:2",
+					"SPIKE:2",
+					"SPIKE:3",
+					"MIRROR:2"
+				],
+				[
+					"DECOY",
+					"DRILL:2",
+					"SPIKE:2"
+				]
+			],
+			"starter": false
+		},
+		"sunny_retention": {
+			"cheapest": 2900,
+			"era": "act2_late",
+			"sets": [
+				[
+					"DRILL:2",
+					"SPIKE:2",
+					"SPIKE:3"
+				]
+			],
+			"starter": false
+		},
+		"sunny_support": {
+			"cheapest": null,
+			"era": "opening",
+			"sets": [
+				[]
+			],
+			"starter": true
+		}
+	},
+	"inputs": {
+		"data/ice.json": "bc1c40e9747ea5381892e3c97e56f3f7",
+		"data/programs.json": "d165870e2ad35a61d87ef53ec9b9455a",
+		"data/shops.json": "334b0d5dad79f85c52f3517cec997447",
+		"scripts/combat.gd": "c08a6e9681ea774f88e4f4a1017f59f7",
+		"tests/difficulty.gd": "e491aeb59b0eea7c52542cbd366e78bb",
+		"tests/difficulty_test.gd": "22a0494a4aed5f76c09576aac6e254da",
+		"tests/eras.json": "e09f740d46f456d593a7f60afb484a0e"
+	}
+}

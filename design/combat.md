@@ -17,9 +17,11 @@ Warden yields EVICT (12 damage, 1 charge); KNOW-YOUR-CUSTOMER yields
 FREEZE (the ICE skips its next action, 1 charge). Pulled programs have
 `"pulled": true` in `programs.json` and are never sold.
 
-`make test` runs scripted fights headlessly (`game/tests/combat_test.gd`)
-and checks their outcomes; extend it whenever a target is added or
-retuned.
+`make test` checks each ICE's rule headlessly (`game/tests/combat_test.gd`),
+has every era's typical purchases win its fights with competent play,
+and has the starting deck lose every fight after the opening; extend it
+whenever a target is added or retuned. `make difficulty` measures every
+fight in depth (see "Difficulty by progression").
 
 ## Data
 
@@ -44,8 +46,12 @@ forces a choice.
 
 | Target | ICE | Shell / core | Character |
 |---|---|---|---|
-| `housing_registry` | TENANCY WARDEN | 8 / 24 | Armored, hits hard on Evict |
-| `bank_ledger` | KNOW-YOUR-CUSTOMER | 6 / 26 | Light damage, fast trace (12 a round plus intents) |
+| `housing_registry` | TENANCY WARDEN | 8 / 22 | Armored, hits hardest on Evict |
+| `bank_ledger` | KNOW-YOUR-CUSTOMER | 10 / 53 | Light damage, fast trace (12 a round plus 7 a round from intents) |
+| `parking_authority` | CITATION | 6 / 18 | Juno's repeatable job: weak enough for the starting deck, ¥250 a run |
+
+Every target's numbers, in story order, are in "Difficulty by
+progression" below.
 
 ## Prototype rules (built)
 
@@ -69,10 +75,146 @@ forces a choice.
 | PATCH | 2 | +6 integrity (2 charges) |
 | GHOST | 1 | -20 trace (1 charge) |
 
-The housing registry's Tenancy Warden (shell 8, core 24) cycles Audit (4
-damage), Reinforce (+5 shell), Lock (2 damage and disables a program for
-a turn), and Evict (8 damage). A scripted run wins on round 6 with 2 of
-20 integrity left, which is the intended tension for a first fight.
+The housing registry's Tenancy Warden (shell 8, core 22) cycles Audit (3
+damage), Lock (2 damage and disables a program for a turn, so the
+tutorial's lock hint shows on round 3), Reinforce (+5 shell), and Evict
+(6 damage). Competent play wins on round 4 or 5 with about half the
+integrity left; autopilot still wins, on round 5 with 9 left.
+
+## Difficulty by progression
+
+Direction (user, 2026-12-21): no dynamic scaling. Difficulty is literal
+progression, fixed numbers in `ice.json`: later ICE is harder than
+earlier ICE for the same deck. Upgrades are required (user, same day:
+"i want fights to be a challenge, and should be impossible without
+upgrades"): from the bank on, the starting deck loses every fight, and
+the player has to buy their way forward. Juno's parking tickets
+(`parking_authority`, ¥250 a run, free to start; `design/progression.md`)
+make sure money for an upgrade can always be earned, so no purchase or
+fine can strand a player.
+
+Every ICE is measured with three decks, all of them the starting deck
+plus purchases (pulled programs and the copy's parting gifts never
+count, so they only make fights easier than measured):
+
+- **Starting deck:** 3 cycles, 20 integrity, 8 memory, the six starting
+  programs at level 1. It must win the opening (the housing registry and
+  SUNNY's tier one, before the player has money) and the parking job,
+  and lose everything else.
+- **Typical purchases** of the era (`game/tests/eras.json`): what a
+  player who does the paying jobs and spends the money on the basics has
+  bought by then. Competent play should win in about six to eight rounds
+  with the outcome in doubt (little integrity or trace to spare), and
+  autopilot should lose.
+- **The previous era's purchases**, for comparison: from the bank to mid
+  Act 2 they lose too, so each era asks for new purchases; later, a
+  perfect player can sometimes win with them (see below).
+
+`make difficulty` (`tools/difficulty.py`, one Godot per target running
+`game/tests/difficulty_test.gd`; policies in `game/tests/difficulty.gd`)
+plays each with three policies: autopilot (DRILL and SPIKE, PATCH when
+low, never PROBE or MIRROR), competent (the best position one turn
+ahead), and best (a beam search over the whole fight; a win it finds
+proves the deck can win). Every policy but autopilot picks the best
+loadout for the fight. Then it searches down from the typical purchases,
+and from everything sold without a license or a clinic record, dropping
+purchases while the beam search still wins, for the cheapest winning
+sets. It writes `game/tests/difficulty.json`, which `tools/simulate.py`
+reads: the simulator tracks what the player buys and wins a fight only
+with a proven winning set, so a required fight nobody can afford fails
+the simulation. It fails itself if the starting deck wins a fight after
+the opening, loses one it must win, or if no set within the era's budget
+wins a required fight; it refuses results older than `ice.json`,
+`programs.json`, `shops.json`, `combat.gd`, or `eras.json`.
+
+### Eras
+
+Money is what a player who does every paying job has earned before the
+era's fights, not counting the parking job, before booth fees (200 yen a
+run) and what the story itself charges. Each era's purchases include the
+last era's.
+
+| Era | Targets, in story order | Money by then | Typical purchases (total) |
+|---|---|---|---|
+| Opening (floor 9 and the Faraday) | `housing_registry` (the tutorial), `sunny_support` (Juno's job, possibly first), `parking_authority` (Juno's tickets, once the street opens) | none (Juno lends the booth's 200) | none |
+| Act 1 (street open) | `bank_ledger` | ¥2,700 (Juno's loan, her 2,000 for tier 1, Tokiwa's 500) | DRILL II, SPIKE II (¥1,600) |
+| Early Act 2 | `sunny_escalation`, `licensing_bureau`, `mizuchi_ledger` | ¥4,800 (the bank's 3,000 less Tokiwa's 900) | + MIRROR II, PATCH II, DECOY (¥3,900) |
+| Mid Act 2 | `customs_ledger`, `claims_ledger`, `laundry_node`, `clinic_network` | ¥7,800 (Juno's 3,000 for tier 2) | + DRILL III, SPIKE III, licensed (¥6,800) |
+| Late Act 2 | `sunny_retention`, `sunny_legal`, `copy_duel` | ¥9,300 (the laundry's 1,500) | + memory expansion, GHOST II (¥9,300) |
+| Act 3 | `civil_registry`, the finale chain (`kcf_sandbox`, `kcf_core`, `sunny_core`) | ¥11,600 (Juno's 2,000 for tier 3, Gonda's 300) | + SCRUB (¥10,400) |
+
+Required fights (no other way past them): the housing registry, the copy,
+the civil registry (unless the copy keeps the name, a choice that cannot
+be undone), and the finale. The laundry is no longer required: a player
+without the copy's invitation can grind the maintenance badge's ¥4,000.
+The neural buffer and the cycle splitter are in no typical deck; the
+cheapest-set search may still pick them.
+
+### Shops
+
+No purchase can lock a player out of another: nothing is exclusive,
+nothing runs out but one-time deck parts, a program that does not fit
+the memory is still owned and can be loaded from the deck panel, and
+upgrades go level by level. The gates are story ones: level III needs
+the operator license (the licensing bureau), and Dr. Imai's implants
+need the clinic record (the clinic network). With the parking job, a
+player who spends everything (the extension fee, the VIP room, booth
+fees, trace fines) can always earn it back.
+
+### Measured (2026-12-21)
+
+Rounds to win (r), integrity left (i), trace at the end (t), from `make
+difficulty`. The typical purchases' competent result is the experience
+to tune for; autopilot shows how hard a fight punishes not reading the
+ICE; the cheapest winning set is the floor for a perfect player who
+knows the pattern.
+
+| Target | Shell / core / trace | Starting deck | Previous era | Typical: autopilot | Typical: competent | Cheapest winning purchases |
+|---|---|---|---|---|---|---|
+| `housing_registry` | 8 / 22 / 10 | r5 i20 | - | r5 i9 | r5 i12 | none |
+| `sunny_support` | 8 / 26 / 8 | r6 i20 | - | r5 i10 | r5 i15 | none |
+| `parking_authority` | 6 / 18 / 8 | r3 i20 | - | r3 i17 | r4 i18 | none |
+| `bank_ledger` | 10 / 53 / 12 | traced | - | traced | r6 i13 t82 | ¥700: SPIKE II |
+| `sunny_escalation` | 19 / 60 / 12 | flatlined | flatlined | flatlined | r8 i12 t84 | ¥2,200: DRILL II, SPIKE II, MIRROR II |
+| `licensing_bureau` | 21 / 83 / 16 | flatlined | flatlined | flatlined | r7 i20 t96 | ¥2,200: DRILL II, SPIKE II, MIRROR II |
+| `mizuchi_ledger` | 19 / 58 / 10 | flatlined | flatlined | flatlined | r8 i13 t90 | ¥2,200: DRILL II, SPIKE II, MIRROR II |
+| `customs_ledger` | 24 / 60 / 14 | flatlined | traced | flatlined | r7 i14 t94 | ¥3,800: DRILL II, SPIKE III, DECOY |
+| `claims_ledger` | 23 / 74 / 8 | flatlined | r10 i16 | flatlined | r8 i12 t76 | ¥1,600: DRILL II, SPIKE II |
+| `laundry_node` | 19 / 60 / 14 | flatlined | traced | traced | r7 i6 t90 | ¥2,600: DRILL II, SPIKE II, GHOST II |
+| `clinic_network` | 19 / 60 / 14 | flatlined | r8 i10 | flatlined | r7 i20 t90 | ¥2,200: DRILL II, SPIKE II, MIRROR II |
+| `sunny_retention` | 18 / 66 / 14 | traced | r6 t86 | traced | r6 t86 | ¥2,900: DRILL II, SPIKE III |
+| `sunny_legal` | 18 / 62 / 12 | flatlined | r7 t96 | flatlined | r7 i6 t96 | ¥2,500: DRILL II, SPIKE II, DECOY |
+| `copy_duel` | 17 / 74 / 16 | flatlined | r8 i14 | flatlined | r8 i8 t92 | ¥3,800: DRILL III, SPIKE II, MIRROR II |
+| `civil_registry` | 23 / 72 / 12 | traced | r7 i11 | flatlined | r9 i20 t92 | ¥4,000: DRILL II, SPIKE II, DECOY, memory |
+| finale chain | 17 / 60, 17 / 65, 22 / 79, all 10 | traced | r22 i20 | flatlined | r21 i9 t80 | ¥2,300: SPIKE II, MIRROR II, GHOST II (32 rounds) |
+
+What the numbers mean:
+
+- The starting deck wins the opening and the parking job and loses
+  everything from the bank on, beam search included.
+- Competent play with the typical purchases takes six to nine rounds
+  from the bank on and ends with little to spare: trace in the 80s and
+  90s, or a third of the integrity left. The finale chain ends a
+  competent player on 9 of 20.
+- Autopilot loses every fight from the bank on.
+- From the bank to mid Act 2, the previous era's purchases lose too (but
+  the REPOSSESSOR and TRIAGE, which a perfect player can win with early
+  Act 2's). After the licensed tiers the shops sell nothing that
+  changes a deck much, so a perfect player can win the late fights with
+  mid Act 2's purchases; they are still harder than the early fights
+  for the same deck.
+- The cheapest winning sets are what perfect play with full knowledge
+  of the pattern needs, and take long, close fights (the finale's ¥2,300
+  set needs 32 rounds). Every required fight's set is well inside its
+  era's budget.
+- The big hits (SUNNY tier two's REFER 30, the examiner's failing grade
+  22, SUNNY's RESOLVE 23) are what make MIRROR II, PATCH II, and DECOY
+  necessary.
+- Seizing ICE take the costliest program. For the starting deck that is
+  DRILL, which strands a player facing shell, so the seizing ICE do not
+  regrow shell (the REPOSSESSOR's and REGISTRAR's appraisals and records
+  heal the core instead), and CUSTOMER FUTURES seizes last in its
+  pattern.
 
 ## Proposed growth
 

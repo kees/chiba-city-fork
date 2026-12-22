@@ -1,13 +1,17 @@
 # SPDX-License-Identifier: Apache-2.0
-## Headless combat checks: scripted runs against each ICE, with expected
-## outcomes. Run with `make test`.
+## Headless combat checks: each ICE's rule, with expectations read from
+## ice.json where they are numbers, then whole fights played by the
+## policies in tests/difficulty.gd with the deck of each target's era.
+## Run with `make test`; `make difficulty` measures the fights in depth.
 extends SceneTree
 
+const Difficulty := preload("res://tests/difficulty.gd")
+const DECK := {"cycles": 3, "integrity": 20}
 var failures := 0
 
 
 func play(target: String, script: String, owned := {}, load_ids := []) -> Combat:
-	var c := Combat.new(target, {"cycles": 3, "integrity": 20}, owned, load_ids)
+	var c := Combat.new(target, DECK, owned, load_ids)
 	for step in script.split(",", false):
 		if c.over:
 			break
@@ -29,286 +33,264 @@ func expect(label: String, c: Combat, won: bool, rounds := -1) -> void:
 		failures += 1
 
 
-func _initialize() -> void:
-	# The housing registry with the starting deck: the tutorial fight is
-	# tuned to be won on round 6 with little integrity left.
-	var housing := "PROBE,DRILL,END,DRILL,SPIKE,END,PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END," \
-		+ "SPIKE,SPIKE,SPIKE,END,SPIKE,SPIKE"
-	var c := play("housing_registry", housing)
-	expect("housing, starting deck", c, true, 6)
-	if c.integrity != 2:
-		print("FAIL housing integrity changed: %d (was 2)" % c.integrity)
+func check(label: String, ok: bool, detail := "") -> void:
+	print("%s %s%s" % ["ok  " if ok else "FAIL", label, "" if ok else ": " + detail])
+	if not ok:
 		failures += 1
 
+
+## The intent of target's pattern with this kind (the first one).
+func intent(target: String, kind: String) -> Dictionary:
+	for it in Combat.ice_specs()[target]["pattern"]:
+		if it["kind"] == kind:
+			return it
+	return {}
+
+
+func intent_index(target: String, kind: String) -> int:
+	var pattern: Array = Combat.ice_specs()[target]["pattern"]
+	for i in pattern.size():
+		if pattern[i]["kind"] == kind:
+			return i
+	return -1
+
+
+func _initialize() -> void:
+	rules()
+	fights()
+	quit(1 if failures > 0 else 0)
+
+
+func rules() -> void:
+	# The housing registry with the starting deck: the tutorial fight is a
+	# gentle win in about five rounds.
+	var housing := "PROBE,DRILL,END,DRILL,SPIKE,END,PROBE,DRILL,END,MIRROR,DRILL,END,PATCH,SPIKE"
+	var c := play("housing_registry", housing)
+	expect("housing, starting deck", c, true, 5)
+	check("housing tutorial leaves integrity to spare", c.integrity >= 10, str(c.integrity))
+	# The tutorial's lock hint shows on round 3, so LOCK acts second.
+	c = play("housing_registry", "END,END")
+	check("housing LOCK holds a program on round 3", c.round_number == 3 and c.locked != "",
+		"round %d, locked '%s'" % [c.round_number, c.locked])
+
 	# Doing nothing loses to the trace or the damage.
-	expect("housing, idle", play("housing_registry", "END,".repeat(12)), false)
-	expect("bank, idle", play("bank_ledger", "END,".repeat(12)), false)
-
-	# The bank with the starting deck: winnable, using GHOST well.
-	var bank := "PROBE,SPIKE,SPIKE,END,DRILL,SPIKE,END,PROBE,DRILL,END,SPIKE,SPIKE,GHOST,END," \
-		+ "SPIKE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE"
-	expect("bank, starting deck", play("bank_ledger", bank), true)
-
-	# The same plan without GHOST should be traced.
-	var bank_no_ghost := bank.replace("GHOST,", "SPIKE,")
-	expect("bank, no GHOST", play("bank_ledger", bank_no_ghost), false)
+	expect("housing, idle", play("housing_registry", "END,".repeat(20)), false)
+	expect("bank, idle", play("bank_ledger", "END,".repeat(20)), false)
 
 	# Pulling: the scripted housing win ends unexposed, so nothing is
 	# pulled; probing on the last turn pulls EVICT.
-	if c.pulled != "":
-		print("FAIL housing pulled %s without being exposed" % c.pulled)
-		failures += 1
-	var housing_probe := housing.replace("END,SPIKE,SPIKE,SPIKE,END,SPIKE,SPIKE",
-		"END,SPIKE,SPIKE,SPIKE,END,PROBE,SPIKE,SPIKE")
+	c = play("housing_registry", housing)
+	check("housing pulls nothing unexposed", c.pulled == "", c.pulled)
+	var housing_probe := housing.replace("PATCH,SPIKE", "PROBE,SPIKE")
 	c = play("housing_registry", housing_probe)
 	expect("housing, probe at the end", c, true)
-	if c.pulled != "EVICT":
-		print("FAIL housing should pull EVICT, pulled '%s'" % c.pulled)
-		failures += 1
+	check("housing pulls EVICT", c.pulled == "EVICT", c.pulled)
 	# Owning the program already means nothing new is pulled.
 	c = play("housing_registry", housing_probe, {"PROBE": 1, "DRILL": 1, "SPIKE": 1,
 		"MIRROR": 1, "PATCH": 1, "GHOST": 1, "EVICT": 1},
 		["PROBE", "DRILL", "SPIKE", "MIRROR", "PATCH", "GHOST"])
-	if c.pulled != "":
-		print("FAIL pulled %s although it is owned" % c.pulled)
-		failures += 1
+	check("nothing pulled when owned", c.pulled == "", c.pulled)
 
-	# FREEZE makes the ICE skip its next action: no trace from VERIFY.
+	# The bank's trace: FREEZE makes the ICE skip VERIFY, so only the
+	# round's trace is added.
 	c = play("bank_ledger", "FREEZE,END", {"FREEZE": 1, "PROBE": 1})
-	if c.trace != 12 or c.integrity != 20 or c.intent_index != 1:
-		print("FAIL FREEZE: trace %d, integrity %d, intent %d" % [c.trace, c.integrity,
-			c.intent_index])
-		failures += 1
-	else:
-		print("ok   FREEZE skips VERIFY: trace %d" % c.trace)
+	check("FREEZE skips VERIFY", c.trace == c.trace_per_round and c.integrity == 20
+		and c.intent_index == 1, "trace %d, integrity %d, intent %d" % [c.trace, c.integrity,
+		c.intent_index])
 
-	# SUNNY tier 1: DEFLECT (round 2's intent) eats the next program, so a
-	# good plan opens round 3 with a cheap one.
-	var sunny := "PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END,PROBE,SPIKE,SPIKE,END,PROBE,DRILL"
-	c = play("sunny_support", sunny)
-	expect("sunny, sacrifice to the deflect", c, true)
+	# SUNNY tier 1: DEFLECT (round 2's intent) eats the next program.
 	c = play("sunny_support", "SPIKE,END,SPIKE,END,DRILL")
-	if c.core != 22 - 0 or c.shell != 6 - 1 - 1:
-		# Round 1: SPIKE hits shell (1). GREET heals nothing (full core).
-		# Round 2: SPIKE hits shell (1). DEFLECT arms. Round 3: DRILL deflected.
-		print("FAIL deflect: shell %d, core %d" % [c.shell, c.core])
-		failures += 1
-	else:
-		print("ok   DEFLECT ate DRILL: shell %d, core %d" % [c.shell, c.core])
-	# REDIRECT sends ESCALATE's 6 damage into the core.
-	c = Combat.new("sunny_support", {"cycles": 3, "integrity": 20}, {"REDIRECT": 1})
-	c.intent_index = 3          # ESCALATE comes next
+	# Round 1: SPIKE hits shell (1). GREET heals nothing (full core).
+	# Round 2: SPIKE hits shell (1). DEFLECT arms. Round 3: DRILL deflected.
+	check("DEFLECT eats DRILL", c.core == c.max_core and c.shell == c.max_shell - 2,
+		"shell %d, core %d" % [c.shell, c.core])
+	# REDIRECT sends ESCALATE's damage into the core.
+	c = Combat.new("sunny_support", DECK, {"REDIRECT": 1})
+	c.intent_index = intent_index("sunny_support", "ESCALATE")
 	c.run("REDIRECT")
 	c.end_turn()
-	if c.core != 22 - 6 or c.integrity != 20:
-		print("FAIL REDIRECT: core %d, integrity %d" % [c.core, c.integrity])
-		failures += 1
-	else:
-		print("ok   REDIRECT reflects ESCALATE: core %d" % c.core)
+	check("REDIRECT reflects ESCALATE",
+		c.core == c.max_core - int(intent("sunny_support", "ESCALATE")["damage"])
+		and c.integrity == 20, "core %d, integrity %d" % [c.core, c.integrity])
 
 	# Mizuchi's APPRAISER: DEPRECIATE ignores ward.
-	c = Combat.new("mizuchi_ledger", {"cycles": 3, "integrity": 20}, {"MIRROR": 1})
-	c.intent_index = 2          # DEPRECIATE comes next
+	c = Combat.new("mizuchi_ledger", DECK, {"MIRROR": 1})
+	c.intent_index = intent_index("mizuchi_ledger", "DEPRECIATE")
 	c.run("MIRROR")
 	c.end_turn()
-	if c.integrity != 15:
-		print("FAIL DEPRECIATE should pierce ward: integrity %d" % c.integrity)
-		failures += 1
-	else:
-		print("ok   DEPRECIATE ignores ward")
-	# A sensible run with an upgraded DRILL, the kind of deck a player has
-	# by Act 2, wins.
-	var act2 := {"PROBE": 1, "DRILL": 2, "SPIKE": 1, "MIRROR": 1, "PATCH": 1, "GHOST": 1}
-	var ledger := "PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END,PROBE,DRILL,END,MIRROR,PATCH,END," \
-		+ "PROBE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE,END,PROBE,SPIKE,SPIKE"
-	expect("ledger, Act 2 deck", play("mizuchi_ledger", ledger, act2), true)
+	check("DEPRECIATE ignores ward",
+		c.integrity == 20 - int(intent("mizuchi_ledger", "DEPRECIATE")["damage"]),
+		str(c.integrity))
 
 	# The EXAMINER: answering a quiz damages it; ignoring one adds trace.
-	c = Combat.new("licensing_bureau", {"cycles": 3, "integrity": 20},
-		{"PROBE": 1, "SPIKE": 1})
+	c = Combat.new("licensing_bureau", DECK, {"PROBE": 1, "SPIKE": 1})
+	var quiz := intent("licensing_bureau", "QUIZ")
 	c.run("PROBE")
 	c.end_turn()
-	var answered := c.core == 34 - 6         # 4, exposed by PROBE: +50%
+	var answered := c.core == c.max_core - int(int(quiz["pass"]) * Combat.EXPOSED_FACTOR)
 	c.end_turn()                # MIRROR quiz, unanswered
-	if not answered or c.trace != 10 + 15 + 10:
-		print("FAIL quiz: core %d, trace %d" % [c.core, c.trace])
-		failures += 1
-	else:
-		print("ok   EXAMINER quizzes: answered -4 core, missed +15 trace")
+	check("EXAMINER quizzes: answered hurts it, missed adds trace",
+		answered and c.trace == 2 * c.trace_per_round + int(quiz["trace"]),
+		"core %d, trace %d" % [c.core, c.trace])
 	# OVERCLOCK grants a cycle.
-	c = Combat.new("licensing_bureau", {"cycles": 3, "integrity": 20}, {"OVERCLOCK": 1})
+	c = Combat.new("licensing_bureau", DECK, {"OVERCLOCK": 1})
 	c.run("OVERCLOCK")
-	if c.cycles != 4:
-		print("FAIL OVERCLOCK: cycles %d" % c.cycles)
-		failures += 1
-	else:
-		print("ok   OVERCLOCK: 4 cycles")
-	# A run that answers every quiz wins with an Act 2 deck.
-	var exam := "PROBE,DRILL,END,MIRROR,SPIKE,SPIKE,END,PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END," \
-		+ "PROBE,SPIKE,SPIKE,END,MIRROR,SPIKE,SPIKE,END,PROBE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE"
-	expect("examiner, Act 2 deck", play("licensing_bureau", exam, act2), true)
+	check("OVERCLOCK: 4 cycles", c.cycles == 4, str(c.cycles))
 
 	# The customs INSPECTOR's STAMP locks a program for two turns, and
 	# CLEARANCE lifts it.
-	c = Combat.new("customs_ledger", {"cycles": 3, "integrity": 20},
-		{"SPIKE": 1, "CLEARANCE": 1})
+	c = Combat.new("customs_ledger", DECK, {"SPIKE": 1, "CLEARANCE": 1})
 	c.end_turn()                # STAMP
 	var stamped := c.locked
 	c.end_turn()                # INSPECT: still locked
 	var still := c.locked == stamped and stamped != ""
 	c.run("CLEARANCE")
-	if not still or c.locked != "" or c.ward != 3:
-		print("FAIL STAMP/CLEARANCE: stamped %s, still %s, now '%s', ward %d" % [
-			stamped, still, c.locked, c.ward])
-		failures += 1
-	else:
-		print("ok   STAMP locks two turns; CLEARANCE lifts it")
-	var customs := "PROBE,DRILL,END,DRILL,SPIKE,END,PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END," \
-		+ "PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END,PROBE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE"
-	expect("customs, Act 2 deck", play("customs_ledger", customs, act2), true)
+	check("STAMP locks two turns; CLEARANCE lifts it", still and c.locked == "" and c.ward == 3,
+		"stamped %s, still %s, now '%s', ward %d" % [stamped, still, c.locked, c.ward])
 
 	# LAUNDRY's LAYER heals; SKIM pays 100 yen per point of core damage.
-	c = Combat.new("laundry_node", {"cycles": 3, "integrity": 20}, {"SKIM": 1})
+	c = Combat.new("laundry_node", DECK, {"SKIM": 1})
 	c.shell = 0
 	c.run("SKIM")
-	if c.core != 26 - 3 or c.skimmed != 300:
-		print("FAIL SKIM: core %d, skimmed %d" % [c.core, c.skimmed])
-		failures += 1
-	else:
-		print("ok   SKIM: 3 core damage, 300 yen")
-	var laundry := "PROBE,DRILL,END,DRILL,SPIKE,END,PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END," \
-		+ "PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END,PROBE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE"
-	expect("laundry, Act 2 deck", play("laundry_node", laundry, act2), true)
+	check("SKIM: 3 core damage, 300 yen", c.core == c.max_core - 3 and c.skimmed == 300,
+		"core %d, skimmed %d" % [c.core, c.skimmed])
+	c = Combat.new("laundry_node", DECK, {"SPIKE": 1})
+	c.shell = 0
+	c.intent_index = intent_index("laundry_node", "LAYER")
+	c.run("SPIKE")
+	c.end_turn()
+	check("LAYER restores core", c.core == c.max_core, str(c.core))
 
 	# The REPOSSESSOR's SEIZE takes the costliest loaded program for the
 	# rest of the run; RECLAIM brings it back and adds two cycles.
-	c = Combat.new("claims_ledger", {"cycles": 3, "integrity": 20},
-		{"PROBE": 1, "DRILL": 1, "SPIKE": 1, "RECLAIM": 1})
-	c.end_turn()                # NOTICE
+	c = Combat.new("claims_ledger", DECK, {"PROBE": 1, "DRILL": 1, "SPIKE": 1, "RECLAIM": 1})
+	c.intent_index = intent_index("claims_ledger", "SEIZE")
 	c.end_turn()                # SEIZE
 	var took: String = c.seized[0] if not c.seized.is_empty() else ""
 	var gone := not c.can_run("DRILL")
 	c.run("RECLAIM")
-	if took != "DRILL" or not gone or not "DRILL" in c.loadout or c.cycles != 4:
-		print("FAIL SEIZE/RECLAIM: took %s, gone %s, loadout %s, cycles %d" % [
-			took, gone, c.loadout, c.cycles])
-		failures += 1
-	else:
-		print("ok   SEIZE takes DRILL; RECLAIM returns it with 2 cycles")
-	var claims := "PROBE,DRILL,END,DRILL,SPIKE,END,PROBE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE,END," \
-		+ "PROBE,SPIKE,SPIKE,END,PATCH,SPIKE,END,PROBE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE,END," \
-		+ "PROBE,SPIKE,SPIKE"
-	expect("claims, Act 2 deck", play("claims_ledger", claims, act2), true)
+	check("SEIZE takes DRILL; RECLAIM returns it with 2 cycles",
+		took == "DRILL" and gone and "DRILL" in c.loadout and c.cycles == 4,
+		"took %s, gone %s, loadout %s, cycles %d" % [took, gone, c.loadout, c.cycles])
+
+	# TRIAGE heals itself; WORM keeps eating the core under it.
+	c = Combat.new("clinic_network", DECK, {"WORM": 1, "SPIKE": 1})
+	c.run("WORM")
+	c.end_turn()                # TRIAGE (core full), then the worm bites
+	check("WORM bites the core each turn", c.core == c.max_core - 2 and c.worm_turns == 2,
+		"core %d, worm %d" % [c.core, c.worm_turns])
 
 	# ESCALATION's MIMIC copies the last program of the turn: end on
-	# DRILL and take 5; end on MIRROR and it gains shell instead.
-	c = Combat.new("sunny_escalation", {"cycles": 3, "integrity": 20},
-		{"DRILL": 1, "MIRROR": 1, "ECHO": 1, "SPIKE": 1})
-	c.intent_index = 1          # MIMIC comes next
+	# DRILL and take its damage; end on MIRROR and it gains shell instead.
+	c = Combat.new("sunny_escalation", DECK, {"DRILL": 1, "MIRROR": 1, "SPIKE": 1})
+	c.intent_index = intent_index("sunny_escalation", "MIMIC")
 	c.run("DRILL")
 	c.end_turn()
-	var hit := c.integrity == 15
-	c = Combat.new("sunny_escalation", {"cycles": 3, "integrity": 20},
-		{"DRILL": 1, "MIRROR": 1, "SPIKE": 1})
-	c.intent_index = 1
+	var hit := c.integrity == 20 - 5
+	c = Combat.new("sunny_escalation", DECK, {"DRILL": 1, "MIRROR": 1, "SPIKE": 1})
+	c.intent_index = intent_index("sunny_escalation", "MIMIC")
 	c.run("DRILL")
 	c.run("MIRROR")
 	c.end_turn()
-	if not hit or c.integrity != 20 or c.shell != 8 - 5 + 5:
-		print("FAIL MIMIC: hit %s, integrity %d, shell %d" % [hit, c.integrity, c.shell])
-		failures += 1
-	else:
-		print("ok   MIMIC copies DRILL as damage and MIRROR as shell")
+	check("MIMIC copies DRILL as damage and MIRROR as shell",
+		hit and c.integrity == 20 and c.shell == c.max_shell,
+		"hit %s, integrity %d, shell %d" % [hit, c.integrity, c.shell])
 	# ECHO repeats the previous program for free.
-	c = Combat.new("sunny_escalation", {"cycles": 3, "integrity": 20}, {"SPIKE": 1, "ECHO": 1})
+	c = Combat.new("sunny_escalation", DECK, {"SPIKE": 1, "ECHO": 1})
 	c.run("SPIKE")
 	c.run("ECHO")
-	if c.cycles != 2 or c.shell != 8 - 2:
-		print("FAIL ECHO: cycles %d, shell %d" % [c.cycles, c.shell])
-		failures += 1
-	else:
-		print("ok   ECHO repeats SPIKE for free")
+	check("ECHO repeats SPIKE for free", c.cycles == 2 and c.shell == c.max_shell - 2,
+		"cycles %d, shell %d" % [c.cycles, c.shell])
+
+	# RETENTION never damages; HOLD keeps the player in, UNSUBSCRIBE lets go.
+	c = Combat.new("sunny_retention", DECK, {"UNSUBSCRIBE": 1})
+	var harmless: bool = Combat.ice_specs()["sunny_retention"]["pattern"].all(
+		func(it): return not it.has("damage"))
+	c.end_turn()                # HOLD
+	var held := c.retained
+	c.run("UNSUBSCRIBE")
+	check("HOLD blocks jacking out; UNSUBSCRIBE releases it",
+		harmless and held and not c.retained and c.integrity == 20,
+		"harmless %s, held %s, retained %s" % [harmless, held, c.retained])
+
+	# LEGAL's TERMS lock a program for three turns; LOOPHOLE lifts it.
+	c = Combat.new("sunny_legal", DECK, {"SPIKE": 1, "MIRROR": 1, "LOOPHOLE": 1})
+	c.end_turn()                # TERMS
+	var termed := c.locked
+	c.end_turn()
+	c.end_turn()
+	var held3 := c.locked == termed and termed != ""
+	c.run("LOOPHOLE")
+	check("TERMS lock three turns; LOOPHOLE lifts them", held3 and c.locked == "",
+		"termed %s, held %s, now '%s'" % [termed, held3, c.locked])
 
 	# The copy: READ makes its next hit +50%; COUNTER locks the habit for
 	# two player turns.
-	c = Combat.new("copy_duel", {"cycles": 3, "integrity": 20}, act2)
+	c = Combat.new("copy_duel", DECK, {"PROBE": 1, "DRILL": 1, "SPIKE": 1, "MIRROR": 1})
 	c.habit = "SPIKE"
 	c.end_turn()                # READ
-	c.end_turn()                # DRILL 6, read: 9
-	var read_ok := c.integrity == 11
-	c.end_turn()                # COUNTER: 2 damage, SPIKE locked
+	c.end_turn()                # DRILL, read
+	var read_ok := c.integrity == 20 - int(int(intent("copy_duel", "DRILL")["damage"])
+		* Combat.EXPOSED_FACTOR)
+	c.end_turn()                # COUNTER: SPIKE locked
 	var locked1 := c.locked == "SPIKE"
 	c.end_turn()                # MIRROR: still locked
 	var locked2 := c.locked == "SPIKE"
 	c.end_turn()                # READ: lock expired
-	if not read_ok or not locked1 or not locked2 or c.locked == "SPIKE":
-		print("FAIL copy: read %s, locked %s/%s, then '%s'" % [read_ok, locked1, locked2, c.locked])
-		failures += 1
-	else:
-		print("ok   copy READs and COUNTERs the habit for two turns")
-	# Growth beats the past: an upgraded deck that spreads its attacks wins.
-	var duel := "PROBE,DRILL,END,DRILL,MIRROR,END,PROBE,DRILL,END,MIRROR,SPIKE,SPIKE,END," \
-		+ "PROBE,DRILL,END,DRILL,SPIKE,END,PROBE,DRILL,END,SPIKE,SPIKE,SPIKE"
-	var duelist := {"PROBE": 1, "DRILL": 3, "SPIKE": 2, "MIRROR": 2, "PATCH": 2, "GHOST": 1}
-	c = Combat.new("copy_duel", {"cycles": 3, "integrity": 20}, duelist)
-	c.habit = "SPIKE"
-	for step in duel.split(",", false):
-		if c.over:
-			break
-		if step == "END":
-			c.end_turn()
-		elif c.can_run(step):
-			c.run(step)
-	expect("copy duel, grown deck", c, true)
+	check("copy READs and COUNTERs the habit for two turns",
+		read_ok and locked1 and locked2 and c.locked != "SPIKE",
+		"read %s, locked %s/%s, then '%s'" % [read_ok, locked1, locked2, c.locked])
 
-	# RETENTION never damages; HOLD keeps the player in, UNSUBSCRIBE lets go.
-	c = Combat.new("sunny_retention", {"cycles": 3, "integrity": 20}, {"UNSUBSCRIBE": 1})
-	c.end_turn()                # HOLD
-	var held := c.retained
-	c.run("UNSUBSCRIBE")
-	if not held or c.retained or c.integrity != 20:
-		print("FAIL RETENTION: held %s, retained %s" % [held, c.retained])
-		failures += 1
-	else:
-		print("ok   HOLD blocks jacking out; UNSUBSCRIBE releases it")
-	var retention := "PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END,PROBE,DRILL,END,SPIKE,SPIKE,GHOST,END," \
-		+ "PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END,PROBE,SPIKE,SPIKE"
-	expect("retention, Act 2 deck", play("sunny_retention", retention, act2), true)
+	# The civil REGISTRAR's REVOKE pierces ward and takes a program.
+	c = Combat.new("civil_registry", DECK, {"DRILL": 1, "SPIKE": 1, "MIRROR": 1})
+	c.intent_index = intent_index("civil_registry", "REVOKE")
+	c.run("MIRROR")
+	c.end_turn()
+	check("REVOKE pierces ward and seizes DRILL",
+		c.integrity == 20 - int(intent("civil_registry", "REVOKE")["damage"])
+		and c.seized == ["DRILL"], "integrity %d, seized %s" % [c.integrity, c.seized])
 
-	# TRIAGE heals itself every other round; WORM outlasts it.
-	var clinic := "PROBE,DRILL,END,WORM,SPIKE,SPIKE,END,PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END," \
-		+ "PROBE,WORM,SPIKE,END,SPIKE,SPIKE,SPIKE,END,PROBE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE"
-	var with_worm := act2.duplicate()
-	with_worm["WORM"] = 1
-	expect("clinic, WORM deck", play("clinic_network", clinic, with_worm), true)
-
-	# The finale chain: integrity carries from one run into the next, and
-	# a copy given the player's name makes SUNNY's trace stand still.
-	var finale := {"PROBE": 1, "DRILL": 3, "SPIKE": 3, "MIRROR": 2, "PATCH": 2, "GHOST": 2,
-		"WORM": 1}
-	var fin_script := "PROBE,DRILL,END,WORM,SPIKE,SPIKE,END,PROBE,DRILL,END,MIRROR,SPIKE,SPIKE,END," \
-		+ "PROBE,DRILL,END,PATCH,SPIKE,END,PROBE,SPIKE,SPIKE,SPIKE,END,DRILL,SPIKE,END," \
-		+ "PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END,PROBE,DRILL,END,SPIKE,SPIKE,SPIKE"
-	var hp := 24
-	for target in ["kcf_sandbox", "kcf_core", "sunny_core"]:
-		c = Combat.new(target, {"cycles": 4, "integrity": 24, "start_integrity": hp}, finale)
-		for step in fin_script.split(",", false):
-			if c.over:
-				break
-			if step == "END":
-				c.end_turn()
-			elif c.can_run(step):
-				c.run(step)
-		expect("finale %s, carried %d integrity" % [target, hp], c, true)
-		hp = c.integrity
+	# The finale: CUSTOMER FUTURES seizes, and a copy given the player's
+	# name makes SUNNY's trace stand still.
+	c = Combat.new("kcf_core", DECK, {"DRILL": 1, "SPIKE": 1})
+	c.intent_index = intent_index("kcf_core", "PENDING")
+	c.end_turn()
+	check("PENDING seizes DRILL", c.seized == ["DRILL"], str(c.seized))
 	c = Combat.new("sunny_core", {"cycles": 3, "integrity": 20, "no_trace": true}, {})
 	c.end_turn()
 	c.end_turn()
 	c.end_turn()                # GREET, DEFLECT, ESCALATE: no trace from rounds
-	if c.trace != 0:
-		print("FAIL no_trace: trace %d" % c.trace)
-		failures += 1
-	else:
-		print("ok   nobody can't be traced: trace stays 0")
+	check("nobody can't be traced: trace stays 0", c.trace == 0, str(c.trace))
 
-	quit(1 if failures > 0 else 0)
+
+## Whole fights (tests/eras.json): competent play with each era's typical
+## purchases wins; the starting deck wins the opening and the repeatable
+## job and loses everything after; autopilot loses the late fights.
+## make difficulty proves the starting deck's losses with a beam search;
+## here the competent policy stands in for it.
+func fights() -> void:
+	var d := Difficulty.new()
+	for era in d.eras:
+		for target in era["targets"]:
+			var r: Dictionary = d.measure_buys(target, era["typical"], "greedy")
+			check("%s, %s purchases, competent: won round %d, integrity %d, trace %d" % [
+				target, era["id"], r["rounds"], r["integrity"], r["trace"]], r["won"],
+				r.get("why", ""))
+			var s: Dictionary = d.measure_buys(target, [], "greedy")
+			if target in d.starter_wins:
+				check("%s, starting deck, competent: won round %d, integrity %d" % [target,
+					s["rounds"], s["integrity"]], s["won"], s.get("why", ""))
+			else:
+				check("%s, starting deck, competent: loses (%s)" % [target, s.get("why", "")],
+					not s["won"], "won round %d" % s["rounds"])
+	# Autopilot (never PROBE, never MIRROR) loses the late fights.
+	for target in ["mizuchi_ledger", "copy_duel", "finale"]:
+		var r: Dictionary = d.measure_buys(target, d.era_of(target)["typical"], "sloppy")
+		check("%s, autopilot loses (%s)" % [target, r.get("why", "")], not r["won"],
+			"won round %d" % r["rounds"])
+	# Purchases are priced and chained as the shops sell them.
+	check("DRILL III needs DRILL II", d.cost(["DRILL:3"]) == d.cost(["DRILL:2", "DRILL:3"])
+		and d.closure(["DRILL:3"]) == ["DRILL:2", "DRILL:3"], str(d.closure(["DRILL:3"])))
+	var buffed: Dictionary = d.deck_from(["neural_buffer", "SPIKE:2"])
+	check("deck parts and upgrades build the deck", buffed["deck"]["integrity"] == 24
+		and buffed["owned"]["SPIKE"] == 2, str(buffed))
