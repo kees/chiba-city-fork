@@ -81,10 +81,15 @@ game/art/splash.png: $(SPLASH_FONT) $(MONO_FONT)
 # game/art/fx/SCENE.ID.png, what the game subtracts to dim them. Built
 # from the background, never the other way around: a new background
 # rebuilds its effects, but editing effects never re-renders a scene.
+# The prerequisites are what tools/fx.sh keys its Blender pass on, the
+# scene script and lib.py included: a light group's dark render is a
+# render of the scene, so a change there must reach it even when the
+# background itself is not re-rendered.
 fx: $(FX)
 
 game/data/locations/%.fx.json: assets/fx/%.json assets/blender/fx.py tools/fx.sh \
-		tools/fx_finish.py tools/paint.py game/art/bg/%.png
+		tools/fx_finish.py tools/paint.py game/art/bg/%.png \
+		assets/blender/%.py assets/blender/lib.py
 	RES=$(RES) SAMPLES=$(SAMPLES) LOOK=$(LOOK) BLENDER=$(BLENDER) tools/fx.sh $*
 
 characters: $(PORTRAITS)
