@@ -85,7 +85,10 @@ pulled from ICE and sells each one back at twice what she paid
 (`game/data/resale.json`, kept apart from the files `make difficulty`
 measures, since no fight depends on a pulled program; user,
 2026-12-22); selling REDIRECT closes the finale's "Make it rate itself"
-until it is bought back. Items
+until it is bought back. The deck can be upgraded from the TANUKI MK2
+to the leaky RAIJU PROTO-1 (+2 memory, +1 cycle, +5 trace every
+round): with the Director's job, or at the prize window after his call
+(`design/combat.md`). Items
 (`game/data/items.json`) are flags named `item_ID`, shown in the ITEMS
 browser. Every NPC line is voiced with VoxCPM2, and the copy
 speaks through a synthetic filter.
@@ -261,10 +264,9 @@ resolution.
 
 - Whether a soft deadline (Kuroda's notice period) drives Act 2, or
   pressure comes only from the copy's escalation.
-- Windows export: the official Windows templates are already in
-  `cache/godot-templates/` (from `tools/fetch_godot_templates.sh`); a
-  Windows preset is still to add. Wine is not currently installable on
-  this Debian (forky/sid), so testing needs a Windows machine.
+- Windows: `make export-windows` builds it (user, 2026-12-22), but it
+  is untested: Wine is not currently installable on this Debian
+  (forky/sid), so testing needs a Windows machine.
 
 ## Toolchain
 
@@ -346,6 +348,11 @@ Debian packages:
   frames) are built inside `with lib.prop(seed, ...)`, which sets the
   whole group a little off true, deterministically; fixed fittings
   (racks, pods, counters) are built outside it and stay square.
+  Shared scene parts live in `assets/blender/parts/` (a scene imports
+  one with `from parts import X`): `sunny_logo`, SUNNY's sun from its
+  portrait, on its screens and signs. The Makefile re-renders, and
+  `fx.sh` re-keys, exactly the scenes that import a changed part; keep
+  parts out of `lib.py`, which every scene depends on.
 - `fx`: scene effects, `tools/fx.sh SCENE` per location. Effects are
   declared in `assets/fx/SCENE.json`, by the Blender object names the
   scene script gives: `light` (a group of emitters and lights that
@@ -422,6 +429,20 @@ Debian packages:
   shared libraries (Embree, Recast, ENet, OpenXR, libturbojpeg 3) and
   failed to run on the user's laptop. The exported binary takes the
   same test arguments, so `tools/shots.sh`-style checks work on it too.
+- `export-windows`: the 64-bit Windows build in `build/export/windows/`
+  (`chiba-city.exe` plus `chiba-city.pck`), from the official template:
+  the folder a Steam depot or a zip ships. Godot writes the icon and
+  version resources (product Chiba City Fork, company Saturnian Press)
+  into the .exe itself, without rcedit. Unsigned; untested here (no
+  Wine).
+- `site`: the game's website in `build/site/` (`tools/site.py`, from
+  `site/index.html` and `site/style.css`), to upload as is to
+  https://saturnianpress.com/chiba-city-fork/ (every link is relative):
+  the game's fonts and palette, rain, the corridor as backdrop,
+  screenshots from `build/shots/`, a SUNNY rating widget, an AI
+  disclosure, and a download per export present in `build/export/`
+  (Linux tar.gz, Windows zip, Android APK) with `SHA256SUMS.txt`.
+  For a release, build the exports and screenshots first.
 - `export-android`: a signed release APK for arm64 phones,
   `build/export/android/chiba-city.apk`, sideloaded by copying it to the
   phone. Without root or Google's SDK installer: Godot's official
@@ -558,7 +579,9 @@ game/            Godot project: scripts/, scenes/, shaders/, data/, art/
 tools/           pipeline: dialog.py, voxcpm_voices.py, voice_gallery.py,
                  paint.py, audio.py, art.sh, fx.sh, fx_finish.py,
                  character.sh, fetch_*.sh, shipped_gallery.py, shots.sh,
-                 simulate.py, android_stage.sh, android_keystore.sh
+                 simulate.py, android_stage.sh, android_keystore.sh,
+                 site.py
+site/            the game's website: index.html template and style.css
 build/           render intermediates and screenshots (git-ignored)
 keys/            the APK signing key (git-ignored; back it up)
 cache/           MPFB, MakeHuman assets, downloads (git-ignored)

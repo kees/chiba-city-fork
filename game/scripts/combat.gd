@@ -119,11 +119,14 @@ var won := false
 var _rng := RandomNumberGenerator.new()
 
 
-## deck: {"cycles", "integrity"}; owned: {id: level}; loadout: ids to load.
-## With no loadout, every owned program is loaded.
-func _init(target: String, deck := {}, owned := {}, load_ids := [], seed := 917) -> void:
+## deck: {"cycles", "integrity", "leak"}; owned: {id: level}; loadout: ids
+## to load. With no loadout, every owned program is loaded. With no target,
+## a blank fight for a copy to fill in (tests/difficulty.gd clone()).
+func _init(target := "", deck := {}, owned := {}, load_ids := [], seed := 917) -> void:
 	_rng.seed = seed
 	target_id = target
+	if target == "":
+		return
 	var spec: Dictionary = ice_specs()[target]
 	ice_name = spec["name"]
 	target_name = spec["target"]
@@ -141,6 +144,8 @@ func _init(target: String, deck := {}, owned := {}, load_ids := [], seed := 917)
 	cycles = max_cycles
 	max_integrity = int(deck.get("integrity", 20))
 	integrity = mini(int(deck.get("start_integrity", max_integrity)), max_integrity)
+	# A leaky deck adds to the trace every round, on top of the ICE's own.
+	trace_per_round += int(deck.get("leak", 0))
 	if deck.get("no_trace", false):
 		trace_per_round = 0
 	var own := owned.duplicate()
@@ -183,6 +188,17 @@ func can_run(id: String) -> bool:
 	return cost(id) <= cycles
 
 
+## Whether a program's lasting effect is in play: PROBE's exposure, a ward,
+## a decoy, a worm, a reflection, or a freeze. One-shot effects never are.
+func active(id: String) -> bool:
+	if not levels.has(id):
+		return false
+	var lv := level_spec(id, levels[id])
+	return (lv.has("expose") and exposed()) or (lv.has("ward") and ward > 0) \
+		or (lv.has("decoy") and decoy) or (lv.has("worm") and worm_turns > 0) \
+		or (lv.has("reflect") and reflect) or (lv.has("stun") and stunned)
+
+
 func _damage_ice(amount: int, core_only := false, shell_only := false) -> void:
 	if exposed():
 		amount = int(amount * EXPOSED_FACTOR)
@@ -214,12 +230,18 @@ func run(id: String) -> void:
 	cycles -= cost(id)
 	if charges.has(id):
 		charges[id] -= 1
+	_apply(id)
+	changed.emit()
+
+
+## A program's effect, once it has been paid for: by run(), or for free,
+## charges untouched, by ECHO.
+func _apply(id: String) -> void:
 	event.emit("program", {"name": id})
 	ran_this_turn.append(id)
 	if deflect_next:
 		deflect_next = false
 		event.emit("deflected", {"name": id})
-		changed.emit()
 		return
 	var lv := level_spec(id, levels[id])
 	var core_before := core
@@ -265,16 +287,16 @@ func run(id: String) -> void:
 		retained = false
 		event.emit("released", {})
 	if lv.has("echo"):
-		# Repeat the previous program this turn, free (charges still apply).
+		# Repeat the previous program this turn: free, and without spending
+		# its charges, so a one-charge program can run twice.
 		var prev := ""
 		for i in range(ran_this_turn.size() - 2, -1, -1):
 			if ran_this_turn[i] != "ECHO":
 				prev = ran_this_turn[i]
 				break
-		if prev != "" and (not charges.has(prev) or charges[prev] > 0):
+		if prev != "" and levels.has(prev):
 			event.emit("echo", {"name": prev})
-			cycles += cost(prev)
-			run(prev)
+			_apply(prev)
 		else:
 			event.emit("no_effect", {"name": "ECHO"})
 	if lv.has("reclaim"):
@@ -291,7 +313,6 @@ func run(id: String) -> void:
 		worm_damage = int(lv["worm"])
 		worm_turns = int(lv["turns"])
 		event.emit("worm", {"turns": worm_turns})
-	changed.emit()
 
 
 ## ESCALATION's MIMIC: the player's last program this turn, turned around.

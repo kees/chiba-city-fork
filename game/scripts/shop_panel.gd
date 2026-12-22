@@ -72,7 +72,9 @@ func _label(text: String, size: int, color: Color, font: Font = Game.FONT_MONO) 
 	return l
 
 
-## Everything on offer right now: [{label, mem, desc, price, buy}].
+## Everything on offer right now: [{label, mem, cyc, desc, price, buy}];
+## mem and cyc (a program's memory and cycles per run) are -1 for things
+## that are not programs.
 func _offers() -> Array:
 	var out := []
 	for id in _spec.get("programs", []):
@@ -80,8 +82,9 @@ func _offers() -> Array:
 			continue
 		var p: Dictionary = Combat.programs()[id]
 		var lv := Combat.level_spec(id, 1)
-		out.append({"label": id, "mem": int(p["size"]), "desc": lv["desc"],
-			"price": int(lv.get("price", 0)), "buy": _buy_program.bind(id)})
+		out.append({"label": id, "mem": int(p["size"]), "cyc": int(p["cost"]),
+			"desc": lv["desc"], "price": int(lv.get("price", 0)),
+			"buy": _buy_program.bind(id)})
 	if _spec.get("upgrades", false):
 		for id in Combat.programs():
 			if not Game.programs.has(id):
@@ -95,7 +98,8 @@ func _offers() -> Array:
 			if next.has("requires") and not Game.has_flag(next["requires"]):
 				continue
 			out.append({"label": "%s \u2192 %s" % [Combat.display_name(id, level),
-				Combat.display_name(id, level + 1)], "mem": 0, "desc": next["desc"],
+				Combat.display_name(id, level + 1)], "mem": -1,
+				"cyc": int(Combat.programs()[id]["cost"]), "desc": next["desc"],
 				"price": int(next["price"]), "buy": _upgrade.bind(id)})
 	# Pulled programs the player sold here, back on offer at the markup.
 	if _buys_pulled():
@@ -103,7 +107,7 @@ func _offers() -> Array:
 		for id in resale["prices"]:
 			if Game.has_flag("sold_" + id) and not Game.programs.has(id):
 				var p: Dictionary = Combat.programs()[id]
-				out.append({"label": id, "mem": int(p["size"]),
+				out.append({"label": id, "mem": int(p["size"]), "cyc": int(p["cost"]),
 					"desc": Combat.level_spec(id, 1)["desc"],
 					"price": int(resale["prices"][id]) * int(resale.get("markup", 2)),
 					"buy": _buy_back.bind(id)})
@@ -113,7 +117,8 @@ func _offers() -> Array:
 		if item.has("show_if") and not Game.has_flag(item["show_if"]):
 			continue
 		var ispec: Dictionary = Game.item_specs()[item["id"]]
-		out.append({"label": ispec["name"].to_upper(), "mem": 0, "desc": ispec["desc"],
+		out.append({"label": ispec["name"].to_upper(), "mem": -1, "cyc": -1,
+			"desc": ispec["desc"],
 			"price": int(item["price"]), "buy": func():
 				Game.set_flag("item_" + item["id"])
 				_status.text = "%s is yours." % ispec["name"]})
@@ -122,7 +127,7 @@ func _offers() -> Array:
 			continue
 		if part.has("requires") and not Game.has_flag(part["requires"]):
 			continue
-		out.append({"label": part["label"], "mem": 0, "desc": part["desc"],
+		out.append({"label": part["label"], "mem": -1, "cyc": -1, "desc": part["desc"],
 			"price": int(part["price"]), "buy": _buy_part.bind(part)})
 	return out
 
@@ -141,8 +146,7 @@ func _fill() -> void:
 		var name_label := _label(offer["label"], 24, Game.COLOR_TEXT, Game.FONT_HEAD)
 		name_label.custom_minimum_size = Vector2(Game.fs(300), 0)
 		row.add_child(name_label)
-		row.add_child(_label("MEM %d" % offer["mem"] if offer["mem"] > 0 else "     ",
-			20, Game.COLOR_GOLD))
+		row.add_child(_stats(offer["mem"], offer["cyc"]))
 		var desc := _label(offer["desc"], 19, Game.COLOR_DIM, Game.FONT_BODY)
 		desc.custom_minimum_size = Vector2(640, 0)
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -161,6 +165,13 @@ func _fill() -> void:
 		_list.add_child(row)
 	_fill_sell()
 	_fit.call_deferred()
+
+
+## A program's memory over its cycles per run, the numbers the deck and a
+## fight ask of it; blank (but as wide) where either is -1.
+func _stats(mem: int, cyc: int) -> Label:
+	return _label("%s\n%s" % ["MEM %d" % mem if mem >= 0 else "     ",
+		"CYC %d" % cyc if cyc >= 0 else "     "], 20, Game.COLOR_GOLD)
 
 
 ## Whether this shop buys programs pulled from ICE (data/resale.json).
@@ -185,7 +196,8 @@ func _fill_sell() -> void:
 		var name_label := _label(id, 24, Game.COLOR_TEXT, Game.FONT_HEAD)
 		name_label.custom_minimum_size = Vector2(Game.fs(300), 0)
 		row.add_child(name_label)
-		row.add_child(_label("MEM %d" % int(Combat.programs()[id]["size"]), 20, Game.COLOR_GOLD))
+		var p: Dictionary = Combat.programs()[id]
+		row.add_child(_stats(int(p["size"]), int(p["cost"])))
 		var desc := _label(Combat.level_spec(id, 1)["desc"], 19, Game.COLOR_DIM, Game.FONT_BODY)
 		desc.custom_minimum_size = Vector2(640, 0)
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -239,11 +251,9 @@ func _upgrade(id: String) -> void:
 
 
 func _buy_part(part: Dictionary) -> void:
-	Game.set_flag("bought_" + part["id"])
-	for stat in ["memory", "integrity", "cycles"]:
-		Game.deck[stat] = int(Game.deck[stat]) + int(part.get(stat, 0))
-	_status.text = "Installed. Deck: %d memory, %d cycles, %d integrity." % [
-		Game.deck["memory"], Game.deck["cycles"], Game.deck["integrity"]]
+	Game.install_part(part["id"])
+	_status.text = "Installed. %s: %d memory, %d cycles, %d integrity." % [
+		Game.deck["name"], Game.deck["memory"], Game.deck["cycles"], Game.deck["integrity"]]
 
 
 func close() -> void:

@@ -21,7 +21,7 @@ extends RefCounted
 
 ## The starting deck, which every player has.
 const STARTER := {"PROBE": 1, "DRILL": 1, "SPIKE": 1, "MIRROR": 1, "PATCH": 1, "GHOST": 1}
-const STARTER_DECK := {"cycles": 3, "integrity": 20, "memory": 8}
+const STARTER_DECK := {"cycles": 3, "integrity": 20, "memory": 8, "leak": 0}
 ## The copy COUNTERs the program used most; these are the likely ones.
 const HABITS := ["SPIKE", "DRILL"]
 const MAX_ROUNDS := 20
@@ -101,7 +101,7 @@ func deck_from(buys: Array) -> Dictionary:
 	var owned := STARTER.duplicate()
 	for id in closure(buys):
 		if catalog[id].has("part"):
-			for stat in ["memory", "integrity", "cycles"]:
+			for stat in ["memory", "integrity", "cycles", "leak"]:
 				deck[stat] = int(deck[stat]) + int(catalog[id]["part"].get(stat, 0))
 		elif ":" in id:
 			var p: PackedStringArray = id.split(":")
@@ -227,6 +227,19 @@ func loadouts(owned: Dictionary, memory: int) -> Array:
 ## (integrity carried, one loadout throughout), or the copy with the worse
 ## of its habits.
 func measure_loadout(target: String, deck: Dictionary, owned: Dictionary, policy: String,
+		load: Array) -> Dictionary:
+	# The same deck, programs, and loadout come up again and again (the
+	# cheapest-set search re-tests sets), and the result never changes.
+	var k := str([target, deck, owned, policy, load, beam_width])
+	if not _measured.has(k):
+		_measured[k] = _measure_loadout(target, deck, owned, policy, load)
+	return _measured[k].duplicate(true)
+
+
+var _measured := {}
+
+
+func _measure_loadout(target: String, deck: Dictionary, owned: Dictionary, policy: String,
 		load: Array) -> Dictionary:
 	if target == "finale":
 		var hp := int(deck["integrity"])
@@ -362,13 +375,15 @@ func play_best(c: Combat) -> Dictionary:
 				if nc.over:
 					(wins if nc.won else losses).append(n)
 					continue
+				# Each position is scored once, not again in every comparison.
+				n["s"] = score(nc)
 				var k := key(nc)
-				if not next.has(k) or score(nc) > score(next[k]["c"]):
+				if not next.has(k) or n["s"] > next[k]["s"]:
 					next[k] = n
 		if next.is_empty():
 			break
 		var nodes := next.values()
-		nodes.sort_custom(func(a, b): return score(a["c"]) > score(b["c"]))
+		nodes.sort_custom(func(a, b): return a["s"] > b["s"])
 		beam = nodes.slice(0, beam_width)
 	if not wins.is_empty():
 		wins.sort_custom(func(a, b): return rank(result(a["c"], "")) > rank(result(b["c"], "")))
@@ -472,8 +487,17 @@ func missing_copies() -> Array:
 	return out
 
 
+## A copy of a fight. It starts from a blank one: setting up a fight from
+## its target's spec cost most of a copy's time, and every field is
+## overwritten here anyway.
 func clone(c: Combat) -> Combat:
-	var n: Combat = Combat.new(c.target_id)
+	var n: Combat = Combat.new()
+	n.target_id = c.target_id
+	n.ice_name = c.ice_name
+	n.target_name = c.target_name
+	n.family = c.family
+	n.win = c.win
+	n.color = c.color
 	n.integrity = c.integrity
 	n.max_integrity = c.max_integrity
 	n.max_cycles = c.max_cycles

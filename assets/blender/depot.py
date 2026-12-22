@@ -102,17 +102,23 @@ for k in range(12):
         lib.box(f"plaque_photo_{k}", (-W / 2 + 0.04, px, pz + 0.03), (0.01, 0.11, 0.13),
                 lib.mat_basic(f"plaque_photo_{k}", (0.35, 0.33, 0.32), rough=0.6))
 lib.hotspot("plaques", (-W / 2 + 0.03, 4.175, 1.96), (0.06, 0.82, 0.96))
-# Claims terminal and kettle on a side table, right.
-TX, TY = 2.1, 1.6
+# Claims terminal and kettle on a side table, right of the desk and well
+# inside the frame (it sat at the camera's lower right edge, one corner
+# showing), turned toward the camera, its screen lit enough to spill
+# teal on the table and wall: the jack-in point should read as one.
+TX, TY = 1.65, 3.35
+TEAL = (0.2, 0.95, 0.85)
+TURN = math.radians(-30)
 lib.box("side_table", (TX, TY, 0.4), (0.8, 0.6, 0.8), m_desk)
-lib.box("terminal", (TX, TY + 0.1, 1.0), (0.45, 0.05, 0.35), m_dark,
-        rot=(math.radians(-10), 0, math.radians(-35)))
-lib.box("terminal_screen", (TX - 0.02, TY + 0.07, 1.0), (0.4, 0.01, 0.3),
-        lib.mat_emit("terminal_screen", (0.2, 0.95, 0.85), 2.5),
-        rot=(math.radians(-10), 0, math.radians(-35)))
-lib.cylinder("kettle", (TX + 0.25, TY - 0.15, 0.9), 0.08, 0.18, lib.mat_basic(
+lib.box("terminal", (TX, TY + 0.1, 1.06), (0.56, 0.06, 0.42), m_dark,
+        rot=(math.radians(-10), 0, TURN))
+lib.box("terminal_screen", (TX - 0.018, TY + 0.07, 1.06), (0.5, 0.01, 0.36),
+        lib.mat_emit("terminal_screen", TEAL, 4.0), rot=(math.radians(-10), 0, TURN))
+lib.point_light("terminal_spill", (TX - 0.25, TY - 0.45, 1.1), TEAL, 15, 0.2)
+lib.cylinder("kettle", (TX + 0.27, TY - 0.15, 0.9), 0.08, 0.18, lib.mat_basic(
     "kettle", (0.7, 0.7, 0.72), rough=0.2, metal=1.0))
-lib.hotspot("terminal", (TX, TY, 0.9), (0.8, 0.6, 0.6))
+# The hotspot hugs the terminal, clear of the desk in front and the door.
+lib.hotspot("terminal", (TX - 0.02, TY + 0.06, 1.08), (0.6, 0.3, 0.52))
 lib.box("cabinet", (-2.2, 3.6, 0.65), (0.6, 0.6, 1.3), m_desk)
 lib.hotspot("cabinet", (-2.2, 3.6, 0.65), (0.65, 0.65, 1.35))
 # The door out, on the right wall near the back corner, under a lit sign.

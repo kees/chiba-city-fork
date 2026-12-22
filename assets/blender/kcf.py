@@ -18,6 +18,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib  # noqa: E402
+from parts import sunny_logo  # noqa: E402
 
 args = lib.parse_args()
 scene = lib.reset_scene()
@@ -66,8 +67,12 @@ lib.hotspot("pods", ((PX0 + PX1) / 2, D + 0.05, 1.5), (PX1 - PX0, 0.1, 2.6))
 
 # ---------------------------------------------------------------- reception and the sign
 lib.box("reception", (-1.5, 3.6, 0.55), (2.6, 0.8, 1.1), m_pod, bevel=0.06)
-lib.box("sunny_panel", (-1.5, 3.85, 1.4), (0.8, 0.04, 0.5), lib.mat_emit("sunny_panel", GOLD, 2.5))
-lib.text("sunny_face", ": )", (-1.5, 3.82, 1.4), 0.22, m_dark)
+# SUNNY's screen: its logo, the sun of its portrait, on dark glass.
+lib.box("sunny_panel", (-1.5, 3.85, 1.4), (0.8, 0.04, 0.5),
+        lib.mat_stripes("sunny_glass", (0.02, 0.025, 0.035), (0.05, 0.04, 0.02), scale=40))
+sunny_logo.build("sunny_logo", (-1.5, 3.82, 1.4), (0, -1), 0.21,
+                 lib.mat_emit("sunny_sun", GOLD, 2.5), lib.mat_emit("sunny_rays", GOLD, 3.5),
+                 m_dark)
 lib.hotspot("reception", (-1.5, 3.6, 1.0), (2.7, 0.9, 1.9))
 lib.box("rating_sign", (-1.5, 5.2, 2.8), (3.4, 0.06, 0.55), m_pod)
 lib.text("rating_title", "OUR RATING", (-1.5, 5.16, 2.95), 0.12, m_dark)

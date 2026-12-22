@@ -15,7 +15,15 @@ to the player, unless already owned. The rule is deterministic, so a
 player who wants the prize plans to PROBE on the final turn. The Tenancy
 Warden yields EVICT (12 damage, 1 charge); KNOW-YOUR-CUSTOMER yields
 FREEZE (the ICE skips its next action, 1 charge). Pulled programs have
-`"pulled": true` in `programs.json` and are never sold.
+`"pulled": true` in `programs.json` and are never sold to the player,
+only bought from it and sold back (`resale.json`). ECHO replays the
+previous program of the turn for free and without spending that
+program's charges (user, 2026-12-22), so EVICT then ECHO hits twice.
+
+**Lasting effects** (`Combat.active`): while a program's effect is still
+in play (PROBE's exposure, MIRROR's ward, DECOY, WORM, a reflection, a
+freeze), its button in cyberspace wears a cyan border and reads ACTIVE.
+The prize window lists each program's memory and cycles per run.
 
 `make test` checks each ICE's rule headlessly (`game/tests/combat_test.gd`),
 has every era's typical purchases win its fights with competent play,
@@ -41,6 +49,21 @@ panel.
 The starting deck is the TANUKI MK2: 8 memory, 3 cycles, 20 integrity,
 exactly enough for the six starting programs. Anything bought later
 forces a choice.
+
+The RAIJU PROTO-1 (user, 2026-12-22) replaces it: +2 memory and +1
+cycle over the TANUKI, but it leaks: the trace climbs 5 more every
+round, on top of the ICE's own rate (the deck's `leak`, added to
+`trace_per_round` by `Combat.new`; user, 2026-12-22, chosen over a 10%
+head start as more on the nose). Accepting the Director's job installs
+it (`$ install raiju`, Kuroda's lanyard); anyone else can buy it at
+Tokiwa's prize window for 4,000 yen once the Director has called
+(`director_called`). It is a deck part with a `name` in `shops.json`,
+so parts already installed move over. `make test` checks that each
+era's purchases plus the RAIJU still win from act2_mid on (the leak
+never costs a win) and that the RAIJU alone loses.
+
+Cyberspace shows how fast the trace climbs on its own beside it, leak
+included: "TRACE 30% (+15 / round)".
 
 ## Targets
 

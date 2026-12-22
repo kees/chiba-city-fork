@@ -18,6 +18,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib  # noqa: E402
+from parts import sunny_logo  # noqa: E402
 
 args = lib.parse_args()
 scene = lib.reset_scene()
@@ -135,8 +136,12 @@ lib.box("fork_roof", (FX - 0.1, FY, 2.1), (1.2, 1.1, 0.05), m_dark)
 for dx in (-0.6, 0.45):
     for dy in (-0.5, 0.5):
         lib.box(f"fork_post_{dx}_{dy}", (FX + dx, FY + dy, 1.6), (0.05, 0.05, 1.0), m_dark)
-lib.box("fork_screen", (FX + 0.2, FY - 0.56, 1.35), (0.3, 0.02, 0.2),
-        lib.mat_emit("fork_screen", (1.0, 0.75, 0.2), 3.0))
+m_fork_screen = lib.mat_emit("fork_screen", (1.0, 0.75, 0.2), 3.0)
+lib.box("fork_screen", (FX + 0.2, FY - 0.56, 1.35), (0.3, 0.02, 0.2), m_fork_screen)
+# A tiny SUNNY logo in the screen's corner, in ink, its face in the
+# screen's gold: even the forklift is rated.
+sunny_logo.build("fork_sun", (FX + 0.1, FY - 0.575, 1.4), (0, -1), 0.04,
+                 m_dark, m_dark, m_fork_screen)
 lib.hotspot("forklift", (FX + 0.2, FY, 1.1), (3.0, 1.2, 2.2))
 # In the open yard, left of the office window as the camera sees it, so
 # it no longer stands between the camera and Fuse.

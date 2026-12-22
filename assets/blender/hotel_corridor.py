@@ -16,6 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib  # noqa: E402
+from parts import sunny_logo  # noqa: E402
 
 args = lib.parse_args()
 scene = lib.reset_scene()
@@ -181,8 +182,13 @@ for row in range(4):
                      0.035, 0.12, lib.mat_basic(f"can_{row}_{col}", c, rough=0.3,
                                                 metal=0.6))
 lib.box("vend_logo", (vx - 0.08, vy - 0.385, 1.76), (0.68, 0.02, 0.14), m_sunny)
-lib.text("vend_logo_text", "SUNNY", (vx - 0.08, vy - 0.40, 1.76), 0.1,
-         lib.mat_basic("logo_ink", (0.15, 0.06, 0.0), rough=0.4))
+m_logo_ink = lib.mat_basic("logo_ink", (0.15, 0.06, 0.0), rough=0.4)
+lib.text("vend_logo_text", "SUNNY", (vx - 0.08, vy - 0.40, 1.76), 0.1, m_logo_ink)
+# The logo either side of the name, printed in the name's ink, its face
+# left in the sign's gold.
+for k, dx in enumerate((-0.25, 0.25)):
+    sunny_logo.build(f"vend_sun_{k}", (vx - 0.08 + dx, vy - 0.40, 1.76), (0, -1), 0.055,
+                     m_logo_ink, m_logo_ink, m_sunny)
 lib.box("vend_slot", (vx + 0.33, vy - 0.385, 0.95), (0.12, 0.02, 0.3), m_recess)
 lib.box("vend_tray", (vx - 0.08, vy - 0.385, 0.28), (0.6, 0.02, 0.18), m_recess)
 lib.area_light("vend_spill", (vx - 0.08, vy - 0.6, 1.1), (0.7, 1.0),

@@ -124,7 +124,8 @@ func _credits() -> void:
 		"Characters built with MakeHuman assets (CC0).",
 		"Voices made with VoxCPM2 (OpenBMB, Apache-2.0).",
 		"Fonts: Chakra Petch, IBM Plex Sans, Share Tech Mono, Noto Sans JP (OFL).",
-		"", "Thank you for playing.", "", "Please do not rate this experience."]
+		"", "Thank you for playing.", "", "Please do not rate this experience.", "",
+		"https://saturnianpress.com/chiba-city-fork/"]
 	for i in lines.size():
 		var l := Label.new()
 		l.text = lines[i]

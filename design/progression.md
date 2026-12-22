@@ -147,6 +147,11 @@ integrity) and, with the operator license as well, CYCLE SPLITTER (+1
 cycle every turn). The splitter is the reason to do the licensing bureau
 before the hardest fights.
 
+Once the claim is settled and the Director has called
+(`director_called`), the RAIJU PROTO-1 deck (+2 memory, +1 cycle, +5
+trace every round; `design/combat.md`) comes with the Collections job,
+or from Tokiwa's prize window for 4,000 yen for a player who declined.
+
 ## Act 2 end: the data center
 
 The data center (`knows_datacenter`) is reachable from either the harbor

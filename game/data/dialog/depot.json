@@ -590,6 +590,35 @@
         "id": "depot.5ca149"
        },
        {
+        "type": "if",
+        "cond": {
+         "flag": "bought_raiju",
+         "negate": true
+        },
+        "then": [
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "Under the lanyard is a deck case with a Mizuchi asset tag. RAIJU PROTO-1. It is warm, and it crackles faintly, like a radio between stations.",
+          "id": "depot.4bc8db"
+         },
+         {
+          "type": "line",
+          "speaker": "kuroda",
+          "text": "Company equipment. It leaks. Everything they issue us leaks. You get used to being watched.",
+          "id": "depot.74ab17"
+         },
+         {
+          "type": "cmd",
+          "cmd": "install",
+          "args": [
+           "raiju"
+          ]
+         }
+        ],
+        "else": []
+       },
+       {
         "type": "goto",
         "node": "director_done"
        }

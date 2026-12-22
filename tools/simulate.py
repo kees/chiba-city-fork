@@ -61,10 +61,10 @@ JOBS = os.cpu_count() or 1
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "game" / "data"
 SCRIPTS = ROOT / "game" / "scripts"
-EFFECT_CMDS = {"money", "give", "take", "program", "deck"}
+EFFECT_CMDS = {"money", "give", "take", "program", "deck", "install"}
 # The dialog commands and computed-flag prefixes this simulator models.
 SIM_COMMANDS = {"set", "clear", "money", "give", "take", "program", "deck",
-                "shop", "map", "goto", "jack_in", "ending", "note", "job"}
+                "shop", "map", "goto", "jack_in", "ending", "note", "job", "install"}
 SIM_PREFIXES = {"money_", "program_"}
 
 
@@ -787,7 +787,11 @@ def converse(file, node, st0):
                 nst = setf(st, "item_" + args[0], False)
             elif cmd == "program":
                 nst = setf(st, "program_" + args[0])
-            if cmd in ("set", "clear", "money", "give", "take", "program", "deck"):
+            elif cmd == "install":
+                # A deck part given for free: the flag a purchase of it sets.
+                seen_flags.add("bought_" + args[0])
+                nst = setf(st, "bought_" + args[0])
+            if cmd in ("set", "clear", "money", "give", "take", "program", "deck", "install"):
                 work.append((here, nst, visited))
             elif cmd == "note":
                 # A learned fact is the flag note_ID, which conditions can test.

@@ -7,11 +7,14 @@
 ##
 ##   godot --headless --path game --script res://tests/difficulty_test.gd \
 ##       -- --only=TARGET [--report=OUT.json] [--beam=N] [--ice=TRIAL.json] \
-##       [--no-sets]
+##       [--no-sets] [--part=base|typical|open]
 ##
 ## --ice merges trial numbers over ice.json; --no-sets skips the purchase
-## search. Prints rounds (r), integrity left (i), and trace at the end (t)
-## per policy.
+## search. --part measures one part, as tools/difficulty.py runs them in
+## parallel: base (everything but the purchase search), or one search for
+## the cheapest winning set, down from the era's typical purchases or from
+## everything on open sale ({"set": ...}). Prints rounds (r), integrity
+## left (i), and trace at the end (t) per policy.
 extends SceneTree
 
 const Difficulty := preload("res://tests/difficulty.gd")
@@ -27,9 +30,12 @@ func _initialize() -> void:
 	var only := ""
 	var report := ""
 	var sets := true
+	var part := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--only="):
 			only = arg.substr(7)
+		elif arg.begins_with("--part="):
+			part = arg.substr(7)
 		elif arg.begins_with("--beam="):
 			d.beam_width = int(arg.substr(7))
 		elif arg.begins_with("--report="):
@@ -46,7 +52,10 @@ func _initialize() -> void:
 		for target in era["targets"]:
 			if only != "" and target != only:
 				continue
-			rows[target] = measure_target(d, era, previous, target, sets)
+			if part == "typical" or part == "open":
+				rows[target] = {"set": search(d, era, target, part)}
+			else:
+				rows[target] = measure_target(d, era, previous, target, sets and part == "")
 		previous = era["typical"]
 	if report != "":
 		var f := FileAccess.open(report, FileAccess.WRITE)
@@ -78,20 +87,29 @@ func measure_target(d, era: Dictionary, previous: Array, target: String,
 		cell(t["best"])])
 	row["sets"] = []
 	if sets and not row["starter"]["won"]:
-		# Descend from the typical purchases and from everything the shops
-		# sell without a license or a clinic record.
-		var open: Array = d.catalog.keys().filter(func(id): return d.closure([id]).all(
-			func(x): return d.catalog[x]["requires"].is_empty()))
 		var seen := {}
-		for start in [era["typical"], open]:
-			var m: Dictionary = d.minimal_set(target, start)
+		for start in ["typical", "open"]:
+			var m := search(d, era, target, start)
 			if m.is_empty() or seen.has(str(m["buys"])):
 				continue
 			seen[str(m["buys"])] = true
 			row["sets"].append(m)
-			print("%-17s cheapest   %s (¥%d): %s" % [target, ", ".join(m["buys"]), m["cost"],
-				cell(m["result"])])
 	return row
+
+
+## The cheapest winning set found descending from the era's typical
+## purchases ("typical") or from everything the shops sell without a
+## license or a clinic record ("open"); {} if that start does not win.
+func search(d, era: Dictionary, target: String, start: String) -> Dictionary:
+	var buys: Array = era["typical"]
+	if start == "open":
+		buys = d.catalog.keys().filter(func(id): return d.closure([id]).all(
+			func(x): return d.catalog[x]["requires"].is_empty()))
+	var m: Dictionary = d.minimal_set(target, buys)
+	if not m.is_empty():
+		print("%-17s cheapest   %s (¥%d): %s" % [target, ", ".join(m["buys"]), m["cost"],
+			cell(m["result"])])
+	return m
 
 
 func cell(r: Dictionary) -> String:

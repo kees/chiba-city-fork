@@ -45,7 +45,9 @@ var cyber_target := ""
 ## The player's deck: memory slots, cycles per turn, and integrity.
 ## Broke: the NetBooth's minute (¥200) is Juno's loan, found by exploring.
 const STARTING_MONEY := 0
-const STARTING_DECK := {"name": "TANUKI MK2", "memory": 8, "cycles": 3, "integrity": 20}
+## leak: trace a leaky deck adds every round, on top of the ICE's own.
+const STARTING_DECK := {"name": "TANUKI MK2", "memory": 8, "cycles": 3, "integrity": 20,
+	"leak": 0}
 const STARTING_PROGRAMS := {"PROBE": 1, "DRILL": 1, "SPIKE": 1, "MIRROR": 1,
 	"PATCH": 1, "GHOST": 1}
 var deck: Dictionary = STARTING_DECK.duplicate()
@@ -77,6 +79,29 @@ func shops() -> Dictionary:
 			if parsed is Dictionary:
 				_shops = parsed
 	return _shops
+
+
+## A deck part from any shop's "deck" list, by id; empty if none.
+func deck_part(id: String) -> Dictionary:
+	for sid in shops():
+		for part in shops()[sid].get("deck", []):
+			if part["id"] == id:
+				return part
+	return {}
+
+
+## Install a deck part (bought, or given by $ install): flag bought_ID and
+## add its stats. A part with a name is a new deck, and takes the name;
+## parts already installed move over to it.
+func install_part(id: String) -> void:
+	var part := deck_part(id)
+	if part.is_empty() or has_flag("bought_" + id):
+		return
+	set_flag("bought_" + id)
+	for stat in ["memory", "integrity", "cycles", "leak"]:
+		deck[stat] = int(deck.get(stat, 0)) + int(part.get(stat, 0))
+	if part.has("name"):
+		deck["name"] = part["name"]
 
 
 var _resale := {}
@@ -1067,6 +1092,11 @@ func run_command(cmd: String, args: Array) -> bool:
 			# Raise a deck stat: memory, cycles, or integrity.
 			deck[args[0]] = int(deck[args[0]]) + int(args[1])
 			toast("Deck %s +%s" % [args[0], args[1]])
+		"install":
+			# Install a shop's deck part for free (data/shops.json "deck").
+			if not has_flag("bought_" + args[0]):
+				install_part(args[0])
+				toast("Installed: %s" % deck_part(args[0]).get("label", args[0]))
 		"ending":
 			goto_scene.call_deferred("res://scenes/ending.tscn")
 			return true

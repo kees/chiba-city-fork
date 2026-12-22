@@ -100,6 +100,12 @@ director: An asset that wins against Mizuchi in its own ledger is an asset worth
     kuroda: It is your own file, Director. It is closed. #id:depot.be0a01
     director: Then you'll find it quickly. I like a collector who starts with what they know. #id:depot.b23aba
     : The screen goes dark. Kuroda opens a drawer, takes out a lanyard, and slides it across the desk without meeting your eyes. #id:depot.5ca149
+    # The job's deck; a player who declines can buy one at Tokiwa's prize
+    # window (shops.json, requires director_called).
+    if !bought_raiju
+        : Under the lanyard is a deck case with a Mizuchi asset tag. RAIJU PROTO-1. It is warm, and it crackles faintly, like a radio between stations. #id:depot.4bc8db
+        kuroda: Company equipment. It leaks. Everything they issue us leaks. You get used to being watched. #id:depot.74ab17
+        $ install raiju
     -> director_done
 * No. #id:depot.678977
     director: A pity. Agent Kuroda, note that the former asset declined. Be courteous about it. #id:depot.a7c085

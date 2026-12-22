@@ -24,6 +24,10 @@ scene_chars = $(sort $(shell grep -oP 'add_character[^"]*"\K[a-z0-9_]+' assets/b
 # Each location's layers: one per lib.add_character() and one per
 # lib.add_crowd(), named by its layer id.
 scene_layers = $(shell grep -oP '(add_character|add_crowd)[^"]*"\K[a-z0-9_]+' assets/blender/$(1).py)
+# The shared scene parts each location imports (`from parts import X`,
+# assets/blender/parts/X.py), so changing one re-renders exactly the
+# locations that use it.
+scene_parts = $(patsubst %,assets/blender/parts/%.py,$(shell grep -oP '^from parts import \K[a-z0-9_]+' assets/blender/$(1).py))
 BACKGROUNDS := $(SCENES:%=game/art/bg/%.png)
 LAYERS := $(foreach s,$(SCENES),$(foreach c,$(call scene_layers,$(s)),game/art/bg/$(s).$(c).png))
 REGIONS := $(SCENES:%=game/data/locations/%.regions.json)
@@ -38,7 +42,7 @@ DIALOG_SRC := $(wildcard assets/dialog/*.dlg) assets/dialog/cast.json
 
 FX := $(patsubst assets/fx/%.json,game/data/locations/%.fx.json,$(wildcard assets/fx/*.json))
 
-.PHONY: all dialog voice art fx characters audio import run export-linux export-android shots graph sim test difficulty check clean
+.PHONY: all dialog voice art fx characters audio import run export-linux export-windows export-android site shots graph sim test difficulty check clean
 # Locations append character .blend files; keep them between builds.
 .PRECIOUS: build/characters/%.blend
 all: dialog characters art fx audio import
@@ -114,8 +118,10 @@ scene_renders = build/render/$(1).png game/data/locations/$(1).regions.json \
 	$(foreach c,$(call scene_layers,$(1)),build/render/$(1).$(c).png)
 
 define scene_rules
-$(call scene_renders,$(1)) &: assets/blender/$(1).py $(RENDER_DEPS) $(call char_blends,$(1))
+$(call scene_renders,$(1)) &: assets/blender/$(1).py $(RENDER_DEPS) $(call char_blends,$(1)) \
+		$(call scene_parts,$(1))
 	$$(ART_ENV) tools/art.sh $(1)
+game/data/locations/$(1).fx.json: $(call scene_parts,$(1))
 game/art/bg/$(1).png: build/render/$(1).png tools/paint.py $(LOOK_STAMP)
 	$(PYTHON) tools/paint.py $(FINISH) $$< $$@
 endef
@@ -174,13 +180,27 @@ run:
 # A standalone Linux build (binary plus .pck) in build/export/linux/.
 # Official, self-contained templates: Debian's link against sid's own
 # shared libraries and do not run on other distributions.
-cache/godot-templates/linux_release.x86_64:
+cache/godot-templates/linux_release.x86_64 cache/godot-templates/windows_release_x86_64.exe:
 	tools/fetch_godot_templates.sh
 
 export-linux: import cache/godot-templates/linux_release.x86_64
 	@mkdir -p build/export/linux
 	$(GODOT) --headless --path game --export-release Linux \
 		../build/export/linux/chiba-city.x86_64
+
+# The game's website in build/site/ (tools/site.py, from site/): upload
+# it as is. Downloads come from whichever exports exist in build/export/,
+# screenshots from build/shots/; build those first for a release.
+site:
+	$(PYTHON) tools/site.py
+
+# The Windows build (x86_64), chiba-city.exe plus chiba-city.pck, from the
+# official template: the folder a Steam depot or a zip ships. Godot writes
+# the icon and version resources into the .exe itself (no rcedit).
+export-windows: import cache/godot-templates/windows_release_x86_64.exe
+	@mkdir -p build/export/windows
+	$(GODOT) --headless --path game --export-release Windows \
+		../build/export/windows/chiba-city.exe
 
 # A signed release APK for phones (arm64) in build/export/android/, from
 # the official template, Debian's apksigner (tools/fetch_android_tools.sh),

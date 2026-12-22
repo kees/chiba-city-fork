@@ -2,14 +2,25 @@
 # SPDX-License-Identifier: Apache-2.0
 """Measure every ICE fight against the decks of its era (make difficulty).
 
-Runs game/tests/difficulty_test.gd once per target, in parallel, then
-merges the results into game/tests/difficulty.json, which
-tools/simulate.py reads: per fight, whether the starting deck wins and the
-cheapest purchase sets the beam search proved winning. Eras, budgets, and
-typical purchases are in game/tests/eras.json; design/combat.md
-("Difficulty by progression") explains them.
+Runs game/tests/difficulty_test.gd three times per target, all in
+parallel: the base measurements (the starting deck, the previous era's
+purchases, and the era's typical ones) and the two searches for the
+cheapest winning purchases, one down from the typical purchases and one
+down from everything on open sale. Then it merges the results into
+game/tests/difficulty.json, which tools/simulate.py reads: per fight,
+whether the starting deck wins and the cheapest purchase sets the beam
+search proved winning. Eras, budgets, and typical purchases are in
+game/tests/eras.json; design/combat.md ("Difficulty by progression")
+explains them.
 
-    tools/difficulty.py [--only=TARGET,...]
+Each part's result is kept in build/difficulty/cache/, keyed on what can
+change it: the shared rules (programs, shops, combat.gd, the measuring
+scripts, eras.json) and that target's own ICE (each stage, for the
+finale). The measurement is deterministic, so a part whose inputs are
+unchanged is reused, and tuning one ICE re-measures only its fight;
+--fresh measures everything again.
+
+    tools/difficulty.py [--only=TARGET,...] [--fresh]
 
 Fails (exit 1) if the starting deck wins a fight it must lose (every fight
 but the opening and the repeatable job), loses one it must win, or if no
@@ -33,28 +44,70 @@ TIMEOUT = 5400          # seconds per target
 # measured on other versions of them.
 INPUTS = ["data/ice.json", "data/programs.json", "data/shops.json", "scripts/combat.gd",
           "tests/difficulty.gd", "tests/difficulty_test.gd", "tests/eras.json"]
+# The parts of one target's measurement (difficulty_test.gd --part).
+PARTS = ["base", "typical", "open"]
+CACHE = OUT / "cache"
 
 
 def md5(rel):
     return hashlib.md5((GAME / rel).read_bytes()).hexdigest()
 
 
-def measure(target):
-    report = OUT / f"{target}.json"
+def part_key(target, part, finale):
+    """What one part's result depends on: every input but ice.json whole,
+    and of ice.json only the target's own entries."""
+    h = hashlib.sha256(part.encode())
+    for rel in INPUTS:
+        if rel != "data/ice.json":
+            h.update((GAME / rel).read_bytes())
+    ice = json.loads((GAME / "data" / "ice.json").read_text(encoding="utf-8"))
+    ids = finale if target == "finale" else [target]
+    h.update(json.dumps([ice.get(i) for i in ids], sort_keys=True).encode())
+    return h.hexdigest()
+
+
+def measure(task):
+    """One part of one target: (target, part, key, fresh) -> its result,
+    from the cache when the key matches."""
+    target, part, key, fresh = task
+    cached = CACHE / f"{target}.{part}.json"
+    if not fresh and cached.exists():
+        entry = json.loads(cached.read_text(encoding="utf-8"))
+        if entry.get("key") == key:
+            return entry["result"]
+    report = OUT / f"{target}.{part}.json"
     if report.exists():
         report.unlink()
-    with open(OUT / f"{target}.log", "w", encoding="utf-8") as log:
+    log_path = OUT / f"{target}.{part}.log"
+    with open(log_path, "w", encoding="utf-8") as log:
         # A script error leaves headless Godot idling instead of exiting.
         try:
             subprocess.run([GODOT, "--headless", "--path", str(GAME), "--script",
                             "res://tests/difficulty_test.gd", "--", f"--only={target}",
-                            f"--report={report}"], stdout=log, stderr=subprocess.STDOUT,
-                           timeout=TIMEOUT)
+                            f"--part={part}", f"--report={report}"], stdout=log,
+                           stderr=subprocess.STDOUT, timeout=TIMEOUT)
         except subprocess.TimeoutExpired:
             pass
     if not report.exists():
-        sys.exit(f"difficulty: {target} wrote no report; see {OUT / (target + '.log')}")
-    return json.loads(report.read_text(encoding="utf-8"))[target]
+        sys.exit(f"difficulty: {target} ({part}) wrote no report; see {log_path}")
+    result = json.loads(report.read_text(encoding="utf-8"))[target]
+    cached.write_text(json.dumps({"key": key, "result": result}) + "\n", encoding="utf-8")
+    return result
+
+
+def merge(parts):
+    """A target's row from its parts: the base measurements, and the sets
+    the two searches found (unless the starting deck wins), once each."""
+    row = dict(parts["base"])
+    row["sets"] = []
+    if not row["starter"]["won"]:
+        seen = set()
+        for part in ("typical", "open"):
+            m = parts[part].get("set") or {}
+            if m and json.dumps(m["buys"]) not in seen:
+                seen.add(json.dumps(m["buys"]))
+                row["sets"].append(m)
+    return row
 
 
 def cell(r):
@@ -72,10 +125,16 @@ def main():
                 None)
     if only:
         targets = [t for t in targets if t in only]
-    OUT.mkdir(parents=True, exist_ok=True)
+    fresh = "--fresh" in sys.argv
+    CACHE.mkdir(parents=True, exist_ok=True)
     before = {rel: md5(rel) for rel in INPUTS}
-    with cf.ThreadPoolExecutor(max_workers=len(targets)) as ex:
-        rows = dict(zip(targets, ex.map(measure, targets)))
+    tasks = [(t, p, part_key(t, p, eras["finale"]), fresh) for t in targets for p in PARTS]
+    with cf.ThreadPoolExecutor(max_workers=len(tasks)) as ex:
+        results = list(ex.map(measure, tasks))
+    by_target = {}
+    for (t, p, _, _), r in zip(tasks, results):
+        by_target.setdefault(t, {})[p] = r
+    rows = {t: merge(by_target[t]) for t in targets}
     if {rel: md5(rel) for rel in INPUTS} != before:
         sys.exit("difficulty: an input changed during the run; run it again")
     failures = []

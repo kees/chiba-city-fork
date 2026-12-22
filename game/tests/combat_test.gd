@@ -201,6 +201,23 @@ func rules() -> void:
 	c.run("ECHO")
 	check("ECHO repeats SPIKE for free", c.cycles == 2 and c.shell == c.max_shell - 2,
 		"cycles %d, shell %d" % [c.cycles, c.shell])
+	# A lasting effect marks its program active; a one-shot never is.
+	c = Combat.new("sunny_escalation", DECK, {"MIRROR": 1, "SPIKE": 1})
+	var before: bool = c.active("MIRROR")
+	c.run("MIRROR")
+	c.run("SPIKE")
+	check("MIRROR is active while its ward holds; SPIKE never is",
+		not before and c.active("MIRROR") and not c.active("SPIKE"),
+		"before %s, MIRROR %s, SPIKE %s" % [before, c.active("MIRROR"), c.active("SPIKE")])
+	# ECHO repeats a spent one-charge program, and spends none of its charges.
+	c = Combat.new("sunny_escalation", DECK, {"EVICT": 1, "ECHO": 1})
+	var whole: int = c.shell + c.core
+	c.run("EVICT")
+	c.run("ECHO")
+	check("ECHO repeats a spent EVICT",
+		c.shell + c.core == whole - 24 and c.charges["EVICT"] == 0 and c.cycles == 0,
+		"shell+core %d of %d, EVICT charges %d, cycles %d"
+			% [c.shell + c.core, whole, c.charges["EVICT"], c.cycles])
 
 	# RETENTION never damages; HOLD keeps the player in, UNSUBSCRIBE lets go.
 	c = Combat.new("sunny_retention", DECK, {"UNSUBSCRIBE": 1})
@@ -283,6 +300,21 @@ func fights() -> void:
 			else:
 				check("%s, starting deck, competent: loses (%s)" % [target, s.get("why", "")],
 					not s["won"], "won round %d" % s["rounds"])
+	# The RAIJU PROTO-1, on offer once the director has called (the claim
+	# settled, act2_mid at the earliest): its leak never turns a won fight
+	# into a loss, and alone it is no substitute for an era's purchases.
+	var late := false
+	for era in d.eras:
+		late = late or era["id"] == "act2_mid"
+		if not late:
+			continue
+		for target in era["targets"]:
+			var r: Dictionary = d.measure_buys(target, era["typical"] + ["raiju"], "greedy")
+			check("%s, %s purchases and the RAIJU: won round %d, trace %d" % [target,
+				era["id"], r["rounds"], r["trace"]], r["won"], r.get("why", ""))
+			var alone: Dictionary = d.measure_buys(target, ["raiju"], "greedy")
+			check("%s, the RAIJU alone: loses (%s)" % [target, alone.get("why", "")],
+				not alone["won"], "won round %d" % alone["rounds"])
 	# Autopilot (never PROBE, never MIRROR) loses the late fights.
 	for target in ["mizuchi_ledger", "copy_duel", "finale"]:
 		var r: Dictionary = d.measure_buys(target, d.era_of(target)["typical"], "sloppy")
@@ -294,3 +326,12 @@ func fights() -> void:
 	var buffed: Dictionary = d.deck_from(["neural_buffer", "SPIKE:2"])
 	check("deck parts and upgrades build the deck", buffed["deck"]["integrity"] == 24
 		and buffed["owned"]["SPIKE"] == 2, str(buffed))
+	var raiju: Dictionary = d.deck_from(["raiju", "memory_1"])["deck"]
+	check("the RAIJU: +2 memory over the parts, +1 cycle, leaks 5 trace a round",
+		raiju["memory"] == 12 and raiju["cycles"] == 4 and raiju["leak"] == 5, str(raiju))
+	var tight := Combat.new("bank_ledger", {}, {"SPIKE": 1})
+	var leaky := Combat.new("bank_ledger", raiju, {"SPIKE": 1})
+	leaky.end_turn()
+	check("a leaky deck adds its leak to every round's trace",
+		leaky.trace_per_round == tight.trace_per_round + 5 and leaky.trace >= 15,
+		"%d a round, trace %d" % [leaky.trace_per_round, leaky.trace])

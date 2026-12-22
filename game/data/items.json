@@ -23,6 +23,10 @@
 		"name": "Gonda's old police ID",
 		"desc": "Detective Sergeant Gonda Tetsuo, Chiba Prefectural Police. Expired. The photo is younger, thinner, and just as unimpressed."
 	},
+	"hydra_lyte": {
+		"name": "Hydra-Lyte",
+		"desc": "350 ml, ice-cold an hour ago. Fifteen percent more electrolytes than you need, and a QR code under the tab that asks you to rate the experience of opening it."
+	},
 	"maintenance_badge": {
 		"name": "Maintenance badge",
 		"desc": "Makuhari Digital Harbor, facilities contractor, level 2. The photo is of a man with a mustache. Tokiwa says nobody looks at the photo."

@@ -558,7 +558,10 @@ func _accent_box(bg: Color, border: Color) -> StyleBoxFlat:
 func _refresh() -> void:
 	var c := combat
 	lbl_round.text = "ROUND %d" % c.round_number
+	# How fast the trace climbs on its own, so the turns left can be read.
 	lbl_trace.text = "TRACE  %d%%" % c.trace
+	if c.trace_per_round > 0 and not c.over:
+		lbl_trace.text += "  (+%d / round)" % c.trace_per_round
 	bar_trace.value = c.trace
 	lbl_integrity.text = "INTEGRITY  %d / %d" % [c.integrity, c.max_integrity]
 	bar_integrity.max_value = c.max_integrity
@@ -600,12 +603,31 @@ func _refresh() -> void:
 			extra = "  x%d" % c.charges[p]
 		if p == c.locked:
 			extra = "  LOCKED"
+		var on := c.active(p) and not c.over
+		if on:
+			extra += "  ACTIVE"
 		b.text = "%s\n%s%s" % [Combat.display_name(p, c.levels[p]), cost, extra]
 		b.disabled = busy or not c.can_run(p)
+		_mark_active(b, on)
 	btn_end.disabled = busy or c.over
 	btn_out.disabled = busy or (c.retained and not c.over)
 	btn_out.text = "ON HOLD" if c.retained and not c.over else "JACK OUT"
 	_update_hint()
+
+
+## A program whose lasting effect is in play (Combat.active) wears a cyan
+## border in every state, disabled included.
+func _mark_active(b: Button, on: bool) -> void:
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		b.remove_theme_stylebox_override(state)
+		if not on:
+			continue
+		var sb := b.get_theme_stylebox(state)
+		if sb is StyleBoxFlat:
+			sb = sb.duplicate()
+			sb.border_color = Game.COLOR_CYAN
+			sb.set_border_width_all(3)
+			b.add_theme_stylebox_override(state, sb)
 
 
 ## On a phone, a long press on a program shows what it does over its

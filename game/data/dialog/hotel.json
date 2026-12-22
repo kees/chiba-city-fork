@@ -1365,13 +1365,95 @@
      {
       "text": "Buy one.",
       "id": "hotel.f0e183",
-      "cond": null,
+      "cond": [
+       {
+        "flag": "bank_recovered",
+        "negate": true
+       }
+      ],
       "body": [
        {
         "type": "line",
         "speaker": "sunny",
         "text": "Oh no! Your payment account belongs to someone else. Have you tried being them?",
         "id": "hotel.96ca14"
+       }
+      ]
+     },
+     {
+      "text": "Buy one (\u00a5150).",
+      "id": "hotel.59680e",
+      "cond": [
+       {
+        "flag": "bank_recovered",
+        "negate": false
+       },
+       {
+        "flag": "item_hydra_lyte",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "if",
+        "cond": {
+         "flag": "money_150",
+         "negate": false
+        },
+        "then": [
+         {
+          "type": "cmd",
+          "cmd": "money",
+          "args": [
+           "-150"
+          ]
+         },
+         {
+          "type": "cmd",
+          "cmd": "give",
+          "args": [
+           "hydra_lyte"
+          ]
+         },
+         {
+          "type": "line",
+          "speaker": "sunny",
+          "text": "Payment accepted! Your account belongs to you again. That's my favorite kind of account.",
+          "id": "hotel.54191c"
+         },
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "The can drops into the tray with a sound like a small, cold verdict.",
+          "id": "hotel.5a1d42"
+         }
+        ],
+        "else": [
+         {
+          "type": "line",
+          "speaker": "sunny",
+          "text": "Your account belongs to you again! It's also empty. One thing at a time.",
+          "id": "hotel.b02f72"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Buy another.",
+      "id": "hotel.233d7d",
+      "cond": [
+       {
+        "flag": "item_hydra_lyte",
+        "negate": false
+       }
+      ],
+      "body": [
+       {
+        "type": "line",
+        "speaker": "sunny",
+        "text": "For your safety, Hydra-Lyte is limited to one per valued customer. It's very strong.",
+        "id": "hotel.4c8740"
        }
       ]
      },

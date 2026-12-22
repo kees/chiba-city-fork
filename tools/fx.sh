@@ -26,6 +26,9 @@ painted) ;;
 *) echo "unknown LOOK: $LOOK" >&2; exit 1 ;;
 esac
 [ -e "build/render/$scene.png" ] || { echo "no build/render/$scene.png: run make art" >&2; exit 1; }
+# The shared parts the scene imports (the Makefile's scene_parts).
+mapfile -t parts < <(grep -oP '^from parts import \K[a-z0-9_]+' "assets/blender/$scene.py" \
+	| sed 's|.*|assets/blender/parts/&.py|')
 # The Blender pass depends on the effects' geometry, not on how the game
 # animates them: tuning a style, its params, or when it shows skips
 # straight to the finish.
@@ -36,7 +39,7 @@ for fx in d["effects"]:
     for k in ("style", "params", "over", "when"):
         fx.pop(k, None)
 print(json.dumps(d, sort_keys=True))' "assets/fx/$scene.json"
-	cat assets/blender/fx.py assets/blender/lib.py "assets/blender/$scene.py"
+	cat assets/blender/fx.py assets/blender/lib.py "assets/blender/$scene.py" "${parts[@]}"
 	echo "$RES $SAMPLES $LOOK"
 	sha256sum "build/render/$scene.png"
 } | sha256sum | cut -d' ' -f1)
@@ -44,12 +47,20 @@ if [ "$(cat "build/fx/$scene/key" 2>/dev/null)" != "$key" ]; then
 	# Keep the directory: fx.py reuses each light group's off render while
 	# its own inputs are unchanged (the .off.png.key files).
 	mkdir -p "build/fx/$scene"
+	# fx.py keys each light group's off render on the scene script and
+	# lib.py, not on the parts, so a change to a part the scene uses
+	# discards the scene's off renders here.
+	parts_key=$(cat /dev/null "${parts[@]}" | sha256sum | cut -d' ' -f1)
+	if [ ${#parts[@]} -gt 0 ] && [ "$(cat "build/fx/$scene/parts.key" 2>/dev/null)" != "$parts_key" ]; then
+		rm -f build/fx/"$scene"/*.off.png.key
+	fi
 	tools/render_queue.sh env "${env[@]}" ${BLENDER:-blender} -b --factory-startup \
 		--python-exit-code 1 --python "assets/blender/$scene.py" \
 		--python assets/blender/fx.py -- --out /dev/null --no-render \
 		--res "$RES" --samples "$SAMPLES" > "build/fx/$scene/blender.log" 2>&1 \
 		|| { tail -30 "build/fx/$scene/blender.log"; exit 1; }
 	echo "$key" > "build/fx/$scene/key"
+	echo "$parts_key" > "build/fx/$scene/parts.key"
 fi
 rm -f game/art/fx/"$scene".*.png
 python3 tools/fx_finish.py "${finish[@]}" "$scene"

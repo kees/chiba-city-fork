@@ -23,6 +23,7 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib  # noqa: E402
+from parts import sunny_logo  # noqa: E402
 
 args = lib.parse_args()
 scene = lib.reset_scene()
@@ -117,9 +118,12 @@ lib.hotspot("console", (2.0, D - 0.3, 0.8), (0.7, 0.5, 1.3))
 RX, RY = -2.3, 3.2
 lib.box("reception", (RX, RY, 0.55), (1.8, 0.7, 1.1), m_desk, bevel=0.04)
 SZ = 1.54    # the screen's center height
+# SUNNY's screen: its logo, the sun of its portrait, on dark glass.
 lib.box("sunny_panel", (RX, RY + 0.2, SZ), (0.7, 0.04, 0.5),
-        lib.mat_emit("sunny_panel", (1.0, 0.72, 0.25), 3.0))
-lib.text("sunny_face", ": )", (RX, RY + 0.17, SZ), 0.2, m_dark)
+        lib.mat_stripes("sunny_glass", (0.02, 0.025, 0.035), (0.05, 0.04, 0.02), scale=40))
+sunny_logo.build("sunny_logo", (RX, RY + 0.17, SZ), (0, -1), 0.2,
+                 lib.mat_emit("sunny_sun", (1.0, 0.72, 0.25), 3.0),
+                 lib.mat_emit("sunny_rays", (1.0, 0.6, 0.18), 4.0), m_dark)
 # The screen sits in a bezel on a monitor stand: a dark foot on the white
 # desk top and a neck up behind the screen, in the gap below it.
 lib.box("sunny_bezel", (RX, RY + 0.23, SZ), (0.76, 0.03, 0.56), m_frame)

@@ -47,8 +47,10 @@ func _ready() -> void:
 	var head := _label(Game.deck["name"], 40, Game.COLOR_CYAN, Game.FONT_HEAD)
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(head)
-	top.add_child(_label("%d CYCLES  //  %d INTEGRITY" % [Game.deck["cycles"],
-		Game.deck["integrity"]], 22, Game.COLOR_DIM))
+	var stats := "%d CYCLES  //  %d INTEGRITY" % [Game.deck["cycles"], Game.deck["integrity"]]
+	if int(Game.deck.get("leak", 0)) > 0:
+		stats += "  //  LEAKS +%d TRACE / ROUND" % int(Game.deck["leak"])
+	top.add_child(_label(stats, 22, Game.COLOR_DIM))
 	_memory_label = _label("", 22, Game.COLOR_GOLD)
 	v.add_child(_memory_label)
 	_memory_bar = ProgressBar.new()
@@ -125,11 +127,13 @@ func _add_installed(v: VBoxContainer) -> void:
 			if not Game.has_flag("bought_" + part["id"]):
 				continue
 			var adds := []
-			for stat in ["memory", "cycles", "integrity"]:
+			for stat in ["memory", "cycles", "integrity", "leak"]:
 				if int(part.get(stat, 0)) != 0:
 					adds.append("%+d %s" % [int(part[stat]), stat.to_upper()])
-			rows.append([part["label"], "IMPLANT" if shop_id == "imai" else "HARDWARE",
-				"  ".join(adds)])
+			# A part with a name is a deck of its own (Game.install_part).
+			var kind := "DECK" if part.has("name") else \
+				"IMPLANT" if shop_id == "imai" else "HARDWARE"
+			rows.append([part["label"], kind, "  ".join(adds)])
 	if rows.is_empty():
 		return
 	var gap := Control.new()
