@@ -4,7 +4,7 @@
    {
     "type": "line",
     "speaker": "",
-    "text": "Two hundred people smile into headsets under a banner that counts the day's five-star reviews. The smiles do not move. The banner does.",
+    "text": "Two hundred people smile into headsets under a banner that counts the day's five-star reviews. The smiles do not move. Neither does the number.",
     "id": "callcenter.492333"
    },
    {
@@ -555,9 +555,29 @@
   ],
   "banner": [
    {
+    "type": "if",
+    "cond": {
+     "flag": "fire_drill",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "TODAY'S FIVE-STAR REVIEWS: 49,962. It glows over two hundred empty chairs.",
+      "id": "callcenter.252863"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
     "type": "line",
     "speaker": "",
-    "text": "TODAY'S FIVE-STAR REVIEWS: 49,962 OF 50,000. The number ticks up as you watch. Someone on the floor sighs with relief.",
+    "text": "TODAY'S FIVE-STAR REVIEWS: 49,962. Nobody on the floor looks at it. Everybody on the floor knows the number.",
     "id": "callcenter.1e00bc"
    }
   ],

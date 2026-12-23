@@ -6,7 +6,7 @@
 # rates the building one star).
 
 === intro
-: Two hundred people smile into headsets under a banner that counts the day's five-star reviews. The smiles do not move. The banner does. #id:callcenter.492333
+: Two hundred people smile into headsets under a banner that counts the day's five-star reviews. The smiles do not move. Neither does the number. #id:callcenter.492333
 : Nobody looks up. Looking up is not on the script. #id:callcenter.794b8f
 
 === aoki
@@ -101,7 +101,10 @@ if fire_drill
 : Desk after desk. Every screen shows the same customer satisfaction gauge, and every agent's face matches it. #id:callcenter.a73e61
 
 === banner
-: TODAY'S FIVE-STAR REVIEWS: 49,962 OF 50,000. The number ticks up as you watch. Someone on the floor sighs with relief. #id:callcenter.1e00bc
+if fire_drill
+    : TODAY'S FIVE-STAR REVIEWS: 49,962. It glows over two hundred empty chairs. #id:callcenter.252863
+    -> END
+: TODAY'S FIVE-STAR REVIEWS: 49,962. Nobody on the floor looks at it. Everybody on the floor knows the number. #id:callcenter.1e00bc
 
 === poster
 : SMILE: THEY CAN HEAR IT. Underneath, smaller: Your smile is monitored for quality and training purposes. #id:callcenter.c45005

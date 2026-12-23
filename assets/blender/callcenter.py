@@ -103,7 +103,7 @@ lib.hotspot("floor_rows", (0, 5.5, 1.0), (7.5, 5.0, 0.8))
 lib.box("banner", (0, D - 0.04, 2.3), (4.2, 0.05, 0.7), lib.mat_emit("banner", (0.08, 0.06, 0.02), 1.0))
 lib.text("banner_title", "TODAY'S FIVE-STAR REVIEWS", (0, D - 0.07, 2.5), 0.14,
          lib.mat_emit("banner_ink", GOLD, 6.0))
-lib.text("banner_count", "41,207  \u2605\u2605\u2605\u2605\u2605", (0, D - 0.07, 2.2), 0.2,
+lib.text("banner_count", "49,962  \u2605\u2605\u2605\u2605\u2605", (0, D - 0.07, 2.2), 0.2,
          lib.mat_emit("banner_count", GOLD, 8.0))
 lib.hotspot("banner", (0, D - 0.04, 2.3), (4.2, 0.1, 0.7))
 # Posters on the left wall.
