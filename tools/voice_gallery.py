@@ -11,6 +11,8 @@ each with its speaker, text, and a player for the recording the game
 plays (game/audio/voice/, from tools/voxcpm_voices.py). A header lists
 each character's voice description and the reference clip its voice is
 cloned from. Lines with pronoun tokens use their "they" recording.
+tools/site.py puts the same sections on the website's unlinked gallery
+page.
 
     tools/voice_gallery.py
 """
@@ -27,11 +29,24 @@ MUSIC = ROOT / "game" / "audio" / "music"
 MUSIC_ELSEWHERE = {"street_night": ["Title screen"], "cyberspace": ["Cyberspace runs"],
                    "faraday_lounge": ["The ending"]}
 OUT = ROOT / "build" / "voices_gallery"
-VERSIONS = [("In game", ROOT / "game" / "audio" / "voice")]
+VOICE = ROOT / "game" / "audio" / "voice"
 REFS = ROOT / "assets" / "voices"
 # Locations in story order; any others follow alphabetically.
 ORDER = ["hotel", "faraday", "pachinko", "noodle", "auction", "harbor", "karaoke",
          "depot", "callcenter", "clinic", "datacenter", "kcf"]
+
+# The page's frame; CSS styles the sections, and the site's page adds it
+# to the shipped gallery's.
+BASE_CSS = """body { margin: 0; background: #0b0d12; color: #e6edf3; font: 16px/1.5 sans-serif; }
+main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { color: #33d9ff; } h2 { color: #ffb840; margin-top: 40px; }
+"""
+CSS = """h3 { color: #8b9bab; font-weight: normal; margin: 20px 0 4px; }
+nav a { color: #33d9ff; margin-right: 12px; }
+table { border-collapse: collapse; } td { border-top: 1px solid #1c2a36; padding: 8px; vertical-align: top; }
+li { margin: 10px 0; } code { color: #556; font-size: 12px; margin-left: 8px; }
+audio { height: 32px; }
+"""
 
 
 def voiced_lines(steps, cast):
@@ -44,18 +59,18 @@ def voiced_lines(steps, cast):
             yield from voiced_lines(opt["body"], cast)
 
 
-def recording(folder, line_id):
+def recording(line_id):
     for name in (f"{line_id}.ogg", f"{line_id}.they.ogg"):
-        if (folder / name).exists():
-            return folder / name
+        if (VOICE / name).exists():
+            return VOICE / name
     return None
 
 
-def rel(path):
-    return html.escape(str(path.relative_to(ROOT).as_posix()), quote=True)
+def player(url):
+    return f"<audio controls preload=none src='{html.escape(url, quote=True)}'></audio>"
 
 
-def music_rows():
+def music_rows(link):
     """One table row per music loop: name, where it plays, description, player."""
     spec = importlib.util.spec_from_file_location("audio", ROOT / "tools" / "audio.py")
     audio = importlib.util.module_from_spec(spec)
@@ -78,16 +93,19 @@ def music_rows():
         places = ", ".join(where.get(path.stem, [])) or "unused"
         rows.append(f"<tr><td><b>{html.escape(path.stem)}</b><br><small>{html.escape(places)}"
                     f"</small></td><td>{html.escape(about)}</td>"
-                    f"<td><audio controls preload=none src='../../{rel(path)}'></audio></td></tr>")
+                    f"<td>{player(link(path))}</td></tr>")
     return rows
 
 
-def main():
+def sections(link):
+    """The music, characters, and voiced lines sections; link(path) is
+    the URL of a file in the repo. Returns the summary line, the
+    navigation links, the HTML, and the number of lines."""
     cast = json.loads((DIALOG / "cast.json").read_text())["characters"]
-    music = music_rows()
+    music = music_rows(link)
     files = sorted((f.stem for f in DIALOG.glob("*.json") if f.stem != "cast"),
                    key=lambda s: (ORDER.index(s) if s in ORDER else 99, s))
-    sections, toc, count = [], [], 0
+    lines, toc, count = [], [], 0
     for stem in files:
         nodes = json.loads((DIALOG / f"{stem}.json").read_text())["nodes"]
         blocks = []
@@ -95,53 +113,48 @@ def main():
             rows = []
             for s in voiced_lines(steps, cast):
                 who = cast[s["speaker"]]
-                players = "".join(
-                    f"<div class=v><span>{html.escape(label)}</span>"
-                    + (f"<audio controls preload=none src='../../{rel(p)}'></audio>"
-                       if (p := recording(folder, s["id"])) else "<em>not rendered</em>")
-                    + "</div>" for label, folder in VERSIONS)
+                p = recording(s["id"])
+                audio = player(link(p)) if p else "<em>not rendered</em>"
                 rows.append(f"<li><b style='color:#{who['color']}'>{html.escape(who['name'])}</b> "
-                            f"{html.escape(s['text'])}<code>{s['id']}</code>{players}</li>")
+                            f"{html.escape(s['text'])}<code>{s['id']}</code><div>{audio}</div></li>")
                 count += 1
             if rows:
                 blocks.append(f"<h3>{html.escape(node)}</h3><ol>{''.join(rows)}</ol>")
         if blocks:
             toc.append(f"<a href='#{stem}'>{stem}</a>")
-            sections.append(f"<section id={stem}><h2>{stem}</h2>{''.join(blocks)}</section>")
+            lines.append(f"<section id={stem}><h2>{stem}</h2>{''.join(blocks)}</section>")
     voices = []
     for cid, who in cast.items():
         if not who.get("voice_description"):
             continue
         ref = REFS / f"{cid}.wav"
-        player = (f"<audio controls preload=none src='../../{rel(ref)}'></audio>"
-                  if ref.exists() else "<em>no reference yet</em>")
+        clip = player(link(ref)) if ref.exists() else "<em>no reference yet</em>"
         voices.append(f"<tr><td style='color:#{who['color']}'>{html.escape(who['name'].replace('{copy}', 'The copy'))}</td>"
-                      f"<td>{html.escape(who.get('voice_description', ''))}</td><td>{player}</td></tr>")
+                      f"<td>{html.escape(who.get('voice_description', ''))}</td><td>{clip}</td></tr>")
+    summary = f"{len(music)} music loops and {count} voiced lines, as the game plays them."
+    nav = "<a href='#music'>music</a><a href='#characters'>characters</a>" + "".join(toc)
+    body = f"""<h2 id=music>Music</h2>
+<table>{''.join(music)}</table>
+<h2 id=characters>Characters</h2>
+<table>{''.join(voices)}</table>
+{''.join(lines)}
+"""
+    return summary, nav, body, count
+
+
+def main():
+    summary, nav, body, count = sections(lambda p: "../../" + p.relative_to(ROOT).as_posix())
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text(f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chiba City Fork music and voices</title>
 <style>
-body {{ margin: 0; background: #0b0d12; color: #e6edf3; font: 16px/1.5 sans-serif; }}
-main {{ max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }}
-h1 {{ color: #33d9ff; }} h2 {{ color: #ffb840; margin-top: 40px; }}
-h3 {{ color: #8b9bab; font-weight: normal; margin: 20px 0 4px; }}
-nav a {{ color: #33d9ff; margin-right: 12px; }}
-table {{ border-collapse: collapse; }} td {{ border-top: 1px solid #1c2a36; padding: 8px; vertical-align: top; }}
-li {{ margin: 10px 0; }} code {{ color: #556; font-size: 12px; margin-left: 8px; }}
-.v {{ display: flex; align-items: center; gap: 8px; margin: 4px 0; }}
-.v span {{ width: 140px; color: #8b9bab; font-size: 14px; }} audio {{ height: 32px; }}
-</style></head><body><main>
+{BASE_CSS}{CSS}</style></head><body><main>
 <h1>Chiba City Fork music and voices</h1>
-<p>{len(music)} music loops and {count} voiced lines, as the game plays them.</p>
-<nav><a href='#music'>music</a>{''.join(toc)}</nav>
-<h2 id=music>Music</h2>
-<table>{''.join(music)}</table>
-<h2>Characters</h2>
-<table>{''.join(voices)}</table>
-{''.join(sections)}
-</main></body></html>
+<p>{summary}</p>
+<nav>{nav}</nav>
+{body}</main></body></html>
 """, encoding="utf-8")
     print(f"wrote {OUT / 'index.html'} ({count} lines)")
 

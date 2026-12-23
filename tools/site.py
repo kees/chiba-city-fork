@@ -9,6 +9,8 @@ their licenses, the capsule corridor as its backdrop, screenshots
 from build/shots/ (tools/shots.sh), and a download for each export that
 exists in build/export/ (make export-linux export-windows export-android),
 packed with SHA-256 checksums. A missing export shows as coming soon.
+It also builds gallery/, which nothing links to: every location, the
+street map, the portraits, the music, and every voiced line.
 
     tools/site.py
 """
@@ -23,6 +25,9 @@ import subprocess
 import sys
 import tarfile
 import zipfile
+
+import shipped_gallery
+import voice_gallery
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "build" / "site"
@@ -144,6 +149,42 @@ def shots_html():
     return "\n".join(figs)
 
 
+def gallery():
+    """gallery/index.html, linked from nowhere: the shipped art of
+    tools/shipped_gallery.py and the music and voices of
+    tools/voice_gallery.py on one page, with copies of the files they
+    play and show."""
+    out = OUT / "gallery"
+
+    def link(path):
+        rel = path.relative_to(ROOT).as_posix()
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, out / rel)
+        return rel
+
+    art, nlocs, nfaces = shipped_gallery.sections(out, link)
+    summary, nav, sound, nlines = voice_gallery.sections(link)
+    fonts = "".join(f'@font-face {{ font-family: "{family}"; {weight}font-display: swap;\n'
+                    f'  src: url("../fonts/{font}") format("truetype"); }}\n'
+                    for family, weight, font in (
+                        ("Chakra Petch", "font-weight: 600; ", "ChakraPetch-SemiBold.ttf"),
+                        ("IBM Plex Sans", "font-weight: 100 700; ", "IBMPlexSans-VF.ttf")))
+    (out / "index.html").write_text(f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Chiba City Fork gallery</title>
+<style>
+{fonts}{shipped_gallery.CSS}{voice_gallery.CSS}</style></head><body><main>
+<h1>Chiba City Fork gallery</h1>
+<p>{shipped_gallery.INTRO}</p>
+<p>{summary}</p>
+<nav><a href='#map'>map</a><a href='#locations'>locations</a><a href='#portraits'>portraits</a>{nav}</nav>
+{art}{sound}</main></body></html>
+""", encoding="utf-8")
+    print(f"site: gallery/ ({nlocs} locations, {nfaces} portraits, {nlines} voiced lines)")
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -164,6 +205,7 @@ def main():
             .replace("{{DOWNLOADS}}", downloads_html(pack(ver))))
     (OUT / "index.html").write_text(page)
     shutil.copyfile(ROOT / "site" / "style.css", OUT / "style.css")
+    gallery()
     total = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())
     print(f"site: {OUT.relative_to(ROOT)}/ ({total / 1e6:.0f} MB); upload it as is")
 

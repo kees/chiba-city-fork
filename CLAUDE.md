@@ -495,7 +495,11 @@ Debian packages:
   export present in `build/export/` (Linux tar.gz, Windows zip, Android
   APK) with `SHA256SUMS.txt`. It names nothing that needs the game to
   make sense, such as SUNNY (user, 2026-12-22). For a release, build
-  the exports and screenshots first.
+  the exports and screenshots first. It also builds `gallery/`, which
+  nothing links to (user, 2026-12-22): the shipped gallery and the
+  voice gallery on one page (each script's `sections()`), with copies
+  of the art and audio they show, about 50 MB. It spoils the whole
+  story.
 - `export-android`: a signed release APK for arm64 phones,
   `build/export/android/chiba-city.apk`, sideloaded by copying it to the
   phone. Without root or Google's SDK installer: Godot's official
