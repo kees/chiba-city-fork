@@ -353,25 +353,34 @@ func _bar(color: Color) -> ProgressBar:
 	return b
 
 
-## A HUD panel 150 px from the top, 40 px from the left or right edge.
-func _panel(on_right: bool) -> VBoxContainer:
+## A HUD panel 150 px from the top, 40 px from the left or right edge,
+## or, given a parent container, inside it, placed by the container.
+func _panel(on_right: bool, parent: Control = null) -> VBoxContainer:
 	var p := PanelContainer.new()
-	if on_right:
-		p.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		p.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		p.offset_left = -40
-		p.offset_right = -40
+	if parent:
+		parent.add_child(p)
 	else:
-		p.set_anchors_preset(Control.PRESET_TOP_LEFT)
-		p.offset_left = 40
-		p.offset_right = 40
-	p.offset_top = 150
-	p.offset_bottom = 150
-	hud.add_child(p)
+		_place_top(p, on_right)
+		hud.add_child(p)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	p.add_child(v)
 	return v
+
+
+## Anchor a control 150 px from the top, 40 px from the left or right edge.
+func _place_top(c: Control, on_right: bool) -> void:
+	if on_right:
+		c.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		c.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		c.offset_left = -40
+		c.offset_right = -40
+	else:
+		c.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		c.offset_left = 40
+		c.offset_right = 40
+	c.offset_top = 150
+	c.offset_bottom = 150
 
 
 func _build_hud() -> void:
@@ -448,8 +457,12 @@ func _build_hud() -> void:
 	if Game.mobile:
 		Game.long_pressed.connect(_on_long_press)
 
-	# Deck (left)
-	var deck := _panel(false)
+	# Deck (left), with JACK OUT under it.
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 10)
+	_place_top(left, false)
+	hud.add_child(left)
+	var deck := _panel(false, left)
 	var who := HBoxContainer.new()
 	who.add_theme_constant_override("separation", 14)
 	deck.add_child(who)
@@ -529,23 +542,23 @@ func _build_hud() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(spacer)
-	var right := VBoxContainer.new()
-	right.add_theme_constant_override("separation", 10)
-	bottom.add_child(right)
+	# END TURN at the row's end, the size of a program.
 	btn_end = Button.new()
 	btn_end.text = "END TURN"
-	btn_end.custom_minimum_size = Vector2(220, 74)
+	btn_end.custom_minimum_size = Vector2(width, 120)
 	btn_end.pressed.connect(_on_end_turn)
-	right.add_child(btn_end)
-	# The red accent marks the way out, the one move that ends the run.
+	btn_end.mouse_entered.connect(func(): Audio.play_sfx("hover"))
+	bottom.add_child(btn_end)
+	# Under the deck; the red accent marks the way out, the one move that
+	# ends the run.
 	btn_out = Button.new()
 	btn_out.text = "JACK OUT"
-	btn_out.custom_minimum_size = Vector2(220, 36)
+	btn_out.custom_minimum_size = Vector2(0, 44)
 	btn_out.add_theme_font_size_override("font_size", 18)
 	btn_out.add_theme_stylebox_override("normal",
 		_accent_box(Color(0.25, 0.03, 0.1, 0.95), Game.COLOR_ACCENT))
 	btn_out.pressed.connect(_on_jack_out)
-	right.add_child(btn_out)
+	left.add_child(btn_out)
 
 
 func _accent_box(bg: Color, border: Color) -> StyleBoxFlat:
