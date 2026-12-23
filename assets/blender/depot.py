@@ -121,9 +121,18 @@ lib.cylinder("kettle", (TX + 0.27, TY - 0.15, 0.9), 0.08, 0.18, lib.mat_basic(
 # desk's top edge in front of it.
 lib.hotspot("terminal", (TX - 0.02, TY + 0.06, 1.17), (0.6, 0.3, 0.34))
 lib.box("cabinet", (-2.2, 3.6, 0.65), (0.6, 0.6, 1.3), m_desk)
+# Four drawers on its front, toward the camera, each with a pull and a
+# card holder, between a plinth and the top.
+for k in range(4):
+    dz = 0.06 + 0.3 * k + 0.15
+    lib.box(f"cabinet_drawer_{k}", (-2.2, 3.29, dz), (0.54, 0.02, 0.28), m_desk, bevel=0.005)
+    lib.box(f"cabinet_pull_{k}", (-2.2, 3.27, dz - 0.03), (0.16, 0.025, 0.03), m_frame)
+    lib.box(f"cabinet_card_{k}", (-2.2, 3.278, dz + 0.07), (0.1, 0.005, 0.05), m_paper)
 lib.hotspot("cabinet", (-2.2, 3.6, 0.65), (0.65, 0.65, 1.35))
-# The door out, on the right wall near the back corner, under a lit sign.
-DOY = 4.0
+# The door out, on the right wall under a lit sign, brought forward from
+# the back corner (back edge at 4.0 m) so it reads clear of the side
+# table; its front edge runs a little past the frame.
+DOY = 4.0 - 0.49
 lib.box("door_frame", (W / 2 - 0.01, DOY, 1.05), (0.04, 0.98, 2.1), m_glass)
 lib.box("door", (W / 2 - 0.03, DOY, 1.0), (0.04, 0.86, 2.0), lib.mat_basic(
     "door", (0.3, 0.31, 0.32), rough=0.5, metal=0.3))
