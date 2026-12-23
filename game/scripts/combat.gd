@@ -178,6 +178,25 @@ func exposed() -> bool:
 	return exposed_turns > 0
 
 
+## The damage a program's hit would deal right now, exposure included, as
+## _apply deals it; 0 for a program that deals none at once (a worm's
+## ticks come later). Shown on the buttons while the ICE is exposed.
+func hit_now(id: String) -> int:
+	var lv := level_spec(id, levels.get(id, 1))
+	var amount := 0
+	if lv.has("damage"):
+		amount = int(lv["damage"])
+	elif lv.has("core"):
+		amount = int(lv["shell"]) if shell > 0 else int(lv["core"])
+	elif lv.has("core_only"):
+		amount = int(lv["core_only"])
+	elif lv.has("shell_only") and shell > 0:
+		amount = int(lv["shell_only"])
+	if exposed():
+		amount = int(amount * EXPOSED_FACTOR)
+	return amount
+
+
 func can_run(id: String) -> bool:
 	if over or id == locked or not levels.has(id) or not id in loadout:
 		return false

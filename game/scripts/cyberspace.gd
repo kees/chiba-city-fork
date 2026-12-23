@@ -622,12 +622,28 @@ func _refresh() -> void:
 		if on:
 			extra += "  ACTIVE"
 		b.text = "%s\n%s%s" % [Combat.display_name(p, c.levels[p]), cost, extra]
+		# While PROBE's exposure lasts, a hit deals half again what its
+		# description says: show what this one would deal.
+		var hit := c.hit_now(p) if c.exposed() and not c.over else 0
+		if hit > 0:
+			b.text += "\n%d DMG" % hit
+		if not Game.mobile:
+			b.tooltip_text = _tip(p)
 		b.disabled = busy or not c.can_run(p)
 		_mark_active(b, on)
 	btn_end.disabled = busy or c.over
 	btn_out.disabled = busy or (c.retained and not c.over)
 	btn_out.text = "ON HOLD" if c.retained and not c.over else "JACK OUT"
 	_update_hint()
+
+
+## A program's description, and while the ICE is exposed what its hit
+## would deal now.
+func _tip(p: String) -> String:
+	var hit := combat.hit_now(p) if combat.exposed() and not combat.over else 0
+	if hit > 0:
+		return "%s\nExposed: deals %d now (+50%%)." % [combat.desc(p), hit]
+	return combat.desc(p)
 
 
 ## A program whose lasting effect is in play (Combat.active) wears a cyan
@@ -653,7 +669,7 @@ func _on_long_press() -> void:
 		if not b.visible or not b.get_global_rect().has_point(Game.touch_start()):
 			continue
 		Audio.play_sfx("hover")
-		tip_label.text = "%s\n%s" % [Combat.display_name(p, combat.levels[p]), combat.desc(p)]
+		tip_label.text = "%s\n%s" % [Combat.display_name(p, combat.levels[p]), _tip(p)]
 		tip_panel.visible = true
 		tip_panel.reset_size()
 		tip_panel.size = tip_panel.get_combined_minimum_size()

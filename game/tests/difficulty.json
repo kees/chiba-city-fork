@@ -245,7 +245,7 @@
 		"data/ice.json": "bc1c40e9747ea5381892e3c97e56f3f7",
 		"data/programs.json": "75f1106ce9ec9589f2e33fbd74479fb5",
 		"data/shops.json": "0c737066f6952b405946ca5266e633f0",
-		"scripts/combat.gd": "22613d2143292cb26a000ea72046e370",
+		"scripts/combat.gd": "dcebdf5d5ad2d6639c08d56133e256df",
 		"tests/difficulty.gd": "6f04dfb93fbe17ec7afeb1af20d530e1",
 		"tests/difficulty_test.gd": "ef37a163fd8fd3d805638b6c89e3f6c0",
 		"tests/eras.json": "e09f740d46f456d593a7f60afb484a0e"
