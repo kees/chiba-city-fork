@@ -46,7 +46,8 @@ func _ready() -> void:
 	pulse.tween_property(_cue, "modulate:a", 0.3, 0.8)
 	pulse.tween_property(_cue, "modulate:a", 1.0, 0.8)
 	Audio.play_music("res://audio/music/faraday_lounge.ogg", 2.0)
-	# Nothing saves here: the $ ending command saved in the lobby.
+	# Nothing saves here, or anywhere after the finale's win
+	# (Game.save_game), so loading goes back to before its jack-in.
 	_cards = epilogue()
 	_next()
 

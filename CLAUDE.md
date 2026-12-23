@@ -103,11 +103,12 @@ drill.
 The copy appears as a glitched version of the player's portrait. The
 game autosaves after every conversation and run (`user://save.json`)
 and has three manual slots (`user://slotN.json`); the title screen has
-Continue (latest save) and Load. The epilogue never saves: `$ ending`
-saves first, in the Kanshin lobby with `game_finished` set, so a
-finished game continues there, free to go on (user, 2026-12-22); a save
-made between the finale's win and SUNNY's fate reopens the fate at the
-console. Esc opens a pause menu with save,
+Continue (latest save) and Load. Nothing saves once the finale is won
+(`sunny_beaten`), the epilogue included, so every save loads before
+the jack-in at Kanshin's console and playing the finale again shows the
+epilogue again (user, 2026-12-22); loading an older save made past that
+point clears `Game.FINALE_FLAGS` and starts at the console. Esc opens
+a pause menu with save,
 load, and settings (volume per bus, text speed, fullscreen, and scene
 effects, stored in `user://settings.cfg`); items, knowledge (the
 player's notebook: everything learned, trivia included, from

@@ -783,6 +783,13 @@ signal saved
 func save_game(path := SAVE_PATH) -> void:
 	if not saving_enabled and path == SAVE_PATH:
 		return
+	if has_flag("sunny_beaten"):
+		# Nothing past the finale's win is saved, so every save loads before
+		# the jack-in at Kanshin's console, and playing the finale again
+		# shows the epilogue again (user, 2026-12-22).
+		if path != SAVE_PATH:
+			toast("The finale is under way. Saving resumes after the credits.")
+		return
 	var data := {
 		"version": SAVE_VERSION,
 		"player_name": player_name, "pronouns": pronouns, "portrait": portrait,
@@ -800,6 +807,12 @@ func save_game(path := SAVE_PATH) -> void:
 	saved.emit()
 
 
+## What the finale's win and SUNNY's fate set (game_finished was set by
+## the epilogue before 0.1.8); no save keeps them.
+const FINALE_FLAGS := ["sunny_beaten", "sunny_decided", "sunny_shutdown", "sunny_retrained",
+	"sunny_rated", "game_finished"]
+
+
 ## Load a save (the autosave by default). Returns false if there is none
 ## or it is unreadable.
 func load_game(path := SAVE_PATH) -> bool:
@@ -810,6 +823,13 @@ func load_game(path := SAVE_PATH) -> bool:
 	pronouns = data.get("pronouns", pronouns)
 	portrait = int(data.get("portrait", portrait))
 	flags = data.get("flags", {})
+	# Saves from before 0.1.8 could be made after the finale's win (the
+	# epilogue saved itself): go back to before its jack-in, at Kanshin's
+	# console. The win and the decision are all the finale left behind.
+	if FINALE_FLAGS.any(func(f): return flags.has(f)):
+		for f in FINALE_FLAGS:
+			flags.erase(f)
+		data["location"] = "kcf"
 	# Facts added since the save was made, carried by flags it already has.
 	for id in note_specs():
 		var when: String = note_specs()[id].get("when", "")
@@ -1118,12 +1138,6 @@ func run_command(cmd: String, args: Array) -> bool:
 				install_part(args[0])
 				toast("Installed: %s" % deck_part(args[0]).get("label", args[0]))
 		"ending":
-			# Save here, in the lobby with every outcome decided, and never in
-			# the epilogue: loading then puts the player where the finale was
-			# fought, free to go on. (The street's autosave after the talk can
-			# miss it, if the epilogue is on screen first.)
-			set_flag("game_finished")
-			save_game()
 			goto_scene.call_deferred("res://scenes/ending.tscn")
 			return true
 		"jack_in":
