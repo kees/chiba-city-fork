@@ -267,17 +267,11 @@ func rules() -> void:
 		c.integrity == 20 - int(intent("civil_registry", "REVOKE")["damage"])
 		and c.seized == ["DRILL"], "integrity %d, seized %s" % [c.integrity, c.seized])
 
-	# The finale: CUSTOMER FUTURES seizes, and a copy given the player's
-	# name makes SUNNY's trace stand still.
+	# The finale: CUSTOMER FUTURES seizes.
 	c = Combat.new("kcf_core", DECK, {"DRILL": 1, "SPIKE": 1})
 	c.intent_index = intent_index("kcf_core", "PENDING")
 	c.end_turn()
 	check("PENDING seizes DRILL", c.seized == ["DRILL"], str(c.seized))
-	c = Combat.new("sunny_core", {"cycles": 3, "integrity": 20, "no_trace": true}, {})
-	c.end_turn()
-	c.end_turn()
-	c.end_turn()                # GREET, DEFLECT, ESCALATE: no trace from rounds
-	check("nobody can't be traced: trace stays 0", c.trace == 0, str(c.trace))
 
 
 ## Whole fights (tests/eras.json): competent play with each era's typical

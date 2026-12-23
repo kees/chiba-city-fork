@@ -180,10 +180,14 @@ can't hear us" (the notebook's "A passenger" says where).
    Faraday's NO SIGNAL television once Act 2 is over (its face shows
    there until the decision; Juno's "I found my copy" points at it):
    delete the copy (`copy_delete`: +2 memory, +4 integrity), merge
-   (`copy_merge`: the FORK program), partner (`copy_partner`: +1 cycle
-   in the finale, and the copy opens Kanshin's doors), or give it the
-   name (`copy_name`: you raid as nobody, and SUNNY's trace stands still
-   in the finale). Unless it gets the name, the copy then admits it
+   (`copy_merge`: +1 memory, +1 cycle), partner (`copy_partner`: +1
+   cycle, +4 integrity, and the copy opens Kanshin's doors), or give it
+   the name (`copy_name`: ¥5,000 from the name's account, and you raid
+   as nobody, skipping the civil registry). The deck changes are
+   permanent, and a line of narration states each reward. Priced as
+   the shops price parts (+2 memory ¥1,500, +4 integrity ¥2,500, +1
+   cycle ¥5,000), each choice is worth ¥4,000 to ¥7,500, so none is the
+   obvious pick (user, 2026-12-22). Unless it gets the name, the copy then admits it
    filed the player's name under itself and says where to take it back
    (`note_name_filed`).
 2. **The last registry:** the civil REGISTRAR, from either jack, the

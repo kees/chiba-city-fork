@@ -78,12 +78,6 @@
 			{"decoy": 1, "desc": "Pulled from the civil REGISTRAR. The ICE's next damaging action this round hits a borrowed name instead of you. Two charges per run."}
 		]
 	},
-	"FORK": {
-		"size": 2, "cost": 0, "charges": 2, "pulled": true,
-		"levels": [
-			{"echo": 1, "desc": "From the copy, merged into you. Run the previous program of this turn again, for free. Two charges per run."}
-		]
-	},
 	"STITCH": {
 		"size": 1, "cost": 2, "pulled": true,
 		"levels": [

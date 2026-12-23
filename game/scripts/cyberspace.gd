@@ -91,7 +91,7 @@ var _auto_ended := false
 
 func _ready() -> void:
 	var target := Game.cyber_target if Game.cyber_target != "" else "housing_registry"
-	combat = Combat.new(target, Game.run_deck(target), Game.programs, Game.loadout)
+	combat = Combat.new(target, Game.run_deck(), Game.programs, Game.loadout)
 	if combat.color != "":
 		ice_color = Color(combat.color)
 	var spec: Dictionary = Combat.ice_specs().get(combat.target_id, {})
@@ -721,7 +721,7 @@ func _on_program(p: String) -> void:
 		_auto_ended = true
 		await _on_end_turn()
 	else:
-		# Free programs (OVERCLOCK, ECHO, FORK) keep the turn open at zero
+		# Free programs (OVERCLOCK, ECHO) keep the turn open at zero
 		# cycles, so say so: otherwise the turn seems stuck.
 		var free: Array = combat.loadout.filter(func(id): return combat.can_run(id))
 		if free.all(func(id): return combat.cost(id) == 0):

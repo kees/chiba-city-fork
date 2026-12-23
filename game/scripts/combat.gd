@@ -146,8 +146,6 @@ func _init(target := "", deck := {}, owned := {}, load_ids := [], seed := 917) -
 	integrity = mini(int(deck.get("start_integrity", max_integrity)), max_integrity)
 	# A leaky deck adds to the trace every round, on top of the ICE's own.
 	trace_per_round += int(deck.get("leak", 0))
-	if deck.get("no_trace", false):
-		trace_per_round = 0
 	var own := owned.duplicate()
 	if own.is_empty():
 		for id in ["PROBE", "DRILL", "SPIKE", "MIRROR", "PATCH", "GHOST"]:

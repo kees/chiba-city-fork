@@ -1222,9 +1222,18 @@
        },
        {
         "type": "cmd",
-        "cmd": "program",
+        "cmd": "deck",
         "args": [
-         "FORK"
+         "memory",
+         "1"
+        ]
+       },
+       {
+        "type": "cmd",
+        "cmd": "deck",
+        "args": [
+         "cycles",
+         "1"
         ]
        }
       ]
@@ -1257,6 +1266,22 @@
         "cmd": "set",
         "args": [
          "copy_partner"
+        ]
+       },
+       {
+        "type": "cmd",
+        "cmd": "deck",
+        "args": [
+         "cycles",
+         "1"
+        ]
+       },
+       {
+        "type": "cmd",
+        "cmd": "deck",
+        "args": [
+         "integrity",
+         "4"
         ]
        }
       ]
@@ -1366,6 +1391,12 @@
       "speaker": "",
       "text": "The face on the screen nods once, like signing for a package, and comes apart into snow.",
       "id": "faraday.be31d3"
+     },
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Its deck space is yours now: +2 memory, +4 integrity.",
+      "id": "faraday.903023"
      }
     ],
     "else": []
@@ -1382,6 +1413,12 @@
       "speaker": "",
       "text": "The screen goes to snow. Behind your eyes, something settles in as if it has always lived there. It has.",
       "id": "faraday.005ae2"
+     },
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Two minds' worth of habits, in one deck: +1 memory, +1 cycle.",
+      "id": "faraday.089814"
      }
     ],
     "else": []
@@ -1398,6 +1435,12 @@
       "speaker": "",
       "text": "Your face on the screen grins, which looks strange from the outside, and winks off. Somewhere in your deck, something hums along.",
       "id": "faraday.b477d2"
+     },
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "It runs beside you in every run now, and takes some of the hits: +1 cycle, +4 integrity.",
+      "id": "faraday.881f55"
      }
     ],
     "else": []
@@ -1414,6 +1457,19 @@
       "speaker": "",
       "text": "The copy takes your name and goes, out through a television that isn't plugged into anything. The screen goes back to snow.",
       "id": "faraday.2380f3"
+     },
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Your phone buzzes: \u00a55,000 from an account in your old name. The memo says FOR THE NAME.",
+      "id": "faraday.55327e"
+     },
+     {
+      "type": "cmd",
+      "cmd": "money",
+      "args": [
+       "5000"
+      ]
      }
     ],
     "else": []

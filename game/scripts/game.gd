@@ -168,22 +168,15 @@ func open_map() -> String:
 	return picked
 
 
-## The finale's chained runs, in order (data/ice.json "next").
-const FINALE := ["kcf_sandbox", "kcf_core", "sunny_core"]
-## Integrity carried from one chained run into the next; -1 when fresh.
+## Integrity carried from one chained run into the next (the finale's,
+## data/ice.json "next"); -1 when fresh.
 var carry_integrity := -1
 
 
-## The deck as it goes into a run on target: the decision about the copy
-## changes the finale (partner: +1 cycle; given the name: SUNNY cannot
-## trace someone it cannot rate), and chained runs keep their integrity.
-func run_deck(target: String) -> Dictionary:
+## The deck as it goes into a run: chained runs keep their integrity. (The
+## decision about the copy changes the deck itself, in faraday.dlg.)
+func run_deck() -> Dictionary:
 	var d := deck.duplicate()
-	if target in FINALE:
-		if has_flag("copy_partner"):
-			d["cycles"] = int(d["cycles"]) + 1
-		if has_flag("copy_name"):
-			d["no_trace"] = true
 	if carry_integrity >= 0:
 		d["start_integrity"] = carry_integrity
 	return d
