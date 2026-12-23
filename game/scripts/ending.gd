@@ -168,7 +168,9 @@ func _leave() -> void:
 		_tween.tween_callback(_next)
 
 
-func _unhandled_input(event: InputEvent) -> void:
+## In _input, ahead of the GUI: the full-screen background is a Control,
+## which would take every click and tap before _unhandled_input saw it.
+func _input(event: InputEvent) -> void:
 	if not (event.is_action_pressed("advance") or Game.tapped(event)):
 		return
 	get_viewport().set_input_as_handled()
@@ -186,3 +188,21 @@ func test_action(action: String) -> void:
 	elif action == "credits":
 		_index = _cards.size() - 1
 		_next()
+	elif action == "tap":
+		# A real press and release at the center, once the card waits.
+		while not _waiting:
+			await get_tree().process_frame
+		var before := _index
+		var at := get_viewport_rect().size / 2
+		var down := InputEventMouseButton.new()
+		down.button_index = MOUSE_BUTTON_LEFT
+		down.pressed = true
+		down.position = at
+		down.global_position = at
+		Input.parse_input_event(down)
+		await get_tree().create_timer(0.1).timeout
+		var up := down.duplicate()
+		up.pressed = false
+		Input.parse_input_event(up)
+		await get_tree().create_timer(FADE_OUT + 0.3).timeout
+		print("tap: card %d -> %d" % [before + 1, _index + 1])
