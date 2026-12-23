@@ -456,7 +456,8 @@ func _build_hud() -> void:
 	who.add_child(Game.framed_portrait(Game.portrait_path(), Vector2(56, 70)))
 	var names := VBoxContainer.new()
 	who.add_child(names)
-	names.add_child(_label("YOUR DECK", 22, Game.COLOR_CYAN, Game.FONT_HEAD))
+	names.add_child(_label(str(Game.deck.get("name", "YOUR DECK")), 22, Game.COLOR_CYAN,
+		Game.FONT_HEAD))
 	names.add_child(_label(Game.player_name.to_upper(), 18, Game.COLOR_DIM))
 	lbl_integrity = _label("")
 	deck.add_child(lbl_integrity)
@@ -534,14 +535,15 @@ func _build_hud() -> void:
 	btn_end = Button.new()
 	btn_end.text = "END TURN"
 	btn_end.custom_minimum_size = Vector2(220, 74)
-	btn_end.add_theme_stylebox_override("normal",
-		_accent_box(Color(0.25, 0.03, 0.1, 0.95), Game.COLOR_ACCENT))
 	btn_end.pressed.connect(_on_end_turn)
 	right.add_child(btn_end)
+	# The red accent marks the way out, the one move that ends the run.
 	btn_out = Button.new()
 	btn_out.text = "JACK OUT"
 	btn_out.custom_minimum_size = Vector2(220, 36)
 	btn_out.add_theme_font_size_override("font_size", 18)
+	btn_out.add_theme_stylebox_override("normal",
+		_accent_box(Color(0.25, 0.03, 0.1, 0.95), Game.COLOR_ACCENT))
 	btn_out.pressed.connect(_on_jack_out)
 	right.add_child(btn_out)
 
@@ -718,6 +720,13 @@ func _on_program(p: String) -> void:
 		busy = false
 		_auto_ended = true
 		await _on_end_turn()
+	else:
+		# Free programs (OVERCLOCK, ECHO, FORK) keep the turn open at zero
+		# cycles, so say so: otherwise the turn seems stuck.
+		var free: Array = combat.loadout.filter(func(id): return combat.can_run(id))
+		if free.all(func(id): return combat.cost(id) == 0):
+			_log("Out of cycles. %s still free to run, or END TURN."
+				% (" and ".join(free) + (" is" if free.size() == 1 else " are")))
 
 
 func _on_end_turn() -> void:

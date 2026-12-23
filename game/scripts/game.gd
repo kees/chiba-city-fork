@@ -1281,6 +1281,10 @@ func _parse_test_args() -> void:
 	if test_args.has("flags"):
 		for f in str(test_args["flags"]).split(",", false):
 			set_flag(f)
+	if test_args.has("parts"):
+		# --parts=raiju,memory_1 installs deck parts as if bought.
+		for id in str(test_args["parts"]).split(",", false):
+			install_part(id)
 	if test_args.has("pronouns"):
 		pronouns = test_args["pronouns"]
 	if test_args.has("portrait"):

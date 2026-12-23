@@ -589,7 +589,8 @@ Debian packages:
 
 Scenes accept test arguments after `--` (see `game/scripts/game.gd`):
 `--scene=street|cyberspace`, `--target=ICE`, `--location=ID`,
-`--flags=a,b`, `--portrait=N`, `--money=N`, `--programs=ID:LEVEL,...`,
+`--flags=a,b`, `--parts=ID,...` (deck parts, installed as if bought),
+`--portrait=N`, `--money=N`, `--programs=ID:LEVEL,...`,
 `--loadout=ID,...`, `--action=...` (handled by each scene's
 `test_action`; street has pause, settings, deck, jack:TARGET, goto:ID,
 hover:ID, talk:ID, regions, fx:MODE, and dump), `--fx=off|full|none`,
