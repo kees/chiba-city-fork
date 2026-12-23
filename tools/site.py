@@ -10,9 +10,10 @@ from build/shots/ (tools/shots.sh), and a download for each export that
 exists in build/export/ (make export-linux export-windows export-android),
 packed with SHA-256 checksums. A missing export shows as coming soon.
 It also builds gallery/, which nothing links to: every location, the
-street map, the portraits, the music, and every voiced line.
+street map, the portraits, the music, and every voiced line. With
+--gallery it rebuilds only that, in seconds (to listen to new lines).
 
-    tools/site.py
+    tools/site.py [--gallery]
 """
 
 import datetime
@@ -155,6 +156,8 @@ def gallery():
     tools/voice_gallery.py on one page, with copies of the files they
     play and show."""
     out = OUT / "gallery"
+    if out.exists():
+        shutil.rmtree(out)
 
     def link(path):
         rel = path.relative_to(ROOT).as_posix()
@@ -185,15 +188,23 @@ def gallery():
     print(f"site: gallery/ ({nlocs} locations, {nfaces} portraits, {nlines} voiced lines)")
 
 
-def main():
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    (OUT / "img").mkdir(parents=True)
-    (OUT / "fonts").mkdir()
+def fonts():
+    (OUT / "fonts").mkdir(parents=True, exist_ok=True)
     for folder, font in FONTS:
         shutil.copyfile(ROOT / "game" / "fonts" / folder / font, OUT / "fonts" / font)
         shutil.copyfile(ROOT / "game" / "fonts" / folder / "OFL.txt",
                         OUT / "fonts" / f"OFL-{folder}.txt")
+
+
+def main():
+    if sys.argv[1:] == ["--gallery"]:
+        fonts()
+        gallery()
+        return
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    (OUT / "img").mkdir(parents=True)
+    fonts()
     magick(ROOT / "game" / "art" / "bg" / "hotel_corridor.png", "-resize", "1920x",
            "-quality", "82", OUT / "img" / "hero.jpg")
     magick(ROOT / "game" / "art" / "icon.png", "-resize", "256x256", OUT / "img" / "icon.png")

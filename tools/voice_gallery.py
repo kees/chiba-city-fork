@@ -1,7 +1,7 @@
-#!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Build an audio gallery of the game's music and every voiced line:
-build/voices_gallery/index.html.
+"""The audio half of the website's unlinked gallery page (built by
+tools/site.py, after the art of tools/shipped_gallery.py): the game's
+music and every voiced line.
 
 First the music: every loop in game/audio/music/, the places that play
 it, and its description (the docstring of the function in tools/audio.py
@@ -11,10 +11,6 @@ each with its speaker, text, and a player for the recording the game
 plays (game/audio/voice/, from tools/voxcpm_voices.py). A header lists
 each character's voice description and the reference clip its voice is
 cloned from. Lines with pronoun tokens use their "they" recording.
-tools/site.py puts the same sections on the website's unlinked gallery
-page.
-
-    tools/voice_gallery.py
 """
 
 import html
@@ -28,19 +24,13 @@ MUSIC = ROOT / "game" / "audio" / "music"
 # Music played outside the locations, by the scene that plays it.
 MUSIC_ELSEWHERE = {"street_night": ["Title screen"], "cyberspace": ["Cyberspace runs"],
                    "faraday_lounge": ["The ending"]}
-OUT = ROOT / "build" / "voices_gallery"
 VOICE = ROOT / "game" / "audio" / "voice"
 REFS = ROOT / "assets" / "voices"
 # Locations in story order; any others follow alphabetically.
 ORDER = ["hotel", "faraday", "pachinko", "noodle", "auction", "harbor", "karaoke",
          "depot", "callcenter", "clinic", "datacenter", "kcf"]
 
-# The page's frame; CSS styles the sections, and the site's page adds it
-# to the shipped gallery's.
-BASE_CSS = """body { margin: 0; background: #0b0d12; color: #e6edf3; font: 16px/1.5 sans-serif; }
-main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
-h1 { color: #33d9ff; } h2 { color: #ffb840; margin-top: 40px; }
-"""
+# Added to the shipped gallery's CSS.
 CSS = """h3 { color: #8b9bab; font-weight: normal; margin: 20px 0 4px; }
 nav a { color: #33d9ff; margin-right: 12px; }
 table { border-collapse: collapse; } td { border-top: 1px solid #1c2a36; padding: 8px; vertical-align: top; }
@@ -140,24 +130,3 @@ def sections(link):
 {''.join(lines)}
 """
     return summary, nav, body, count
-
-
-def main():
-    summary, nav, body, count = sections(lambda p: "../../" + p.relative_to(ROOT).as_posix())
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "index.html").write_text(f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chiba City Fork music and voices</title>
-<style>
-{BASE_CSS}{CSS}</style></head><body><main>
-<h1>Chiba City Fork music and voices</h1>
-<p>{summary}</p>
-<nav>{nav}</nav>
-{body}</main></body></html>
-""", encoding="utf-8")
-    print(f"wrote {OUT / 'index.html'} ({count} lines)")
-
-
-if __name__ == "__main__":
-    main()

@@ -1,16 +1,13 @@
-#!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Build the shipped-art gallery: the game as it ships, in
-build/gallery/index.html.
-
-    tools/shipped_gallery.py
+"""The shipped-art half of the website's unlinked gallery page (built by
+tools/site.py, with the music and voices of tools/voice_gallery.py): the
+game as it ships.
 
 Every street location composed as the game first shows it (background
 plus every character layer, placed by its regions file), the street map
 with every place known (one screenshot from the game, under xvfb-run),
 and every dialog portrait. Needs only the game's own art, so it takes
-seconds. tools/site.py puts the same sections, with the music and
-voices of tools/voice_gallery.py, on the website's unlinked gallery page.
+seconds.
 """
 
 import html
@@ -19,11 +16,10 @@ import pathlib
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / "build" / "gallery"
 LOC = ROOT / "game" / "data" / "locations"
 W, H = 1600, 900
 
-# Without the font faces, which each page declares for itself.
+# Without the font faces, which come from the site's fonts/.
 CSS = """:root { color-scheme: dark; --bg: #0b0d12; --ink: #e6edf3; --dim: #8b9bab; --cyan: #33d9ff; --gold: #ffb840; }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--ink);
@@ -114,25 +110,3 @@ def sections(out, link):
 <div class=faces>{faces}</div>
 """
     return body, len(shots), len(portraits)
-
-
-def main():
-    body, nlocs, nfaces = sections(OUT, lambda p: "../../" + p.relative_to(ROOT).as_posix())
-    page = f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chiba City Fork as it ships</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
-<style>
-{CSS}</style></head><body><main>
-<h1>Chiba City Fork as it ships</h1>
-<p>{INTRO}</p>
-{body}</main></body></html>
-"""
-    (OUT / "index.html").write_text(page, encoding="utf-8")
-    print(f"wrote {OUT / 'index.html'} ({nlocs} locations, {nfaces} portraits)")
-
-
-if __name__ == "__main__":
-    main()

@@ -35,8 +35,8 @@ unvoiced. Lines without a recording play as text.
    skipped, cut lines removed, and a new speaker gets a voice first.
 
 To audition or replace a voice: `tools/voxcpm_voices.py refs --redo
-CHAR`, listen in `build/voices_gallery/index.html` (written by
-`tools/voice_gallery.py`, which plays every line and each character's
+CHAR`, listen in `build/site/gallery/index.html` (rebuilt by
+`tools/site.py --gallery`; it plays every line and each character's
 reference), and commit the new `assets/voices/CHAR.*`. Changing a voice
 re-renders all of that character's lines.
 
@@ -131,4 +131,5 @@ A candidate takes about a second, so auditioning several seeds is cheap.
   (Python 3.12 through uv; Debian's 3.14 is too new for it). Whisper runs
   on a few threads: an oversubscribed PyTorch on the build host slows
   to a crawl, as the CPU voice renders did next to Blender.
-- `tools/voice_gallery.py`: the listening page.
+- `tools/voice_gallery.py`: the music and voice sections of the site's
+  gallery page (`tools/site.py --gallery`), the listening page.

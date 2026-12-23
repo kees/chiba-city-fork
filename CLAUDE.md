@@ -310,8 +310,9 @@ Debian packages:
   lines are removed, and a new speaker gets a voice designed and kept
   first (`tools/voxcpm_voices.py refs --redo CHAR` redesigns one; commit
   `assets/voices/CHAR.*`). The first run sets up Whisper for auditioning
-  voices (`tools/fetch_whisper.sh`). `tools/voice_gallery.py` writes
-  `build/voices_gallery/index.html`, every line playable. Details and
+  voices (`tools/fetch_whisper.sh`). Every line is playable on the
+  site's gallery page (`tools/site.py --gallery` rebuilds only
+  `build/site/gallery/`, in seconds). Details and
   the server API: `design/voices.md`.
 - `art`: `tools/art.sh` renders each `assets/blender/<scene>.py` with
   Cycles to `build/render/` in one full run (a clean background plus one
@@ -400,10 +401,12 @@ Debian packages:
   effects never re-renders a location. Check a group with
   `--fx=off`/`--fx=full` (or `--action=fx:off`) screenshots, which hold
   every light group dark or as rendered; `--fx=none` builds no effects.
-- Gallery: `tools/shipped_gallery.py` writes `build/gallery/index.html`,
-  the game as it ships: every location with its characters, the street
-  map with every place known, and the portraits (seconds, from game art
-  plus one map screenshot).
+- Gallery: `build/site/gallery/index.html` (see `site`), the game as it
+  ships: every location with its characters, the street map with every
+  place known, and the portraits (`tools/shipped_gallery.py`), then the
+  music and every voiced line (`tools/voice_gallery.py`). `tools/site.py
+  --gallery` rebuilds only it, in seconds, from game art plus one map
+  screenshot.
 - Textures: the textured look
   (`CHIBA_TEXTURES`) gives every material a treatment from `SURFACES` in
   `assets/blender/lib.py`: a Poly Haven CC0 set at true scale with
@@ -496,10 +499,11 @@ Debian packages:
   APK) with `SHA256SUMS.txt`. It names nothing that needs the game to
   make sense, such as SUNNY (user, 2026-12-22). For a release, build
   the exports and screenshots first. It also builds `gallery/`, which
-  nothing links to (user, 2026-12-22): the shipped gallery and the
-  voice gallery on one page (each script's `sections()`), with copies
-  of the art and audio they show, about 50 MB. It spoils the whole
-  story.
+  nothing links to (user, 2026-12-22): the art of
+  `tools/shipped_gallery.py` and the audio of `tools/voice_gallery.py`
+  on one page (each module's `sections()`; neither writes a page of its
+  own), with copies of the files they show, about 50 MB. It spoils the
+  whole story.
 - `export-android`: a signed release APK for arm64 phones,
   `build/export/android/chiba-city.apk`, sideloaded by copying it to the
   phone. Without root or Google's SDK installer: Godot's official
