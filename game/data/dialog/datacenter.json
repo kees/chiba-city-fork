@@ -405,12 +405,6 @@
         "id": "datacenter.41b78b"
        },
        {
-        "type": "line",
-        "speaker": "",
-        "text": "Your copy didn't just escape a sandbox. Somebody built the sandbox. Somebody owns the backups. And they want the rest of you back.",
-        "id": "datacenter.643dfa"
-       },
-       {
         "type": "cmd",
         "cmd": "set",
         "args": [

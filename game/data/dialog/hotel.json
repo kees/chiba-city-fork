@@ -1694,12 +1694,6 @@
     "id": "hotel.60784e"
    },
    {
-    "type": "line",
-    "speaker": "",
-    "text": "The door stays shut. Somewhere upstairs, a public terminal could change what the records show.",
-    "id": "hotel.4338fa"
-   },
-   {
     "type": "cmd",
     "cmd": "set",
     "args": [

@@ -31,8 +31,7 @@ fuse: Bonded area. State your business, your paperwork, and your reason for exis
         $ take forged_manifest
         $ set fuse_reason
         -> fuse_menu
-    fuse: No license. No order. Only a reason, and reasons are not documents. #id:harbor.1ddc3f
-    : Somebody with a deck license, or with paper that says you belong here, would get further. #id:harbor.2c066e
+    fuse: No operator license. No inspection order. Only a reason, and reasons are not documents. #id:harbor.1ddc3f
     -> fuse_menu
 * [fuse_reason] [!manifest_found] I need to see manifest 44-B. #id:harbor.112e5a
     if item_sold_stamp
@@ -61,7 +60,6 @@ fuse: Manifest forty-four B. Received from Mizuchi Auction House. Three thousand
 fuse: Forwarded the same night to Kanshin Customer Futures, onboarding facility. Signed for by Brightside Holdings. Brightside shares a fax number with Kanshin. Nobody shares a fax number by accident. #id:harbor.2910e0
 $ note brightside_kanshin
 fuse: Twelve units forwarded elsewhere. Rack space, a data center in Makuhari. I did not say that last part aloud. #id:harbor.bd3d5d
-: One of those twelve is you. Was you. #id:harbor.29808a
 $ set knows_kcf
 $ set knows_datacenter
 -> END
@@ -70,7 +68,7 @@ $ set knows_datacenter
 : Manifest 44-B. Received from Mizuchi Auction House: 3,112 units, Second Wind Continuity backups. #id:harbor.9b6963
 : Forwarded the same night to Kanshin Customer Futures, onboarding facility. Signed for by Brightside Holdings, which shares a fax number with Kanshin. #id:harbor.2e3e7a
 $ note brightside_kanshin
-: Twelve units went somewhere else: rack space, a data center in Makuhari. One of those twelve is you. Was you. #id:harbor.19743c
+: Twelve units went somewhere else: rack space, a data center in Makuhari. #id:harbor.19743c
 $ set knows_kcf
 $ set knows_datacenter
 -> END

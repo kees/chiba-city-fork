@@ -149,14 +149,8 @@
        {
         "type": "line",
         "speaker": "fuse",
-        "text": "No license. No order. Only a reason, and reasons are not documents.",
+        "text": "No operator license. No inspection order. Only a reason, and reasons are not documents.",
         "id": "harbor.1ddc3f"
-       },
-       {
-        "type": "line",
-        "speaker": "",
-        "text": "Somebody with a deck license, or with paper that says you belong here, would get further.",
-        "id": "harbor.2c066e"
        },
        {
         "type": "goto",
@@ -341,12 +335,6 @@
     "id": "harbor.bd3d5d"
    },
    {
-    "type": "line",
-    "speaker": "",
-    "text": "One of those twelve is you. Was you.",
-    "id": "harbor.29808a"
-   },
-   {
     "type": "cmd",
     "cmd": "set",
     "args": [
@@ -388,7 +376,7 @@
    {
     "type": "line",
     "speaker": "",
-    "text": "Twelve units went somewhere else: rack space, a data center in Makuhari. One of those twelve is you. Was you.",
+    "text": "Twelve units went somewhere else: rack space, a data center in Makuhari.",
     "id": "harbor.19743c"
    },
    {

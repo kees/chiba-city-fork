@@ -75,7 +75,6 @@ if copy_duel_won
     if !act2_done
         : You come back to a cold lobby. Through the glass, one rack has gone dark, and a technician robot is already rolling toward it. #id:datacenter.0aac98
         : The asset tag on the empty rack, in the console's log: KANSHIN CUSTOMER FUTURES. Not stolen. Leased. #id:datacenter.41b78b
-        : Your copy didn't just escape a sandbox. Somebody built the sandbox. Somebody owns the backups. And they want the rest of you back. #id:datacenter.643dfa
         $ set knows_kcf
         $ set act2_done
         : Your deck lists a process you didn't load. It is using very little memory, politely. #id:datacenter.f869af

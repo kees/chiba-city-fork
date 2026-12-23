@@ -271,7 +271,6 @@ if !visited_faraday
 $ set met_sunny
 sunny: Leaving so soon? The street door is for residents only, for your safety and comfort! #id:hotel.eed3ff
 sunny: Our records show you are not currently a resident. The other you is, though. Would you like me to call them? #id:hotel.60784e
-: The door stays shut. Somewhere upstairs, a public terminal could change what the records show. #id:hotel.4338fa
 $ set street_locked
 $ set knows_copy
 $ set heard_two

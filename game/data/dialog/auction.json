@@ -748,12 +748,6 @@
     "id": "auction.491252"
    },
    {
-    "type": "line",
-    "speaker": "",
-    "text": "Somewhere in that lot, fourteen months ago, was you.",
-    "id": "auction.be5d66"
-   },
-   {
     "type": "cmd",
     "cmd": "set",
     "args": [
