@@ -1,5 +1,5 @@
 {"effects": [
 {"id": "wet", "kind": "shimmer", "occluders": ["manhole*"], "quads": [[[0.64131, 0.7209], [1.03087, 0.72505], [1.66729, 0.99427], [0.78364, 0.97373]]], "params": {"amplitude": 2.5}, "occluder": {"image": "res://art/fx/noodle.wet.occluder.png", "rect": [0.79023, 0.75833, 0.07656, 0.02986]}},
-{"id": "pot", "kind": "steam", "occluders": ["noren_*", "roof", "roof_front", "lantern_*"], "at": [0.5931, 0.49], "scale": 0.25052, "params": {"radius": 0.13, "rise": 0.75, "size": 0.32, "amount": 26, "life": 2.8, "color": [1.0, 0.9, 0.78], "alpha": 0.13, "wind": 0.02}, "over": true, "occluder": {"image": "res://art/fx/noodle.pot.occluder.png", "rect": [0.47188, 0.24931, 0.27305, 0.23472]}},
-{"id": "lanterns", "kind": "light", "style": "waver", "params": {"depth": 0.22, "speed": 0.8}, "rect": [0.03438, 0.11736, 0.90938, 0.88264], "image": "res://art/fx/noodle.lanterns.png"}
+{"id": "pot", "kind": "steam", "occluders": ["noren_*", "roof", "roof_front", "lantern_*"], "at": [0.5931, 0.49], "scale": 0.25052, "params": {"radius": 0.13, "rise": 0.75, "size": 0.32, "amount": 26, "life": 2.8, "color": [1.0, 0.9, 0.78], "alpha": 0.13, "wind": 0.02}, "over": true, "occluder": {"image": "res://art/fx/noodle.pot.occluder.png", "rect": [0.47188, 0.20764, 0.27305, 0.27222]}},
+{"id": "lanterns", "kind": "light", "style": "waver", "params": {"depth": 0.22, "speed": 0.8}, "rect": [0.03438, 0.11667, 0.91055, 0.88333], "image": "res://art/fx/noodle.lanterns.png"}
 ]}

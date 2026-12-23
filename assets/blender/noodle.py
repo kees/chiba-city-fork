@@ -77,8 +77,12 @@ for side in (-1, 1):
     for dy in (0.0, 0.85):
         lib.box(f"post_{side}_{dy}", (side * 1.15, CY + 0.05 + dy, 1.65), (0.07, 0.07, 1.3),
                 m_wood_dark)
-lib.box("roof", (0, CY + 0.42, 2.33), (2.7, 1.25, 0.08), m_wood_dark)
-lib.box("roof_front", (0, CY - 0.18, 2.24), (2.7, 0.05, 0.16), m_wood)
+# The roof runs forward past the posts as an eave over the stools, so
+# the customers sit out of the rain.
+EAVE = CY - 0.75   # the eave's front edge
+ROOF_BACK = CY + 1.045
+lib.box("roof", (0, (EAVE + ROOF_BACK) / 2, 2.33), (2.7, ROOF_BACK - EAVE, 0.08), m_wood_dark)
+lib.box("roof_front", (0, EAVE + 0.025, 2.24), (2.7, 0.05, 0.16), m_wood)
 # A back panel closes the cart behind Gonda, hung with wooden menu tags.
 lib.box("back_panel", (0, CY + 0.95, 1.65), (2.3, 0.05, 1.3), m_wood_dark)
 for i, item in enumerate(["\u91a4\u6cb9", "\u5473\u564c", "\u5869", "\u9905\u5b50", "\u30d3\u30fc\u30eb"]):
@@ -89,23 +93,24 @@ for i, item in enumerate(["\u91a4\u6cb9", "\u5473\u564c", "\u5869", "\u9905\u5b5
                      m_sign_ink, font=JP_FONT)
         t.data.space_line = 0.85
 
-# Curtains across the front of the roof, with the stand's name.
+# Curtains across the front of the eave, with the stand's name.
 for i, (glyph) in enumerate(["\u6a29", "\u7530", "\u30e9", "\u30fc", "\u30e1", "\u30f3"]):
     x = -1.05 + i * 0.42
-    lib.box(f"noren_{i}", (x, CY - 0.22, 2.04), (0.38, 0.02, 0.3), m_noren)
-    g = lib.text(f"noren_ink_{i}", glyph, (x, CY - 0.235, 2.04), 0.3, m_noren_ink,
+    lib.box(f"noren_{i}", (x, EAVE - 0.015, 2.04), (0.38, 0.02, 0.3), m_noren)
+    g = lib.text(f"noren_ink_{i}", glyph, (x, EAVE - 0.03, 2.04), 0.3, m_noren_ink,
                  font=JP_FONT)
     g.data.offset = 0.004
 
-# Red paper lanterns at the roof corners.
+# Red paper lanterns at the eave's corners.
+LY = EAVE + 0.1
 for side in (-1, 1):
     lx = side * 1.38
-    lib.cylinder(f"lantern_cord_{side}", (lx, CY - 0.1, 2.15), 0.006, 0.2, m_dark)
-    lib.sphere(f"lantern_{side}", (lx, CY - 0.1, 1.85), (0.19, 0.19, 0.26),
+    lib.cylinder(f"lantern_cord_{side}", (lx, LY, 2.15), 0.006, 0.2, m_dark)
+    lib.sphere(f"lantern_{side}", (lx, LY, 1.85), (0.19, 0.19, 0.26),
                lib.mat_emit(f"lantern_{side}", (1.0, 0.12, 0.04), 1.6))
-    lib.cylinder(f"lantern_cap_{side}", (lx, CY - 0.1, 2.1), 0.1, 0.03, m_dark)
-    lib.point_light(f"lantern_light_{side}", (lx, CY - 0.4, 1.85), LANTERN, 35, 0.2)
-lib.hotspot("lanterns", (1.38, CY - 0.1, 1.85), (0.42, 0.42, 0.56))
+    lib.cylinder(f"lantern_cap_{side}", (lx, LY, 2.1), 0.1, 0.03, m_dark)
+    lib.point_light(f"lantern_light_{side}", (lx, LY - 0.3, 1.85), LANTERN, 35, 0.2)
+lib.hotspot("lanterns", (1.38, LY, 1.85), (0.42, 0.42, 0.56))
 
 # Inside the cart: the stock pot on its burner, bowls, a ladle.
 lib.cylinder("burner", (0.7, CY + 0.55, 1.1), 0.25, 0.1, m_dark)
@@ -168,8 +173,8 @@ for r in range(3):
 lib.point_light("vend_glow", (VX + 1.0, 4.6, 1.2), (0.8, 0.95, 1.0), 20, 0.4)
 lib.hotspot("vending", (VX, 4.6, 0.95), (0.95, 0.75, 1.95))
 
-# A manhole out on the lit, wet street right of the cart, where the game
-# puts steam. Built like a Japanese municipal cover: a 60 cm cast-iron lid
+# A manhole out on the lit, wet street right of the cart. Built like a
+# Japanese municipal cover: a 60 cm cast-iron lid
 # flush with the road in a frame ring, a dark seam between them, rings of
 # raised non-slip lugs worn bright on top, two lifting slots, and a ward
 # emblem (an original wave mark) in the middle. Out in the lit street
