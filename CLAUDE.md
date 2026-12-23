@@ -171,6 +171,16 @@ Next steps:
    signing, and installing need a Mac with Xcode and an Apple account
    (a free one signs for seven days). The phone work for Android
    applies; the back gesture would need an iPhone equivalent.
+5. Nice to have (user, 2026-12-22): Google TV. It is Android TV, so it
+   sideloads APKs, but four things stand in the way. Many TV devices
+   run a 32-bit Android (the Chromecast with Google TV does), so the
+   export needs armeabi-v7a beside arm64. The TV launcher lists only
+   apps that declare its category and carry a banner, which needs a
+   custom manifest in a Gradle build. A remote has a D-pad and no
+   pointer, so playing without a mouse or gamepad needs a way to step
+   between hotspots and choices. And the hardware is weaker than the
+   phone that needed the cyberspace fixes. First experiment: the 32-bit
+   build, sideloaded, with a mouse paired, to measure performance.
 
 Characters can have facial expressions (`"face"` in their specs) from
 MakeHuman's `faceunits01` pack, which states no license; the user judged
