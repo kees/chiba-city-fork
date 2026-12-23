@@ -7,10 +7,16 @@ shader_type spatial;
 render_mode unshaded;
 
 uniform float band_speed = 0.15;
+// Edges are never thinner than this many rendered pixels: thinner, they
+// fall between pixels and flicker as the camera moves (worst on phones,
+// which render at 0.6 scale without MSAA).
+uniform float min_px = 1.5;
 
 varying vec3 lp;
 varying vec3 half_size;
 varying vec4 params;
+
+#include "res://shaders/edge_width.gdshaderinc"
 
 void vertex() {
 	vec3 scale = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz),
@@ -23,8 +29,9 @@ void vertex() {
 void fragment() {
 	vec3 d = half_size - abs(lp);
 	float w = clamp(min(half_size.x, half_size.z) * 0.06, 0.05, 0.16);
-	vec3 near = 1.0 - smoothstep(vec3(w * 0.5), vec3(w), d);
-	float edge = smoothstep(1.2, 1.8, near.x + near.y + near.z);
+	vec3 wv = edge_width(w, lp, half_size, min_px);
+	vec3 near = 1.0 - smoothstep(wv * 0.5, wv, d);
+	float edge = smoothstep(1.2, 1.8, near.x + near.y + near.z) * widened_dim(w, wv);
 	float band = smoothstep(0.9, 0.98, fract(lp.y * 0.5 - TIME * band_speed + params.z)) * 0.3;
 	float lines = 0.0;
 	if (params.w > 0.0) {
