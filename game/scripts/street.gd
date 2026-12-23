@@ -118,7 +118,12 @@ func _present(spec: Dictionary) -> bool:
 
 
 ## Falling rain over the painted scene: two particle sheets, a faint far
-## one and a brighter near one, slanted a little by the wind.
+## one and a brighter near one, slanted a little by the wind. The slant
+## is in the direction alone, with each streak turned along its motion:
+## rotating the emitter too turned the direction straight back down.
+const RAIN_SLANT := -0.22
+
+
 func _add_rain() -> void:
 	for near in [false, true]:
 		var rain := CPUParticles2D.new()
@@ -128,7 +133,7 @@ func _add_rain() -> void:
 		rain.position = Vector2(1060, -60)
 		rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 		rain.emission_rect_extents = Vector2(1200, 10)
-		rain.direction = Vector2(-0.12, 1)
+		rain.direction = Vector2(RAIN_SLANT, 1)
 		rain.spread = 2
 		rain.gravity = Vector2.ZERO
 		rain.initial_velocity_min = 1900.0 if near else 1100.0
@@ -143,7 +148,7 @@ func _add_rain() -> void:
 		g.set_color(1, Color(0.75, 0.85, 1.0, 0.55 if near else 0.3))
 		streak.gradient = g
 		rain.texture = streak
-		rain.rotation = -0.12
+		rain.particle_flag_align_y = true
 		rain.local_coords = false
 		stage.add_child(rain)
 
