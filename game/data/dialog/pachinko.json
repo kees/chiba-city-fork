@@ -110,12 +110,6 @@
     ]
    },
    {
-    "type": "line",
-    "speaker": "",
-    "text": "The copy came here first. It went shopping.",
-    "id": "pachinko.6b0ee5"
-   },
-   {
     "type": "cmd",
     "cmd": "set",
     "args": [
@@ -528,8 +522,8 @@
         "body": [
          {
           "type": "line",
-          "speaker": "",
-          "text": "Tokiwa, without looking up: \"Parking. Tell Juno the line's on her tab, not mine.\"",
+          "speaker": "tokiwa",
+          "text": "Parking. Tell Juno the line's on her tab, not mine.",
           "id": "pachinko.999673"
          },
          {
@@ -662,8 +656,8 @@
       "body": [
        {
         "type": "line",
-        "speaker": "",
-        "text": "Tokiwa, without looking up from her crossword: \"Escalations. Hang up first if it starts saying your name.\"",
+        "speaker": "tokiwa",
+        "text": "Escalations. Hang up first if it starts saying your name.",
         "id": "pachinko.da8068"
        },
        {
@@ -691,8 +685,8 @@
       "body": [
        {
         "type": "line",
-        "speaker": "",
-        "text": "Tokiwa, through the curtain: \"If you get your license back, I can sell you the stock that needs one.\"",
+        "speaker": "tokiwa",
+        "text": "If you get your license back, I can sell you the stock that needs one.",
         "id": "pachinko.0bedd7"
        },
        {
@@ -724,8 +718,8 @@
       "body": [
        {
         "type": "line",
-        "speaker": "",
-        "text": "Tokiwa, without looking up: \"Names are the one prize I never buy. Too much paperwork after.\"",
+        "speaker": "tokiwa",
+        "text": "Names are the one prize I never buy. Too much paperwork after.",
         "id": "pachinko.3dce61"
        },
        {

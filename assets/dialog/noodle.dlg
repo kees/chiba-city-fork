@@ -37,7 +37,6 @@ gonda: Eighteen hours, that broth. Answers come free with it. That's the busines
     gonda: The backups went as one lot. Lot forty-four. A few thousand sleeping people, sold as is, no warranty. #id:noodle.d77d1e
     gonda: The buyer paid through a shell, and the shell paid through another shell. The auction house knows who it was. Auction houses always know. #id:noodle.c9f865
     $ set knows_auction
-    : Lot forty-four. Somewhere in it, you, fourteen months ago, woke up. #id:noodle.82a516
     -> gonda_menu
 * [!asked_rating] Why advertise a one-star rating? #id:noodle.920166
     $ set asked_rating

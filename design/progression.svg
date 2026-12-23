@@ -340,7 +340,7 @@
 <!-- and_110 -->
 <g id="node14" class="node">
 <title>and_110</title>
-<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="4637.42" cy="-1568" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="4637.42" cy="-1568" rx="5.04" ry="5.04"/>
 </g>
 <!-- knows_callcenter -->
 <g id="node218" class="node">
@@ -407,12 +407,12 @@
 <!-- and_117 -->
 <g id="node19" class="node">
 <title>and_117</title>
-<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="4637.42" cy="-1976" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="4637.42" cy="-1976" rx="5.04" ry="5.04"/>
 </g>
 <!-- read_letter_1 -->
 <g id="node365" class="node">
 <title>read_letter_1</title>
-<ellipse fill="#eef3f7" stroke="#2f6f8f" stroke-width="2" cx="4871.55" cy="-2174" rx="54.86" ry="18"/>
+<ellipse fill="#eef3f7" stroke="#8f5a2f" stroke-width="2" cx="4871.55" cy="-2174" rx="54.86" ry="18"/>
 <text xml:space="preserve" text-anchor="middle" x="4871.55" y="-2170.3" font-family="Helvetica,sans-Serif" font-size="11.00">read_letter_1</text>
 </g>
 <!-- and_117&#45;&gt;read_letter_1 -->
@@ -464,13 +464,13 @@
 <!-- and_126 -->
 <g id="node23" class="node">
 <title>and_126</title>
-<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="7733.02" cy="-4269" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="7733.02" cy="-4269" rx="5.04" ry="5.04"/>
 </g>
 <!-- note_gonda_arrests -->
 <g id="node284" class="node">
 <title>note_gonda_arrests</title>
-<polygon fill="#dff3f7" stroke="#2f6f8f" stroke-width="2" points="8060.33,-4283 7969.33,-4283 7969.33,-4287 7957.33,-4287 7957.33,-4247 8060.33,-4247 8060.33,-4283"/>
-<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="7957.33,-4283 7969.33,-4283"/>
+<polygon fill="#dff3f7" stroke="#8f5a2f" stroke-width="2" points="8060.33,-4283 7969.33,-4283 7969.33,-4287 7957.33,-4287 7957.33,-4247 8060.33,-4247 8060.33,-4283"/>
+<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="7957.33,-4283 7969.33,-4283"/>
 <text xml:space="preserve" text-anchor="middle" x="8008.83" y="-4261.3" font-family="Helvetica,sans-Serif" font-size="11.00">Gonda&#39;s arrests</text>
 </g>
 <!-- and_126&#45;&gt;note_gonda_arrests -->
@@ -482,12 +482,12 @@
 <!-- and_127 -->
 <g id="node24" class="node">
 <title>and_127</title>
-<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="1158.22" cy="-1849" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="1158.22" cy="-1849" rx="5.04" ry="5.04"/>
 </g>
 <!-- encore_backroom -->
 <g id="node172" class="node">
 <title>encore_backroom</title>
-<ellipse fill="#eef3f7" stroke="#2f6f8f" stroke-width="2" cx="1342.51" cy="-1660" rx="70.29" ry="18"/>
+<ellipse fill="#eef3f7" stroke="#8f5a2f" stroke-width="2" cx="1342.51" cy="-1660" rx="70.29" ry="18"/>
 <text xml:space="preserve" text-anchor="middle" x="1342.51" y="-1656.3" font-family="Helvetica,sans-Serif" font-size="11.00">encore_backroom</text>
 </g>
 <!-- and_127&#45;&gt;encore_backroom -->
@@ -499,7 +499,7 @@
 <!-- and_128 -->
 <g id="node25" class="node">
 <title>and_128</title>
-<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="3494.79" cy="-244" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="3494.79" cy="-244" rx="5.04" ry="5.04"/>
 </g>
 <!-- and_128&#45;&gt;encore_backroom -->
 <g id="edge33" class="edge">
@@ -510,12 +510,12 @@
 <!-- and_129 -->
 <g id="node26" class="node">
 <title>and_129</title>
-<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="1515.55" cy="-1872" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="1515.55" cy="-1872" rx="5.04" ry="5.04"/>
 </g>
 <!-- asked_mules -->
 <g id="node150" class="node">
 <title>asked_mules</title>
-<ellipse fill="#eef3f7" stroke="#2f6f8f" stroke-width="2" cx="1725.67" cy="-1872" rx="53.92" ry="18"/>
+<ellipse fill="#eef3f7" stroke="#8f5a2f" stroke-width="2" cx="1725.67" cy="-1872" rx="53.92" ry="18"/>
 <text xml:space="preserve" text-anchor="middle" x="1725.67" y="-1868.3" font-family="Helvetica,sans-Serif" font-size="11.00">asked_mules</text>
 </g>
 <!-- and_129&#45;&gt;asked_mules -->
@@ -545,13 +545,13 @@
 <!-- and_131 -->
 <g id="node28" class="node">
 <title>and_131</title>
-<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="2088.34" cy="-1872" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="2088.34" cy="-1872" rx="5.04" ry="5.04"/>
 </g>
 <!-- note_copy_card -->
 <g id="node256" class="node">
 <title>note_copy_card</title>
-<polygon fill="#dff3f7" stroke="#2f6f8f" stroke-width="2" points="2275.78,-1890 2201.28,-1890 2201.28,-1894 2189.28,-1894 2189.28,-1854 2275.78,-1854 2275.78,-1890"/>
-<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="2189.28,-1890 2201.28,-1890"/>
+<polygon fill="#dff3f7" stroke="#8f5a2f" stroke-width="2" points="2275.78,-1890 2201.28,-1890 2201.28,-1894 2189.28,-1894 2189.28,-1854 2275.78,-1854 2275.78,-1890"/>
+<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="2189.28,-1890 2201.28,-1890"/>
 <text xml:space="preserve" text-anchor="middle" x="2232.53" y="-1868.3" font-family="Helvetica,sans-Serif" font-size="11.00">Whose voice</text>
 </g>
 <!-- and_131&#45;&gt;note_copy_card -->
@@ -592,12 +592,12 @@
 <!-- and_134 -->
 <g id="node31" class="node">
 <title>and_134</title>
-<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="2088.34" cy="-1438" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="2088.34" cy="-1438" rx="5.04" ry="5.04"/>
 </g>
 <!-- copy_handle -->
 <g id="node165" class="node">
 <title>copy_handle</title>
-<ellipse fill="#eef3f7" stroke="#2f6f8f" stroke-width="2" cx="2232.53" cy="-1337" rx="52.52" ry="18"/>
+<ellipse fill="#eef3f7" stroke="#8f5a2f" stroke-width="2" cx="2232.53" cy="-1337" rx="52.52" ry="18"/>
 <text xml:space="preserve" text-anchor="middle" x="2232.53" y="-1333.3" font-family="Helvetica,sans-Serif" font-size="11.00">copy_handle</text>
 </g>
 <!-- and_134&#45;&gt;copy_handle -->
@@ -626,12 +626,12 @@
 <!-- and_136 -->
 <g id="node33" class="node">
 <title>and_136</title>
-<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="2444.94" cy="-1291" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="2444.94" cy="-1291" rx="5.04" ry="5.04"/>
 </g>
 <!-- copy_invite -->
 <g id="node166" class="node">
 <title>copy_invite</title>
-<ellipse fill="#eef3f7" stroke="#2f6f8f" stroke-width="2" cx="2671.37" cy="-497" rx="48.78" ry="18"/>
+<ellipse fill="#eef3f7" stroke="#8f5a2f" stroke-width="2" cx="2671.37" cy="-497" rx="48.78" ry="18"/>
 <text xml:space="preserve" text-anchor="middle" x="2671.37" y="-493.3" font-family="Helvetica,sans-Serif" font-size="11.00">copy_invite</text>
 </g>
 <!-- and_136&#45;&gt;copy_invite -->
@@ -643,12 +643,12 @@
 <!-- and_137 -->
 <g id="node34" class="node">
 <title>and_137</title>
-<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="1158.22" cy="-1488" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="1158.22" cy="-1488" rx="5.04" ry="5.04"/>
 </g>
 <!-- sang_passed -->
 <g id="node367" class="node">
 <title>sang_passed</title>
-<ellipse fill="#eef3f7" stroke="#2f6f8f" stroke-width="2" cx="1342.51" cy="-1488" rx="53.92" ry="18"/>
+<ellipse fill="#eef3f7" stroke="#8f5a2f" stroke-width="2" cx="1342.51" cy="-1488" rx="53.92" ry="18"/>
 <text xml:space="preserve" text-anchor="middle" x="1342.51" y="-1484.3" font-family="Helvetica,sans-Serif" font-size="11.00">sang_passed</text>
 </g>
 <!-- and_137&#45;&gt;sang_passed -->
@@ -660,7 +660,7 @@
 <!-- and_138 -->
 <g id="node35" class="node">
 <title>and_138</title>
-<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="1158.22" cy="-1613" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="1158.22" cy="-1613" rx="5.04" ry="5.04"/>
 </g>
 <!-- and_138&#45;&gt;encore_backroom -->
 <g id="edge43" class="edge">
@@ -1712,13 +1712,13 @@
 <!-- and_69 -->
 <g id="node104" class="node">
 <title>and_69</title>
-<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="5819.1" cy="-825" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="5819.1" cy="-825" rx="5.04" ry="5.04"/>
 </g>
 <!-- note_sunny_juno -->
 <g id="node331" class="node">
 <title>note_sunny_juno</title>
-<polygon fill="#dff3f7" stroke="#2f6f8f" stroke-width="2" points="6139.39,-944 6066.39,-944 6066.39,-948 6054.39,-948 6054.39,-908 6139.39,-908 6139.39,-944"/>
-<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="6054.39,-944 6066.39,-944"/>
+<polygon fill="#dff3f7" stroke="#8f5a2f" stroke-width="2" points="6139.39,-944 6066.39,-944 6066.39,-948 6054.39,-948 6054.39,-908 6139.39,-908 6139.39,-944"/>
+<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="6054.39,-944 6066.39,-944"/>
 <text xml:space="preserve" text-anchor="middle" x="6096.89" y="-922.3" font-family="Helvetica,sans-Serif" font-size="11.00">Juno&#39;s words</text>
 </g>
 <!-- and_69&#45;&gt;note_sunny_juno -->
@@ -2059,13 +2059,13 @@
 <!-- and_93 -->
 <g id="node129" class="node">
 <title>and_93</title>
-<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="4637.42" cy="-1464" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="4637.42" cy="-1464" rx="5.04" ry="5.04"/>
 </g>
 <!-- note_sunny_cheerful -->
 <g id="node330" class="node">
 <title>note_sunny_cheerful</title>
-<polygon fill="#dff3f7" stroke="#2f6f8f" stroke-width="2" points="4950.05,-1344 4805.05,-1344 4805.05,-1348 4793.05,-1348 4793.05,-1308 4950.05,-1308 4950.05,-1344"/>
-<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="4793.05,-1344 4805.05,-1344"/>
+<polygon fill="#dff3f7" stroke="#8f5a2f" stroke-width="2" points="4950.05,-1344 4805.05,-1344 4805.05,-1348 4793.05,-1348 4793.05,-1308 4950.05,-1308 4950.05,-1344"/>
+<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="4793.05,-1344 4805.05,-1344"/>
 <text xml:space="preserve" text-anchor="middle" x="4871.55" y="-1322.3" font-family="Helvetica,sans-Serif" font-size="11.00">Four billion conversations</text>
 </g>
 <!-- and_93&#45;&gt;note_sunny_cheerful -->
@@ -2124,12 +2124,12 @@
 <!-- and_98 -->
 <g id="node133" class="node">
 <title>and_98</title>
-<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="3494.79" cy="-3234" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="3494.79" cy="-3234" rx="5.04" ry="5.04"/>
 </g>
 <!-- fight_housing_registry -->
 <g id="node180" class="node">
 <title>fight_housing_registry</title>
-<polygon fill="#ffd9e2" stroke="#2f6f8f" stroke-width="2" points="3802.39,-2129 3743.5,-2157.58 3625.72,-2157.58 3566.83,-2129 3625.72,-2100.42 3743.5,-2100.42 3802.39,-2129"/>
+<polygon fill="#ffd9e2" stroke="#8f5a2f" stroke-width="2" points="3802.39,-2129 3743.5,-2157.58 3625.72,-2157.58 3566.83,-2129 3625.72,-2100.42 3743.5,-2100.42 3802.39,-2129"/>
 <text xml:space="preserve" text-anchor="middle" x="3684.61" y="-2132.05" font-family="Helvetica,sans-Serif" font-size="11.00">TENANCY WARDEN</text>
 <text xml:space="preserve" text-anchor="middle" x="3684.61" y="-2118.55" font-family="Helvetica,sans-Serif" font-size="11.00">Chiba Housing Registry</text>
 </g>
@@ -2443,8 +2443,8 @@
 <!-- note_copy_flowers -->
 <g id="node259" class="node">
 <title>note_copy_flowers</title>
-<polygon fill="#dff3f7" stroke="#2f6f8f" stroke-width="2" points="2015.29,-1890 1913.04,-1890 1913.04,-1894 1901.04,-1894 1901.04,-1854 2015.29,-1854 2015.29,-1890"/>
-<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="1901.04,-1890 1913.04,-1890"/>
+<polygon fill="#dff3f7" stroke="#8f5a2f" stroke-width="2" points="2015.29,-1890 1913.04,-1890 1913.04,-1894 1901.04,-1894 1901.04,-1854 2015.29,-1854 2015.29,-1890"/>
+<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="1901.04,-1890 1913.04,-1890"/>
 <text xml:space="preserve" text-anchor="middle" x="1958.17" y="-1868.3" font-family="Helvetica,sans-Serif" font-size="11.00">Flowers for Mama</text>
 </g>
 <!-- asked_mules&#45;&gt;note_copy_flowers -->
@@ -2702,8 +2702,8 @@
 <!-- note_copy_ladder -->
 <g id="node260" class="node">
 <title>note_copy_ladder</title>
-<polygon fill="#dff3f7" stroke="#2f6f8f" stroke-width="2" points="2499.81,-1359 2402.06,-1359 2402.06,-1363 2390.06,-1363 2390.06,-1323 2499.81,-1323 2499.81,-1359"/>
-<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="2390.06,-1359 2402.06,-1359"/>
+<polygon fill="#dff3f7" stroke="#8f5a2f" stroke-width="2" points="2499.81,-1359 2402.06,-1359 2402.06,-1363 2390.06,-1363 2390.06,-1323 2499.81,-1323 2499.81,-1359"/>
+<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="2390.06,-1359 2402.06,-1359"/>
 <text xml:space="preserve" text-anchor="middle" x="2444.94" y="-1337.3" font-family="Helvetica,sans-Serif" font-size="11.00">The credit ladder</text>
 </g>
 <!-- copy_handle&#45;&gt;note_copy_ladder -->
@@ -2883,7 +2883,7 @@
 <!-- lease_recovered -->
 <g id="node233" class="node">
 <title>lease_recovered</title>
-<ellipse fill="#eef3f7" stroke="#2f6f8f" stroke-width="2" cx="3935.47" cy="-1988" rx="66.08" ry="18"/>
+<ellipse fill="#eef3f7" stroke="#8f5a2f" stroke-width="2" cx="3935.47" cy="-1988" rx="66.08" ry="18"/>
 <text xml:space="preserve" text-anchor="middle" x="3935.47" y="-1984.3" font-family="Helvetica,sans-Serif" font-size="11.00">lease_recovered</text>
 </g>
 <!-- fight_housing_registry&#45;&gt;lease_recovered -->
@@ -3919,8 +3919,8 @@
 <!-- note_pulling -->
 <g id="node324" class="node">
 <title>note_pulling</title>
-<polygon fill="#dff3f7" stroke="#2f6f8f" stroke-width="2" points="4199.8,-2006 4103.55,-2006 4103.55,-2010 4091.55,-2010 4091.55,-1970 4199.8,-1970 4199.8,-2006"/>
-<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="4091.55,-2006 4103.55,-2006"/>
+<polygon fill="#dff3f7" stroke="#8f5a2f" stroke-width="2" points="4199.8,-2006 4103.55,-2006 4103.55,-2010 4091.55,-2010 4091.55,-1970 4199.8,-1970 4199.8,-2006"/>
+<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="4091.55,-2006 4103.55,-2006"/>
 <text xml:space="preserve" text-anchor="middle" x="4145.67" y="-1984.3" font-family="Helvetica,sans-Serif" font-size="11.00">Pulling programs</text>
 </g>
 <!-- lease_recovered&#45;&gt;note_pulling -->
@@ -3932,7 +3932,7 @@
 <!-- place_street -->
 <g id="node363" class="node">
 <title>place_street</title>
-<path fill="#e3f5e1" stroke="#2f6f8f" stroke-width="2" d="M4172.05,-1755C4172.05,-1755 4119.3,-1755 4119.3,-1755 4113.3,-1755 4107.3,-1749 4107.3,-1743 4107.3,-1743 4107.3,-1731 4107.3,-1731 4107.3,-1725 4113.3,-1719 4119.3,-1719 4119.3,-1719 4172.05,-1719 4172.05,-1719 4178.05,-1719 4184.05,-1725 4184.05,-1731 4184.05,-1731 4184.05,-1743 4184.05,-1743 4184.05,-1749 4178.05,-1755 4172.05,-1755"/>
+<path fill="#e3f5e1" stroke="#8f5a2f" stroke-width="2" d="M4172.05,-1755C4172.05,-1755 4119.3,-1755 4119.3,-1755 4113.3,-1755 4107.3,-1749 4107.3,-1743 4107.3,-1743 4107.3,-1731 4107.3,-1731 4107.3,-1725 4113.3,-1719 4119.3,-1719 4119.3,-1719 4172.05,-1719 4172.05,-1719 4178.05,-1719 4184.05,-1725 4184.05,-1731 4184.05,-1731 4184.05,-1743 4184.05,-1743 4184.05,-1749 4178.05,-1755 4172.05,-1755"/>
 <text xml:space="preserve" text-anchor="middle" x="4145.67" y="-1733.3" font-family="Helvetica,sans-Serif" font-size="11.00">street map</text>
 </g>
 <!-- lease_recovered&#45;&gt;place_street -->
@@ -4133,14 +4133,14 @@
 <!-- met_sakurai -->
 <g id="node243" class="node">
 <title>met_sakurai</title>
-<ellipse fill="#eef3f7" stroke="#2f6f8f" stroke-width="2" cx="992.64" cy="-1765" rx="51.58" ry="18"/>
+<ellipse fill="#eef3f7" stroke="#8f5a2f" stroke-width="2" cx="992.64" cy="-1765" rx="51.58" ry="18"/>
 <text xml:space="preserve" text-anchor="middle" x="992.64" y="-1761.3" font-family="Helvetica,sans-Serif" font-size="11.00">met_sakurai</text>
 </g>
 <!-- note_sakurai_mama -->
 <g id="node327" class="node">
 <title>note_sakurai_mama</title>
-<polygon fill="#dff3f7" stroke="#2f6f8f" stroke-width="2" points="1205.22,-1783 1123.22,-1783 1123.22,-1787 1111.22,-1787 1111.22,-1747 1205.22,-1747 1205.22,-1783"/>
-<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="1111.22,-1783 1123.22,-1783"/>
+<polygon fill="#dff3f7" stroke="#8f5a2f" stroke-width="2" points="1205.22,-1783 1123.22,-1783 1123.22,-1787 1111.22,-1787 1111.22,-1747 1205.22,-1747 1205.22,-1783"/>
+<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="1111.22,-1783 1123.22,-1783"/>
 <text xml:space="preserve" text-anchor="middle" x="1158.22" y="-1761.3" font-family="Helvetica,sans-Serif" font-size="11.00">Mama Sakurai</text>
 </g>
 <!-- met_sakurai&#45;&gt;note_sakurai_mama -->
@@ -4309,10 +4309,10 @@
 <!-- shop_tokiwa -->
 <g id="node369" class="node">
 <title>shop_tokiwa</title>
-<polygon fill="#f0e6ff" stroke="#8f5a2f" stroke-width="2" points="5611.3,-3506 5513.05,-3506 5509.05,-3502 5509.05,-3470 5607.3,-3470 5611.3,-3474 5611.3,-3506"/>
-<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="5607.3,-3502 5509.05,-3502"/>
-<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="5607.3,-3502 5607.3,-3470"/>
-<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="5607.3,-3502 5611.3,-3506"/>
+<polygon fill="#f0e6ff" stroke="#2f6f8f" stroke-width="2" points="5611.3,-3506 5513.05,-3506 5509.05,-3502 5509.05,-3470 5607.3,-3470 5611.3,-3474 5611.3,-3506"/>
+<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="5607.3,-3502 5509.05,-3502"/>
+<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="5607.3,-3502 5607.3,-3470"/>
+<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="5607.3,-3502 5611.3,-3506"/>
 <text xml:space="preserve" text-anchor="middle" x="5560.17" y="-3484.3" font-family="Helvetica,sans-Serif" font-size="11.00">PRIZE WINDOW</text>
 </g>
 <!-- money&#45;&gt;shop_tokiwa -->
@@ -4425,8 +4425,8 @@
 <!-- note_haru_letter -->
 <g id="node289" class="node">
 <title>note_haru_letter</title>
-<polygon fill="#dff3f7" stroke="#2f6f8f" stroke-width="2" points="5108.73,-2215 5066.73,-2215 5066.73,-2219 5054.73,-2219 5054.73,-2179 5108.73,-2179 5108.73,-2215"/>
-<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="5054.73,-2215 5066.73,-2215"/>
+<polygon fill="#dff3f7" stroke="#8f5a2f" stroke-width="2" points="5108.73,-2215 5066.73,-2215 5066.73,-2219 5054.73,-2219 5054.73,-2179 5108.73,-2179 5108.73,-2215"/>
+<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="5054.73,-2215 5066.73,-2215"/>
 <text xml:space="preserve" text-anchor="middle" x="5081.73" y="-2193.3" font-family="Helvetica,sans-Serif" font-size="11.00">Haru</text>
 </g>
 <!-- note_hoshikuzu_prizes -->
@@ -4473,8 +4473,8 @@
 <!-- note_last_ferry -->
 <g id="node302" class="node">
 <title>note_last_ferry</title>
-<polygon fill="#dff3f7" stroke="#2f6f8f" stroke-width="2" points="1551.3,-1506 1491.8,-1506 1491.8,-1510 1479.8,-1510 1479.8,-1470 1551.3,-1470 1551.3,-1506"/>
-<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="1479.8,-1506 1491.8,-1506"/>
+<polygon fill="#dff3f7" stroke="#8f5a2f" stroke-width="2" points="1551.3,-1506 1491.8,-1506 1491.8,-1510 1479.8,-1510 1479.8,-1470 1551.3,-1470 1551.3,-1506"/>
+<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="1479.8,-1506 1491.8,-1506"/>
 <text xml:space="preserve" text-anchor="middle" x="1515.55" y="-1484.3" font-family="Helvetica,sans-Serif" font-size="11.00">Last Ferry</text>
 </g>
 <!-- note_notice_period -->
@@ -4542,7 +4542,7 @@
 <!-- place_karaoke -->
 <g id="node359" class="node">
 <title>place_karaoke</title>
-<path fill="#e3f5e1" stroke="#2f6f8f" stroke-width="2" d="M836.53,-1699C836.53,-1699 759.78,-1699 759.78,-1699 753.78,-1699 747.78,-1693 747.78,-1687 747.78,-1687 747.78,-1675 747.78,-1675 747.78,-1669 753.78,-1663 759.78,-1663 759.78,-1663 836.53,-1663 836.53,-1663 842.53,-1663 848.53,-1669 848.53,-1675 848.53,-1675 848.53,-1687 848.53,-1687 848.53,-1693 842.53,-1699 836.53,-1699"/>
+<path fill="#e3f5e1" stroke="#8f5a2f" stroke-width="2" d="M836.53,-1699C836.53,-1699 759.78,-1699 759.78,-1699 753.78,-1699 747.78,-1693 747.78,-1687 747.78,-1687 747.78,-1675 747.78,-1675 747.78,-1669 753.78,-1663 759.78,-1663 759.78,-1663 836.53,-1663 836.53,-1663 842.53,-1663 848.53,-1669 848.53,-1675 848.53,-1675 848.53,-1687 848.53,-1687 848.53,-1693 842.53,-1699 836.53,-1699"/>
 <text xml:space="preserve" text-anchor="middle" x="798.16" y="-1677.3" font-family="Helvetica,sans-Serif" font-size="11.00">Encore karaoke</text>
 </g>
 <!-- note_place_encore&#45;&gt;place_karaoke -->
@@ -5648,7 +5648,7 @@
 <!-- song_1 -->
 <g id="node370" class="node">
 <title>song_1</title>
-<ellipse fill="#eef3f7" stroke="#2f6f8f" stroke-width="2" cx="992.64" cy="-1489" rx="33.82" ry="18"/>
+<ellipse fill="#eef3f7" stroke="#8f5a2f" stroke-width="2" cx="992.64" cy="-1489" rx="33.82" ry="18"/>
 <text xml:space="preserve" text-anchor="middle" x="992.64" y="-1485.3" font-family="Helvetica,sans-Serif" font-size="11.00">song_1</text>
 </g>
 <!-- place_karaoke&#45;&gt;song_1 -->
@@ -5660,7 +5660,7 @@
 <!-- song_2 -->
 <g id="node371" class="node">
 <title>song_2</title>
-<ellipse fill="#eef3f7" stroke="#2f6f8f" stroke-width="2" cx="992.64" cy="-1597" rx="33.82" ry="18"/>
+<ellipse fill="#eef3f7" stroke="#8f5a2f" stroke-width="2" cx="992.64" cy="-1597" rx="33.82" ry="18"/>
 <text xml:space="preserve" text-anchor="middle" x="992.64" y="-1593.3" font-family="Helvetica,sans-Serif" font-size="11.00">song_2</text>
 </g>
 <!-- place_karaoke&#45;&gt;song_2 -->
@@ -5672,7 +5672,7 @@
 <!-- song_3 -->
 <g id="node372" class="node">
 <title>song_3</title>
-<ellipse fill="#eef3f7" stroke="#2f6f8f" stroke-width="2" cx="992.64" cy="-1543" rx="33.82" ry="18"/>
+<ellipse fill="#eef3f7" stroke="#8f5a2f" stroke-width="2" cx="992.64" cy="-1543" rx="33.82" ry="18"/>
 <text xml:space="preserve" text-anchor="middle" x="992.64" y="-1539.3" font-family="Helvetica,sans-Serif" font-size="11.00">song_3</text>
 </g>
 <!-- place_karaoke&#45;&gt;song_3 -->

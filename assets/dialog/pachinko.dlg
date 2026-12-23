@@ -19,7 +19,6 @@ tokiwa: Back already? Did the deck not suit you? #id:pachinko.63e334
     tokiwa: You also said you'd never set foot in here again. I wrote it down. People say that. #id:pachinko.15d8f9
 * I've never been here in my life. #id:pachinko.6b035f
     tokiwa: Then someone wearing your face has. Paid cash, tipped, said please. Frankly, I preferred them already. #id:pachinko.331561
-: The copy came here first. It went shopping. #id:pachinko.6b0ee5
 $ set knows_copy
 tokiwa: The rules of the window. I don't sell anything. You win prizes, I buy prizes, and nobody asks where the prizes came from. #id:pachinko.24cdc5
 -> tokiwa_menu
@@ -89,7 +88,7 @@ if met_tokiwa
 if parking_at_pachinko
     : Tokiwa's line reaches the parking authority as easily as anything else. Tonight's batch of Juno's tickets has to be cleared from this booth. #id:pachinko.c19875
     * Clear Juno's parking tickets from here. #id:pachinko.b9a469
-        : Tokiwa, without looking up: "Parking. Tell Juno the line's on her tab, not mine." #id:pachinko.999673
+        tokiwa: Parking. Tell Juno the line's on her tab, not mine. #id:pachinko.999673
         $ jack_in parking_authority
     * Something else. #id:pachinko.10efd7
 if !tokiwa_deal
@@ -105,13 +104,13 @@ else
     : Tokiwa's line is clean. SUNNY will see a stranger, not you. Probably. #id:pachinko.d0ab7f
     $ jack_in sunny_support
 * [juno_job2] [!sunny_proof2] Jack in to SUNNY's escalations queue. #id:pachinko.bc0b05
-    : Tokiwa, without looking up from her crossword: "Escalations. Hang up first if it starts saying your name." #id:pachinko.da8068
+    tokiwa: Escalations. Hang up first if it starts saying your name. #id:pachinko.da8068
     $ jack_in sunny_escalation
 * [knows_license] [!license_recovered] Jack in to the licensing bureau. #id:pachinko.f06ce0
-    : Tokiwa, through the curtain: "If you get your license back, I can sell you the stock that needs one." #id:pachinko.0bedd7
+    tokiwa: If you get your license back, I can sell you the stock that needs one. #id:pachinko.0bedd7
     $ jack_in licensing_bureau
 * [copy_decided] [!copy_name] [!identity_recovered] Jack in to the civil identity registry. #id:pachinko.c09b95
-    : Tokiwa, without looking up: "Names are the one prize I never buy. Too much paperwork after." #id:pachinko.3dce61
+    tokiwa: Names are the one prize I never buy. Too much paperwork after. #id:pachinko.3dce61
     $ jack_in civil_registry
 * Not yet. #id:pachinko.53dc46
 

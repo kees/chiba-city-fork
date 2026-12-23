@@ -233,12 +233,6 @@
         ]
        },
        {
-        "type": "line",
-        "speaker": "",
-        "text": "Lot forty-four. Somewhere in it, you, fourteen months ago, woke up.",
-        "id": "noodle.82a516"
-       },
-       {
         "type": "goto",
         "node": "gonda_menu"
        }
