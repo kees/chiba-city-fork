@@ -123,12 +123,14 @@ def pack(ver):
 def downloads_html(files):
     cards = []
     for platform, path, how, label in files:
+        # The hero's Download button jumps to the visitor's card by this id.
+        anchor = f'id="download-{platform.lower()}"'
         if path is None:
-            cards.append(f'      <div class="file soon"><h3>{platform}</h3>'
+            cards.append(f'      <div class="file soon" {anchor}><h3>{platform}</h3>'
                          f'<p class="how">{how}</p></div>')
             continue
         cards.append(
-            f'      <div class="file"><h3>{platform}</h3>'
+            f'      <div class="file" {anchor}><h3>{platform}</h3>'
             f'<p class="meta">{html.escape(path.name)}<br>{size_text(path)}</p>'
             f'<p class="how">{how}</p>'
             f'<a class="button" href="download/{html.escape(path.name)}" download>{label}</a></div>')

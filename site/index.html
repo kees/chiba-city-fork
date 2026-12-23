@@ -20,7 +20,7 @@
     <p class="kicker">SATURNIAN PRESS // PROTOTYPE {{VERSION}}</p>
     <h1>CHIBA CITY FORK</h1>
     <p class="tag">Your backup woke up without you.</p>
-    <p class="cta"><a class="button" href="#download">Download</a>
+    <p class="cta"><a class="button" id="get" href="#download">Download</a>
       <span class="platforms">Linux &middot; Windows &middot; Android</span></p>
   </div>
 </header>
@@ -103,6 +103,20 @@
 </footer>
 
 <script>
+// The Download button goes to the visitor's own platform's card, when
+// there is a build for it, and otherwise to all of them. Android first:
+// its browsers also say Linux.
+(function () {
+  const ua = navigator.userAgent;
+  const os = /Android/i.test(ua) ? "android"
+    : /Windows/i.test(ua) ? "windows"
+    : /Linux|X11/i.test(ua) && !/CrOS/i.test(ua) ? "linux" : "";
+  const card = os && document.getElementById("download-" + os);
+  if (card && !card.classList.contains("soon")) {
+    document.getElementById("get").href = "#" + card.id;
+  }
+})();
+
 // Rain: a few hundred streaks, slower and fewer for people who ask for
 // less motion (then none at all).
 (function () {
