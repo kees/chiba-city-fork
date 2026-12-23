@@ -1118,6 +1118,12 @@ func run_command(cmd: String, args: Array) -> bool:
 				install_part(args[0])
 				toast("Installed: %s" % deck_part(args[0]).get("label", args[0]))
 		"ending":
+			# Save here, in the lobby with every outcome decided, and never in
+			# the epilogue: loading then puts the player where the finale was
+			# fought, free to go on. (The street's autosave after the talk can
+			# miss it, if the epilogue is on screen first.)
+			set_flag("game_finished")
+			save_game()
 			goto_scene.call_deferred("res://scenes/ending.tscn")
 			return true
 		"jack_in":

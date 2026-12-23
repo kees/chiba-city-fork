@@ -928,7 +928,7 @@
 <!-- and_159 -->
 <g id="node54" class="node">
 <title>and_159</title>
-<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="6096.89" cy="-1319" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="6096.89" cy="-1319" rx="5.04" ry="5.04"/>
 </g>
 <!-- fight_sunny_support -->
 <g id="node191" class="node">
@@ -957,7 +957,7 @@
 <!-- and_161 -->
 <g id="node56" class="node">
 <title>and_161</title>
-<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="5819.1" cy="-2065" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="5819.1" cy="-2065" rx="5.04" ry="5.04"/>
 </g>
 <!-- and_161&#45;&gt;fight_licensing_bureau -->
 <g id="edge64" class="edge">
@@ -979,13 +979,13 @@
 <!-- and_163 -->
 <g id="node58" class="node">
 <title>and_163</title>
-<ellipse fill="black" stroke="#8f5a2f" stroke-width="2" cx="5560.17" cy="-1369" rx="5.04" ry="5.04"/>
+<ellipse fill="black" stroke="#2f6f8f" stroke-width="2" cx="5560.17" cy="-1369" rx="5.04" ry="5.04"/>
 </g>
 <!-- note_tokiwa_buys -->
 <g id="node337" class="node">
 <title>note_tokiwa_buys</title>
-<polygon fill="#dff3f7" stroke="#8f5a2f" stroke-width="2" points="5906.6,-1388 5743.6,-1388 5743.6,-1392 5731.6,-1392 5731.6,-1352 5906.6,-1352 5906.6,-1388"/>
-<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="5731.6,-1388 5743.6,-1388"/>
+<polygon fill="#dff3f7" stroke="#2f6f8f" stroke-width="2" points="5906.6,-1388 5743.6,-1388 5743.6,-1392 5731.6,-1392 5731.6,-1352 5906.6,-1352 5906.6,-1388"/>
+<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="5731.6,-1388 5743.6,-1388"/>
 <text xml:space="preserve" text-anchor="middle" x="5819.1" y="-1366.3" font-family="Helvetica,sans-Serif" font-size="11.00">Tokiwa buys pulled programs</text>
 </g>
 <!-- and_163&#45;&gt;note_tokiwa_buys -->
@@ -2519,14 +2519,14 @@
 <!-- asked_tokiwa_copy -->
 <g id="node154" class="node">
 <title>asked_tokiwa_copy</title>
-<ellipse fill="#eef3f7" stroke="#8f5a2f" stroke-width="2" cx="5560.17" cy="-898" rx="75.43" ry="18"/>
+<ellipse fill="#eef3f7" stroke="#2f6f8f" stroke-width="2" cx="5560.17" cy="-898" rx="75.43" ry="18"/>
 <text xml:space="preserve" text-anchor="middle" x="5560.17" y="-894.3" font-family="Helvetica,sans-Serif" font-size="11.00">asked_tokiwa_copy</text>
 </g>
 <!-- note_copy_shopping_list -->
 <g id="node265" class="node">
 <title>note_copy_shopping_list</title>
-<polygon fill="#dff3f7" stroke="#8f5a2f" stroke-width="2" points="5893.47,-992 5756.72,-992 5756.72,-996 5744.72,-996 5744.72,-956 5893.47,-956 5893.47,-992"/>
-<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="5744.72,-992 5756.72,-992"/>
+<polygon fill="#dff3f7" stroke="#2f6f8f" stroke-width="2" points="5893.47,-992 5756.72,-992 5756.72,-996 5744.72,-996 5744.72,-956 5893.47,-956 5893.47,-992"/>
+<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="5744.72,-992 5756.72,-992"/>
 <text xml:space="preserve" text-anchor="middle" x="5819.1" y="-970.3" font-family="Helvetica,sans-Serif" font-size="11.00">The copy&#39;s shopping list</text>
 </g>
 <!-- asked_tokiwa_copy&#45;&gt;note_copy_shopping_list -->
@@ -4152,14 +4152,14 @@
 <!-- met_tokiwa -->
 <g id="node244" class="node">
 <title>met_tokiwa</title>
-<ellipse fill="#eef3f7" stroke="#8f5a2f" stroke-width="2" cx="5560.17" cy="-844" rx="49.25" ry="18"/>
+<ellipse fill="#eef3f7" stroke="#2f6f8f" stroke-width="2" cx="5560.17" cy="-844" rx="49.25" ry="18"/>
 <text xml:space="preserve" text-anchor="middle" x="5560.17" y="-840.3" font-family="Helvetica,sans-Serif" font-size="11.00">met_tokiwa</text>
 </g>
 <!-- note_tokiwa_window -->
 <g id="node338" class="node">
 <title>note_tokiwa_window</title>
-<polygon fill="#dff3f7" stroke="#8f5a2f" stroke-width="2" points="5856.72,-938 5793.47,-938 5793.47,-942 5781.47,-942 5781.47,-902 5856.72,-902 5856.72,-938"/>
-<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="5781.47,-938 5793.47,-938"/>
+<polygon fill="#dff3f7" stroke="#2f6f8f" stroke-width="2" points="5856.72,-938 5793.47,-938 5793.47,-942 5781.47,-942 5781.47,-902 5856.72,-902 5856.72,-938"/>
+<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="5781.47,-938 5793.47,-938"/>
 <text xml:space="preserve" text-anchor="middle" x="5819.1" y="-916.3" font-family="Helvetica,sans-Serif" font-size="11.00">Ms. Tokiwa</text>
 </g>
 <!-- met_tokiwa&#45;&gt;note_tokiwa_window -->
@@ -4432,8 +4432,8 @@
 <!-- note_hoshikuzu_prizes -->
 <g id="node290" class="node">
 <title>note_hoshikuzu_prizes</title>
-<polygon fill="#dff3f7" stroke="#8f5a2f" stroke-width="2" points="5587.17,-1024 5545.17,-1024 5545.17,-1028 5533.17,-1028 5533.17,-988 5587.17,-988 5587.17,-1024"/>
-<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="5533.17,-1024 5545.17,-1024"/>
+<polygon fill="#dff3f7" stroke="#2f6f8f" stroke-width="2" points="5587.17,-1024 5545.17,-1024 5545.17,-1028 5533.17,-1028 5533.17,-988 5587.17,-988 5587.17,-1024"/>
+<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="5533.17,-1024 5545.17,-1024"/>
 <text xml:space="preserve" text-anchor="middle" x="5560.17" y="-1002.3" font-family="Helvetica,sans-Serif" font-size="11.00">Prizes</text>
 </g>
 <!-- note_imai_advice -->
@@ -4452,8 +4452,8 @@
 <!-- note_kawase_ice -->
 <g id="node295" class="node">
 <title>note_kawase_ice</title>
-<polygon fill="#dff3f7" stroke="#8f5a2f" stroke-width="2" points="5624.8,-970 5507.55,-970 5507.55,-974 5495.55,-974 5495.55,-934 5624.8,-934 5624.8,-970"/>
-<polyline fill="none" stroke="#8f5a2f" stroke-width="2" points="5495.55,-970 5507.55,-970"/>
+<polygon fill="#dff3f7" stroke="#2f6f8f" stroke-width="2" points="5624.8,-970 5507.55,-970 5507.55,-974 5495.55,-974 5495.55,-934 5624.8,-934 5624.8,-970"/>
+<polyline fill="none" stroke="#2f6f8f" stroke-width="2" points="5495.55,-970 5507.55,-970"/>
 <text xml:space="preserve" text-anchor="middle" x="5560.17" y="-948.3" font-family="Helvetica,sans-Serif" font-size="11.00">Kawase Mutual&#39;s ICE</text>
 </g>
 <!-- note_kcf_pods -->
@@ -4578,7 +4578,7 @@
 <!-- place_pachinko -->
 <g id="node362" class="node">
 <title>place_pachinko</title>
-<path fill="#e3f5e1" stroke="#8f5a2f" stroke-width="2" d="M5365.57,-1337C5365.57,-1337 5265.57,-1337 5265.57,-1337 5259.57,-1337 5253.57,-1331 5253.57,-1325 5253.57,-1325 5253.57,-1313 5253.57,-1313 5253.57,-1307 5259.57,-1301 5265.57,-1301 5265.57,-1301 5365.57,-1301 5365.57,-1301 5371.57,-1301 5377.57,-1307 5377.57,-1313 5377.57,-1313 5377.57,-1325 5377.57,-1325 5377.57,-1331 5371.57,-1337 5365.57,-1337"/>
+<path fill="#e3f5e1" stroke="#2f6f8f" stroke-width="2" d="M5365.57,-1337C5365.57,-1337 5265.57,-1337 5265.57,-1337 5259.57,-1337 5253.57,-1331 5253.57,-1325 5253.57,-1325 5253.57,-1313 5253.57,-1313 5253.57,-1307 5259.57,-1301 5265.57,-1301 5265.57,-1301 5365.57,-1301 5365.57,-1301 5371.57,-1301 5377.57,-1307 5377.57,-1313 5377.57,-1313 5377.57,-1325 5377.57,-1325 5377.57,-1331 5371.57,-1337 5365.57,-1337"/>
 <text xml:space="preserve" text-anchor="middle" x="5315.57" y="-1315.3" font-family="Helvetica,sans-Serif" font-size="11.00">Hoshikuzu Pachinko</text>
 </g>
 <!-- note_place_pachinko&#45;&gt;place_pachinko -->
@@ -5921,7 +5921,7 @@
 <!-- tokiwa_deal -->
 <g id="node381" class="node">
 <title>tokiwa_deal</title>
-<ellipse fill="#eef3f7" stroke="#8f5a2f" stroke-width="2" cx="5560.17" cy="-1448" rx="50.18" ry="18"/>
+<ellipse fill="#eef3f7" stroke="#2f6f8f" stroke-width="2" cx="5560.17" cy="-1448" rx="50.18" ry="18"/>
 <text xml:space="preserve" text-anchor="middle" x="5560.17" y="-1444.3" font-family="Helvetica,sans-Serif" font-size="11.00">tokiwa_deal</text>
 </g>
 <!-- place_pachinko&#45;&gt;tokiwa_deal -->

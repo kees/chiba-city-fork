@@ -41,6 +41,12 @@ if !kcf_inside
     : The onboarding console is past reception, and reception is watching you with a smile. #id:kcf.b9d934
     -> END
 if sunny_beaten
+    # A save made between the win and the decision reopens it here.
+    if !sunny_decided
+        -> sunny_fate
+    if sunny_shutdown
+        : The console is dark, and so is everything under it. The building has never been this quiet. #id:kcf.7f590f
+        -> END
     : The console is dark. Somewhere far below, a very large system is thinking about its feelings. #id:kcf.380b76
     -> END
 if !identity_recovered

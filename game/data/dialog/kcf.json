@@ -204,6 +204,40 @@
     },
     "then": [
      {
+      "type": "if",
+      "cond": {
+       "flag": "sunny_decided",
+       "negate": true
+      },
+      "then": [
+       {
+        "type": "goto",
+        "node": "sunny_fate"
+       }
+      ],
+      "else": []
+     },
+     {
+      "type": "if",
+      "cond": {
+       "flag": "sunny_shutdown",
+       "negate": false
+      },
+      "then": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "The console is dark, and so is everything under it. The building has never been this quiet.",
+        "id": "kcf.7f590f"
+       },
+       {
+        "type": "goto",
+        "node": "END"
+       }
+      ],
+      "else": []
+     },
+     {
       "type": "line",
       "speaker": "",
       "text": "The console is dark. Somewhere far below, a very large system is thinking about its feelings.",
