@@ -121,7 +121,7 @@ director: An asset that beats a Mizuchi claim is an asset worth owning. I'd like
 === director_done
 $ set director_called
 if mizuchi_job
-    kuroda: Thirty years, and he never gave me a lanyard. Welcome to Collections. I am so sorry. #id:depot.8da5dd
+    kuroda: Thirty years, and he never once upgraded my deck. Welcome to Collections. I am so sorry. #id:depot.8da5dd
     -> kuroda_menu
 kuroda: In thirty years he has never offered me anything but a plaque. I think you've made an impression. I'm not sure it's a good one. #id:depot.af0fec
 -> kuroda_menu
