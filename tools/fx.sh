@@ -27,8 +27,11 @@ painted) ;;
 esac
 [ -e "build/render/$scene.png" ] || { echo "no build/render/$scene.png: run make art" >&2; exit 1; }
 # The shared parts the scene imports (the Makefile's scene_parts).
-mapfile -t parts < <(grep -oP '^from parts import \K[a-z0-9_]+' "assets/blender/$scene.py" \
-	| sed 's|.*|assets/blender/parts/&.py|')
+mapfile -t parts < <(grep -oP '^from parts import \K[a-z0-9_, ]+' "assets/blender/$scene.py" \
+	| tr ', ' '\n\n' | grep . | sed 's|.*|assets/blender/parts/&.py|')
+# The scene's surfaces stamp (tools/surface_stamp.py) counts as a part:
+# the textured look's treatment of its materials, out of lib.py.
+parts+=("build/surfaces/$scene.json")
 # The Blender pass depends on the effects' geometry, not on how the game
 # animates them: tuning a style, its params, or when it shows skips
 # straight to the finish.
@@ -48,10 +51,10 @@ if [ "$(cat "build/fx/$scene/key" 2>/dev/null)" != "$key" ]; then
 	# its own inputs are unchanged (the .off.png.key files).
 	mkdir -p "build/fx/$scene"
 	# fx.py keys each light group's off render on the scene script and
-	# lib.py, not on the parts, so a change to a part the scene uses
+	# lib.py, not on the parts or the surfaces stamp, so a change to one
 	# discards the scene's off renders here.
 	parts_key=$(cat /dev/null "${parts[@]}" | sha256sum | cut -d' ' -f1)
-	if [ ${#parts[@]} -gt 0 ] && [ "$(cat "build/fx/$scene/parts.key" 2>/dev/null)" != "$parts_key" ]; then
+	if [ "$(cat "build/fx/$scene/parts.key" 2>/dev/null)" != "$parts_key" ]; then
 		rm -f build/fx/"$scene"/*.off.png.key
 	fi
 	tools/render_queue.sh env "${env[@]}" ${BLENDER:-blender} -b --factory-startup \

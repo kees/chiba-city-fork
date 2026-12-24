@@ -6,7 +6,7 @@ maps into cache/textures/<id>/, plus info.json with the set's real-world
 size (to map it at true scale) and mean brightness (to tint it without
 changing a material's value). Poly Haven publishes every asset under
 CC0 1.0 (https://polyhaven.com/license). Nothing downloaded is executed.
-The sets are the ones assets/blender/lib.py SURFACES names.
+The sets are the ones assets/blender/surfaces.py SURFACES names.
 """
 
 import json
@@ -32,7 +32,7 @@ def get(url):
 
 
 def sets_in_lib():
-    src = (ROOT / "assets" / "blender" / "lib.py").read_text()
+    src = (ROOT / "assets" / "blender" / "surfaces.py").read_text()
     block = src[src.index("SURFACES = ["):src.index("\n]\n", src.index("SURFACES = ["))]
     return sorted(set(re.findall(r'"set": "([a-z0-9_]+)"', block)))
 

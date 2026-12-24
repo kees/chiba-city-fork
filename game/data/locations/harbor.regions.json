@@ -51,5 +51,26 @@
    0.18906,
    0.36042
   ]
- }
+ },
+ "materials": [
+  "c_a",
+  "c_b",
+  "c_c",
+  "c_d",
+  "c_e",
+  "cabin",
+  "dark",
+  "forklift",
+  "forms_0",
+  "forms_1",
+  "forms_2",
+  "forms_3",
+  "gate_arm",
+  "kiosk",
+  "paint",
+  "roller_door",
+  "steel",
+  "warehouse_wall",
+  "wet_concrete"
+ ]
 }

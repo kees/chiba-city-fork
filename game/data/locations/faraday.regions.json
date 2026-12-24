@@ -45,5 +45,22 @@
    0.29492,
    0.59306
   ]
- }
+ },
+ "materials": [
+  "board",
+  "chalk",
+  "copper",
+  "copper_mesh",
+  "copper_mesh_ceiling",
+  "dark_metal",
+  "door",
+  "floor",
+  "glass_-0.9",
+  "glass_0.95",
+  "glass_1.2",
+  "leather",
+  "tv_ink",
+  "up_ink",
+  "wood"
+ ]
 }

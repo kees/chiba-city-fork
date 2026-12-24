@@ -51,5 +51,20 @@
    0.20312,
    0.41181
   ]
- }
+ },
+ "materials": [
+  "bar",
+  "bar_top",
+  "binder",
+  "ceiling",
+  "chrome",
+  "dark",
+  "floor",
+  "step",
+  "stool_seat_0",
+  "stool_seat_1",
+  "stool_seat_2",
+  "vip_pad",
+  "wall"
+ ]
 }

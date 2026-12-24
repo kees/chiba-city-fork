@@ -45,5 +45,37 @@
    0.22344,
    0.45833
   ]
- }
+ },
+ "materials": [
+  "bowl",
+  "broth",
+  "can_0_0",
+  "can_0_1",
+  "can_0_2",
+  "can_0_3",
+  "can_1_0",
+  "can_1_1",
+  "can_1_2",
+  "can_1_3",
+  "can_2_0",
+  "can_2_1",
+  "can_2_2",
+  "can_2_3",
+  "cart_wood",
+  "cart_wood_dark",
+  "concrete",
+  "dark",
+  "far_wall",
+  "manhole_iron",
+  "manhole_seam",
+  "manhole_worn",
+  "noren",
+  "noren_ink",
+  "sign_board",
+  "sign_ink",
+  "steel",
+  "stool",
+  "vend",
+  "wet_asphalt"
+ ]
 }

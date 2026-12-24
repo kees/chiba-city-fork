@@ -51,5 +51,31 @@
    0.29336,
    0.60278
   ]
- }
+ },
+ "materials": [
+  "capsule",
+  "ceiling",
+  "dark",
+  "desk",
+  "door",
+  "exit_ink",
+  "frame",
+  "kettle",
+  "office_floor",
+  "office_wall",
+  "paper",
+  "plaque_photo_0",
+  "plaque_photo_1",
+  "plaque_photo_10",
+  "plaque_photo_2",
+  "plaque_photo_3",
+  "plaque_photo_4",
+  "plaque_photo_5",
+  "plaque_photo_6",
+  "plaque_photo_7",
+  "plaque_photo_8",
+  "plaque_photo_9",
+  "storage_back",
+  "window_frame"
+ ]
 }

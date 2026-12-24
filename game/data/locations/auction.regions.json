@@ -51,5 +51,22 @@
    0.21602,
    0.52639
   ]
- }
+ },
+ "materials": [
+  "ceiling",
+  "chair",
+  "chrome",
+  "dark",
+  "dog",
+  "exit_glass",
+  "ink",
+  "marble",
+  "placard_ink_0",
+  "placard_ink_1",
+  "placard_ink_2",
+  "plinth",
+  "podium_wood",
+  "tag",
+  "wall"
+ ]
 }

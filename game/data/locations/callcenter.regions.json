@@ -57,5 +57,17 @@
    0.2793,
    0.54097
   ]
- }
+ },
+ "materials": [
+  "carpet",
+  "ceiling",
+  "chair",
+  "chair_frame",
+  "dark",
+  "desk",
+  "divider",
+  "kiosk",
+  "poster",
+  "wall"
+ ]
 }

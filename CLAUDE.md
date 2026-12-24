@@ -355,8 +355,13 @@ Debian packages:
   would rebuild (it does not show the steps after a grouped target,
   though real builds run them). A location always renders whole:
   rendering its background or one layer alone was tried and did not
-  reproduce a full render's pixels, while full renders reproduce byte
-  for byte, so a character change re-renders its location. `LOOK` (Makefile, default
+  reproduce a full render's pixels, so a character change re-renders its
+  location. Renders are not bit-reproducible (measured 2026-12-24): two
+  runs of the same scene and code differ in a quarter to two fifths of
+  their pixels, a few percent of them by more than 2/255, so check
+  that a pipeline change leaves renders alone by comparing old and new
+  against two runs of the same code, and keep the committed art when they
+  match. `LOOK` (Makefile, default
   `textured`) picks the finish: `textured` applies the CC0 materials
   and only grades the render (`paint.py --photo`, 512 samples, since no
   brushwork hides noise); `painted` is the older painterly pass (384
@@ -436,10 +441,16 @@ Debian packages:
   screenshot.
 - Textures: the textured look
   (`CHIBA_TEXTURES`) gives every material a treatment from `SURFACES` in
-  `assets/blender/lib.py`: a Poly Haven CC0 set at true scale with
+  `assets/blender/surfaces.py`: a Poly Haven CC0 set at true scale with
   height-map bump, or a procedural finish; `tools/fetch_textures.py`
   downloads the sets it names. Check new materials with a render: an
-  unlisted name falls through to the matte procedural finish.
+  unlisted name falls through to the matte procedural finish. Each
+  render lists the materials it treated in its regions file
+  (`materials`), and `tools/surface_stamp.py`, run as the Makefile
+  starts, keeps one stamp per scene, `build/surfaces/SCENE.json`, of
+  those materials' treatments: renders and effects depend on the stamp,
+  so editing an entry re-renders only the scenes it changes (user,
+  2026-12-24). Keep `surfaces.py` free of anything else.
 - `characters`: build MakeHuman characters from
   `assets/characters/*.json` (`tools/character.sh`, `character.py`, into
   `build/characters/ID.blend`), render each dialog portrait from that

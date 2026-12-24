@@ -44,5 +44,18 @@
   ]
  },
  "markers": {},
- "layers": {}
+ "layers": {},
+ "materials": [
+  "ceiling",
+  "dark",
+  "desk",
+  "frame",
+  "lobby_floor",
+  "lobby_wall",
+  "rack",
+  "robot",
+  "steel",
+  "sunny_glass",
+  "turnstile_glass"
+ ]
 }

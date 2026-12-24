@@ -16,7 +16,13 @@ SAMPLES ?= $(if $(filter textured,$(LOOK)),512,384)
 LOOK_STAMP := build/look.$(LOOK)
 $(shell mkdir -p build; [ -e $(LOOK_STAMP) ] || { rm -f build/look.*; touch $(LOOK_STAMP); })
 
-SCENES := $(filter-out lib character portrait render fx,$(basename $(notdir $(wildcard assets/blender/*.py))))
+SCENES := $(filter-out lib character portrait render fx surfaces,$(basename $(notdir $(wildcard assets/blender/*.py))))
+# Each location's surfaces stamp (tools/surface_stamp.py, rewritten only
+# when it changes): the textured look's treatment of the scene's own
+# materials (assets/blender/surfaces.py), so editing an entry re-renders
+# only the scenes whose materials it changes.
+surface_stamp = build/surfaces/$(1).json
+$(shell $(PYTHON) tools/surface_stamp.py $(SCENES))
 # Each location's characters: the ids it places with lib.add_character(),
 # and the extras ("extra_..." ids) its crowds use.
 scene_chars = $(sort $(shell grep -oP 'add_character[^"]*"\K[a-z0-9_]+' assets/blender/$(1).py) \
@@ -27,7 +33,7 @@ scene_layers = $(shell grep -oP '(add_character|add_crowd)[^"]*"\K[a-z0-9_]+' as
 # The shared scene parts each location imports (`from parts import X`,
 # assets/blender/parts/X.py), so changing one re-renders exactly the
 # locations that use it.
-scene_parts = $(patsubst %,assets/blender/parts/%.py,$(shell grep -oP '^from parts import \K[a-z0-9_]+' assets/blender/$(1).py))
+scene_parts = $(patsubst %,assets/blender/parts/%.py,$(shell grep -oP '^from parts import \K[a-z0-9_, ]+' assets/blender/$(1).py | tr ',' ' '))
 BACKGROUNDS := $(SCENES:%=game/art/bg/%.png)
 LAYERS := $(foreach s,$(SCENES),$(foreach c,$(call scene_layers,$(s)),game/art/bg/$(s).$(c).png))
 REGIONS := $(SCENES:%=game/data/locations/%.regions.json)
@@ -119,9 +125,9 @@ scene_renders = build/render/$(1).png game/data/locations/$(1).regions.json \
 
 define scene_rules
 $(call scene_renders,$(1)) &: assets/blender/$(1).py $(RENDER_DEPS) $(call char_blends,$(1)) \
-		$(call scene_parts,$(1))
+		$(call scene_parts,$(1)) $(call surface_stamp,$(1))
 	$$(ART_ENV) tools/art.sh $(1)
-game/data/locations/$(1).fx.json: $(call scene_parts,$(1))
+game/data/locations/$(1).fx.json: $(call scene_parts,$(1)) $(call surface_stamp,$(1))
 game/art/bg/$(1).png: build/render/$(1).png tools/paint.py $(LOOK_STAMP)
 	$(PYTHON) tools/paint.py $(FINISH) $$< $$@
 endef
