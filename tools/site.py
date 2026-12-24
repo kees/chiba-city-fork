@@ -207,8 +207,10 @@ def main():
         shutil.rmtree(OUT)
     (OUT / "img").mkdir(parents=True)
     fonts()
-    magick(ROOT / "game" / "art" / "bg" / "hotel_corridor.png", "-resize", "1920x",
-           "-quality", "82", OUT / "img" / "hero.jpg")
+    # The corridor from the top of the doorway's frame down (y 314 of the
+    # 1440-pixel render): the ceiling above it is left out.
+    magick(ROOT / "game" / "art" / "bg" / "hotel_corridor.png", "-crop", "2560x1126+0+314",
+           "+repage", "-resize", "1920x", "-quality", "82", OUT / "img" / "hero.jpg")
     magick(ROOT / "game" / "art" / "icon.png", "-resize", "256x256", OUT / "img" / "icon.png")
     ver = version()
     page = (ROOT / "site" / "index.html").read_text()

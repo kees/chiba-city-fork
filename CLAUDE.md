@@ -520,7 +520,9 @@ Debian packages:
 - `site`: the game's website in `build/site/` (`tools/site.py`, from
   `site/index.html` and `site/style.css`), to upload as is to
   https://saturnianpress.com/chiba-city-fork/ (every link is relative):
-  the game's fonts and palette, rain, the corridor as backdrop,
+  the game's fonts and palette, the corridor as backdrop (cropped to
+  the top of its doorway) with the copy's glitch over it every 30
+  seconds, give or take 7 (none for reduced motion; user, 2026-12-23),
   screenshots from `build/shots/`, an AI disclosure, and a download per
   export present in `build/export/` (Linux tar.gz, Windows zip, Android
   APK) with `SHA256SUMS.txt`. It names nothing that needs the game to

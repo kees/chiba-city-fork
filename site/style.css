@@ -26,16 +26,20 @@ body { margin: 0; color: var(--text); font: 18px/1.6 var(--body); overflow-x: hi
 a { color: var(--cyan); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 
-#rain { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 .scan { position: fixed; inset: 0; z-index: 3; pointer-events: none;
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px); }
 
 /* The capsule corridor, dimmed, with the title over it as on the title screen. */
 .hero { position: relative; min-height: 92vh; display: flex; align-items: center;
-  padding: 6vh 7vw; background:
+  padding: 6vh 7vw; background: url("img/hero.jpg") center / cover no-repeat; }
+/* The copy's glitch (index.html) draws over the picture, under the shade
+   that keeps the title readable. */
+#glitch { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+  pointer-events: none; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background:
     linear-gradient(90deg, rgba(5, 7, 12, 0.92) 0%, rgba(5, 7, 12, 0.6) 55%, rgba(5, 7, 12, 0.35) 100%),
-    linear-gradient(0deg, var(--bg) 0%, transparent 30%),
-    url("img/hero.jpg") center / cover no-repeat; }
+    linear-gradient(0deg, var(--bg) 0%, transparent 30%); }
 /* Wide enough for the title at its largest (132px is 1,088px of CHIBA CITY
    FORK); at 60rem it wrapped FORK on every window wider than about 1,300px. */
 .hero-text { position: relative; z-index: 4; max-width: 72rem; }
