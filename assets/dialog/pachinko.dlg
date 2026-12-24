@@ -107,7 +107,7 @@ else
     tokiwa: Escalations. Hang up first if it starts saying your name. #id:pachinko.da8068
     $ jack_in sunny_escalation
 * [knows_license] [!license_recovered] Jack in to the licensing bureau. #id:pachinko.f06ce0
-    tokiwa: If you get your license back, I can sell you the stock that needs one. #id:pachinko.0bedd7
+    tokiwa: If you get your license back, I can sell you the prizes that need one. #id:pachinko.0bedd7
     $ jack_in licensing_bureau
 * [copy_decided] [!copy_name] [!identity_recovered] Jack in to the civil identity registry. #id:pachinko.c09b95
     tokiwa: Names are the one prize I never buy. Too much paperwork after. #id:pachinko.3dce61
