@@ -500,6 +500,10 @@ func test_action(action: String) -> void:
 			var menu := PauseMenu.new()
 			get_tree().root.add_child(menu)
 			menu._open_settings()
+		"achievements":
+			var menu := PauseMenu.new()
+			get_tree().root.add_child(menu)
+			menu._open_achievements()
 		"deck":
 			Game.open_browser("deck")
 		"jack":

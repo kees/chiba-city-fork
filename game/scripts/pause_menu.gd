@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-## Esc menu during play: resume, settings, exit to title, quit. Pauses the
+## Esc menu during play: resume, save, load, settings, achievements (builds
+## without Steam), exit to title, quit. Pauses the
 ## scene tree while open. Game opens it for scenes that define pausable().
 class_name PauseMenu
 extends CanvasLayer
@@ -40,6 +41,9 @@ func _ready() -> void:
 		_button(v, "SAVE GAME", _open_saves.bind(true))
 	_button(v, "LOAD GAME", _open_saves.bind(false))
 	_button(v, "SETTINGS", _open_settings)
+	# Steam lists achievements itself (steam.gd); every other build here.
+	if Achievements.enabled():
+		_button(v, "ACHIEVEMENTS", _open_achievements)
 	_button(v, "ABANDON RUN, EXIT TO TITLE" if in_run else "SAVE AND EXIT TO TITLE",
 		_exit_to_title)
 	_button(v, "QUIT TO DESKTOP", _quit)
@@ -68,6 +72,14 @@ func _open_settings() -> void:
 	var s := SettingsPanel.new()
 	add_child(s)
 	s.closed.connect(_panel.show)
+
+
+func _open_achievements() -> void:
+	Audio.play_sfx("click")
+	_panel.hide()
+	var a := AchievementsPanel.new()
+	add_child(a)
+	a.closed.connect(_panel.show)
 
 
 func _open_saves(save_mode: bool) -> void:

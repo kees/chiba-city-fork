@@ -84,7 +84,7 @@ from the game's art by `tools/achievement_icons.py`; upload those files.
 Builds without Steam keep the same achievements themselves
 (`game/scripts/achievements.gd`, user, 2026-12-24): unlocked the same way,
 kept in `user://achievements.json` across saves, announced by a notice at
-the top right, and listed on an Achievements screen on the title screen, a
+the top right, and listed on an Achievements screen from the pause menu, a
 hidden one as "Hidden achievement" until earned. Steam builds leave all
 of that to Steam.
 

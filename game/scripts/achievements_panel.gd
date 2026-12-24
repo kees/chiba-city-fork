@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-## The Achievements screen, opened from the title screen in builds without
+## The Achievements screen, opened from the pause menu in builds without
 ## Steam (achievements.gd): every achievement with its icon, name, and
 ## description, earned ones lit and the rest greyed; a hidden one shows
 ## nothing of itself until it is earned.

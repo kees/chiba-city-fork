@@ -113,8 +113,9 @@ the jack-in at Kanshin's console and playing the finale again shows the
 epilogue again (user, 2026-12-22); loading an older save made past that
 point clears `Game.FINALE_FLAGS` and starts at the console. Esc opens
 a pause menu with save,
-load, and settings (volume per bus, text speed, fullscreen, and scene
-effects, stored in `user://settings.cfg`); items, knowledge (the
+load, settings (volume per bus, text speed, fullscreen, and scene
+effects, stored in `user://settings.cfg`), and achievements (builds
+without Steam); items, knowledge (the
 player's notebook: everything learned, trivia included, from
 `game/data/notes.json`; see `design/dialog-format.md`), and the deck
 are browsers instead (user, 2026-12-22, out of the pause menu). Every street location has
@@ -523,7 +524,7 @@ Debian packages:
   `user://achievements.json`, announced by a notice sliding in at the top
   right (street test action `achievement:ID`; loading a save records what
   it earned unannounced; screenshot runs record nothing), and listed on
-  an Achievements screen on the title screen (`achievements_panel.gd`, title
+  an Achievements screen from the pause menu (`achievements_panel.gd`, street
   test action `achievements`), hidden ones as "Hidden achievement" until
   earned. Collections (`Game.check_collections()`) and being traced or
   flatlined are flags too (`design/steam.md`). Cloud saves are Steam

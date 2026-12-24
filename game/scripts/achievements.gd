@@ -6,7 +6,7 @@
 ## pulled programs). What is earned is kept in user://achievements.json,
 ## across every save, the way Steam keeps it per account. A new unlock is
 ## announced at the top right (AchievementNotice); loading a save records
-## what it had already earned without announcing it. The title screen
+## what it had already earned without announcing it. The pause menu
 ## lists them (AchievementsPanel). Screenshot runs (Game.saving_enabled
 ## off) record and announce nothing.
 extends Node
