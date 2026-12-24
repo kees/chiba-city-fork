@@ -350,7 +350,11 @@ class _MapLines:
 					.expand(a.lerp(b, float(i + 1) / steps)).grow(14))
 
 		for block in blocks:
-			_lots(block, rng, 0)
+			# Each block's own seed, from where it is, so moving a place
+			# reshuffles only the blocks it leaves and enters.
+			var block_rng := RandomNumberGenerator.new()
+			block_rng.seed = 9170 + int(block.position.x) * 1009 + int(block.position.y) * 7
+			_lots(block, block_rng, 0)
 		_buildings.append_array(landmarks)
 		_containers()
 
