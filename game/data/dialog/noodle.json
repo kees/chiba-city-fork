@@ -23,6 +23,30 @@
     },
     "then": [
      {
+      "type": "if",
+      "cond": {
+       "flag": "claim_resolved",
+       "negate": false
+      },
+      "then": [
+       {
+        "type": "if",
+        "cond": {
+         "flag": "kuroda_wants_you",
+         "negate": true
+        },
+        "then": [
+         {
+          "type": "goto",
+          "node": "kuroda_news"
+         }
+        ],
+        "else": []
+       }
+      ],
+      "else": []
+     },
+     {
       "type": "line",
       "speaker": "gonda",
       "text": "Sit. Eat. Ask.",
@@ -95,6 +119,55 @@
     "speaker": "gonda",
     "text": "Eighteen hours, that broth. Answers come free with it. That's the business model.",
     "id": "noodle.881871"
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "claim_resolved",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "kuroda_wants_you",
+       "negate": true
+      },
+      "then": [
+       {
+        "type": "goto",
+        "node": "kuroda_news"
+       }
+      ],
+      "else": []
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "goto",
+    "node": "gonda_menu"
+   }
+  ],
+  "kuroda_news": [
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "kuroda_wants_you"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "gonda",
+    "text": "Kuroda came by. Sat where you're sitting, ordered nothing, and asked me to tell you he'd like to see you at the depot.",
+    "id": "noodle.a5764b"
+   },
+   {
+    "type": "line",
+    "speaker": "gonda",
+    "text": "He wouldn't say why. For Kuroda, that's practically shouting.",
+    "id": "noodle.922240"
    },
    {
     "type": "goto",

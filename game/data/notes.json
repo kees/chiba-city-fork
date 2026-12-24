@@ -23,6 +23,12 @@
 		"text": "Kuroda is honest, which in his line of work is a medical condition. He never runs, and he always arrives.",
 		"when": "asked_kuroda"
 	},
+	"kuroda_message": {
+		"topic": "People",
+		"title": "Kuroda's message",
+		"text": "Kuroda came by Gonda's stand, ordered nothing, and left word that he'd like to see me at the depot. He wouldn't say why.",
+		"when": "kuroda_wants_you"
+	},
 	"gonda_witness": {
 		"topic": "People",
 		"title": "A witness",

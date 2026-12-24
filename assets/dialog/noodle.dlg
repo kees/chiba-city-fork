@@ -6,6 +6,9 @@
 
 === gonda
 if met_gonda
+    if claim_resolved
+        if !kuroda_wants_you
+            -> kuroda_news
     gonda: Sit. Eat. Ask. #id:noodle.4d7ff7
     -> gonda_menu
 $ set met_gonda
@@ -16,6 +19,17 @@ gonda: Sit down before the rain decides you're a customer of its own. #id:noodle
     gonda: Depends who's asking. You look like you can't afford to be anybody, so yes. #id:noodle.55bfb3
 : A bowl appears in front of you. The broth is so dark you can't see the bottom. #id:noodle.96d54f
 gonda: Eighteen hours, that broth. Answers come free with it. That's the business model. #id:noodle.881871
+if claim_resolved
+    if !kuroda_wants_you
+        -> kuroda_news
+-> gonda_menu
+
+=== kuroda_news
+# Once the claim is settled, Kuroda asks for the player through Gonda;
+# the Director calls when the player next sees him (depot.dlg).
+$ set kuroda_wants_you
+gonda: Kuroda came by. Sat where you're sitting, ordered nothing, and asked me to tell you he'd like to see you at the depot. #id:noodle.a5764b
+gonda: He wouldn't say why. For Kuroda, that's practically shouting. #id:noodle.922240
 -> gonda_menu
 
 === gonda_menu

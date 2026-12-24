@@ -25,13 +25,23 @@
      {
       "type": "if",
       "cond": {
-       "flag": "director_called",
-       "negate": true
+       "flag": "kuroda_wants_you",
+       "negate": false
       },
       "then": [
        {
-        "type": "goto",
-        "node": "director"
+        "type": "if",
+        "cond": {
+         "flag": "director_called",
+         "negate": true
+        },
+        "then": [
+         {
+          "type": "goto",
+          "node": "director"
+         }
+        ],
+        "else": []
        }
       ],
       "else": []
@@ -491,6 +501,12 @@
    }
   ],
   "director": [
+   {
+    "type": "line",
+    "speaker": "kuroda",
+    "text": "Thank you for coming. Someone above me asked me to find you. Nobody above me has ever asked me anything.",
+    "id": "depot.f37b60"
+   },
    {
     "type": "line",
     "speaker": "",

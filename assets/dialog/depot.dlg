@@ -9,8 +9,10 @@
 
 === kuroda
 if claim_resolved
-    if !director_called
-        -> director
+    # He sends for the player through Gonda first (noodle.dlg, kuroda_news).
+    if kuroda_wants_you
+        if !director_called
+            -> director
     kuroda: Your file is closed. I keep it in the drawer anyway. Some files deserve company. #id:depot.d9d7c0
     -> kuroda_menu
 if met_depot
@@ -83,6 +85,7 @@ $ set claim_resolved
 -> kuroda_menu
 
 === director
+kuroda: Thank you for coming. Someone above me asked me to find you. Nobody above me has ever asked me anything. #id:depot.f37b60
 : Kuroda's monitor chimes. He straightens his tie before he looks at it, then straightens it again. #id:depot.c16476
 kuroda: The Director. He has never called this office. I don't think he knows where it is. #id:depot.3cf173
 director: Agent Kuroda. And the asset. Excuse me, the former asset. #id:depot.91efd4

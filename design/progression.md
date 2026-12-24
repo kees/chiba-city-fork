@@ -156,9 +156,10 @@ cycle every turn). The splitter is the reason to do the licensing bureau
 before the hardest fights.
 
 Once the claim is settled and the Director has called
-(`director_called`), the RAIJU PROTO-1 deck (+2 memory, +1 cycle, +5
-trace every round; `design/combat.md`) comes with the Collections job,
-or from Tokiwa's prize window for 4,000 yen for a player who declined.
+(`director_called`, after Kuroda's message through Gonda), the RAIJU
+PROTO-1 deck (+2 memory, +1 cycle, +5 trace every round;
+`design/combat.md`) comes with the Collections job, or from Tokiwa's
+prize window for 4,000 yen for a player who declined.
 
 ## Act 2 end: the data center
 
@@ -215,6 +216,9 @@ can't hear us" (the notebook's "A passenger" says where).
   Reading all three (`read_letters`) adds an epilogue card.
 - **Director Mizuchi** calls Kuroda's office once the claim is settled
   and offers the player a job in collections (flavor; `director_called`).
+  Kuroda sends for the player first: their next visit to Gonda brings
+  his message (`kuroda_wants_you`; user, 2026-12-23), and the call comes
+  when they see him at the depot after that.
 - **Being traced** costs money: the jack the run came through (the
   NetBooth, Tokiwa's booth, a terminal; `Game.JACK_SITES`) bills up to
   500 yen per traced run (`times_traced` counts them).
