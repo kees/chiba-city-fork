@@ -35,8 +35,10 @@ shot 04_street_choice --scene=street --flags=$V --action="talk:door" --wait=2 --
 shot 04b_street_kuroda --scene=street --flags=$K --portrait=3 --action="talk:kuroda" \
 	--wait=2 --delay=2.5
 shot 05_cyber_start --scene=cyberspace --target=housing_registry --wait=4
+# Round one after PROBE: the shell whole around the core, the intents
+# read, and the buttons' exposed damage (the site's cyberspace picture).
 shot 06_cyber_fight --scene=cyberspace --target=housing_registry \
-	--action="play:PROBE,DRILL,END,DRILL,SPIKE" --wait=1 --delay=8
+	--action="play:PROBE" --wait=1 --delay=4
 shot 07_cyber_win --scene=cyberspace --target=housing_registry \
 	--action="play:PROBE,DRILL,END,DRILL,SPIKE,END,PROBE,DRILL,END,SPIKE,SPIKE,SPIKE,END,SPIKE,SPIKE,SPIKE,END,SPIKE,SPIKE" \
 	--wait=1 --delay=30

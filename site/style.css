@@ -36,7 +36,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
     linear-gradient(90deg, rgba(5, 7, 12, 0.92) 0%, rgba(5, 7, 12, 0.6) 55%, rgba(5, 7, 12, 0.35) 100%),
     linear-gradient(0deg, var(--bg) 0%, transparent 30%),
     url("img/hero.jpg") center / cover no-repeat; }
-.hero-text { position: relative; z-index: 4; max-width: 60rem; }
+/* Wide enough for the title at its largest (132px is 1,088px of CHIBA CITY
+   FORK); at 60rem it wrapped FORK on every window wider than about 1,300px. */
+.hero-text { position: relative; z-index: 4; max-width: 72rem; }
 .kicker { font: 16px/1 var(--mono); color: var(--cyan); letter-spacing: 0.12em; margin: 0 0 18px; }
 h1 { font: 600 clamp(48px, 9vw, 132px)/0.95 var(--head); margin: 0;
   text-shadow: 4px 0 0 rgba(255, 46, 140, 0.7); letter-spacing: 0.01em; }
