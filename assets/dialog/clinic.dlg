@@ -70,6 +70,21 @@ if medical_recovered
 else
     : From the laundromat, the humming goes on. The terminal is still logged in. #id:clinic.172a3a
 
+=== flatlined
+# A flatlined run wakes the player here once the clinic is on the map
+# (Game.jack_out), carried in from wherever they jacked in, or already here
+# at Imai's terminal.
+if flatline_carried
+    $ clear flatline_carried
+    : You come to in the teal chair, one arm strapped down, with the taste of burnt copper in your mouth. Somebody carried you here. Nobody saw who. #id:clinic.ac468b
+else
+    : You come to on the floor beside the terminal, with the taste of burnt copper in your mouth. #id:clinic.82a727
+if imai_away
+    : Imai leans in from the laundromat, shines a penlight in each of your eyes, and goes back to the sink, humming. #id:clinic.7fb2eb
+    -> END
+imai: Welcome back. Your heart took nine seconds off. I have had patients take longer choosing a chair. #id:clinic.55aaf1
+imai: Your deck is on the tray. I put it back together. Next time, unplug before the ICE does it for you. #id:clinic.1ca9cb
+
 === chair
 : A dentist's chair, reupholstered in teal and patched where people have gripped it. A strap on one arm. Only one. #id:clinic.40a4ab
 

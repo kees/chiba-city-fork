@@ -274,8 +274,13 @@ a target.
 
 - Being traced is not game over: it sends Kuroda (or worse) to your
   location, costs money, or closes a shop to you for a while.
-- Flatlining costs integrity outside cyberspace too: a clinic visit, or
-  a temporary skill penalty.
+- Flatlining (built, user, 2026-12-23): once Imai's clinic is on the map
+  (`note_place_clinic`), a flatlined player wakes in its teal chair,
+  carried there from wherever they jacked in, and has to walk back
+  (`clinic.dlg`, `flatlined`); before that, they come to on the floor
+  where they jacked in, beside their deck in pieces (`runs.dlg`). No
+  money changes hands, and jacking out stays free, so retreating before
+  integrity or trace runs out is the safe move.
 
 ## Decisions (2026-12-20)
 

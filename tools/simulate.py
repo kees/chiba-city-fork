@@ -21,7 +21,8 @@ Abstractions, chosen so they can hide nothing that blocks progress:
   bought covers one of the purchase sets `make difficulty` proved win it
   (game/tests/difficulty.json, written by tools/difficulty.py; the
   simulator refuses a stale one), or the starting deck wins it. Otherwise
-  it is lost, with the trace fine. Pulled programs and the copy's gifts
+  it is lost, both ways: traced, with the fine, or flatlined, waking in
+  the clinic once it is on the map. Pulled programs and the copy's gifts
   never count. A win applies data/ice.json's rewards, chained runs
   included, and pulls the ICE's program.
 - The repeatable job (a fight that pays and sets no flag) pays only while
@@ -852,14 +853,30 @@ def arrive(st, loc):
     return run_node(st, locations[loc].get("intro", ""))
 
 
+def flatline(st):
+    """A flatlined run (Game.jack_out, street.gd): no fine. Once the clinic
+    is on the map the player wakes there, carried in from wherever they
+    jacked in, to its flatlined node; before that, runs.dlg's narration
+    plays where they are, then the location's return node."""
+    if has(st, "note_place_clinic") and has(st, "lease_recovered"):
+        if st.loc != "clinic":
+            st = setf(setf(st, "flatline_carried"), "visited_clinic")
+            st = st._replace(loc="clinic")
+            seen_locations.add("clinic")
+        return run_node(st, "flatlined")
+    list(resolve(converse("runs", "flatlined", st)))   # narration only
+    return run_node(st, locations[st.loc].get("returned", ""))
+
+
 def win(st, target):
     """Apply a won run's rewards, through any chain, then the location's
     return node. A fight is won only if the purchases held cover one of
-    its proven winning sets; otherwise it is lost, with the trace fine."""
+    its proven winning sets; otherwise it is lost, traced (with the fine)
+    or flatlined."""
     if not any(all(has(st, CATALOG[p][2]) for p in s) for s in WIN_SETS[target]):
         lost_fights.add(target)
-        st = st._replace(money=max(0, st.money - TRACE_FINE))
-        return run_node(st, locations[st.loc].get("returned", ""))
+        traced = st._replace(money=max(0, st.money - TRACE_FINE))
+        return run_node(traced, locations[traced.loc].get("returned", "")) + flatline(st)
     if target in REPEATABLE and st.money >= GRIND_CAP:
         # Grinding past the dearest thing in the game changes nothing.
         return run_node(st, locations[st.loc].get("returned", ""))

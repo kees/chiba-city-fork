@@ -386,6 +386,70 @@
     ]
    }
   ],
+  "flatlined": [
+   {
+    "type": "if",
+    "cond": {
+     "flag": "flatline_carried",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "cmd",
+      "cmd": "clear",
+      "args": [
+       "flatline_carried"
+      ]
+     },
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "You come to in the teal chair, one arm strapped down, with the taste of burnt copper in your mouth. Somebody carried you here. Nobody saw who.",
+      "id": "clinic.ac468b"
+     }
+    ],
+    "else": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "You come to on the floor beside the terminal, with the taste of burnt copper in your mouth.",
+      "id": "clinic.82a727"
+     }
+    ]
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "imai_away",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Imai leans in from the laundromat, shines a penlight in each of your eyes, and goes back to the sink, humming.",
+      "id": "clinic.7fb2eb"
+     },
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "line",
+    "speaker": "imai",
+    "text": "Welcome back. Your heart took nine seconds off. I have had patients take longer choosing a chair.",
+    "id": "clinic.55aaf1"
+   },
+   {
+    "type": "line",
+    "speaker": "imai",
+    "text": "Your deck is on the tray. I put it back together. Next time, unplug before the ICE does it for you.",
+    "id": "clinic.1ca9cb"
+   }
+  ],
   "chair": [
    {
     "type": "line",

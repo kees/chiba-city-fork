@@ -80,7 +80,11 @@ each era's fights need that era's purchases; Juno's parking tickets
 money can always be earned; Juno assigns each run, at random, to a
 different jack-in point the player can use, whose jack opens only until
 the run is won (`game/data/jobs.json`, `$ job parking`, `{job_parking}`
-in narration; `design/progression.md`). Tokiwa's window buys programs
+in narration; `design/progression.md`). A lost run costs something:
+traced, the jack bills up to ¥500; flatlined, the player wakes in Imai's
+clinic once it is on the map, or before that on the floor beside their
+deck in pieces (`design/combat.md`, "Consequences on the street").
+Tokiwa's window buys programs
 pulled from ICE and sells each one back at twice what she paid
 (`game/data/resale.json`, kept apart from the files `make difficulty`
 measures, since no fight depends on a pulled program; user,
@@ -598,7 +602,8 @@ Scenes accept test arguments after `--` (see `game/scripts/game.gd`):
 `--portrait=N`, `--money=N`, `--programs=ID:LEVEL,...`,
 `--loadout=ID,...`, `--action=...` (handled by each scene's
 `test_action`; street has pause, settings, deck, jack:TARGET, goto:ID,
-hover:ID, talk:ID, regions, fx:MODE, and dump), `--fx=off|full|none`,
+hover:ID, talk:ID, regions, fx:MODE, flatline (as if a run from here
+flatlined), and dump), `--fx=off|full|none`,
 `--shot=PATH`, `--wait=S`, `--delay=S`, `--save`.
 
 ### Gotchas

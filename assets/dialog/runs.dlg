@@ -1,0 +1,7 @@
+# Narration after a run, wherever the player jacked in (street.gd).
+
+=== flatlined
+# A flatlined run before Imai's clinic is on the map (Game.jack_out);
+# after that, the player wakes in the clinic instead (clinic.dlg).
+: The feedback throws you off the jack. For a while there is only the floor, and your heart deciding whether to bother. #id:runs.a5cabb
+: When you can sit up, your deck lies splayed open beside you: the case cracked, its chips scattered, the trodes still smoking. You find every piece, press them back together, and it boots, sulking. #id:runs.791c14

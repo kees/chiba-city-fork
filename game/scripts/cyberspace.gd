@@ -778,7 +778,8 @@ func _on_jack_out() -> void:
 	busy = true
 	Audio.play_sfx("jack_out")
 	await _fade_out()
-	Game.jack_out(combat.won, combat.pulled, combat.skimmed, combat.trace >= 100)
+	Game.jack_out(combat.won, combat.pulled, combat.skimmed, combat.trace >= 100,
+		combat.integrity == 0)
 
 
 func _beam(color: Color, width := 0.08) -> void:
@@ -1067,7 +1068,8 @@ func _finish() -> void:
 			Game.chain_to(next, combat.integrity, combat.pulled, combat.skimmed)
 		else:
 			Audio.play_sfx("jack_out")
-			Game.jack_out(combat.won, combat.pulled, combat.skimmed, combat.trace >= 100))
+			Game.jack_out(combat.won, combat.pulled, combat.skimmed, combat.trace >= 100,
+				combat.integrity == 0))
 
 
 func _fade_out() -> void:

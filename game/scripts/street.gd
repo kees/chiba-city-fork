@@ -93,7 +93,15 @@ func _ready() -> void:
 	await get_tree().create_timer(0.8).timeout
 	if Game.pending_return:
 		Game.pending_return = false
-		await _talk(data.get("returned", ""))
+		var flatlined := Game.pending_flatline
+		Game.pending_flatline = false
+		if flatlined and dialog.has_node_named(data["dialog"], "flatlined"):
+			# The clinic, where a flatlined player wakes (Game.jack_out).
+			await _talk("flatlined")
+		else:
+			if flatlined:
+				await _talk("flatlined", "runs")
+			await _talk(data.get("returned", ""))
 	elif not Game.has_flag("visited_" + Game.location):
 		Game.set_flag("visited_" + Game.location)
 		await _talk(data.get("intro", ""))
@@ -376,8 +384,12 @@ func _on_hotspot(h: Hotspot) -> void:
 	await _talk(h.spec["node"])
 
 
-func _talk(node: String) -> void:
-	if node == "" or not dialog.has_node_named(data["dialog"], node):
+## Run a dialog node: the location's, or one of another file (runs.dlg's
+## narration after a run, wherever the player jacked in).
+func _talk(node: String, file := "") -> void:
+	if file == "":
+		file = data["dialog"]
+	if node == "" or not dialog.has_node_named(file, node):
 		return
 	busy = true
 	hover_label.visible = false
@@ -386,7 +398,7 @@ func _talk(node: String) -> void:
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.hovered = false
 		h.queue_redraw()
-	await dialog.run(data["dialog"], node)
+	await dialog.run(file, node)
 	if not is_inside_tree():
 		return
 	for r in lights:
@@ -425,6 +437,9 @@ func test_action(action: String) -> void:
 			get_tree().root.add_child(PauseMenu.new())
 		"save":
 			Game.save_game()
+		"flatline":
+			# As if a run jacked in from here had just flatlined.
+			Game.jack_out(false, "", 0, false, true)
 		"goto":
 			Game.travel(parts[1])
 		"loading":

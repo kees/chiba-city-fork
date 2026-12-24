@@ -38,6 +38,9 @@ var money := 0
 var location := "hotel_corridor"
 ## Set when returning from cyberspace so the street scene can react.
 var pending_return := false
+## The run that just ended flatlined: the street plays its flatlined node
+## instead of the return node (jack_out).
+var pending_flatline := false
 
 ## Settings for the current cyberspace run.
 var cyber_target := ""
@@ -766,6 +769,7 @@ func new_game() -> void:
 	money = STARTING_MONEY
 	location = "hotel_corridor"
 	pending_return = false
+	pending_flatline = false
 	deck = STARTING_DECK.duplicate()
 	programs = STARTING_PROGRAMS.duplicate()
 	loadout = STARTING_PROGRAMS.keys()
@@ -866,6 +870,7 @@ func load_game(path := SAVE_PATH) -> bool:
 	read_items = data.get("read_items", held_items())
 	read_notes = data.get("read_notes", known_notes())
 	pending_return = false
+	pending_flatline = false
 	journal_changed.emit()
 	return true
 
@@ -1061,9 +1066,19 @@ const JACK_SITES := {"hotel_corridor": "The NetBooth", "pachinko": "Tokiwa's boo
 
 
 ## Leave cyberspace, applying the target's rewards (data/ice.json "win")
-## after a win.
-func jack_out(won: bool, pulled := "", skimmed := 0, traced := false) -> void:
+## after a win. A flatlined run wakes the player in Imai's clinic once it
+## is on the map (clinic.dlg, flatlined; carried there from anywhere
+## else), and before that where they jacked in, beside their deck in
+## pieces (runs.dlg, flatlined; user, 2026-12-23).
+func jack_out(won: bool, pulled := "", skimmed := 0, traced := false,
+		flatlined := false) -> void:
 	set_flag("combat_tutorial")
+	pending_flatline = flatlined and not won
+	if pending_flatline and has_flag("note_place_clinic") and has_flag("lease_recovered") \
+			and location != "clinic":
+		set_flag("flatline_carried")
+		set_flag("visited_clinic")
+		location = "clinic"
 	carry_integrity = -1
 	# Skimmed money counts before a trace fine, as it always has; the toast
 	# announces everything earned on the run at once, after the fine.
