@@ -13,6 +13,7 @@ var hotspots: Array[Hotspot] = []
 var lights: Array[TextureRect] = []
 var layers: Array[TextureRect] = []
 var hud_status: Label
+var hud_money: Label
 var busy := false
 var scene_fx: SceneFx
 var fx_below: Control
@@ -272,15 +273,22 @@ func _build_hud() -> void:
 	bar.add_theme_constant_override("separation", 16)
 	add_child(bar)
 	bar.add_child(Game.framed_portrait(Game.portrait_path(), Vector2(64, 80)))
-	hud_status = Label.new()
-	hud_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hud_status.add_theme_font_override("font", Game.FONT_MONO)
-	hud_status.add_theme_font_size_override("font_size", 24)
-	hud_status.add_theme_color_override("font_color", Game.COLOR_DIM)
-	hud_status.add_theme_color_override("font_outline_color", Color.BLACK)
-	hud_status.add_theme_constant_override("outline_size", 6)
-	hud_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.add_child(hud_status)
+	# The player's name, then their money in gold, as the shop and the deck
+	# show it.
+	for color in [Game.COLOR_DIM, Game.COLOR_GOLD]:
+		var l := Label.new()
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		l.add_theme_font_override("font", Game.FONT_MONO)
+		l.add_theme_font_size_override("font_size", 24)
+		l.add_theme_color_override("font_color", color)
+		l.add_theme_color_override("font_outline_color", Color.BLACK)
+		l.add_theme_constant_override("outline_size", 6)
+		bar.add_child(l)
+		if color == Game.COLOR_DIM:
+			hud_status = l
+		else:
+			hud_money = l
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var right := VBoxContainer.new()
 	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	right.add_theme_constant_override("separation", 6)
@@ -336,9 +344,8 @@ func _browse_button(parent: Control, text: String, kind: String) -> Button:
 
 
 func _update_hud() -> void:
-	var account := "\u00a5%d" % Game.money if Game.has_flag("bank_recovered") \
-		else "ACCOUNT FROZEN"
-	hud_status.text = "%s  //  %s" % [Game.player_name.to_upper(), account]
+	hud_status.text = "%s  //" % Game.player_name.to_upper()
+	hud_money.text = "\u00a5%d" % Game.money
 	for pair in [[hud_items, Game.unread_items().size()], [hud_notes, Game.unread_notes().size()]]:
 		var b: Button = pair[0]
 		var n: int = pair[1]

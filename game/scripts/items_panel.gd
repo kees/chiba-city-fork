@@ -29,7 +29,6 @@ func _ready() -> void:
 	var head := _label("ITEMS", 40, Game.COLOR_CYAN, Game.FONT_HEAD)
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(head)
-	top.add_child(_label("\u00a5%d" % Game.money, 26, Game.COLOR_GOLD, Game.FONT_MONO))
 	var held := Game.held_items()
 	var fresh := Game.unread_items()
 	Game.mark_items_read()

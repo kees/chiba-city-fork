@@ -190,6 +190,16 @@ Next steps:
    between hotspots and choices. And the hardware is weaker than the
    phone that needed the cyberspace fixes. First experiment: the 32-bit
    build, sideloaded, with a mouse paired, to measure performance.
+6. Nice to have (user, 2026-12-23; not to build yet): a GOALS browser
+   beside items, knowledge, and the deck, listing high-level targets for
+   a player unsure what to do next, built from the flags the game
+   already keeps, some marked "(optional)". Candidates: the operator
+   license (several needs: Fuse's reason, the licensed prizes, the
+   splitter, and in practice the copy duel), the name (the civil
+   registry, unless given to the copy), the claim, SUNNY's tiers for
+   Juno, the bank and the medical record (optional), and Kuroda's and
+   Mama Sakurai's messages through Gonda. The HUD shows only the name
+   and money (`street.gd`); the records stay off it (user, 2026-12-23).
 
 Characters can have facial expressions (`"face"` in their specs) from
 MakeHuman's `faceunits01` pack, which states no license; the user judged
