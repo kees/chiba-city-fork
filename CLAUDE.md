@@ -357,12 +357,13 @@ Debian packages:
   though real builds run them). A location always renders whole:
   rendering its background or one layer alone was tried and did not
   reproduce a full render's pixels, so a character change re-renders its
-  location. Renders are not bit-reproducible (measured 2026-12-24): two
-  runs of the same scene and code differ in a quarter to two fifths of
-  their pixels, a few percent of them by more than 2/255, so check
-  that a pipeline change leaves renders alone by comparing old and new
-  against two runs of the same code, and keep the committed art when they
-  match. `LOOK` (Makefile, default
+  location. Renders are nondeterministic, and that is accepted (user,
+  2026-12-24): two runs of the same scene differ in a quarter to two
+  fifths of their pixels, faintly, mostly through the world haze and a
+  little through Embree's parallel BVH build. So a "no-op" pipeline
+  change cannot be checked pixel for pixel: compare old and new against
+  two runs of the same code, and keep the committed art when they match.
+  `LOOK` (Makefile, default
   `textured`) picks the finish: `textured` applies the CC0 materials
   and only grades the render (`paint.py --photo`, 512 samples, since no
   brushwork hides noise); `painted` is the older painterly pass (384
