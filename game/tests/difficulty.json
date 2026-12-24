@@ -244,7 +244,7 @@
 	"inputs": {
 		"data/ice.json": "15cf5bb0eb3f8b113e61cdadf662d675",
 		"data/programs.json": "75f1106ce9ec9589f2e33fbd74479fb5",
-		"data/shops.json": "0c737066f6952b405946ca5266e633f0",
+		"data/shops.json": "ddda200304b5e2ee674f910b75d2e399",
 		"scripts/combat.gd": "dcebdf5d5ad2d6639c08d56133e256df",
 		"tests/difficulty.gd": "6f04dfb93fbe17ec7afeb1af20d530e1",
 		"tests/difficulty_test.gd": "ef37a163fd8fd3d805638b6c89e3f6c0",

@@ -77,11 +77,48 @@
     "type": "choice",
     "options": [
      {
+      "text": "Somebody bought me at auction. Who?",
+      "id": "auction.13726b",
+      "cond": [
+       {
+        "flag": "knows_auction",
+        "negate": false
+       },
+       {
+        "flag": "lot44_explained",
+        "negate": true
+       },
+       {
+        "flag": "asked_ebara_lot",
+        "negate": true
+       }
+      ],
+      "body": [
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "asked_ebara_lot"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "ebara",
+        "text": "We file people by lot number. Without one, you're just a face, and we sell a great many faces.",
+        "id": "auction.11892a"
+       },
+       {
+        "type": "goto",
+        "node": "ebara_menu"
+       }
+      ]
+     },
+     {
       "text": "I need the sale record for lot 44.",
       "id": "auction.12e6b7",
       "cond": [
        {
-        "flag": "knows_auction",
+        "flag": "lot44_explained",
         "negate": false
        },
        {
@@ -744,15 +781,8 @@
    {
     "type": "line",
     "speaker": "",
-    "text": "LOT 44. SECOND WIND CONTINUITY. CUSTOMER BACKUPS. SOLD.",
+    "text": "A framed plaque: RECORD SALE. 3,112 UNITS. ONE GAVEL. The date is last spring. Somebody polishes it.",
     "id": "auction.491252"
-   },
-   {
-    "type": "cmd",
-    "cmd": "set",
-    "args": [
-     "knows_second_wind"
-    ]
    }
   ],
   "exit": [

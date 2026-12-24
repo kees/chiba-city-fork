@@ -97,9 +97,10 @@ $ set knows_copy
 -> kuroda_menu
 
 === kuroda_menu
-# Kuroda explains lot 44 however the player first heard of it (the
-# housing registry's lease record names it, and that run usually comes
-# first), and the records request waits until he has, or Gonda has
+# Kuroda explains the auction lot however the player first heard of it
+# (the housing registry's lease record mentions it, and that run usually
+# comes first), but never its number: his card for the lot 44 records
+# waits until Gonda has named it
 # (lot44_explained).
 * [!note_copy_claim] Who filed the claim? #id:hotel.58d339
     -> kuroda_claimant
@@ -112,7 +113,7 @@ $ set knows_copy
     -> kuroda_menu
 * [knows_second_wind] [!knows_auction] [!asked_kuroda_lot] Where did Mizuchi sell the backups? #id:hotel.533f0f
     -> kuroda_lot
-* [knows_auction] [!asked_kuroda_lot] The lease record mentioned Mizuchi lot forty-four. What is that? #id:hotel.7de53a
+* [knows_auction] [!asked_kuroda_lot] The lease record mentioned a Mizuchi auction lot. What is that? #id:hotel.7de53a
     -> kuroda_lot
 * [lot44_explained] [!item_kuroda_card] I need to see the records for lot 44. #id:hotel.037b2f
     kuroda: The records room only opens for staff, bidders, and clients of staff. #id:hotel.ad88a5
@@ -160,13 +161,14 @@ $ set kuroda_left
 -> END
 
 === kuroda_lot
+# He names the auction house but not the lot's number: that comes from
+# Gonda (lot44_explained).
 $ set asked_kuroda_lot
-$ set lot44_explained
-kuroda: Our auction house, on the harbor side. Lot forty-four, all the Second Wind customers, sold in one lot. #id:hotel.0fae50
+kuroda: Our auction house, on the harbor side. All the Second Wind customers, sold in one lot. #id:hotel.0fae50
 if knows_auction
-    kuroda: I'm not supposed to confirm lot numbers. I have just noticed that I confirmed one. #id:hotel.cf3202
+    kuroda: I'm not supposed to confirm lot contents. I have just noticed that I confirmed them. #id:hotel.cf3202
 else
-    kuroda: I'm not supposed to tell you the lot number. I have just noticed that I told you the lot number. #id:hotel.f72adb
+    kuroda: I'm not supposed to tell you about lot contents. I have just noticed that I told you about lot contents. #id:hotel.f72adb
 $ set knows_auction
 -> kuroda_menu
 
@@ -285,7 +287,7 @@ if lease_recovered
     if !lease_news
         $ set lease_news
         : You come back to the hallway with the taste of copper in your mouth. Down the hall, the light on 0917 has turned green. #id:hotel.2cbdb7
-        : The lease record's history said the transfer was authorized under a claim on Mizuchi lot forty-four: the customer backups of Second Wind Continuity, bankrupt, sold as one lot. Somebody bought you at auction. #id:hotel.0435b1
+        : The lease record's history said the transfer was authorized under a claim on a Mizuchi auction lot: the customer backups of Second Wind Continuity, bankrupt, sold as one lot. Somebody bought you at auction. #id:hotel.0435b1
         $ set knows_second_wind
         $ set knows_auction
         # A player who won the lease without trying the hatch meets

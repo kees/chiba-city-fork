@@ -18,7 +18,7 @@
 		"programs": ["HAMMER", "DECOY", "WORM", "SCRUB"],
 		"upgrades": true,
 		"items": [
-			{"id": "bidder_paddle", "price": 800, "show_if": "knows_auction"},
+			{"id": "bidder_paddle", "price": 1300, "show_if": "knows_auction"},
 			{"id": "forged_manifest", "price": 1200, "show_if": "knows_harbor"},
 			{"id": "maintenance_badge", "price": 4000, "show_if": "knows_datacenter"}
 		],

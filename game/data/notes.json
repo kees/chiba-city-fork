@@ -426,7 +426,7 @@
 		"topic": "Mizuchi",
 		"title": "Lot 44",
 		"text": "Mizuchi sold every Second Wind customer backup in a single lot, number 44. Somewhere in it was me, fourteen months ago.",
-		"when": "knows_auction"
+		"when": "lot44_explained"
 	},
 	"lot44_buyer": {
 		"topic": "Mizuchi",

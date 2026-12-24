@@ -4,9 +4,9 @@
 Rows of empty chairs face a podium under Mizuchi's water emblem and a
 screen announcing the next sale. Repossessed lots wait on lit plinths:
 a robot dog, a capsule-hotel coffin, a vending machine. A framed
-placard on the left wall: LOT 44, SOLD. On the right, the records
-counter behind glass, with Ms. Ebara, and a catalog terminal for
-bidders. Glass exit doors at the back left.
+plaque on the left wall: RECORD SALE, 3,112 UNITS, ONE GAVEL. On the
+right, the records counter behind glass, with Ms. Ebara, and a catalog
+terminal for bidders. Glass exit doors at the back left.
 
 Run with tools/art.sh (blender -b --python this.py -- --out ...).
 """
@@ -122,14 +122,16 @@ lib.box("coffin_light", (PX + 0.47, 5.4, 1.62), (0.01, 0.08, 0.04),
         lib.mat_emit("coffin_light", (1.0, 0.1, 0.1), 5.0))
 lib.hotspot("lots", (PX, 4.5, 1.0), (1.0, 2.8, 2.0))
 
-# The LOT 44 placard on the back wall, between the exit and the podium.
+# The record-sale plaque on the back wall, between the exit and the
+# podium: Mizuchi's pride in the Second Wind sale, with no lot number (the
+# number comes only from Gonda). Its last line in red.
 LX = -1.15
 lib.box("placard_frame", (LX, D - 0.02, 1.75), (0.8, 0.04, 0.6), m_chrome)
 lib.box("placard", (LX, D - 0.05, 1.75), (0.72, 0.02, 0.52), m_tag)
-for k, (line, size) in enumerate((("LOT 44", 0.13), ("SECOND WIND CONTINUITY", 0.045),
-                                  ("CUSTOMER BACKUPS", 0.045), ("SOLD", 0.11))):
-    lib.text(f"placard_{k}", line, (LX, D - 0.065, 1.91 - k * 0.11 - (0.03 if k == 3 else 0)),
-             size, lib.mat_basic(f"placard_ink_{k}", (0.6, 0.02, 0.04) if k == 3 else (0.03, 0.03, 0.04),
+for k, (line, size, z) in enumerate((("RECORD SALE", 0.09, 1.89), ("3,112 UNITS", 0.075, 1.76),
+                                     ("ONE GAVEL", 0.075, 1.62))):
+    lib.text(f"placard_{k}", line, (LX, D - 0.065, z),
+             size, lib.mat_basic(f"placard_ink_{k}", (0.6, 0.02, 0.04) if k == 2 else (0.03, 0.03, 0.04),
                                  rough=0.6))
 lib.area_light("placard_spot", (LX, D - 0.9, 2.9), 0.3, SPOT, 25,
                rot=(math.radians(-40), 0, 0))

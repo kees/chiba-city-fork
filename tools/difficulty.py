@@ -14,11 +14,12 @@ game/tests/eras.json; design/combat.md ("Difficulty by progression")
 explains them.
 
 Each part's result is kept in build/difficulty/cache/, keyed on what can
-change it: the shared rules (programs, shops, combat.gd, the measuring
-scripts, eras.json) and that target's own ICE (each stage, for the
-finale). The measurement is deterministic, so a part whose inputs are
-unchanged is reused, and tuning one ICE re-measures only its fight;
---fresh measures everything again.
+change it: the shared rules (programs, what shops sell that changes a
+deck, combat.gd, the measuring scripts, eras.json) and that target's own
+ICE (each stage, for the finale). A shop's key items are left out, so
+repricing the paddle re-measures nothing. The measurement is
+deterministic, so a part whose inputs are unchanged is reused, and tuning
+one ICE re-measures only its fight; --fresh measures everything again.
 
     tools/difficulty.py [--only=TARGET,...] [--fresh]
 
@@ -49,8 +50,27 @@ PARTS = ["base", "typical", "open"]
 CACHE = OUT / "cache"
 
 
+# What a fight reads from a shop (difficulty.gd's catalog): its programs,
+# whether it upgrades, and its deck parts. Key items (the paddle, the
+# forged order, the badge) never enter a fight, so their prices and
+# conditions change no result.
+SHOP_FIGHT_KEYS = ("programs", "upgrades", "deck")
+
+
+def input_bytes(rel, game=GAME):
+    """The contents of an input that decide results: the file itself, or
+    for shops.json only what a fight reads from it. simulate.py uses this
+    too, to tell whether results are stale."""
+    data = (game / rel).read_bytes()
+    if rel == "data/shops.json":
+        shops = json.loads(data)
+        data = json.dumps({sid: {k: shop[k] for k in SHOP_FIGHT_KEYS if k in shop}
+                           for sid, shop in shops.items()}, sort_keys=True).encode()
+    return data
+
+
 def md5(rel):
-    return hashlib.md5((GAME / rel).read_bytes()).hexdigest()
+    return hashlib.md5(input_bytes(rel)).hexdigest()
 
 
 def part_key(target, part, finale):
@@ -59,7 +79,7 @@ def part_key(target, part, finale):
     h = hashlib.sha256(part.encode())
     for rel in INPUTS:
         if rel != "data/ice.json":
-            h.update((GAME / rel).read_bytes())
+            h.update(input_bytes(rel))
     ice = json.loads((GAME / "data" / "ice.json").read_text(encoding="utf-8"))
     ids = finale if target == "finale" else [target]
     h.update(json.dumps([ice.get(i) for i in ids], sort_keys=True).encode())

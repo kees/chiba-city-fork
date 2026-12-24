@@ -18,7 +18,11 @@ $ set knows_depot
 -> ebara_menu
 
 === ebara_menu
-* [knows_auction] [!item_lot44_file] I need the sale record for lot 44. #id:auction.12e6b7
+* [knows_auction] [!lot44_explained] [!asked_ebara_lot] Somebody bought me at auction. Who? #id:auction.13726b
+    $ set asked_ebara_lot
+    ebara: We file people by lot number. Without one, you're just a face, and we sell a great many faces. #id:auction.11892a
+    -> ebara_menu
+* [lot44_explained] [!item_lot44_file] I need the sale record for lot 44. #id:auction.12e6b7
     if item_kuroda_card
         : You slide Kuroda's card under the glass. Ebara reads the back twice. #id:auction.3730d9
         ebara: A client of Mr. Kuroda. He's never sent anyone before. He must like you, or pity you. With him it's the same form. #id:auction.702643
@@ -125,8 +129,9 @@ $ note do_not_bid
 : It looks a lot like yours did this morning. #id:auction.9bfa2a
 
 === placard
-: LOT 44. SECOND WIND CONTINUITY. CUSTOMER BACKUPS. SOLD. #id:auction.491252
-$ set knows_second_wind
+# Mizuchi's pride in the Second Wind sale, without its lot number (only
+# Gonda names it, lot44_explained).
+: A framed plaque: RECORD SALE. 3,112 UNITS. ONE GAVEL. The date is last spring. Somebody polishes it. #id:auction.491252
 
 === exit
 : Glass doors onto the harbor road. #id:auction.bd51c3

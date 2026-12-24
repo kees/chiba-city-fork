@@ -622,7 +622,7 @@
       ]
      },
      {
-      "text": "The lease record mentioned Mizuchi lot forty-four. What is that?",
+      "text": "The lease record mentioned a Mizuchi auction lot. What is that?",
       "id": "hotel.7de53a",
       "cond": [
        {
@@ -921,16 +921,9 @@
     ]
    },
    {
-    "type": "cmd",
-    "cmd": "set",
-    "args": [
-     "lot44_explained"
-    ]
-   },
-   {
     "type": "line",
     "speaker": "kuroda",
-    "text": "Our auction house, on the harbor side. Lot forty-four, all the Second Wind customers, sold in one lot.",
+    "text": "Our auction house, on the harbor side. All the Second Wind customers, sold in one lot.",
     "id": "hotel.0fae50"
    },
    {
@@ -943,7 +936,7 @@
      {
       "type": "line",
       "speaker": "kuroda",
-      "text": "I'm not supposed to confirm lot numbers. I have just noticed that I confirmed one.",
+      "text": "I'm not supposed to confirm lot contents. I have just noticed that I confirmed them.",
       "id": "hotel.cf3202"
      }
     ],
@@ -951,7 +944,7 @@
      {
       "type": "line",
       "speaker": "kuroda",
-      "text": "I'm not supposed to tell you the lot number. I have just noticed that I told you the lot number.",
+      "text": "I'm not supposed to tell you about lot contents. I have just noticed that I told you about lot contents.",
       "id": "hotel.f72adb"
      }
     ]
@@ -1771,7 +1764,7 @@
        {
         "type": "line",
         "speaker": "",
-        "text": "The lease record's history said the transfer was authorized under a claim on Mizuchi lot forty-four: the customer backups of Second Wind Continuity, bankrupt, sold as one lot. Somebody bought you at auction.",
+        "text": "The lease record's history said the transfer was authorized under a claim on a Mizuchi auction lot: the customer backups of Second Wind Continuity, bankrupt, sold as one lot. Somebody bought you at auction.",
         "id": "hotel.0435b1"
        },
        {

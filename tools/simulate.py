@@ -119,8 +119,9 @@ def read_difficulty():
     if not path.exists():
         sys.exit("simulate: no game/tests/difficulty.json; run make difficulty")
     data = load(path)
+    from difficulty import input_bytes      # what decides results (key items not)
     for rel, md5 in data["inputs"].items():
-        now = hashlib.md5((ROOT / "game" / rel).read_bytes()).hexdigest()
+        now = hashlib.md5(input_bytes(rel, ROOT / "game")).hexdigest()
         if now != md5:
             sys.exit(f"simulate: game/tests/difficulty.json is older than game/{rel}; "
                      "run make difficulty")
@@ -477,7 +478,8 @@ KNOWLEDGE = [
       "lease_news",                 # the lease record's history names it
       "asked_face", "lot44_found", "manifest_found"], []),
     ("lot 44", r"\blot (44|forty-four)\b",
-     ["knows_auction", "lot44_found"], []),
+     ["lot44_explained",            # Gonda: "Lot forty-four."
+      "lot44_found"], []),
     ("manifest 7713", r"\b7713\b",
      ["lot44_found"], []),          # the lot 44 file: delivered under manifest 7713
     ("Mizuchi and its auction house", r"\bMizuchi\b|\bauction\b",

@@ -73,8 +73,8 @@ conditions test them like any flag. `[money_1500]` tests for at least
 
 | Item | Sources |
 |---|---|
-| `kuroda_card` | Kuroda, once he or Gonda has explained lot 44 (`lot44_explained`; Kuroda explains it however the player first heard the number, usually from the lease record) |
-| `bidder_paddle` | Tokiwa's shop (800 yen), once the player knows about the auction |
+| `kuroda_card` | Kuroda, once the player knows the lot's number (`lot44_explained`, from Gonda) |
+| `bidder_paddle` | Tokiwa's shop (1300 yen, close to the records fee it stands in for), once the player knows about the auction |
 | `lot44_file` | the auction records, by fee or by a run on Mizuchi's ledger |
 | `sunny_archive` | winning the run on SUNNY's tier one |
 
@@ -83,7 +83,11 @@ conditions test them like any flag. `[money_1500]` tests for at least
 The lot 44 file (which reveals the buyer, the delivery to Harbor
 Customs, and that the copy asked for the file first) needs:
 
-- **the lead:** `knows_auction` (Gonda, Kuroda, or the lease record), and
+- **the lead:** `knows_auction` (Gonda, Kuroda, or the lease record, which
+  say only that the backups were sold at auction), and the lot's number
+  (`lot44_explained`; user, 2026-12-23: only Gonda names it; Ebara files
+  people by lot number and says so, and the auction's plaque boasts of
+  the record sale without one), and
 - **access:** Kuroda's card (talk) or bidder paddle 88 (money), and
 - **the file itself:** the 1500 yen records fee (money) or a run on
   Mizuchi's APPRAISER from the catalog terminal (combat; the paddle
@@ -265,7 +269,8 @@ at the lobby kiosk).
 | Flag | Meaning | Sources |
 |---|---|---|
 | `knows_second_wind` | the backup company and its bankruptcy | Kuroda ("the other one"); Gonda (the copy asked him about it); the housing registry's transfer record |
-| `knows_auction` | lot 44 was sold at the Mizuchi auction house | Gonda; Kuroda (he lets the lot number slip); the housing registry's transfer record (after `lease_recovered`) |
+| `knows_auction` | the backups were sold at the Mizuchi auction house | Gonda; Kuroda; the housing registry's transfer record (after `lease_recovered`) |
+| `lot44_explained` | the lot's number, 44 | Gonda ("What happened to Second Wind?"), only |
 | `knows_tokiwa` | Juno's referral to Tokiwa | Juno; optional (Tokiwa deals with anyone) |
 | `knows_gonda` | Juno's referral to Gonda | Juno; optional (unlocks "Juno sent me") |
 | `juno_job` | Juno wants proof about SUNNY | Juno, after asking about SUNNY |
