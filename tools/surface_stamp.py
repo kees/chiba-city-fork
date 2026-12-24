@@ -11,7 +11,9 @@ effects depend on their stamp instead of on surfaces.py. A stamp is
 rewritten only when its contents change, and dated with surfaces.py's own
 time, so editing an entry re-renders exactly the scenes whose materials
 it changes, and a fresh clone (whose files all share one checkout time)
-re-renders nothing.
+re-renders nothing. Before each render the Makefile keeps the stamp it
+starts from, with its date, as SCENE.rendered.json; a stamp back to that
+one takes its date, so undoing an edit re-renders nothing either.
 
     tools/surface_stamp.py SCENE...
 """
@@ -20,12 +22,16 @@ import fnmatch
 import json
 import os
 import pathlib
+import runpy
 import sys
+import types
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BLENDER = ROOT / "assets" / "blender"
-sys.path.insert(0, str(BLENDER))
-import surfaces  # noqa: E402
+# Compiled from source every time: an import may trust a cached .pyc that
+# matches the source's size and its mtime to the second, which an edit
+# undone within that second also does.
+surfaces = types.SimpleNamespace(**runpy.run_path(str(BLENDER / "surfaces.py")))
 
 OUT = ROOT / "build" / "surfaces"
 REGIONS = ROOT / "game" / "data" / "locations"
@@ -46,11 +52,19 @@ def stamp(scene):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    when = (BLENDER / "surfaces.py").stat().st_mtime
+    edited = (BLENDER / "surfaces.py").stat().st_mtime
     for scene in sys.argv[1:]:
         path = OUT / f"{scene}.json"
         text = json.dumps(stamp(scene), indent=1, sort_keys=True) + "\n"
-        if path.exists() and path.read_text(encoding="utf-8") == text:
+        # tools/art.sh keeps the stamp each render started from, dated as
+        # it was then. A stamp back to that (an edit undone) takes its
+        # date, older than the render, so the render stands.
+        record = OUT / f"{scene}.rendered.json"
+        when = edited
+        if record.exists() and record.read_text(encoding="utf-8") == text:
+            when = record.stat().st_mtime
+        if path.exists() and path.read_text(encoding="utf-8") == text \
+                and path.stat().st_mtime <= when:
             continue
         path.write_text(text, encoding="utf-8")
         os.utime(path, (when, when))

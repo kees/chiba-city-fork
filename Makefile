@@ -123,9 +123,13 @@ char_blends = $(patsubst %,build/characters/%.blend,$(call scene_chars,$(1)))
 scene_renders = build/render/$(1).png game/data/locations/$(1).regions.json \
 	$(foreach c,$(call scene_layers,$(1)),build/render/$(1).$(c).png)
 
+# Before a render, the surfaces stamp it starts from is kept, with its
+# date, so undoing an edit to surfaces.py later finds the render current
+# (tools/surface_stamp.py).
 define scene_rules
 $(call scene_renders,$(1)) &: assets/blender/$(1).py $(RENDER_DEPS) $(call char_blends,$(1)) \
 		$(call scene_parts,$(1)) $(call surface_stamp,$(1))
+	cp -p $(call surface_stamp,$(1)) build/surfaces/$(1).rendered.json
 	$$(ART_ENV) tools/art.sh $(1)
 game/data/locations/$(1).fx.json: $(call scene_parts,$(1)) $(call surface_stamp,$(1))
 game/art/bg/$(1).png: build/render/$(1).png tools/paint.py $(LOOK_STAMP)
