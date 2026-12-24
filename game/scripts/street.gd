@@ -346,7 +346,8 @@ func _browse_button(parent: Control, text: String, kind: String) -> Button:
 
 func _update_hud() -> void:
 	hud_status.text = "%s  //" % Game.player_name.to_upper()
-	hud_money.text = "\u00a5%d" % Game.money
+	# The space and the bar's gap match the two spaces before the "//".
+	hud_money.text = " \u00a5%d" % Game.money
 	for pair in [[hud_items, Game.unread_items().size()], [hud_notes, Game.unread_notes().size()]]:
 		var b: Button = pair[0]
 		var n: int = pair[1]
