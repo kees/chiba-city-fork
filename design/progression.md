@@ -102,8 +102,10 @@ lot 44 file) needs:
   yen, once the harbor is known), and
 - **the manifest:** asked for, Fuse refuses and mentions stamps, and the
   yard's SUNNY kiosk catches the eye (`kiosk_hint`). Then Mizuchi's SOLD
-  AS IS stamp for his collection (Ebara gives it away only once Fuse has
-  asked for one) or a run on the customs INSPECTOR through the kiosk.
+  AS IS stamp for his collection (Ebara gives it away only once the
+  player has asked Fuse about his stamps, `asked_fuse_stamps`, and heard
+  that the best ones say SOLD) or a run on the customs INSPECTOR through
+  the kiosk.
   Because every player is refused first, both routes are always on
   offer, and the kiosk can take Juno's parking runs.
 

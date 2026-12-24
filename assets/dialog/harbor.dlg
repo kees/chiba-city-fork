@@ -2,8 +2,10 @@
 # Manifest 44-B needs a reason to be here (the operator license or
 # Tokiwa's forged order) and then Fuse's cooperation (a stamp he lacks)
 # or a run on the customs ledger through the yard's SUNNY kiosk. Every
-# player hears Fuse refuse first (kiosk_hint): only then does Ebara offer
-# the stamp, and the kiosk opens to the ledger and to Juno's parking runs.
+# player hears Fuse refuse first (kiosk_hint), which opens the kiosk to
+# the ledger and to Juno's parking runs. Ebara offers the stamp only to a
+# player who asked Fuse about his stamps (asked_fuse_stamps), whose clue
+# is the word SOLD (user, 2026-12-23: naming auction houses gave it away).
 
 === intro
 : Harbor Customs after midnight. Sodium light turns the rain orange. Containers stand in stacks like a city that gave up on windows. #id:harbor.46d2e7
@@ -48,7 +50,7 @@ fuse: Bonded area. State your business, your paperwork, and your reason for exis
 * [kiosk_hint] [!asked_fuse_stamps] You collect stamps? #id:harbor.ae0d59
     $ set asked_fuse_stamps
     fuse: Every agency in Chiba has a stamp, and every stamp has a story. Mostly the story is "someone was told no." #id:harbor.e22b2f
-    fuse: Auction houses have the best ones. Final, red, and legally binding on everybody except the auction house. #id:harbor.988152
+    fuse: The best ones end an argument in one word. SOLD, for instance. Final, red, and legally binding on everybody except whoever owns the stamp. #id:harbor.988152
     -> fuse_menu
 * That's all. #id:harbor.6abad5
     fuse: Stay inside the painted lines. The forklift reports people. #id:harbor.438992

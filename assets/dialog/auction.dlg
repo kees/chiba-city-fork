@@ -41,7 +41,7 @@ $ set knows_depot
     ebara: You did. Three weeks ago. Same face, but taller, and more polite. You thanked me by name. Nobody thanks me by name. #id:auction.f8bf26
     ebara: You wanted to know where the lot was delivered. Then you asked whether the delivery could be reversed. #id:auction.7dc40e
     -> ebara_menu
-* [kiosk_hint] [!item_sold_stamp] [!asked_stamp] The customs inspector collects stamps. Got one he doesn't? #id:auction.b44302
+* [asked_fuse_stamps] [!item_sold_stamp] [!asked_stamp] The customs inspector collects stamps. Got one he doesn't? #id:auction.b44302
     $ set asked_stamp
     ebara: Fuse? He's asked after our SOLD AS IS die for years. Every time we ship, he asks again, in writing. #id:auction.5e70fc
     ebara: Here. Requisitions has sent me four replacements, and I'm tired of this one judging me. #id:auction.e9947a

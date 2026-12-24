@@ -246,7 +246,7 @@
       "id": "auction.b44302",
       "cond": [
        {
-        "flag": "kiosk_hint",
+        "flag": "asked_fuse_stamps",
         "negate": false
        },
        {
