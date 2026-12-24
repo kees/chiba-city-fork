@@ -502,7 +502,10 @@ Debian packages:
   upload script `build/steam/app_build.vdf` (`tools/steam_build.py`).
   `game/scripts/steam.gd` (autoload `Steamworks`) wakes only there: it
   unlocks the achievements of `game/data/steam.json` from flags, and
-  `make sim` fails if one cannot be earned. Cloud saves are Steam
+  `make sim` fails if one cannot be earned. Each achievement's name,
+  description, and two icons are set on the Steamworks site; the icons
+  (256x256, achieved and `_locked`) come from `tools/achievement_icons.py`,
+  cut from the game's art, into `assets/steam/achievements/`. Cloud saves are Steam
   Auto-Cloud on the save folder, no code. Valve's runtime stays in
   `cache/`, never in the repo; never enable Steam's DRM wrapper, which
   CC BY-SA 4.0 forbids.

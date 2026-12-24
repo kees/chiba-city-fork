@@ -49,7 +49,6 @@ any achievement's flags are all unreachable.
 | `FIVE_STARS` | Five Stars | Rate SUNNY five stars (`rated_sunny_high`). |
 | `ELECTROLYTES` | Electrolytes | Buy a Hydra-Lyte (`item_hydra_lyte`). |
 | `PRIZE_WINDOW_REGULAR` | Prize Window Regular | Sell a pulled program to Tokiwa (`sold_*`). |
-| `COLLECTIONS` | Collections | Take the Director's job (`mizuchi_job`). |
 | `NOISY_NEIGHBOR` | Noisy Neighbor | Own the RAIJU PROTO-1 (`bought_raiju`). |
 | `PULLED` | Pulled | Copy a program out of broken ICE (any pulled `program_*`). |
 | `COPY_DELETED` | Thief | Delete the copy (`copy_delete`). |
