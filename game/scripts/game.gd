@@ -395,6 +395,42 @@ func known_notes() -> Array:
 	return note_specs().keys().filter(knows_note)
 
 
+var _goals := []
+
+
+## The GOALS browser's goals, in order (data/goals.json): id, text, show
+## and done conditions, and whether it is optional.
+func goal_specs() -> Array:
+	if _goals.is_empty():
+		var f := FileAccess.open("res://data/goals.json", FileAccess.READ)
+		if f:
+			var parsed = JSON.parse_string(f.get_as_text())
+			if parsed is Dictionary:
+				_goals = parsed.get("goals", [])
+	return _goals
+
+
+## Whether a condition holds: flags separated by spaces, each "flag" or
+## "!flag" for its absence, all of which must hold (a scene effect's
+## "when", a goal's show and done). An empty condition holds.
+func holds(cond: String) -> bool:
+	for term in cond.split(" ", false):
+		var neg := term.begins_with("!")
+		if has_flag(term.substr(1) if neg else term) == neg:
+			return false
+	return true
+
+
+## A goal's state: "done" once any of its done conditions holds, else
+## "active" once any of its show conditions does, else "hidden".
+func goal_state(goal: Dictionary) -> String:
+	if goal.get("done", []).any(holds):
+		return "done"
+	if goal.get("show", []).any(holds):
+		return "active"
+	return "hidden"
+
+
 func add_note(id: String) -> void:
 	if not note_specs().has(id):
 		push_error("unknown note: %s" % id)
@@ -488,9 +524,9 @@ func browse_hint(text: String) -> Label:
 	return l
 
 
-## Tab cycles the browsers: items, knowledge, the deck, then none. A step
-## of -1 (a swipe to the right on a phone) goes the other way.
-const BROWSERS := ["", "items", "notes", "deck"]
+## Tab cycles the browsers: items, knowledge, the deck, goals, then none.
+## A step of -1 (a swipe to the right on a phone) goes the other way.
+const BROWSERS := ["", "items", "notes", "deck", "goals"]
 
 
 func cycle_browser(step := 1) -> void:

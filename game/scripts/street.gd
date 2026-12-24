@@ -311,6 +311,7 @@ func _build_hud() -> void:
 	hud_items = _browse_button(browse, "ITEMS", "items")
 	hud_notes = _browse_button(browse, "KNOWLEDGE", "notes")
 	_browse_button(browse, "DECK", "deck").text = "DECK"
+	_browse_button(browse, "GOALS", "goals").text = "GOALS"
 	var tab := Label.new()
 	tab.text = "SWIPE" if Game.mobile else "TAB"
 	tab.add_theme_font_override("font", Game.FONT_MONO)

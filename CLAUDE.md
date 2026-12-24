@@ -129,8 +129,13 @@ test action `map:ID` picks and travels); while
 the player is in a location, `Game.prefetch_nearby()` loads the art of
 every place on the map, so travel is usually instant. A boot splash
 (`game/art/splash.png`) covers engine startup. In a location, Tab cycles
-the items browser, the knowledge browser, the deck, and none (all three
-also open from the HUD buttons at top right), and the HUD marks items
+the items browser, the knowledge browser, the deck, goals, and none (all
+four also open from the HUD buttons at top right). GOALS
+(`goals_panel.gd`, user, 2026-12-23) names the player's high-level
+targets from `game/data/goals.json`, each shown and completed by flag
+conditions in a scene effect's `when` syntax (`Game.holds`): active ones
+first, completed ones greyed out below, an optional one marked so; `make
+sim` fails if a goal can never be shown or completed. The HUD marks items
 and knowledge with a badge while each
 holds something the player has not opened it on (`Game.read_items`,
 `read_notes`, saved). Every pipeline (art, characters, music and
@@ -190,16 +195,14 @@ Next steps:
    between hotspots and choices. And the hardware is weaker than the
    phone that needed the cyberspace fixes. First experiment: the 32-bit
    build, sideloaded, with a mouse paired, to measure performance.
-6. Nice to have (user, 2026-12-23; not to build yet): a GOALS browser
-   beside items, knowledge, and the deck, listing high-level targets for
-   a player unsure what to do next, built from the flags the game
-   already keeps, some marked "(optional)". Candidates: the operator
-   license (several needs: Fuse's reason, the licensed prizes, the
-   splitter, and in practice the copy duel), the name (the civil
-   registry, unless given to the copy), the claim, SUNNY's tiers for
-   Juno, the bank and the medical record (optional), and Kuroda's and
-   Mama Sakurai's messages through Gonda. The HUD shows only the name
-   and money (`street.gd`); the records stay off it (user, 2026-12-23).
+6. The GOALS browser (built 2026-12-23) holds the main story's goals
+   and one optional one, "Investigate SUNNY." Goals considered and left
+   out for now (user): the operator license, the bank, the medical
+   record, the two routes to the data center, a separate "Take your
+   name back" (part of "Stop SUNNY"), Kuroda's and Mama Sakurai's
+   messages, Haru's letters, and Juno's parking errands. The HUD shows
+   only the name and money (`street.gd`); the records the copy took
+   stay off it.
 
 Characters can have facial expressions (`"face"` in their specs) from
 MakeHuman's `faceunits01` pack, which states no license; the user judged

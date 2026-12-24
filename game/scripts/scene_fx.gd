@@ -66,14 +66,10 @@ func build(location: String, below: Control, above: Control) -> void:
 	_update(0.0)
 
 
-## Whether a "when" condition holds: flags separated by spaces, each
-## "flag" or "!flag" for its absence, all of which must hold.
+## Whether a "when" condition holds (Game.holds: flags separated by
+## spaces, each "flag" or "!flag" for its absence, all of which must hold).
 static func _holds(when: String) -> bool:
-	for term in when.split(" ", false):
-		var neg := term.begins_with("!")
-		if Game.has_flag(term.substr(1) if neg else term) == neg:
-			return false
-	return true
+	return Game.holds(when)
 
 
 func clear() -> void:

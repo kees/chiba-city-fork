@@ -10,6 +10,10 @@ $ set met_sunny
 if lease_recovered
     sunny: Welcome home! Our records show that you have always lived here. #id:hotel.32b276
     sunny: Is there anything else I can help you with today? #id:hotel.1b12b8
+    # Opening it completes the first goal (data/goals.json).
+    * [!capsule_opened] Open the hatch. #id:hotel.604f0e
+        $ set capsule_opened
+        : The hatch swings up. Inside, everything is where you left it, except that the bed is made. You have never made the bed. #id:hotel.2c07e1
     * Have you always been this cheerful? #id:hotel.f54471
         sunny: I'm built on four billion customer interactions. So yes. Always. It's never not been this. #id:hotel.d3db79
         $ note sunny_cheerful

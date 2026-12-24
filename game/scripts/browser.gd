@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-## The items, knowledge, or deck browser on its own, opened from the street
+## The items, knowledge, deck, or goals browser on its own, opened from the street
 ## with Tab (Game.cycle_browser) or the HUD buttons. Pauses the scene while
 ## open.
 class_name Browser
@@ -29,9 +29,12 @@ func _ready() -> void:
 			_panel.closed.connect(close)
 		"deck":
 			var deck := DeckPanel.new()
-			deck.browse_hint = "TAB  close"
+			deck.browse_hint = "TAB  goals"
 			deck.closed.connect(func(_confirmed): close())
 			_panel = deck
+		"goals":
+			_panel = GoalsPanel.new()
+			_panel.closed.connect(close)
 		_:
 			_panel = NotebookPanel.new()
 			_panel.closed.connect(close)

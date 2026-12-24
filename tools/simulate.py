@@ -189,6 +189,8 @@ items = load(DATA / "items.json")
 notes = load(DATA / "notes.json") if (DATA / "notes.json").exists() else {}
 # Steam achievements, each earned by holding any one of its flags.
 achievements = load(DATA / "steam.json").get("achievements", [])
+# The GOALS browser's goals, each shown and completed by conditions on flags.
+goals = load(DATA / "goals.json")["goals"]
 TAUGHT_BY = {}
 for _id, _n in notes.items():
     if _n.get("when"):
@@ -1321,6 +1323,19 @@ def report_coverage(failed):
         print(f"FAIL: achievements no playthrough earns: {', '.join(lost)}")
     else:
         print(f"ok   all {len(achievements)} achievements can be earned")
+
+    # A goal that never shows, or never completes, misleads the player. A
+    # condition can hold if a playthrough sets each flag it needs (its
+    # absences, "!flag", hold at the start).
+    def possible(conds):
+        return any(all(t in taught for t in c.split() if not t.startswith("!"))
+                   for c in conds)
+    broken = [g["id"] for g in goals if not possible(g["show"]) or not possible(g["done"])]
+    if broken:
+        failed = True
+        print(f"FAIL: goals that can never be shown or completed: {', '.join(broken)}")
+    else:
+        print(f"ok   all {len(goals)} goals can be shown and completed")
     sys.exit(1 if failed else 0)
 
 

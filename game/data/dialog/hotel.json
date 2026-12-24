@@ -52,6 +52,31 @@
       "type": "choice",
       "options": [
        {
+        "text": "Open the hatch.",
+        "id": "hotel.604f0e",
+        "cond": [
+         {
+          "flag": "capsule_opened",
+          "negate": true
+         }
+        ],
+        "body": [
+         {
+          "type": "cmd",
+          "cmd": "set",
+          "args": [
+           "capsule_opened"
+          ]
+         },
+         {
+          "type": "line",
+          "speaker": "",
+          "text": "The hatch swings up. Inside, everything is where you left it, except that the bed is made. You have never made the bed.",
+          "id": "hotel.2c07e1"
+         }
+        ]
+       },
+       {
         "text": "Have you always been this cheerful?",
         "id": "hotel.f54471",
         "cond": null,
