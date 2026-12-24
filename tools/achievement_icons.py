@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Make the Steam achievements' icons, to upload on the Steamworks site
-beside each achievement's API name (game/data/steam.json): for each, an
+"""Make the achievements' icons (game/data/steam.json): for each, an
 achieved icon, ID.png, and a locked one, ID_locked.png (grey and dim),
-256x256, in assets/steam/achievements/.
+256x256, in game/art/achievements/. The game shows them on its own
+Achievements screen and unlock notices (achievements.gd, builds without
+Steam), and the same files are uploaded on the Steamworks site beside each
+achievement's API name.
 
 Each icon is cut from the game's own art (a location's background or a
 dialog portrait), treated where the achievement calls for it (the copy's
@@ -23,7 +25,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / "assets" / "steam" / "achievements"
+OUT = ROOT / "game" / "art" / "achievements"
 BG = ROOT / "game" / "art" / "bg"
 PORTRAITS = ROOT / "game" / "art" / "portraits"
 FONT = ROOT / "game" / "fonts" / "chakrapetch" / "ChakraPetch-SemiBold.ttf"
@@ -163,6 +165,54 @@ def raiju(_):
     return im
 
 
+def full_stack(_):
+    """A deck listing: the programs at their top levels, each with its
+    level in gold pips."""
+    im = Image.new("RGB", (SIZE, SIZE), (6, 10, 22))
+    d = ImageDraw.Draw(im)
+    mono = ImageFont.truetype(str(ROOT / "game" / "fonts" / "sharetechmono"
+                                  / "ShareTechMono-Regular.ttf"), 21)
+    rows = [("DRILL", 3), ("SPIKE", 3), ("MIRROR", 2), ("PATCH", 2), ("GHOST", 2),
+            ("HAMMER", 1), ("WORM", 1)]
+    for k, (name, level) in enumerate(rows):
+        y = 26 + k * 30
+        d.rectangle((22, y - 2, SIZE - 22, y + 24), outline=(30, 80, 110))
+        d.text((32, y + 11), name, font=mono, fill=CYAN, anchor="lm")
+        for p in range(level):
+            x = SIZE - 40 - p * 18
+            d.polygon([(x, y + 4), (x + 7, y + 11), (x, y + 18), (x - 7, y + 11)], fill=GOLD)
+    return im
+
+
+def bolt_over(im):
+    """The RAIJU's gold bolt across a picture (the ICE, for the lot)."""
+    im = ImageEnhance.Brightness(im).enhance(0.6)
+    bolt = [(150, 24), (84, 138), (124, 138), (100, 232), (178, 106), (136, 106), (168, 24)]
+    glow = Image.new("RGB", (SIZE, SIZE))
+    ImageDraw.Draw(glow).polygon(bolt, fill=GOLD)
+    im = Image.composite(glow, im, glow.convert("L").filter(ImageFilter.GaussianBlur(10)))
+    ImageDraw.Draw(im).polygon(bolt, fill=(255, 226, 150))
+    return im
+
+
+def traced(_):
+    """The trace meter, full, red."""
+    im = Image.new("RGB", (SIZE, SIZE), (14, 4, 8))
+    d = ImageDraw.Draw(im)
+    mono = ImageFont.truetype(str(ROOT / "game" / "fonts" / "sharetechmono"
+                                  / "ShareTechMono-Regular.ttf"), 30)
+    red = (255, 60, 90)
+    d.text((SIZE / 2, 92), "TRACE", font=mono, fill=(200, 200, 210), anchor="mm")
+    d.text((SIZE / 2, 176), "100%", font=ImageFont.truetype(str(FONT), 52), fill=red,
+           anchor="mm")
+    glow = Image.new("RGB", (SIZE, SIZE))
+    ImageDraw.Draw(glow).rectangle((30, 120, SIZE - 30, 138), fill=red)
+    im = Image.fromarray(np.clip(np.asarray(im, dtype=np.int32) + np.asarray(
+        glow.filter(ImageFilter.GaussianBlur(8)), dtype=np.int32), 0, 255).astype(np.uint8))
+    ImageDraw.Draw(im).rectangle((30, 122, SIZE - 30, 136), fill=red)
+    return im
+
+
 def ice_shot():
     """A cyberspace screenshot with the housing registry's ICE, its shell
     whole, cached in build/steam/."""
@@ -193,6 +243,11 @@ ICONS = {
     "SUNNY_RATED": (PORTRAITS / "sunny.png", 240, 230, 480, one_star),
     "LAST_FERRY": (BG / "karaoke.png", 190, 630, 380, None),
     "PLANTS": (PORTRAITS / "plants.png", 240, 300, 440, None),
+    "ALL_PROGRAMS": (None, 0, 0, 0, full_stack),
+    "ALL_IMPLANTS": (BG / "clinic.png", 800, 680, 640, None),
+    "NEUROMANCER": ("ice", 820, 580, 440, bolt_over),
+    "FLATLINED": (BG / "clinic.png", 1410, 980, 720, None),
+    "TRACED": (None, 0, 0, 0, traced),
 }
 
 

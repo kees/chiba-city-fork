@@ -107,6 +107,28 @@ func install_part(id: String) -> void:
 		deck["name"] = part["name"]
 
 
+## The shop whose deck parts are implants (Dr. Imai's).
+const IMPLANT_SHOP := "imai"
+
+
+## The collections Steam achievements reward (data/steam.json), as flags:
+## collected_programs once the player owns every program in the game at its
+## top level, those pulled from ICE included (one level each; user,
+## 2026-12-24); collected_implants once every implant is installed;
+## collected_everything with both and the RAIJU. Checked at every save and
+## load, so older saves earn them too.
+func check_collections() -> void:
+	if not has_flag("collected_programs") and Combat.programs().keys().all(
+			func(id): return int(programs.get(id, 0)) >= Combat.max_level(id)):
+		set_flag("collected_programs")
+	if not has_flag("collected_implants") and shops().get(IMPLANT_SHOP, {}).get("deck", []).all(
+			func(part): return has_flag("bought_" + part["id"])):
+		set_flag("collected_implants")
+	if not has_flag("collected_everything") and has_flag("collected_programs") \
+			and has_flag("collected_implants") and has_flag("bought_raiju"):
+		set_flag("collected_everything")
+
+
 var _resale := {}
 
 
@@ -816,11 +838,16 @@ func new_game() -> void:
 
 ## The game was written to a save file (steam.gd checks achievements).
 signal saved
+## A save was loaded (achievements.gd records what it earned, unannounced).
+signal loaded
 
 
 ## Write the game to a save file (the autosave by default). Manual saves
 ## are written even in screenshot runs so the slot list can be checked.
 func save_game(path := SAVE_PATH) -> void:
+	# Every save follows a purchase, a talk, or a run: the moments a
+	# collection can complete (Steam achievements).
+	check_collections()
 	if not saving_enabled and path == SAVE_PATH:
 		return
 	if has_flag("sunny_beaten"):
@@ -907,7 +934,10 @@ func load_game(path := SAVE_PATH) -> bool:
 	read_notes = data.get("read_notes", known_notes())
 	pending_return = false
 	pending_flatline = false
+	# Saves from before the collection flags existed earn them now.
+	check_collections()
 	journal_changed.emit()
+	loaded.emit()
 	return true
 
 
@@ -1110,6 +1140,8 @@ func jack_out(won: bool, pulled := "", skimmed := 0, traced := false,
 		flatlined := false) -> void:
 	set_flag("combat_tutorial")
 	pending_flatline = flatlined and not won
+	if pending_flatline:
+		set_flag("was_flatlined")   # a Steam achievement (data/steam.json)
 	if pending_flatline and has_flag("note_place_clinic") and has_flag("lease_recovered") \
 			and location != "clinic":
 		set_flag("flatline_carried")
@@ -1125,6 +1157,7 @@ func jack_out(won: bool, pulled := "", skimmed := 0, traced := false,
 		var fine := mini(money, 500)
 		money -= fine
 		flags["times_traced"] = int(flags.get("times_traced", 0)) + 1
+		set_flag("was_traced")   # a Steam achievement (data/steam.json)
 		var site: String = JACK_SITES.get(location, "The connection")
 		toast("Traced. %s bills you \u00a5%d for an unauthorized connection." % [site, fine]
 			if fine > 0 else "Traced. %s tried to bill you, and found nothing to bill." % site)

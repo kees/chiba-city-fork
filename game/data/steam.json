@@ -1,12 +1,12 @@
 {
-	"about": "Steam builds only (make export-steam; game/scripts/steam.gd; design/steam.md). app_id is the game's Steam App ID (0 until it has one); depots are its SteamPipe depot ids by platform. Each achievement's id is its API name on the Steamworks site, where its name, description, and icons are set; it unlocks when the player holds any one of its flags (Game.has_flag, so item_ID, note_ID, program_ID, and story flags all work). tools/simulate.py checks that every achievement can be earned.",
+	"about": "Steam builds only (make export-steam; game/scripts/steam.gd; design/steam.md). app_id is the game's Steam App ID (0 until it has one); depots are its SteamPipe depot ids by platform. Each achievement's id is its API name on the Steamworks site, where its name, description, icons, and whether it is hidden until earned (hidden, here) are set; it unlocks when the player holds any one of its flags (Game.has_flag, so item_ID, note_ID, program_ID, and story flags all work). tools/simulate.py checks that every achievement can be earned.",
 	"app_id": 0,
 	"depots": {"windows": 0, "linux": 0},
 	"achievements": [
 		{"id": "FIVE_STARS", "name": "Five Stars",
 			"desc": "Rate SUNNY five stars. It will remember.",
 			"flags": ["rated_sunny_high"]},
-		{"id": "ELECTROLYTES", "name": "Electrolytes",
+		{"id": "ELECTROLYTES", "name": "Electrolytes", "hidden": true,
 			"desc": "Buy a Hydra-Lyte, with money that is yours again.",
 			"flags": ["item_hydra_lyte"]},
 		{"id": "PRIZE_WINDOW_REGULAR", "name": "Prize Window Regular",
@@ -45,10 +45,25 @@
 			"desc": "Make SUNNY rate itself.",
 			"flags": ["sunny_rated"]},
 		{"id": "LAST_FERRY", "name": "Last Ferry",
-			"desc": "Sing \"Last Ferry\" at Encore the way it was written, not like it's about a ferry.",
+			"desc": "Sing \"Last Ferry\" correctly, not like it's about a ferry.",
 			"flags": ["sang_passed"]},
 		{"id": "PLANTS", "name": "Plants",
 			"desc": "Read every letter in the mail slot.",
-			"flags": ["read_letters"]}
+			"flags": ["read_letters"]},
+		{"id": "ALL_PROGRAMS", "name": "Full Stack",
+			"desc": "Acquire every program.",
+			"flags": ["collected_programs"]},
+		{"id": "ALL_IMPLANTS", "name": "Avoid Magnets",
+			"desc": "Gain all implants.",
+			"flags": ["collected_implants"]},
+		{"id": "NEUROMANCER", "name": "Neuromancer",
+			"desc": "Own every program at its top level, every implant, and the RAIJU PROTO-1.",
+			"flags": ["collected_everything"]},
+		{"id": "FLATLINED", "name": "Nine Seconds",
+			"desc": "Flatline in cyberspace.",
+			"flags": ["was_flatlined"]},
+		{"id": "TRACED", "name": "Unauthorized Connection",
+			"desc": "Get traced in cyberspace.",
+			"flags": ["was_traced"]}
 	]
 }

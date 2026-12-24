@@ -503,9 +503,19 @@ Debian packages:
   `game/scripts/steam.gd` (autoload `Steamworks`) wakes only there: it
   unlocks the achievements of `game/data/steam.json` from flags, and
   `make sim` fails if one cannot be earned. Each achievement's name,
-  description, and two icons are set on the Steamworks site; the icons
-  (256x256, achieved and `_locked`) come from `tools/achievement_icons.py`,
-  cut from the game's art, into `assets/steam/achievements/`. Cloud saves are Steam
+  description, two icons, and whether it is hidden are set on the
+  Steamworks site; the icons (256x256, achieved and `_locked`) come from
+  `tools/achievement_icons.py`, cut from the game's art, into
+  `game/art/achievements/`. Every other build keeps the same achievements
+  itself (user, 2026-12-24; autoload `Achievements`,
+  `game/scripts/achievements.gd`): earned once for every save in
+  `user://achievements.json`, announced by a notice sliding in at the top
+  right (street test action `achievement:ID`; loading a save records what
+  it earned unannounced; screenshot runs record nothing), and listed on
+  an Achievements screen from Settings (`achievements_panel.gd`, title
+  test action `achievements`), hidden ones as "Hidden achievement" until
+  earned. Collections (`Game.check_collections()`) and being traced or
+  flatlined are flags too (`design/steam.md`). Cloud saves are Steam
   Auto-Cloud on the save folder, no code. Valve's runtime stays in
   `cache/`, never in the repo; never enable Steam's DRM wrapper, which
   CC BY-SA 4.0 forbids.

@@ -446,6 +446,9 @@ func test_action(action: String) -> void:
 			get_tree().root.add_child(PauseMenu.new())
 		"save":
 			Game.save_game()
+		"achievement":
+			# achievement:ID shows its unlock notice (achievements.gd).
+			Achievements.notify(parts[1])
 		"flatline":
 			# As if a run jacked in from here had just flatlined.
 			Game.jack_out(false, "", 0, false, true)

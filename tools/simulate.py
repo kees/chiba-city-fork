@@ -886,6 +886,7 @@ def win(st, target):
     or flatlined."""
     if not any(all(has(st, CATALOG[p][2]) for p in s) for s in WIN_SETS[target]):
         lost_fights.add(target)
+        seen_flags.update(("was_traced", "was_flatlined"))   # Game.jack_out, for Steam
         traced = st._replace(money=max(0, st.money - TRACE_FINE))
         return run_node(traced, locations[traced.loc].get("returned", "")) + flatline(st)
     if target in REPEATABLE and st.money >= GRIND_CAP:
@@ -1336,6 +1337,33 @@ def report_coverage(failed):
             print(f"note: unreached {label}: {', '.join(xs)}")
         else:
             print(f"ok   all {label} reachable")
+    # The collections (Game.check_collections) are bought, with money the
+    # parking job can always earn, and pulled, so they can be had once every
+    # gate on what they need is reachable: a shop's opening flag (eras.json
+    # shop_requires), a program level's or a deck part's requires, and
+    # each pulled program.
+    shop_gates = load(ROOT / "game" / "tests" / "eras.json").get("shop_requires", {})
+    programs = load(DATA / "programs.json")
+    sold = [p for p in programs if not programs[p].get("pulled")]
+
+    def gated(sid, req=None):
+        return {g for g in (shop_gates.get(sid), req) if g}
+    program_gates = {g for sid, s in shops.items() if s.get("upgrades")
+                     for p in sold for lv in programs[p]["levels"] for g in gated(sid, lv.get("requires"))}
+    program_gates |= {g for sid, s in shops.items() for p in s.get("programs", []) for g in gated(sid)}
+    # And every pull: each must be won from its ICE in some playthrough.
+    # (Together, a player who fights every route rather than talking or
+    # paying past one, and keeps the name, can have all of them.)
+    program_gates |= {"program_" + p for p in programs if programs[p].get("pulled")}
+    implant_gates = {g for part in shops.get("imai", {}).get("deck", [])
+                     for g in gated("imai", part.get("requires"))}
+    raiju_gates = {g for sid, s in shops.items() for part in s.get("deck", [])
+                   if part["id"] == "raiju" for g in gated(sid, part.get("requires"))}
+    for flag, gates in (("collected_programs", program_gates),
+                        ("collected_implants", implant_gates),
+                        ("collected_everything", program_gates | implant_gates | raiju_gates)):
+        if gates <= taught:
+            taught.add(flag)
     # An achievement no playthrough can earn is a broken promise on Steam.
     lost = [a["id"] for a in achievements if not any(f in taught for f in a["flags"])]
     if lost:

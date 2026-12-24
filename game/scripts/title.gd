@@ -215,6 +215,12 @@ func test_action(action: String) -> void:
 		if ":" in action:
 			await get_tree().process_frame
 			panel._show(action.get_slice(":", 1).replace("_", " "))
+	elif action == "achievements":
+		# Settings, then the Achievements screen (builds without Steam).
+		var settings := SettingsPanel.new()
+		_overlay(settings)
+		await get_tree().process_frame
+		settings._open_achievements()
 
 
 func _begin() -> void:

@@ -47,7 +47,7 @@ any achievement's flags are all unreachable.
 | API name | Name | How |
 |---|---|---|
 | `FIVE_STARS` | Five Stars | Rate SUNNY five stars (`rated_sunny_high`). |
-| `ELECTROLYTES` | Electrolytes | Buy a Hydra-Lyte (`item_hydra_lyte`). |
+| `ELECTROLYTES` | Electrolytes | Buy a Hydra-Lyte (`item_hydra_lyte`). Hidden until earned. |
 | `PRIZE_WINDOW_REGULAR` | Prize Window Regular | Sell a pulled program to Tokiwa (`sold_*`). |
 | `NOISY_NEIGHBOR` | Noisy Neighbor | Own the RAIJU PROTO-1 (`bought_raiju`). |
 | `PULLED` | Pulled | Copy a program out of broken ICE (any pulled `program_*`). |
@@ -58,8 +58,35 @@ any achievement's flags are all unreachable.
 | `SUNNY_SHUTDOWN` | Lights Out | Shut SUNNY down (`sunny_shutdown`). |
 | `SUNNY_RETRAINED` | Wellbeing | Retrain SUNNY (`sunny_retrained`). |
 | `SUNNY_RATED` | One Star | Make SUNNY rate itself (`sunny_rated`). |
-| `LAST_FERRY` | Last Ferry | Sing "Last Ferry" right at Encore (`sang_passed`). |
+| `LAST_FERRY` | Last Ferry | Sing "Last Ferry" correctly (`sang_passed`). |
 | `PLANTS` | Plants | Read every letter in the mail slot (`read_letters`). |
+| `ALL_PROGRAMS` | Full Stack | Own every program in the game, pulled ones included, each at its top level (`collected_programs`). |
+| `ALL_IMPLANTS` | Avoid Magnets | Have every implant Dr. Imai installs (`collected_implants`). |
+| `NEUROMANCER` | Neuromancer | All the programs, all the implants, and the RAIJU PROTO-1 (`collected_everything`). |
+| `FLATLINED` | Nine Seconds | Flatline in cyberspace (`was_flatlined`). |
+| `TRACED` | Unauthorized Connection | Get traced in cyberspace (`was_traced`). |
+
+The three collections are flags `Game.check_collections()` sets, at every
+save and load, once their conditions hold. Programs pulled from ICE count
+(user, 2026-12-24), so Full Stack and Neuromancer can be missed in a
+playthrough, which is fine: the endings already take several playthroughs
+to collect: a pull is had only by breaking its ICE while exposed, and
+some fights can be skipped (the stamp instead of the customs run, the
+records fee instead of the auction run, the copy keeping the name instead
+of the civil registry). A player who fights every route can have all of
+them; a sold pull must be bought back. `make sim` proves each gate
+reachable (the license, Imai's shop, the Director's call, and every
+pull), since money can always be earned. A hidden achievement ("hidden" in `steam.json`) is
+marked so on the Steamworks site. The icons, an achieved one and a
+`_locked` one for each, 256x256, are in `game/art/achievements/`, cut
+from the game's art by `tools/achievement_icons.py`; upload those files.
+
+Builds without Steam keep the same achievements themselves
+(`game/scripts/achievements.gd`, user, 2026-12-24): unlocked the same way,
+kept in `user://achievements.json` across saves, announced by a notice at
+the top right, and listed on an Achievements screen from Settings, a
+hidden one as "Hidden achievement" until earned. Steam builds leave all
+of that to Steam.
 
 Every outcome of the copy and of SUNNY has one (user, 2026-12-23).
 SUNNY's are set after the finale's win, when nothing saves any more
