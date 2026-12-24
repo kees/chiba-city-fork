@@ -560,7 +560,9 @@ RULES_FOR = knowledge_rules()
 KNOWLEDGE_FLAGS = {f for hit in RULES_FOR.values() for _, _, flags, _ in hit
                    for f in flags if not f.startswith("@")}
 
-RELEVANT = (relevant_flags() - cosmetic_flags()) | KNOWLEDGE_FLAGS
+RELEVANT = ((relevant_flags() - cosmetic_flags()) | KNOWLEDGE_FLAGS
+            # The goals' flags, so every state can be checked for an active goal.
+            | {t.lstrip("!") for g in goals for c in g["show"] + g["done"] for t in c.split()})
 # What fights read: the tracked purchases and the licenses they need.
 RELEVANT |= {p[2] for p in PURCHASES.values()} | {f for p in PURCHASES.values() for f in p[3]}
 # Selling pulled programs (data/resale.json) is modeled only for those
@@ -638,6 +640,7 @@ seen_flags = set()
 seen_locations = set()
 lost_fights = set()     # fights the guaranteed deck cannot win, modeled as lost
 stuck = []
+goalless = {}       # flags -> a state, before the finale, with no active goal
 unknown = {}        # (choice id, concept) -> (file, node, text, location)
 
 
@@ -950,7 +953,20 @@ def successors(st):
         if len(_succ_cache) >= SUCC_CACHE_MAX:
             _succ_cache.clear()
         out = _succ_cache[st] = tuple(_successors(st))
+        # Before the finale is won, the GOALS browser should always name
+        # something to do.
+        if not has(st, "sunny_beaten") and not goal_active(st):
+            goalless.setdefault(st.flags, st)
     return out
+
+
+def goal_active(st):
+    """Whether some goal is shown and not yet completed (Game.goal_state)."""
+    def holds(cond):
+        return all(not has(st, t[1:]) if t.startswith("!") else has(st, t)
+                   for t in cond.split())
+    return any(any(holds(c) for c in g["show"]) and not any(holds(c) for c in g["done"])
+               for g in goals)
 
 
 # States proven to reach the ending: every state on a route a search has
@@ -1094,11 +1110,13 @@ def walk(st, path, length, budget, rng):
 
 def coverage():
     return (seen_nodes, seen_fights, seen_flags, seen_locations, lost_fights,
-            {(f, n): st for f, n, st in stuck}, unknown)
+            {(f, n): st for f, n, st in stuck}, unknown, goalless)
 
 
 def merge_coverage(cov):
-    nodes, fights, flags, locs, lost, stk, unk = cov
+    nodes, fights, flags, locs, lost, stk, unk, gl = cov
+    for key, val in gl.items():
+        goalless.setdefault(key, val)
     seen_nodes.update(nodes)
     seen_fights.update(fights)
     seen_flags.update(flags)
@@ -1336,6 +1354,13 @@ def report_coverage(failed):
         print(f"FAIL: goals that can never be shown or completed: {', '.join(broken)}")
     else:
         print(f"ok   all {len(goals)} goals can be shown and completed")
+    if goalless:
+        failed = True
+        print(f"FAIL: {len(goalless)} states before the finale have no active goal, e.g.:")
+        for st in list(goalless.values())[:3]:
+            print(f"  at {st.loc}: {flag_names(st)}")
+    else:
+        print("ok   every state before the finale has an active goal")
     sys.exit(1 if failed else 0)
 
 

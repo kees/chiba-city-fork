@@ -136,7 +136,8 @@ targets from `game/data/goals.json`, each shown and completed by flag
 conditions in a scene effect's `when` syntax (`Game.holds`): active ones
 first, completed ones greyed out below (a goal can be marked optional,
 though none is); `make
-sim` fails if a goal can never be shown or completed. The HUD marks items
+sim` fails if a goal can never be shown or completed, or if any state it
+visits before the finale is won has no active goal. The HUD marks items
 and knowledge with a badge while each
 holds something the player has not opened it on (`Game.read_items`,
 `read_notes`, saved). Every pipeline (art, characters, music and
