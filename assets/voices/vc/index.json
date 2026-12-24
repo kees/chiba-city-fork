@@ -1,0 +1,327 @@
+{
+ "aoki": {
+  "seconds": 18.01,
+  "sentences": [
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   }
+  ]
+ },
+ "copy": {
+  "seconds": 14.69,
+  "sentences": [
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.083
+   }
+  ]
+ },
+ "director": {
+  "seconds": 21.61,
+  "sentences": [
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   }
+  ]
+ },
+ "ebara": {
+  "seconds": 16.65,
+  "sentences": [
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   }
+  ]
+ },
+ "fuse": {
+  "seconds": 18.4,
+  "sentences": [
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   }
+  ]
+ },
+ "gonda": {
+  "seconds": 20.64,
+  "sentences": [
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   }
+  ]
+ },
+ "imai": {
+  "seconds": 19.66,
+  "sentences": [
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   }
+  ]
+ },
+ "juno": {
+  "seconds": 16.8,
+  "sentences": [
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   }
+  ]
+ },
+ "kuroda": {
+  "seconds": 17.87,
+  "sentences": [
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.111
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   }
+  ]
+ },
+ "sakurai": {
+  "seconds": 24.5,
+  "sentences": [
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   }
+  ]
+ },
+ "sunny": {
+  "seconds": 16.12,
+  "sentences": [
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   }
+  ]
+ },
+ "tokiwa": {
+  "seconds": 18.28,
+  "sentences": [
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   }
+  ]
+ },
+ "wada": {
+  "seconds": 24.6,
+  "sentences": [
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   },
+   {
+    "seed": 1,
+    "word_error": 0.0
+   }
+  ]
+ }
+}

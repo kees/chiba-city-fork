@@ -99,6 +99,40 @@ re-renders all of that character's lines.
   applied to 48 kHz audio it once played the copy at half speed, an
   octave low.
 
+## Performed takes (planned)
+
+Many lines read unnaturally however they are rendered, so the user may
+perform them and convert each performance to the character's voice with
+a zero-shot voice conversion model (Seed-VC is the first candidate;
+user, 2026-12-24). Conversion keeps the performance's timing, stress,
+and intonation and replaces its timbre with a target voice's, from 1 to
+30 seconds of it. The performer's voice is only the source; every output
+keeps the character's invented timbre.
+
+The targets are `assets/voices/vc/CHAR.wav` (`make voice-vcref`):
+every voiced character reading one passage (`vc/passage.txt`), five
+short sentences that hold every English consonant and vowel, a falling
+statement, a rising question, an exclamation, a list with numbers, and a
+calm close. Seed-VC reads only a reference's first 25 seconds (its v1
+`inference.py` and v2 `vc_wrapper.py` both cut there), so the passage is
+short enough for the slowest voices: the clips run from 15 seconds (the
+copy) to 24.6 (Wada). Each sentence is its own take from the kept voice,
+retaken with another seed when Whisper mishears it (numerals read as
+words, since Whisper writes "400"), and the takes are joined by 0.3 s of
+silence, less for a slow voice. They carry no effect chain: a
+conversion targets the clean voice, and SUNNY's, the Director's, and the
+copy's effects go on after it, as for rendered lines. `vc/index.json`
+records each clip's length and its sentences' seeds and word errors.
+
+Seed-VC's code is GPL-3.0: fine for a tool the pipeline runs, which
+the game never ships, and its output audio is not covered by it.
+
+Expect the performer's accent and pronunciation to carry over (Seed-VC's
+v2 model claims to suppress them), a large pitch change (across sex) to
+be the hardest case, and the recording's room and noise to come through.
+The line with pronoun tokens (`hotel.ab1798`) needs one take per
+pronoun set.
+
 ## Voice server API
 
 The server URL lives only in the git-ignored `local.mk` as
@@ -123,8 +157,9 @@ A candidate takes about a second, so auditioning several seeds is cheap.
 
 ## Tools
 
-- `tools/voxcpm_voices.py`: `refs [--redo] [CHAR...]` and `render
-  [--jobs=N] [CHAR...]`; also holds the pronoun expansion and the
+- `tools/voxcpm_voices.py`: `refs [--redo] [CHAR...]`, `render
+  [--jobs=N] [CHAR...]`, and `vcref [CHAR...]` (the conversion targets);
+  also holds the pronoun expansion and the
   effect chains (`FX`: `panel` for SUNNY and the Director, `copy` for
   the copy).
 - `tools/fetch_whisper.sh`: Whisper for CPU in `cache/whisper-venv`

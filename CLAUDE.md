@@ -342,6 +342,10 @@ Debian packages:
   site's gallery page (`tools/site.py --gallery` rebuilds only
   `build/site/gallery/`, in seconds). Details and
   the server API: `design/voices.md`.
+- `voice-vcref`: every voice reading one phonetically complete passage,
+  under Seed-VC's 25-second reference limit, into `assets/voices/vc/`:
+  the targets for converting lines the user performs (planned, user,
+  2026-12-24; `design/voices.md`, "Performed takes").
 - `art`: `tools/art.sh` renders each `assets/blender/<scene>.py` with
   Cycles to `build/render/` in one full run (a clean background plus one
   cropped layer per character) and exports hotspot regions and layer

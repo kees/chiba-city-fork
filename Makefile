@@ -48,7 +48,7 @@ DIALOG_SRC := $(wildcard assets/dialog/*.dlg) assets/dialog/cast.json
 
 FX := $(patsubst assets/fx/%.json,game/data/locations/%.fx.json,$(wildcard assets/fx/*.json))
 
-.PHONY: all dialog voice art fx characters audio import run export-linux export-windows export-android export-steam licenses site shots graph sim test difficulty check clean
+.PHONY: all dialog voice voice-vcref art fx characters audio import run export-linux export-windows export-android export-steam licenses site shots graph sim test difficulty check clean
 # Locations append character .blend files; keep them between builds.
 .PRECIOUS: build/characters/%.blend
 all: dialog characters art fx audio import
@@ -68,6 +68,11 @@ $(WHISPER_PY):
 
 voice: dialog $(WHISPER_PY)
 	$(WHISPER_PY) tools/voxcpm_voices.py render --jobs=$(VOICE_JOBS)
+
+# Every voice reading one phonetically complete passage, the targets for
+# converting performed takes (assets/voices/vc/, design/voices.md).
+voice-vcref: dialog $(WHISPER_PY)
+	$(WHISPER_PY) tools/voxcpm_voices.py vcref
 
 art: $(BACKGROUNDS) $(LAYERS) $(REGIONS) game/art/splash.png
 

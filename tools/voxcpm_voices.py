@@ -5,6 +5,11 @@
 
     tools/voxcpm_voices.py refs [--redo] [CHAR...]     design voices on the server
     tools/voxcpm_voices.py render [--jobs=N] [CHAR...]
+    tools/voxcpm_voices.py vcref [CHAR...]             voice conversion references
+
+`vcref` writes assets/voices/vc/CHAR.wav, each character reading the same
+phonetically complete passage, as the target voices for converting a
+performed take (Seed-VC); see make_vc_refs.
 
 The server clones every line from a character's kept clip and its
 transcript, which is what keeps a voice consistent from quote to quote:
@@ -448,17 +453,17 @@ def digest(speaker, text):
     return hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
-def raw_take(speaker, text):
+def raw_take(speaker, text, seed=1):
     """The server's take of a line, cached by what the server makes it
     from (the kept voice, its seed and description, the text, the line's
     seed), so post-processing changes never call the server."""
     voice = json.loads((REFS / f"{speaker}.json").read_text())
     key = hashlib.sha256(json.dumps([speaker, voice.get("kept"), voice.get("seed"),
-                                     voice.get("description"), text, 1]).encode()).hexdigest()
+                                     voice.get("description"), text, seed]).encode()).hexdigest()
     path = RAW / f"{key[:24]}.wav"
     if not path.exists():
         take, _ = call("POST", "/v1/audio/speech",
-                       {"voice": speaker, "input": text, "seed": 1, "response_format": "wav"})
+                       {"voice": speaker, "input": text, "seed": seed, "response_format": "wav"})
         RAW.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
         tmp.write_bytes(take)
@@ -479,6 +484,105 @@ def render_one(job):
                     "-c:a", "libvorbis", "-q:a", "5", str(OUT / name)],
                    input=wav.astype(np.float32).tobytes(), check=True)
     return name, digest(speaker, text)
+
+
+# ------------------------------------------------------------------ conversion
+
+# The reference passage for voice conversion (Seed-VC, which clones a
+# voice's timbre onto a performance from 1 to 30 seconds of it), the same
+# for every character, short enough that the slowest voice reads it in
+# VC_MAX_SECONDS: Seed-VC uses only a reference's first 25 seconds (v1's
+# inference.py and v2's vc_wrapper.py both cut it there). Every English
+# consonant (three, ninth; measuring, usually; machine, fish; chair;
+# jacket; measuring; yellow; quick) and vowel (coins, loud, rain, home,
+# pull, view, worth, near, chair, grab, cups, started, floor, tea, ninth,
+# yen), a falling statement, a rising question, an exclamation, a list
+# with numbers, and a calm close.
+VC_PASSAGE = [
+    "I started home at midnight, in the rain.",
+    "Would you believe the ninth floor machine takes coins?",
+    "Quick, grab the yellow jacket and measuring tape!",
+    "Four hundred yen, three cups of tea, one loud fish.",
+    "Pull the chair near the window; the view is usually worth it.",
+]
+VC_MAX_SECONDS = 24.5
+VC_REFS = REFS / "vc"
+VC_GAP = 0.3            # seconds of silence between the passage's sentences
+VC_MAX_WER = 0.15       # a sentence Whisper hears worse than this is retaken
+VC_RATE = 44100
+
+
+_ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen " \
+        "fourteen fifteen sixteen seventeen eighteen nineteen".split()
+_TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+def spelled(n):
+    """A whole number under ten thousand in words, as a passage says it."""
+    if n < 20:
+        return _ONES[n]
+    if n < 100:
+        return _TENS[n // 10] + ("" if n % 10 == 0 else " " + _ONES[n % 10])
+    if n < 1000:
+        return _ONES[n // 100] + " hundred" + ("" if n % 100 == 0 else " " + spelled(n % 100))
+    return spelled(n // 1000) + " thousand" + ("" if n % 1000 == 0 else " " + spelled(n % 1000))
+
+
+def words_spelled(text):
+    """Text with its numerals in words (Whisper writes "400" for "four
+    hundred") and hyphens as spaces, for comparing transcripts."""
+    text = re.sub(r"(\d),(\d{3})", r"\1\2", text).replace("-", " ")
+    return re.sub(r"\d+", lambda m: spelled(int(m.group())) if int(m.group()) < 10000
+                  else m.group(), text)
+
+
+def make_vc_refs(only):
+    """assets/voices/vc/CHAR.wav: every voiced character reading
+    VC_PASSAGE in its kept voice, each sentence a separate take (retaken
+    with the next seed when Whisper mishears it), joined by VC_GAP of
+    silence, loudness normalized, without the cast's effect chain: a
+    conversion targets the clean voice, and the effects go on after it,
+    as render applies them. vc/index.json records each clip's length and
+    the seeds and word errors of its sentences."""
+    VC_REFS.mkdir(parents=True, exist_ok=True)
+    (VC_REFS / "passage.txt").write_text("\n".join(VC_PASSAGE) + "\n")
+    index_path = VC_REFS / "index.json"
+    index = json.loads(index_path.read_text()) if index_path.exists() else {}
+    for cid, who in cast().items():
+        if not voiced(who) or (only and cid not in only):
+            continue
+        parts, notes = [], []
+        for sentence in VC_PASSAGE:
+            best = None
+            for seed in (1, 2, 3, 4):
+                wav = trim(decode(raw_take(cid, sentence, seed)))
+                text = heard(wav)
+                score = wer(words_spelled(sentence), words_spelled(text)) \
+                    if text is not None else 0.0
+                if best is None or score < best[0]:
+                    best = (score, seed, wav, text)
+                if score <= VC_MAX_WER:
+                    break
+            parts.append(best[2])
+            notes.append({"seed": best[1], "word_error": round(best[0], 3)})
+            if best[0] > VC_MAX_WER:
+                print(f"{cid}: best take of {sentence!r} still misheard ({best[0]:.2f}):"
+                      f" {best[3]!r}", flush=True)
+        # A slow voice gets shorter gaps, down to a tenth of a second, to
+        # keep the whole passage within what Seed-VC reads.
+        speech = sum(len(p) for p in parts) / SR
+        gap_s = min(VC_GAP, max(0.1, (VC_MAX_SECONDS - speech) / (len(parts) - 1)))
+        gap = np.zeros(int(gap_s * SR), np.float32)
+        joined = np.concatenate([x for p in parts for x in (p, gap)][:-1])
+        out = VC_REFS / f"{cid}.wav"
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(SR),
+                        "-ac", "1", "-i", "-", "-af", LOUDNORM, "-ar", str(VC_RATE), "-ac", "1",
+                        "-c:a", "pcm_s16le", str(out)],
+                       input=joined.tobytes(), check=True)
+        index[cid] = {"seconds": round(len(joined) / SR, 2), "sentences": notes}
+        long = " (Seed-VC reads only 25 s of it)" if len(joined) / SR > 25 else ""
+        print(f"{cid}: {index[cid]['seconds']} s{long}", flush=True)
+        index_path.write_text(json.dumps(index, indent=1, sort_keys=True) + "\n")
 
 
 def render(only, workers):
@@ -510,7 +614,7 @@ def render(only, workers):
 
 def main():
     args = sys.argv[1:]
-    if not args or args[0] not in ("refs", "render"):
+    if not args or args[0] not in ("refs", "render", "vcref"):
         sys.exit(__doc__)
     workers, redo, rest = 2, False, []
     for a in args[1:]:
@@ -522,6 +626,8 @@ def main():
             rest.append(a)
     if args[0] == "refs":
         make_refs(set(rest), redo)
+    elif args[0] == "vcref":
+        make_vc_refs(set(rest))
     else:
         render(set(rest), workers)
 
