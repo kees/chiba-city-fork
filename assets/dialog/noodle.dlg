@@ -81,7 +81,7 @@ gonda: He wouldn't say why. For Kuroda, that's practically shouting. #id:noodle.
     gonda: That a stranger with your face ate here on your card and tipped like it had never paid for anything? Gladly. #id:noodle.4205b6
     gonda: Kuroda knows me. He'll believe me, and he'll hate that he does. Tell him I'll sign whatever he puts in front of me. #id:noodle.86c6ee
     -> gonda_menu
-* [asked_face] [!asked_money] Where would the other me hide money? #id:noodle.63ce41
+* [asked_face] [!asked_money] Where is the other me spending my money from? #id:noodle.63ce41
     $ set asked_money
     $ set knows_encore
     gonda: Somewhere it can launder small sums through a lot of nobodies. In this ward, that means Encore. Karaoke bar, two streets over. Mama Sakurai. #id:noodle.636550

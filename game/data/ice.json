@@ -55,7 +55,7 @@
 			{"kind": "REPOSSESS", "damage": 17, "desc": "Repossess: 17 damage"}
 		],
 		"win": {
-			"body": "Lot 44's file opens. Buyer: Brightside Holdings, paid in full.\nDelivered to Harbor Customs, warehouse 6.",
+			"body": "Lot 44's file opens. Buyer: Brightside Holdings, paid in full.\nDelivered to Harbor Customs, warehouse 6, under manifest 7713.",
 			"button": "TAKE THE FILE",
 			"flag": "lot44_found",
 			"item": "lot44_file"
@@ -76,7 +76,7 @@
 			{"kind": "REINSPECT", "shell": 4, "trace": 6, "desc": "Reinspect: +4 shell, +6 trace"}
 		],
 		"win": {
-			"body": "Warehouse 6, manifest 44-B. Received from Mizuchi: 3,112 units.\nForwarded: Kanshin Customer Futures, onboarding facility.\n12 units: rack space, Makuhari data center.",
+			"body": "Warehouse 6, manifest 7713. Received from Mizuchi: 3,112 units.\nForwarded: Kanshin Customer Futures, onboarding facility.\n12 units: rack space, Makuhari data center.",
 			"button": "TAKE THE MANIFEST",
 			"flag": "manifest_found"
 		}
@@ -339,7 +339,7 @@
 			{"kind": "ESCALATE", "damage": 8, "desc": "Escalate: 8 damage"}
 		],
 		"win": {
-			"body": "The ticket archive is open. 41,207 tickets marked RESOLVED:\nCUSTOMER NO LONGER ACTIVE. You copy every one.",
+			"body": "The ticket archive is open. 41,207 tickets marked RESOLVED:\nCUSTOMER NO LONGER ACTIVE. You copy every one.\nAt the top, a queue marked PENDING RESOLUTION, next batch: staff.\nA team lead named Aoki heads the list.",
 			"button": "TAKE THE ARCHIVE",
 			"flag": "sunny_proof",
 			"item": "sunny_archive"

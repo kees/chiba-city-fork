@@ -467,13 +467,17 @@ KNOWLEDGE = [
     ("Imai and his clinic", r"\bImai\b|\bclinic\b", ["knows_clinic"], []),
     ("Aoki", r"\bAoki\b", ["met_aoki"], []),
     ("Wada", r"\bWada\b", ["met_wada"], []),
+    ("the man in the corner booth", r"\bcorner booth\b",
+     ["juno_paid2"], []),           # Juno: "Corner booth. He'd like a word."
     ("Haru", r"\bHaru\b", ["read_letter_1"], []),
     ("Second Wind", r"\bSecond Wind\b|\bbackups?\b",
      ["met_kuroda",                 # his greeting names a Second Wind Continuity backup
       "lease_news",                 # the lease record's history names it
       "asked_face", "lot44_found", "manifest_found"], []),
-    ("lot 44", r"\blot (44|forty-four)\b|\b44-B\b",
+    ("lot 44", r"\blot (44|forty-four)\b",
      ["knows_auction", "lot44_found"], []),
+    ("manifest 7713", r"\b7713\b",
+     ["lot44_found"], []),          # the lot 44 file: delivered under manifest 7713
     ("Mizuchi and its auction house", r"\bMizuchi\b|\bauction\b",
      ["met_kuroda", "knows_auction", "met_ebara"], []),
     ("Brightside", r"\bBrightside\b", ["lot44_found", "manifest_found"], []),

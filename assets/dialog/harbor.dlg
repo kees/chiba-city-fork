@@ -1,5 +1,5 @@
 # Harbor Customs, warehouse 6. Thread A of Act 2 (design/plot-plan.md).
-# Manifest 44-B needs a reason to be here (the operator license or
+# Manifest 7713 needs a reason to be here (the operator license or
 # Tokiwa's forged order) and then Fuse's cooperation (a stamp he lacks)
 # or a run on the customs ledger through the yard's SUNNY kiosk. Every
 # player hears Fuse refuse first (kiosk_hint), which opens the kiosk to
@@ -35,7 +35,7 @@ fuse: Bonded area. State your business, your paperwork, and your reason for exis
         -> fuse_menu
     fuse: No operator license. No inspection order. Only a reason, and reasons are not documents. #id:harbor.1ddc3f
     -> fuse_menu
-* [fuse_reason] [!manifest_found] I need to see manifest 44-B. #id:harbor.112e5a
+* [fuse_reason] [!manifest_found] I need to see manifest 7713. #id:harbor.112e5a
     if item_sold_stamp
         : You set Mizuchi's SOLD AS IS stamp on the sill. Fuse goes very still. #id:harbor.978e9c
         fuse: The old die. Red ink. The S is cracked; they replaced it in the spring. I have every Mizuchi stamp but this one. #id:harbor.62de68
@@ -58,7 +58,7 @@ fuse: Bonded area. State your business, your paperwork, and your reason for exis
 
 === fuse_reads
 : He opens a binder without looking at it and reads to the window glass. #id:harbor.f77737
-fuse: Manifest forty-four B. Received from Mizuchi Auction House. Three thousand one hundred and twelve units, Second Wind Continuity backups. #id:harbor.adf39b
+fuse: Manifest seventy-seven thirteen. Received from Mizuchi Auction House. Three thousand one hundred and twelve units, Second Wind Continuity backups. #id:harbor.adf39b
 fuse: Forwarded the same night to Kanshin Customer Futures, onboarding facility. Signed for by Brightside Holdings. Brightside shares a fax number with Kanshin. Nobody shares a fax number by accident. #id:harbor.2910e0
 $ note brightside_kanshin
 fuse: Twelve units forwarded elsewhere. Rack space, a data center in Makuhari. I did not say that last part aloud. #id:harbor.bd3d5d
@@ -67,7 +67,7 @@ $ set knows_datacenter
 -> END
 
 === manifest_read
-: Manifest 44-B. Received from Mizuchi Auction House: 3,112 units, Second Wind Continuity backups. #id:harbor.9b6963
+: Manifest 7713. Received from Mizuchi Auction House: 3,112 units, Second Wind Continuity backups. #id:harbor.9b6963
 : Forwarded the same night to Kanshin Customer Futures, onboarding facility. Signed for by Brightside Holdings, which shares a fax number with Kanshin. #id:harbor.2e3e7a
 $ note brightside_kanshin
 : Twelve units went somewhere else: rack space, a data center in Makuhari. #id:harbor.19743c

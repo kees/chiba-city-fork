@@ -68,10 +68,11 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
     : Juno scrolls. Complaint after complaint about someone gone missing, each one closed with the same two words. #id:faraday.7d12c4
     juno: "Customer unreachable." My old queue. Some of these have my initials on them, from before I knew. #id:faraday.399753
     juno: The Board will have to open a case now. They'll hate it. Here. And thank you, which I don't say often enough to be good at. #id:faraday.4c6599
+    juno: My someone at the Board came in tonight. Corner booth. He'd like a word. #id:faraday.66002b
     $ money 3000
     $ set juno_paid2
     -> juno_menu
-* [juno_paid2] [!met_wada] Who's the man in the corner booth? #id:faraday.7e001f
+* [juno_paid2] [!met_wada] Introduce me to the man in the corner booth. #id:faraday.7e001f
     -> wada
 * [sunny_proof3] [!juno_paid3] I got into the retention office. #id:faraday.476c6a
     juno: Customers kept on hold until they stopped trying to leave. That's not a policy. That's a trap with music. #id:faraday.dd4f0b
@@ -147,7 +148,7 @@ juno: I gave it one star. It took me an hour. My hands had quit typing by then; 
 
 === wada
 $ set met_wada
-juno: Inspector Wada. Consumer Protection Board. My someone at the Board. He's here because of you. #id:faraday.bf84f6
+juno: Inspector Wada, Consumer Protection Board. He's here because of you. #id:faraday.bf84f6
 : A man in a brown suit sits in the corner with a glass of water he hasn't touched, writing in a paper notebook. #id:faraday.6125c5
 wada: You're the one who brought Juno the escalations queue. I've read it twice. I had to stop for a walk in the middle. #id:faraday.a8c10d
 wada: The Board can open a case. It cannot open a door. Kanshin's lawyers will keep us in the lobby for a year. #id:faraday.f70eee

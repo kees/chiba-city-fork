@@ -94,8 +94,9 @@ players will mix them.
 
 ## The harbor gate (thread A)
 
-Manifest 44-B at Harbor Customs, warehouse 6 (`knows_harbor`, from the
-lot 44 file) needs:
+Manifest 7713 at Harbor Customs, warehouse 6 (`knows_harbor`, from the
+lot 44 file, which names the manifest; a shipping number has nothing to
+do with the auction lot's) needs:
 
 - **a reason to be there:** the operator license (`license_recovered`,
   the licensing bureau run) or Tokiwa's forged inspection order (1200

@@ -242,7 +242,7 @@
 		}
 	},
 	"inputs": {
-		"data/ice.json": "bc1c40e9747ea5381892e3c97e56f3f7",
+		"data/ice.json": "15cf5bb0eb3f8b113e61cdadf662d675",
 		"data/programs.json": "75f1106ce9ec9589f2e33fbd74479fb5",
 		"data/shops.json": "0c737066f6952b405946ca5266e633f0",
 		"scripts/combat.gd": "dcebdf5d5ad2d6639c08d56133e256df",

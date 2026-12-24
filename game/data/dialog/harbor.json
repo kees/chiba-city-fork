@@ -159,7 +159,7 @@
       ]
      },
      {
-      "text": "I need to see manifest 44-B.",
+      "text": "I need to see manifest 7713.",
       "id": "harbor.112e5a",
       "cond": [
        {
@@ -312,7 +312,7 @@
    {
     "type": "line",
     "speaker": "fuse",
-    "text": "Manifest forty-four B. Received from Mizuchi Auction House. Three thousand one hundred and twelve units, Second Wind Continuity backups.",
+    "text": "Manifest seventy-seven thirteen. Received from Mizuchi Auction House. Three thousand one hundred and twelve units, Second Wind Continuity backups.",
     "id": "harbor.adf39b"
    },
    {
@@ -357,7 +357,7 @@
    {
     "type": "line",
     "speaker": "",
-    "text": "Manifest 44-B. Received from Mizuchi Auction House: 3,112 units, Second Wind Continuity backups.",
+    "text": "Manifest 7713. Received from Mizuchi Auction House: 3,112 units, Second Wind Continuity backups.",
     "id": "harbor.9b6963"
    },
    {

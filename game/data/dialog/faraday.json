@@ -471,6 +471,12 @@
         "id": "faraday.4c6599"
        },
        {
+        "type": "line",
+        "speaker": "juno",
+        "text": "My someone at the Board came in tonight. Corner booth. He'd like a word.",
+        "id": "faraday.66002b"
+       },
+       {
         "type": "cmd",
         "cmd": "money",
         "args": [
@@ -491,7 +497,7 @@
       ]
      },
      {
-      "text": "Who's the man in the corner booth?",
+      "text": "Introduce me to the man in the corner booth.",
       "id": "faraday.7e001f",
       "cond": [
        {
@@ -1026,7 +1032,7 @@
    {
     "type": "line",
     "speaker": "juno",
-    "text": "Inspector Wada. Consumer Protection Board. My someone at the Board. He's here because of you.",
+    "text": "Inspector Wada, Consumer Protection Board. He's here because of you.",
     "id": "faraday.bf84f6"
    },
    {

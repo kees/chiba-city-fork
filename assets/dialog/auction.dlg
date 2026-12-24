@@ -78,7 +78,7 @@ ebara: Records retrieval is fifteen hundred yen. Processing takes three to five 
 
 === lot44_read
 : Lot 44. Second Wind Continuity customer backups, 3,112 units, sold as is. #id:auction.4220b1
-: Buyer: Brightside Holdings, paid in full the morning of the sale. Delivered to Harbor Customs, warehouse 6. #id:auction.fd397e
+: Buyer: Brightside Holdings, paid in full the morning of the sale. Delivered to Harbor Customs, warehouse 6, under manifest 7713. #id:auction.fd397e
 : At the bottom, a request log. One earlier request for this file, three weeks ago. The requester's name is yours. #id:auction.24a321
 $ set knows_harbor
 $ set copy_was_here
