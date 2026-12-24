@@ -8,7 +8,8 @@
 	"juno_hands": {
 		"topic": "People",
 		"title": "Juno's hands",
-		"text": "Dr. Imai fixed Juno's hands after Kanshin, when she could no longer type the word \"resolved.\""
+		"text": "Juno's hands quit typing after Kanshin fired her; they had seen enough surveys. She had their nerves repaired before she could tend bar.",
+		"when": "asked_sunny"
 	},
 	"kuroda_agent": {
 		"topic": "People",

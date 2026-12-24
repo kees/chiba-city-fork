@@ -808,7 +808,7 @@
       ]
      },
      {
-      "text": "Who patched you up after Kanshin?",
+      "text": "Who repaired your hands?",
       "id": "faraday.462a0d",
       "cond": [
        {
@@ -824,15 +824,8 @@
        {
         "type": "line",
         "speaker": "juno",
-        "text": "Imai. Back-alley clinic behind the coin laundry, south side. He fixed my hands after I stopped being able to type the word \"resolved.\"",
+        "text": "Imai. Back-alley clinic behind the coin laundry, south side. Every drink I've poured since is his work.",
         "id": "faraday.d6b5bf"
-       },
-       {
-        "type": "cmd",
-        "cmd": "note",
-        "args": [
-         "juno_hands"
-        ]
        },
        {
         "type": "line",
@@ -1010,6 +1003,12 @@
     "speaker": "juno",
     "text": "I flagged it. SUNNY fired me for low sentiment. The termination letter came with a satisfaction survey.",
     "id": "faraday.2c2329"
+   },
+   {
+    "type": "line",
+    "speaker": "juno",
+    "text": "I gave it one star. It took me an hour. My hands had quit typing by then; they'd seen enough surveys. I had to get their nerves repaired before I could tend bar.",
+    "id": "faraday.95cd38"
    },
    {
     "type": "goto",

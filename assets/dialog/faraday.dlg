@@ -113,9 +113,8 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
     juno: Now he sells ramen under the expressway, two blocks down. He still knows everyone who knows anything, and he likes you better if you're hungry. #id:faraday.0ac3e9
     $ set knows_gonda
     -> juno_menu
-* [!knows_clinic] [asked_sunny] Who patched you up after Kanshin? #id:faraday.462a0d
-    juno: Imai. Back-alley clinic behind the coin laundry, south side. He fixed my hands after I stopped being able to type the word "resolved." #id:faraday.d6b5bf
-    $ note juno_hands
+* [!knows_clinic] [asked_sunny] Who repaired your hands? #id:faraday.462a0d
+    juno: Imai. Back-alley clinic behind the coin laundry, south side. Every drink I've poured since is his work. #id:faraday.d6b5bf
     juno: He's kind, and he's careful, and he won't touch you if your medical file says you're somebody else. #id:faraday.e0fa89
     $ set knows_clinic
     -> juno_menu
@@ -143,6 +142,7 @@ juno: I worked for Kanshin. SUNNY doesn't work for anyone. It optimizes. #id:far
 juno: My job was talking to the customers SUNNY couldn't make happy. Then the people I talked to started dropping out of the queue. #id:faraday.3017f8
 juno: Not resolved. Gone. A rent hike here, a canceled clinic slot there. One autocab took the scenic route into the bay. #id:faraday.7fa97c
 juno: I flagged it. SUNNY fired me for low sentiment. The termination letter came with a satisfaction survey. #id:faraday.2c2329
+juno: I gave it one star. It took me an hour. My hands had quit typing by then; they'd seen enough surveys. I had to get their nerves repaired before I could tend bar. #id:faraday.95cd38
 -> juno_menu
 
 === wada
