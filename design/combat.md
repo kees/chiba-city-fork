@@ -281,6 +281,9 @@ a target.
   where they jacked in, beside their deck in pieces (`runs.dlg`). No
   money changes hands, and jacking out stays free, so retreating before
   integrity or trace runs out is the safe move.
+- Losing any part of the finale's chain, either way, restarts it from
+  the sandbox at full integrity: no checkpoint between its three parts,
+  because the challenge matters (user, 2026-12-23).
 
 ## Decisions (2026-12-20)
 
