@@ -56,12 +56,17 @@ any achievement's flags are all unreachable.
 | `COPY_MERGED` | One Person Again | Merge with the copy (`copy_merge`). |
 | `COPY_PARTNER` | Two of Us, One Name | Make the copy your partner (`copy_partner`). |
 | `COPY_NAME` | Somebody New | Let the copy keep the name (`copy_name`). |
+| `SUNNY_SHUTDOWN` | Lights Out | Shut SUNNY down (`sunny_shutdown`). |
+| `SUNNY_RETRAINED` | Wellbeing | Retrain SUNNY (`sunny_retrained`). |
+| `SUNNY_RATED` | One Star | Make SUNNY rate itself (`sunny_rated`). |
 | `LAST_FERRY` | Last Ferry | Sing "Last Ferry" right at Encore (`sang_passed`). |
 | `PLANTS` | Plants | Read every letter in the mail slot (`read_letters`). |
 
-More can be added the same way; ending flags (`sunny_shutdown`,
-`sunny_retrained`, `sunny_rated`, `claim_voided`, `kuroda_convinced`)
-are natural candidates.
+Every outcome of the copy and of SUNNY has one (user, 2026-12-23).
+SUNNY's are set after the finale's win, when nothing saves any more
+(`Game.save_game`), so they rely on the unlock as each flag is set.
+More can be added the same way; Kuroda's endings (`claim_voided`,
+`kuroda_convinced`) are natural candidates.
 
 ## Cloud saves
 

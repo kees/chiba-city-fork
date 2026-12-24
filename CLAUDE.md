@@ -134,7 +134,8 @@ four also open from the HUD buttons at top right). GOALS
 (`goals_panel.gd`, user, 2026-12-23) names the player's high-level
 targets from `game/data/goals.json`, each shown and completed by flag
 conditions in a scene effect's `when` syntax (`Game.holds`): active ones
-first, completed ones greyed out below, an optional one marked so; `make
+first, completed ones greyed out below (a goal can be marked optional,
+though none is); `make
 sim` fails if a goal can never be shown or completed. The HUD marks items
 and knowledge with a badge while each
 holds something the player has not opened it on (`Game.read_items`,
@@ -195,11 +196,14 @@ Next steps:
    between hotspots and choices. And the hardware is weaker than the
    phone that needed the cyberspace fixes. First experiment: the 32-bit
    build, sideloaded, with a mouse paired, to measure performance.
-6. The GOALS browser (built 2026-12-23) holds the main story's goals
-   and one optional one, "Investigate SUNNY." Goals considered and left
-   out for now (user): the operator license, the bank, the medical
-   record, the two routes to the data center, a separate "Take your
-   name back" (part of "Stop SUNNY"), Kuroda's and Mama Sakurai's
+6. The GOALS browser (built 2026-12-23) holds seven goals: the
+   capsule, who bought the backup, the claim, where the copy hides,
+   facing it (the data center, the duel, and the decision), investigating
+   SUNNY (done once stopping SUNNY begins), and stopping SUNNY (Kanshin
+   and the name included). Goals considered and left out for now (user):
+   the operator license, the bank, the medical record, the two routes to
+   the data center, getting into the data center or Kanshin, the
+   decision, taking the name back, Kuroda's and Mama Sakurai's
    messages, Haru's letters, and Juno's parking errands. The HUD shows
    only the name and money (`street.gd`); the records the copy took
    stay off it.
