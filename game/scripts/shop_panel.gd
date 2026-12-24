@@ -164,6 +164,8 @@ func _fill() -> void:
 		row.add_child(b)
 		_list.add_child(row)
 	_fill_sell()
+	# Offers and sales share one set of columns, however long a name.
+	Game.align_columns(_list.get_children())
 	_fit.call_deferred()
 
 

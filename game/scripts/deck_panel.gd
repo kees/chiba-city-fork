@@ -79,6 +79,8 @@ func _ready() -> void:
 	for id in Combat.programs():
 		if Game.programs.has(id):
 			list.add_child(_row(id))
+	# Each table keeps one set of columns, however long a name.
+	Game.align_columns(list.get_children())
 	_add_installed(_body)
 
 	var buttons := HBoxContainer.new()
@@ -140,6 +142,7 @@ func _add_installed(v: VBoxContainer) -> void:
 	gap.custom_minimum_size = Vector2(0, 6)
 	v.add_child(gap)
 	v.add_child(_label("INSTALLED", 22, Game.COLOR_GOLD))
+	var table := []
 	for r in rows:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 20)
@@ -151,6 +154,8 @@ func _add_installed(v: VBoxContainer) -> void:
 		h.add_child(kind)
 		h.add_child(_label(r[2], 20, Game.COLOR_CYAN))
 		v.add_child(h)
+		table.append(h)
+	Game.align_columns(table)
 
 
 func _label(text: String, size: int, color: Color, font: Font = Game.FONT_MONO) -> Label:
@@ -180,6 +185,8 @@ func _row(id: String) -> Control:
 	toggle.custom_minimum_size = Vector2(230, 0)
 	toggle.add_theme_font_override("font", Game.FONT_HEAD)
 	toggle.add_theme_font_size_override("font_size", 24)
+	# Room between the longest name and its switch.
+	toggle.add_theme_constant_override("h_separation", 18)
 	toggle.button_pressed = id in _chosen
 	toggle.toggled.connect(func(on: bool) -> void:
 		Audio.play_sfx("click")

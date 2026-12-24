@@ -994,6 +994,31 @@ func fs(size: int) -> int:
 	return roundi(size * MOBILE_TEXT_SCALE) if mobile else size
 
 
+## Line up a table built of rows (HBoxContainers with the same columns):
+## every cell of a column becomes as wide as the widest, so a long name in
+## one row moves every row's later columns alike. Anything in rows that is
+## not an HBoxContainer (a heading), or that is on its way out, is left
+## alone. It measures a frame after the call, once the rows are in the
+## tree: a phone scales their text in a deferred call (_scale_fonts), and a
+## label reports its new width only after the next frame.
+func align_columns(nodes: Array) -> void:
+	await get_tree().process_frame
+	var rows := nodes.filter(func(n): return is_instance_valid(n) and n is HBoxContainer \
+		and not n.is_queued_for_deletion())
+	var widths: Array[float] = []
+	for row in rows:
+		for i in row.get_child_count():
+			var w: float = row.get_child(i).get_combined_minimum_size().x
+			if i < widths.size():
+				widths[i] = maxf(widths[i], w)
+			else:
+				widths.append(w)
+	for row in rows:
+		for i in row.get_child_count():
+			var cell: Control = row.get_child(i)
+			cell.custom_minimum_size.x = widths[i]
+
+
 ## Whether a mouse event is a click on what it hits: a left press on a
 ## desktop, a left release that ends a tap on a phone. Controls that act
 ## on clicks should also accept the press, so they receive the release.
