@@ -30,8 +30,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px); }
 
 /* The capsule corridor, dimmed, with the title over it as on the title screen. */
-.hero { position: relative; min-height: 92vh; display: flex; align-items: center;
-  padding: 6vh 7vw; background: url("img/hero.jpg") center / cover no-repeat; }
+/* The title near the top of the page, and the pitch close below it. */
+.hero { position: relative; min-height: 64vh; display: flex; align-items: flex-start;
+  padding: 9vh 7vw 5vh; background: url("img/hero.jpg") center / cover no-repeat; }
 /* The copy's glitch (index.html) draws over the picture, under the shade
    that keeps the title readable. */
 #glitch { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
@@ -57,7 +58,7 @@ h1 { font: 600 clamp(48px, 9vw, 132px)/0.95 var(--head); margin: 0;
 main { position: relative; z-index: 4; max-width: 1200px; margin: 0 auto; padding: 0 24px 40px; }
 section { margin: 72px 0; }
 h2 { font: 600 30px/1.1 var(--head); color: var(--gold); margin: 0 0 12px; letter-spacing: 0.02em; }
-.pitch { max-width: 46rem; }
+.pitch { max-width: 46rem; margin-top: 28px; }
 .lede { font-size: 24px; color: var(--text); }
 .pitch p { color: #c7d1db; }
 

@@ -118,7 +118,7 @@
 })();
 
 // The copy's glitch over the hallway (game/shaders/glitch.gdshader), every
-// 30 seconds give or take 7: for half a second, slices of the picture jump
+// 15 seconds give or take 4: for half a second, slices of the picture jump
 // sideways, its color channels split, and it goes cold cyan under
 // scanlines. None for people who ask for less motion.
 (function () {
@@ -187,7 +187,7 @@
   }
 
   function schedule() {
-    setTimeout(burst, (30 + (Math.random() * 14 - 7)) * 1000);
+    setTimeout(burst, (15 + (Math.random() * 8 - 4)) * 1000);
   }
 
   img.onload = schedule;
