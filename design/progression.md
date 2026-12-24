@@ -166,8 +166,12 @@ prize window for 4,000 yen for a player who declined.
 The data center (`knows_datacenter`) is reachable from either the harbor
 manifest or the Encore laundry, so threads A and C each lead there.
 Past its turnstile takes an invitation (`copy_invite`: message the
-copy's handle from Encore's back room, after the laundry run) or a
-maintenance badge (Tokiwa, 4000 yen, once the data center is known).
+copy's handle from Encore's back room) or a maintenance badge (Tokiwa,
+4000 yen, once the data center is known). The invitation takes three
+steps after the laundry run (user, 2026-12-23): Gonda says Mama Sakurai
+called the stand (`sakurai_calling`), Mama says the back room's machine
+keeps chiming for the player (`copy_waiting`), and only then does the
+machine offer the copy's line.
 The duel with the copy starts at the maintenance console. The copy
 fights with your old habits: READ makes its next hit stronger, and
 COUNTER locks the program you have run most across the whole game

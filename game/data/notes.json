@@ -29,6 +29,12 @@
 		"text": "Kuroda came by Gonda's stand, ordered nothing, and left word that he'd like to see me at the depot. He wouldn't say why.",
 		"when": "kuroda_wants_you"
 	},
+	"sakurai_message": {
+		"topic": "People",
+		"title": "Mama Sakurai's message",
+		"text": "Mama Sakurai called Gonda's stand, the first time since he arrested her. Something in Encore's back room keeps chiming for me, and she'd like me to make it stop.",
+		"when": "sakurai_calling"
+	},
 	"gonda_witness": {
 		"topic": "People",
 		"title": "A witness",

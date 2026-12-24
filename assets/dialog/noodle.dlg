@@ -6,11 +6,8 @@
 
 === gonda
 if met_gonda
-    if claim_resolved
-        if !kuroda_wants_you
-            -> kuroda_news
     gonda: Sit. Eat. Ask. #id:noodle.4d7ff7
-    -> gonda_menu
+    -> gonda_news
 $ set met_gonda
 gonda: Sit down before the rain decides you're a customer of its own. #id:noodle.654c3f
 * [knows_gonda] Juno sent me. #id:noodle.8353bd
@@ -19,9 +16,26 @@ gonda: Sit down before the rain decides you're a customer of its own. #id:noodle
     gonda: Depends who's asking. You look like you can't afford to be anybody, so yes. #id:noodle.55bfb3
 : A bowl appears in front of you. The broth is so dark you can't see the bottom. #id:noodle.96d54f
 gonda: Eighteen hours, that broth. Answers come free with it. That's the business model. #id:noodle.881871
+-> gonda_news
+
+=== gonda_news
+# Messages people leave for the player at the stand, one per visit.
 if claim_resolved
     if !kuroda_wants_you
         -> kuroda_news
+if copy_handle
+    if !copy_invite
+        if !sakurai_calling
+            -> sakurai_news
+-> gonda_menu
+
+=== sakurai_news
+# After the laundry run, Mama Sakurai asks for the player through Gonda;
+# she tells them the machine is chiming, and only then can they answer
+# the copy (karaoke.dlg).
+$ set sakurai_calling
+gonda: Mama Sakurai called the stand. First time since I arrested her, and I apologized for that one. #id:noodle.206d00
+gonda: Something in her back room keeps chiming, and she says it's chiming for you. She'd like you to come and make it stop. #id:noodle.458738
 -> gonda_menu
 
 === kuroda_news

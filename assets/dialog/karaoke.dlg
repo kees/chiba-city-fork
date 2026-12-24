@@ -12,6 +12,14 @@
 
 === sakurai
 if met_sakurai
+    # Once she has sent for the player through Gonda (noodle.dlg), she says
+    # why; then the back room's machine offers the copy's line.
+    if sakurai_calling
+        if !copy_waiting
+            $ set copy_waiting
+            sakurai: There you are, darling. The machine in back started chiming the night you used it, and it hasn't stopped. It only chimes for one handle. #id:karaoke.0903ec
+            sakurai: Go and answer it. It's frightening my regulars, and my regulars are very hard to frighten. #id:karaoke.e65b87
+            -> sakurai_menu
     sakurai: Back again, darling. Singing or drinking? #id:karaoke.b60d97
     -> sakurai_menu
 $ set met_sakurai
@@ -119,10 +127,11 @@ if !encore_backroom
     : A door marked STAFF, padded like the VIP room and locked like a bank. #id:karaoke.a93dc1
     -> END
 if laundry_found
-    : The back room. The machine with the red tape is quiet now. #id:karaoke.01206d
-    if copy_handle
+    if copy_waiting
         if !copy_invite
+            : The machine with the red tape is chiming, a small polite sound, over and over. #id:karaoke.a1bc5e
             -> message_copy
+    : The back room. The machine with the red tape is quiet now. #id:karaoke.01206d
     -> END
 : A small room with a sofa, a karaoke machine wrapped in red tape, and a network port nobody has dusted. #id:karaoke.b9d7e9
 * Jack in through the karaoke machine. #id:karaoke.739460
@@ -131,7 +140,7 @@ if laundry_found
 * Not yet. #id:karaoke.cbdcfd
 
 === message_copy
-: The machine still has a line to the copy's contact handle, SECOND_WIND_RESTORE_0917. #id:karaoke.74c0d5
+: The chime is a line held open on the copy's contact handle, SECOND_WIND_RESTORE_0917. #id:karaoke.74c0d5
 * Send it a message. #id:karaoke.49c496
     : You type with two fingers: I know where you are. #id:karaoke.719456
     : The answer comes before you finish sending. It always typed faster. #id:karaoke.7de5ce

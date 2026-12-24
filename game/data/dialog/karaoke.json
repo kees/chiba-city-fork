@@ -23,6 +23,49 @@
     },
     "then": [
      {
+      "type": "if",
+      "cond": {
+       "flag": "sakurai_calling",
+       "negate": false
+      },
+      "then": [
+       {
+        "type": "if",
+        "cond": {
+         "flag": "copy_waiting",
+         "negate": true
+        },
+        "then": [
+         {
+          "type": "cmd",
+          "cmd": "set",
+          "args": [
+           "copy_waiting"
+          ]
+         },
+         {
+          "type": "line",
+          "speaker": "sakurai",
+          "text": "There you are, darling. The machine in back started chiming the night you used it, and it hasn't stopped. It only chimes for one handle.",
+          "id": "karaoke.0903ec"
+         },
+         {
+          "type": "line",
+          "speaker": "sakurai",
+          "text": "Go and answer it. It's frightening my regulars, and my regulars are very hard to frighten.",
+          "id": "karaoke.e65b87"
+         },
+         {
+          "type": "goto",
+          "node": "sakurai_menu"
+         }
+        ],
+        "else": []
+       }
+      ],
+      "else": []
+     },
+     {
       "type": "line",
       "speaker": "sakurai",
       "text": "Back again, darling. Singing or drinking?",
@@ -706,15 +749,9 @@
     },
     "then": [
      {
-      "type": "line",
-      "speaker": "",
-      "text": "The back room. The machine with the red tape is quiet now.",
-      "id": "karaoke.01206d"
-     },
-     {
       "type": "if",
       "cond": {
-       "flag": "copy_handle",
+       "flag": "copy_waiting",
        "negate": false
       },
       "then": [
@@ -726,6 +763,12 @@
         },
         "then": [
          {
+          "type": "line",
+          "speaker": "",
+          "text": "The machine with the red tape is chiming, a small polite sound, over and over.",
+          "id": "karaoke.a1bc5e"
+         },
+         {
           "type": "goto",
           "node": "message_copy"
          }
@@ -734,6 +777,12 @@
        }
       ],
       "else": []
+     },
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The back room. The machine with the red tape is quiet now.",
+      "id": "karaoke.01206d"
      },
      {
       "type": "goto",
@@ -784,7 +833,7 @@
    {
     "type": "line",
     "speaker": "",
-    "text": "The machine still has a line to the copy's contact handle, SECOND_WIND_RESTORE_0917.",
+    "text": "The chime is a line held open on the copy's contact handle, SECOND_WIND_RESTORE_0917.",
     "id": "karaoke.74c0d5"
    },
    {

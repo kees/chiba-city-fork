@@ -23,30 +23,6 @@
     },
     "then": [
      {
-      "type": "if",
-      "cond": {
-       "flag": "claim_resolved",
-       "negate": false
-      },
-      "then": [
-       {
-        "type": "if",
-        "cond": {
-         "flag": "kuroda_wants_you",
-         "negate": true
-        },
-        "then": [
-         {
-          "type": "goto",
-          "node": "kuroda_news"
-         }
-        ],
-        "else": []
-       }
-      ],
-      "else": []
-     },
-     {
       "type": "line",
       "speaker": "gonda",
       "text": "Sit. Eat. Ask.",
@@ -54,7 +30,7 @@
      },
      {
       "type": "goto",
-      "node": "gonda_menu"
+      "node": "gonda_news"
      }
     ],
     "else": []
@@ -121,6 +97,12 @@
     "id": "noodle.881871"
    },
    {
+    "type": "goto",
+    "node": "gonda_news"
+   }
+  ],
+  "gonda_news": [
+   {
     "type": "if",
     "cond": {
      "flag": "claim_resolved",
@@ -143,6 +125,65 @@
      }
     ],
     "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "copy_handle",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "copy_invite",
+       "negate": true
+      },
+      "then": [
+       {
+        "type": "if",
+        "cond": {
+         "flag": "sakurai_calling",
+         "negate": true
+        },
+        "then": [
+         {
+          "type": "goto",
+          "node": "sakurai_news"
+         }
+        ],
+        "else": []
+       }
+      ],
+      "else": []
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "goto",
+    "node": "gonda_menu"
+   }
+  ],
+  "sakurai_news": [
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "sakurai_calling"
+    ]
+   },
+   {
+    "type": "line",
+    "speaker": "gonda",
+    "text": "Mama Sakurai called the stand. First time since I arrested her, and I apologized for that one.",
+    "id": "noodle.206d00"
+   },
+   {
+    "type": "line",
+    "speaker": "gonda",
+    "text": "Something in her back room keeps chiming, and she says it's chiming for you. She'd like you to come and make it stop.",
+    "id": "noodle.458738"
    },
    {
     "type": "goto",
