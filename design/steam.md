@@ -62,7 +62,7 @@ any achievement's flags are all unreachable.
 | `PLANTS` | Plants | Read every letter in the mail slot (`read_letters`). |
 | `ALL_PROGRAMS` | Full Stack | Own every program in the game, pulled ones included, each at its top level (`collected_programs`). |
 | `ALL_IMPLANTS` | Avoid Magnets | Have every implant Dr. Imai installs (`collected_implants`). |
-| `NEUROMANCER` | Neuromancer | All the programs, all the implants, and the RAIJU PROTO-1 (`collected_everything`). |
+| `NEUROMANCER` | Neuromancer | All the programs, all the implants, and the RAIJU PROTO-1 (`collected_everything`). Hidden until earned. |
 | `FLATLINED` | Nine Seconds | Flatline in cyberspace (`was_flatlined`). |
 | `TRACED` | Unauthorized Connection | Get traced in cyberspace (`was_traced`). |
 
@@ -84,7 +84,7 @@ from the game's art by `tools/achievement_icons.py`; upload those files.
 Builds without Steam keep the same achievements themselves
 (`game/scripts/achievements.gd`, user, 2026-12-24): unlocked the same way,
 kept in `user://achievements.json` across saves, announced by a notice at
-the top right, and listed on an Achievements screen from Settings, a
+the top right, and listed on an Achievements screen on the title screen, a
 hidden one as "Hidden achievement" until earned. Steam builds leave all
 of that to Steam.
 

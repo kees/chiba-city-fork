@@ -56,7 +56,7 @@
 		{"id": "ALL_IMPLANTS", "name": "Avoid Magnets",
 			"desc": "Gain all implants.",
 			"flags": ["collected_implants"]},
-		{"id": "NEUROMANCER", "name": "Neuromancer",
+		{"id": "NEUROMANCER", "name": "Neuromancer", "hidden": true,
 			"desc": "Own every program at its top level, every implant, and the RAIJU PROTO-1.",
 			"flags": ["collected_everything"]},
 		{"id": "FLATLINED", "name": "Nine Seconds",

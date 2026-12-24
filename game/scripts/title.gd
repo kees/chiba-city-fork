@@ -101,6 +101,13 @@ func _ready() -> void:
 		load_button.custom_minimum_size = Vector2(160, 52)
 		load_button.pressed.connect(_open_load)
 		row2.add_child(load_button)
+	# Steam lists achievements itself (steam.gd); every other build here.
+	if Achievements.enabled():
+		var achievements := Button.new()
+		achievements.text = "ACHIEVEMENTS"
+		achievements.custom_minimum_size = Vector2(250, 52)
+		achievements.pressed.connect(_open_achievements)
+		row2.add_child(achievements)
 	var settings := Button.new()
 	settings.text = "SETTINGS"
 	settings.custom_minimum_size = Vector2(200, 52)
@@ -185,6 +192,10 @@ func _open_load() -> void:
 	_overlay(SavePanel.new(false))
 
 
+func _open_achievements() -> void:
+	_overlay(AchievementsPanel.new())
+
+
 ## Show a panel over a dimmed title screen until it closes.
 func _overlay(panel: Control) -> void:
 	Audio.play_sfx("click")
@@ -216,11 +227,8 @@ func test_action(action: String) -> void:
 			await get_tree().process_frame
 			panel._show(action.get_slice(":", 1).replace("_", " "))
 	elif action == "achievements":
-		# Settings, then the Achievements screen (builds without Steam).
-		var settings := SettingsPanel.new()
-		_overlay(settings)
-		await get_tree().process_frame
-		settings._open_achievements()
+		# The Achievements screen (builds without Steam).
+		_open_achievements()
 
 
 func _begin() -> void:

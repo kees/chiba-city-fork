@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-## The Achievements screen, opened from Settings in builds without Steam
-## (achievements.gd): every achievement with its icon, name, and
+## The Achievements screen, opened from the title screen in builds without
+## Steam (achievements.gd): every achievement with its icon, name, and
 ## description, earned ones lit and the rest greyed; a hidden one shows
 ## nothing of itself until it is earned.
 class_name AchievementsPanel
@@ -9,14 +9,18 @@ extends PanelContainer
 signal closed
 
 const ICON := 84
+## The screen's width: a column as wide as its longest line needs.
+const WIDTH := 1080
 
 var _scroll: ScrollContainer
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	offset_left = 80
-	offset_right = -80
+	anchor_left = 0.5
+	anchor_right = 0.5
+	offset_left = -WIDTH / 2.0
+	offset_right = WIDTH / 2.0
 	offset_top = 50
 	offset_bottom = -50
 	process_mode = Node.PROCESS_MODE_ALWAYS

@@ -523,7 +523,7 @@ Debian packages:
   `user://achievements.json`, announced by a notice sliding in at the top
   right (street test action `achievement:ID`; loading a save records what
   it earned unannounced; screenshot runs record nothing), and listed on
-  an Achievements screen from Settings (`achievements_panel.gd`, title
+  an Achievements screen on the title screen (`achievements_panel.gd`, title
   test action `achievements`), hidden ones as "Hidden achievement" until
   earned. Collections (`Game.check_collections()`) and being traced or
   flatlined are flags too (`design/steam.md`). Cloud saves are Steam

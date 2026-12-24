@@ -447,8 +447,10 @@ func test_action(action: String) -> void:
 		"save":
 			Game.save_game()
 		"achievement":
-			# achievement:ID shows its unlock notice (achievements.gd).
-			Achievements.notify(parts[1])
+			# achievement:ID[,ID...] shows their unlock notices, one after
+			# another (achievements.gd).
+			for id in parts[1].split(","):
+				Achievements.notify(id)
 		"flatline":
 			# As if a run jacked in from here had just flatlined.
 			Game.jack_out(false, "", 0, false, true)

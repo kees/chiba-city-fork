@@ -6,7 +6,7 @@
 ## pulled programs). What is earned is kept in user://achievements.json,
 ## across every save, the way Steam keeps it per account. A new unlock is
 ## announced at the top right (AchievementNotice); loading a save records
-## what it had already earned without announcing it. The Settings screen
+## what it had already earned without announcing it. The title screen
 ## lists them (AchievementsPanel). Screenshot runs (Game.saving_enabled
 ## off) record and announce nothing.
 extends Node
@@ -25,6 +25,9 @@ var _showing := false
 func _ready() -> void:
 	if not enabled():
 		return
+	# Notices slide in and out (tweens this node owns) while the game is
+	# paused too: a browser or the pause menu is open.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var spec = JSON.parse_string(FileAccess.get_file_as_string("res://data/steam.json"))
 	if spec is Dictionary:
 		_achievements = spec.get("achievements", [])
@@ -110,13 +113,16 @@ func _show_next() -> void:
 	layer.layer = 90
 	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	var notice := _notice(spec)
+	# Unseen until its size is known and it waits past the right edge.
+	notice.modulate.a = 0.0
 	layer.add_child(notice)
 	get_tree().root.add_child(layer)
-	Audio.play_sfx("win")
 	# Slide in from the right edge, wait, slide back out, then the next.
 	await get_tree().process_frame
 	var shown := notice.position.x
 	notice.position.x = shown + notice.size.x + 60
+	notice.modulate.a = 1.0
+	Audio.play_sfx("win")
 	var tw := create_tween()
 	tw.tween_property(notice, "position:x", shown, SLIDE).set_trans(Tween.TRANS_CUBIC) \
 		.set_ease(Tween.EASE_OUT)

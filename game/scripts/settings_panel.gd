@@ -83,13 +83,6 @@ func _ready() -> void:
 	licenses.custom_minimum_size = Vector2(220, 56)
 	licenses.pressed.connect(_open_licenses)
 	buttons.add_child(licenses)
-	# Steam lists achievements itself (steam.gd); every other build here.
-	if Achievements.enabled():
-		var achievements := Button.new()
-		achievements.text = "ACHIEVEMENTS"
-		achievements.custom_minimum_size = Vector2(260, 56)
-		achievements.pressed.connect(_open_achievements)
-		buttons.add_child(achievements)
 	back.grab_focus.call_deferred()
 
 	# The build an export stamped (tools/release.py, data/build.json);
@@ -109,11 +102,6 @@ func _ready() -> void:
 ## The licenses, over everything (LicensesPanel); Settings waits beneath.
 func _open_licenses() -> LicensesPanel:
 	return _open_over(LicensesPanel.new()) as LicensesPanel
-
-
-## The achievements, over everything (AchievementsPanel), the same way.
-func _open_achievements() -> AchievementsPanel:
-	return _open_over(AchievementsPanel.new()) as AchievementsPanel
 
 
 func _open_over(panel: Control) -> Control:
