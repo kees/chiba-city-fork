@@ -230,16 +230,21 @@ func rules() -> void:
 		harmless and held and not c.retained and c.integrity == 20,
 		"harmless %s, held %s, retained %s" % [harmless, held, c.retained])
 
-	# LEGAL's TERMS lock a program for three turns; LOOPHOLE lifts it.
+	# LEGAL's TERMS lock a program for three turns; LOOPHOLE lifts it. TERMS
+	# and ARBITRATE also deflect the next program, so a cheap one goes first,
+	# as a four-cycle deck can afford.
 	c = Combat.new("sunny_legal", DECK, {"SPIKE": 1, "MIRROR": 1, "LOOPHOLE": 1})
 	c.end_turn()                # TERMS
 	var termed := c.locked
 	c.end_turn()
-	c.end_turn()
+	c.end_turn()                # ARBITRATE
 	var held3 := c.locked == termed and termed != ""
+	var deflects := c.deflect_next
+	c.run("SPIKE")              # deflected
 	c.run("LOOPHOLE")
-	check("TERMS lock three turns; LOOPHOLE lifts them", held3 and c.locked == "",
-		"termed %s, held %s, now '%s'" % [termed, held3, c.locked])
+	check("TERMS lock three turns, the next program is deflected, and LOOPHOLE lifts them",
+		held3 and deflects and c.locked == "",
+		"termed %s, held %s, deflects %s, now '%s'" % [termed, held3, deflects, c.locked])
 
 	# The copy: READ makes its next hit +50%; COUNTER locks the habit for
 	# two player turns.
@@ -309,6 +314,20 @@ func fights() -> void:
 			var alone: Dictionary = d.measure_buys(target, ["raiju"], "greedy")
 			check("%s, the RAIJU alone: loses (%s)" % [target, alone.get("why", "")],
 				not alone["won"], "won round %d" % alone["rounds"])
+	# The fights that need a fourth cycle (eras.json fourth_cycle) are won
+	# with either route to it, the cycle splitter in the RAIJU's place, and
+	# lost by competent play with neither (make difficulty proves the loss
+	# with a beam search, from the previous era's purchases).
+	var routes: Array = d.fourth_cycle.get("routes", [])
+	for target in d.fourth_cycle.get("targets", []):
+		var typical: Array = d.era_of(target)["typical"]
+		var three: Array = typical.filter(func(id): return not id in routes)
+		var split: Dictionary = d.measure_buys(target, three + [routes[1]], "greedy")
+		check("%s, %s for the RAIJU, competent: won round %d, trace %d" % [target, routes[1],
+			split["rounds"], split["trace"]], split["won"], split.get("why", ""))
+		var none: Dictionary = d.measure_buys(target, three, "greedy")
+		check("%s, three cycles, competent: loses (%s)" % [target, none.get("why", "")],
+			not none["won"], "won round %d" % none["rounds"])
 	# Autopilot (never PROBE, never MIRROR) loses the late fights.
 	for target in ["mizuchi_ledger", "copy_duel", "finale"]:
 		var r: Dictionary = d.measure_buys(target, d.era_of(target)["typical"], "sloppy")

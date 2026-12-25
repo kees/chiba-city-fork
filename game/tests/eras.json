@@ -1,5 +1,5 @@
 {
-	"about": "Story eras for make difficulty (tools/difficulty.py, tests/difficulty.gd); design/combat.md explains them. budget: yen a player who does every paying job can have earned before the era's fights, not counting the repeatable job. typical: what that player has bought by then (shop ids: PROGRAM, PROGRAM:LEVEL, or a deck part); each era's purchases include the last era's. required: fights the story has no way around. starter_wins: fights the starting deck must win (the opening, before any money, and the repeatable job); every other fight it must lose. make difficulty also reports whether the previous era's purchases win.",
+	"about": "Story eras for make difficulty (tools/difficulty.py, tests/difficulty.gd); design/combat.md explains them. budget: yen a player who does every paying job can have earned before the era's fights, not counting the repeatable job. typical: what that player has bought by then (shop ids: PROGRAM, PROGRAM:LEVEL, or a deck part); each era's purchases include the last era's. required: fights the story has no way around. starter_wins: fights the starting deck must win (the opening, before any money, and the repeatable job); every other fight it must lose. make difficulty also reports whether the previous era's purchases win. fourth_cycle: fights only a four-cycle deck wins (user, 2026-12-24), with either route to the fourth cycle (the RAIJU, leaky, or Imai's cycle splitter, clean): make difficulty also searches down from the era's typical purchases with the cycle splitter in the RAIJU's place, and fails if any winning set it finds has neither, if either route fails to win, or if the previous era's purchases win.",
 	"eras": [
 		{"id": "opening", "budget": 0,
 			"targets": ["housing_registry", "sunny_support", "parking_authority"],
@@ -14,14 +14,19 @@
 			"targets": ["customs_ledger", "claims_ledger", "laundry_node", "clinic_network"],
 			"typical": ["DRILL:3", "SPIKE:3", "MIRROR:2", "PATCH:2", "DECOY"]},
 		{"id": "act2_late", "budget": 9300,
-			"targets": ["sunny_retention", "sunny_legal", "copy_duel"],
+			"targets": ["sunny_retention", "copy_duel"],
 			"typical": ["DRILL:3", "SPIKE:3", "MIRROR:2", "PATCH:2", "DECOY", "memory_1",
 				"GHOST:2"]},
-		{"id": "act3", "budget": 11600,
+		{"id": "act2_legal", "budget": 13300,
+			"targets": ["sunny_legal"],
+			"typical": ["DRILL:3", "SPIKE:3", "MIRROR:2", "PATCH:2", "DECOY", "memory_1",
+				"GHOST:2", "raiju"]},
+		{"id": "act3", "budget": 18600,
 			"targets": ["civil_registry", "finale"],
 			"typical": ["DRILL:3", "SPIKE:3", "MIRROR:2", "PATCH:2", "DECOY", "memory_1",
-				"GHOST:2", "SCRUB"]}
+				"GHOST:2", "raiju", "SCRUB"]}
 	],
+	"fourth_cycle": {"targets": ["sunny_legal", "finale"], "routes": ["raiju", "cycle_splitter"]},
 	"required": ["housing_registry", "copy_duel", "civil_registry", "finale"],
 	"starter_wins": ["housing_registry", "sunny_support", "parking_authority"],
 	"finale": ["kcf_sandbox", "kcf_core", "sunny_core"],

@@ -1,5 +1,5 @@
 {
-	"about": "The GOALS browser (goals_panel.gd; user, 2026-12-23): high-level targets for a player unsure what to do next, listed in this order, active ones first and completed ones greyed out below. A goal is shown once any of its show conditions holds, and completed once any of its done conditions holds. A condition is flags separated by spaces, each FLAG or !FLAG, all of which must hold, as in a scene effect's when; an empty condition always holds. A goal marked optional says so (none is, now). Investigating SUNNY ends, done, when stopping it begins. tools/simulate.py fails if a goal can never be shown or completed.",
+	"about": "The GOALS browser (goals_panel.gd; user, 2026-12-23): high-level targets for a player unsure what to do next, listed in this order, active ones first and completed ones greyed out below. A goal is shown once any of its show conditions holds, and completed once any of its done conditions holds. A condition is flags separated by spaces, each FLAG or !FLAG, all of which must hold, as in a scene effect's when; an empty condition always holds. A goal marked optional says so (none is, now). Investigating SUNNY ends, done, once Juno has all four tiers' proof (user, 2026-12-24; it used to end when stopping SUNNY began), or when the finale is won. tools/simulate.py fails if a goal can never be shown or completed.",
 	"goals": [
 		{"id": "capsule", "text": "Get back into your capsule",
 			"show": [""], "done": ["capsule_opened"]},
@@ -12,7 +12,7 @@
 		{"id": "face", "text": "Face the copy",
 			"show": ["knows_datacenter"], "done": ["copy_decided"]},
 		{"id": "investigate", "text": "Investigate SUNNY",
-			"show": ["juno_job"], "done": ["juno_paid4", "juno_job copy_decided"]},
+			"show": ["juno_job"], "done": ["juno_paid4", "sunny_beaten"]},
 		{"id": "sunny", "text": "Stop SUNNY",
 			"show": ["copy_decided"], "done": ["sunny_beaten"]}
 	]

@@ -270,6 +270,14 @@ pending resolution) or a staff badge (the break room empties during a
 fire drill, which SUNNY calls when someone rates the building one star
 at the lobby kiosk).
 
+Juno pays more for each tier's proof: ¥2,000, ¥3,000, ¥4,000, and
+¥5,000 for the legal policy (user, 2026-12-24; they were 2,000, 3,000,
+2,000, and nothing), and each tier is a little harder than the last;
+Legal, like the finale, needs a fourth cycle (`design/combat.md`). The
+"Investigate SUNNY" goal stays open until she has all four
+(`juno_paid4`), or the finale is won; it used to close as soon as "Stop
+SUNNY" began, with two tiers still to go.
+
 ## Leads
 
 | Flag | Meaning | Sources |

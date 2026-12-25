@@ -3,6 +3,10 @@
 		"name": "Kuroda's business card",
 		"desc": "Mizuchi Asset Recovery, Collections Division. KURODA, Senior Agent. On the back, in neat pen: \"Client of mine. Please extend every courtesy.\""
 	},
+	"coaster": {
+		"name": "Juno's coaster",
+		"desc": "A Faraday coaster with Juno's handwriting on the back: clear this batch of parking tickets from {job_parking}. She takes it back when the batch is done."
+	},
 	"bidder_paddle": {
 		"name": "Bidder paddle No. 88",
 		"desc": "A Mizuchi Auction House bidder paddle, registered to a company that dissolved in 2061. The registration never expired. Tokiwa sold it as a souvenir."

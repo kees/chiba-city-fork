@@ -75,7 +75,10 @@ Act 2). Twelve ICE targets in `game/data/ice.json`, each teaching a rule
 (deflect, quizzes, multi-turn locks, seizing, mimicry, the copy
 countering the player's most used program). Upgrades are required (user,
 2026-12-21): from the bank on, the starting deck loses every fight, and
-each era's fights need that era's purchases; Juno's parking tickets
+each era's fights need that era's purchases, and SUNNY's Legal tier and
+the finale need a fourth cycle, from the RAIJU or Imai's cycle splitter
+(user, 2026-12-24; Juno pays ¥2,000 to ¥5,000 for tiers one to four,
+each harder than the last; `design/combat.md`); Juno's parking tickets
 (`parking_authority`, ¥250 a run, on her tab) are a repeatable job so
 money can always be earned; Juno assigns each run, at random, to a
 different jack-in point the player can use, whose jack opens only until
@@ -201,7 +204,8 @@ Next steps:
 6. The GOALS browser (built 2026-12-23) holds seven goals: the
    capsule, who bought the backup, the claim, where the copy hides,
    facing it (the data center, the duel, and the decision), investigating
-   SUNNY (done once stopping SUNNY begins), and stopping SUNNY (Kanshin
+   SUNNY (done once Juno has all four tiers' proof, or the finale is won;
+   user, 2026-12-24), and stopping SUNNY (Kanshin
    and the name included). Goals considered and left out for now (user):
    the operator license, the bank, the medical record, the two routes to
    the data center, getting into the data center or Kanshin, the

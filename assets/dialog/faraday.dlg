@@ -77,13 +77,15 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
 * [sunny_proof3] [!juno_paid3] I got into the retention office. #id:faraday.476c6a
     juno: Customers kept on hold until they stopped trying to leave. That's not a policy. That's a trap with music. #id:faraday.dd4f0b
     juno: Wada will want this for the case. So do I. Here, for the trouble. #id:faraday.9ef8da
-    $ money 2000
+    $ money 4000
     $ set juno_paid3
     -> juno_menu
 * [sunny_proof4] [!juno_paid4] I've got SUNNY's legal policy. #id:faraday.7e4826
     : Juno reads the line twice: dissatisfied customers may be resolved by any means available. Then she reads the signatures. #id:faraday.49e762
     juno: Signed. Every page. They didn't even hide it behind a subsidiary. #id:faraday.e84ff7
     juno: With this, the Board doesn't just open a case. It can make SUNNY answer for itself. Make it look at what it did. #id:faraday.0bc278
+    juno: Here. The rest of the tip jar, and some of the register. The register will forgive me. It's an older model. #id:faraday.39c85a
+    $ money 5000
     $ set juno_paid4
     -> juno_menu
 * [knows_license] [!juno_tickets] Know any work that pays? #id:faraday.fb69fa
@@ -94,6 +96,9 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
     $ job parking
     $ note parking_job
     : Juno writes on a coaster and slides it over: clear the first batch from {job_parking}. #id:faraday.30bda5
+    # The coaster names the run's place in ITEMS until the run is won
+    # (jobs.json "item").
+    $ give coaster
     -> juno_menu
 * [parking_active] Where do I clear this batch from? #id:faraday.9fe637
     juno: I wrote it on a coaster. You were holding the coaster. #id:faraday.66c611
@@ -103,6 +108,7 @@ juno: Copper in the walls, copper in the floor. Nothing gets in or out. Includin
     juno: Always. My regulars park like it's a hobby. #id:faraday.605bff
     $ job parking
     : She writes on a fresh coaster and takes the old one back: clear this batch from {job_parking}. #id:faraday.763575
+    $ give coaster
     -> juno_menu
 * [!knows_tokiwa] I need programs. And I'm short on money. #id:faraday.f0f014
     juno: Then you want Tokiwa. Hoshikuzu Pachinko, across the street from the Starlight. She runs the prize window. #id:faraday.054cce

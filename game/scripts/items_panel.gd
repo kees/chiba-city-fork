@@ -48,7 +48,8 @@ func _ready() -> void:
 		var box := VBoxContainer.new()
 		box.add_theme_constant_override("separation", 2)
 		box.add_child(Game.titled(spec["name"], id in fresh))
-		var desc := _label(spec["desc"], 20, Game.COLOR_DIM, Game.FONT_BODY)
+		# Tokens fill in as in dialog: Juno's coaster names its run's place.
+		var desc := _label(Game.format_text(spec["desc"]), 20, Game.COLOR_DIM, Game.FONT_BODY)
 		desc.custom_minimum_size = Vector2(900, 0)
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(desc)

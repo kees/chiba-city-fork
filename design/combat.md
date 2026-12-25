@@ -163,8 +163,24 @@ last era's.
 | Act 1 (street open) | `bank_ledger` | ¥2,500 (Juno's 2,000 for tier 1, Tokiwa's 500) | DRILL II, SPIKE II (¥1,600) |
 | Early Act 2 | `sunny_escalation`, `licensing_bureau`, `mizuchi_ledger` | ¥4,800 (the bank's 3,000 less Tokiwa's 900) | + MIRROR II, PATCH II, DECOY (¥3,900) |
 | Mid Act 2 | `customs_ledger`, `claims_ledger`, `laundry_node`, `clinic_network` | ¥7,800 (Juno's 3,000 for tier 2) | + DRILL III, SPIKE III, licensed (¥6,800) |
-| Late Act 2 | `sunny_retention`, `sunny_legal`, `copy_duel` | ¥9,300 (the laundry's 1,500) | + memory expansion, GHOST II (¥9,300) |
-| Act 3 | `civil_registry`, the finale chain (`kcf_sandbox`, `kcf_core`, `sunny_core`) | ¥11,600 (Juno's 2,000 for tier 3, Gonda's 300) | + SCRUB (¥10,400) |
+| Late Act 2 | `sunny_retention`, `copy_duel` | ¥9,300 (the laundry's 1,500) | + memory expansion, GHOST II (¥9,300) |
+| Legal (after Retention) | `sunny_legal` | ¥13,300 (Juno's 4,000 for tier 3) | + the RAIJU (¥13,300) |
+| Act 3 | `civil_registry`, the finale chain (`kcf_sandbox`, `kcf_core`, `sunny_core`) | ¥18,600 (Juno's 5,000 for tier 4, Gonda's 300) | + SCRUB (¥14,400) |
+
+Legal and the finale need a fourth cycle (user, 2026-12-24; eras.json
+`fourth_cycle`), from either route: the RAIJU (cheap once the Director
+has called, but leaky) or Dr. Imai's cycle splitter (clean, behind the
+clinic record and the license). Their deflects ("your next program does
+nothing": Legal's terms and arbitration; SUNNY's greeting, "Did you
+mean...?", and hold) cost a three-cycle deck a third of its turn, while
+a four-cycle deck feeds them a one-cycle program and still does three
+cycles' work. `make difficulty` searches each fight a fourth time, down
+from the typical purchases with the cycle splitter in the RAIJU's place,
+and fails if a winning set has neither route, if either never wins, or
+if three-cycle purchases from the previous era win; `make test` checks
+competent play wins with the cycle splitter and loses with three
+cycles. The typical RAIJU decks win both with little to spare: its leak
+puts the finale's trace at 98.
 
 Required fights (no other way past them): the housing registry, the copy,
 the civil registry (unless the copy keeps the name, a choice that cannot
@@ -184,7 +200,7 @@ need the clinic record (the clinic network). With the parking job, a
 player who spends everything (the extension fee, the VIP room, booth
 fees, trace fines) can always earn it back.
 
-### Measured (2026-12-21)
+### Measured (2026-12-21; SUNNY's tiers, the civil registry, and the finale 2026-12-24)
 
 Rounds to win (r), integrity left (i), trace at the end (t), from `make
 difficulty`. The typical purchases' competent result is the experience
@@ -198,18 +214,18 @@ knows the pattern.
 | `sunny_support` | 8 / 26 / 8 | r6 i20 | - | r5 i10 | r5 i15 | none |
 | `parking_authority` | 6 / 18 / 8 | r3 i20 | - | r3 i17 | r4 i18 | none |
 | `bank_ledger` | 10 / 53 / 12 | traced | - | traced | r6 i13 t82 | ¥700: SPIKE II |
-| `sunny_escalation` | 19 / 60 / 12 | flatlined | flatlined | flatlined | r8 i12 t84 | ¥2,200: DRILL II, SPIKE II, MIRROR II |
+| `sunny_escalation` | 19 / 60 / 12 (REFER 32) | flatlined | flatlined | flatlined | r8 i12 t84 | ¥3,000: DRILL II, SPIKE II, MIRROR II, PATCH II |
 | `licensing_bureau` | 21 / 83 / 16 | flatlined | flatlined | flatlined | r7 i20 t96 | ¥2,200: DRILL II, SPIKE II, MIRROR II |
 | `mizuchi_ledger` | 19 / 58 / 10 | flatlined | flatlined | flatlined | r8 i13 t90 | ¥2,200: DRILL II, SPIKE II, MIRROR II |
 | `customs_ledger` | 24 / 60 / 14 | flatlined | traced | flatlined | r7 i14 t94 | ¥3,800: DRILL II, SPIKE III, DECOY |
 | `claims_ledger` | 23 / 74 / 8 | flatlined | r10 i16 | flatlined | r8 i12 t76 | ¥1,600: DRILL II, SPIKE II |
 | `laundry_node` | 19 / 60 / 14 | flatlined | traced | traced | r7 i6 t90 | ¥2,600: DRILL II, SPIKE II, GHOST II |
 | `clinic_network` | 19 / 60 / 14 | flatlined | r8 i10 | flatlined | r7 i20 t90 | ¥2,200: DRILL II, SPIKE II, MIRROR II |
-| `sunny_retention` | 18 / 66 / 14 | traced | r6 t86 | traced | r6 t86 | ¥2,900: DRILL II, SPIKE III |
-| `sunny_legal` | 18 / 62 / 12 | flatlined | r7 t96 | flatlined | r7 i6 t96 | ¥2,500: DRILL II, SPIKE II, DECOY |
+| `sunny_retention` | 18 / 72 / 14 | traced | r6 t86 | traced | r7 t80 | ¥3,900: DRILL II, SPIKE III, GHOST II |
+| `sunny_legal` | 20 / 74 / 12 (two deflects) | flatlined | flatlined | flatlined | r7 i2 t86 (RAIJU); r6 t76 (cycle splitter) | ¥9,000: the RAIJU, DRILL III, MIRROR II, GHOST II, DECOY; ¥10,000 with the cycle splitter |
 | `copy_duel` | 17 / 74 / 16 | flatlined | r8 i14 | flatlined | r8 i8 t92 | ¥3,800: DRILL III, SPIKE II, MIRROR II |
-| `civil_registry` | 23 / 72 / 12 | traced | r7 i11 | flatlined | r9 i20 t92 | ¥4,000: DRILL II, SPIKE II, DECOY, memory |
-| finale chain | 17 / 60, 17 / 65, 22 / 79, all 10 | traced | r22 i20 | flatlined | r21 i9 t80 | ¥2,300: SPIKE II, MIRROR II, GHOST II (32 rounds) |
+| `civil_registry` | 23 / 72 / 12 | traced | r6 i20 | r7 i2 (with the RAIJU) | r7 i11 t54 | ¥4,000: DRILL II, SPIKE II, DECOY, memory (three cycles) |
+| finale chain | 17 / 60 / 10, 17 / 65 / 10 (RESOLVE 16), 22 / 96 / 11 (three deflects) | traced | r17 i20 (with the RAIJU) | flatlined | r17 i11 t98 (RAIJU); r15 t76 (cycle splitter) | ¥5,900: the cycle splitter, DRILL II (25 rounds); ¥7,500 with the RAIJU |
 
 What the numbers mean:
 
@@ -218,8 +234,15 @@ What the numbers mean:
 - Competent play with the typical purchases takes six to nine rounds
   from the bank on and ends with little to spare: trace in the 80s and
   90s, or a third of the integrity left. The finale chain ends a
-  competent player on 9 of 20.
-- Autopilot loses every fight from the bank on.
+  competent player with the RAIJU on 11 of 20 and trace at 98.
+- SUNNY's tiers rise in turn: the cheapest winning purchases go ¥3,000,
+  ¥3,900, then ¥9,000 for Legal, which, like the finale, needs a fourth
+  cycle (see "Eras"), and Juno pays ¥2,000, ¥3,000, ¥4,000, and ¥5,000.
+- Autopilot loses every fight from the bank on, but the civil registry
+  with Act 3's RAIJU (round 7, 2 integrity left): a fourth cycle makes a
+  three-cycle fight easier, as an upgrade should. Raising its core
+  until autopilot lost (to 77) made its cheapest winning set need GHOST
+  II too, which only the more deliberate players have, so it stays.
 - From the bank to mid Act 2, the previous era's purchases lose too (but
   the REPOSSESSOR and TRIAGE, which a perfect player can win with early
   Act 2's). After the licensed tiers the shops sell nothing that
@@ -227,10 +250,10 @@ What the numbers mean:
   mid Act 2's purchases; they are still harder than the early fights
   for the same deck.
 - The cheapest winning sets are what perfect play with full knowledge
-  of the pattern needs, and take long, close fights (the finale's ¥2,300
-  set needs 32 rounds). Every required fight's set is well inside its
+  of the pattern needs, and take long, close fights (the finale's ¥5,900
+  set needs 25 rounds). Every required fight's set is well inside its
   era's budget.
-- The big hits (SUNNY tier two's REFER 30, the examiner's failing grade
+- The big hits (SUNNY tier two's REFER 32, the examiner's failing grade
   22, SUNNY's RESOLVE 23) are what make MIRROR II, PATCH II, and DECOY
   necessary.
 - Seizing ICE take the costliest program. For the starting deck that is

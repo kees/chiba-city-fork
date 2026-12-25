@@ -328,6 +328,8 @@ func give_item(id: String) -> void:
 		push_error("unknown item: %s" % id)
 		return
 	set_flag("item_" + id)
+	# Given again (a fresh coaster), it is new again.
+	read_items.erase(id)
 	toast("Received: %s" % item_specs()[id]["name"])
 	journal_changed.emit()
 
@@ -902,10 +904,14 @@ func load_game(path := SAVE_PATH) -> bool:
 		var when: String = note_specs()[id].get("when", "")
 		if when != "" and flags.get(when, false):
 			flags["note_" + id] = true
-	# A run assigned before assignments were marked open is open.
+	# A run assigned before assignments were marked open is open, and one
+	# out before its item existed (Juno's coaster) comes with it.
 	for job in job_specs():
 		if job_place(job) != "":
 			flags[job + "_active"] = true
+			var item: String = job_specs()[job].get("item", "")
+			if item != "":
+				flags["item_" + item] = true
 	# Kuroda stood in the hallway from the start until version 3, when he
 	# began waiting for the hatch to refuse the player.
 	if int(data.get("version", 0)) < 3:
@@ -1323,7 +1329,8 @@ func assign_job(job: String) -> void:
 	set_flag(job + "_active")
 
 
-## Close a job's run once won: its jack shuts, and the giver has the next.
+## Close a job's run once won: its jack shuts, the giver has the next, and
+## the item naming its place (jobs.json "item", Juno's coaster) goes back.
 func finish_job(job: String) -> void:
 	var now := job_place(job)
 	if now == "":
@@ -1331,6 +1338,9 @@ func finish_job(job: String) -> void:
 	set_flag("%s_at_%s" % [job, now], false)
 	set_flag("%s_last_%s" % [job, now])
 	set_flag(job + "_active", false)
+	var item: String = job_specs()[job].get("item", "")
+	if item != "" and has_flag("item_" + item):
+		take_item(item)
 
 
 # ------------------------------------------------------------------ theme

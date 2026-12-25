@@ -684,10 +684,13 @@ def job_outcomes(st, job):
 
 def finish_job(st, job):
     """A won run closes (Game.finish_job): its jack shuts, it becomes the
-    last place, and the giver has the next."""
+    last place, the giver has the next, and the item naming its place
+    (Juno's coaster) goes back."""
     for loc in jobs[job]["places"]:
         if has(st, f"{job}_at_{loc}"):
             st = setf(setf(st, f"{job}_at_{loc}", False), f"{job}_last_{loc}")
+    if jobs[job].get("item"):
+        st = setf(st, "item_" + jobs[job]["item"], False)
     return setf(st, f"{job}_active", False)
 
 
@@ -1024,12 +1027,22 @@ def progress(st):
     return bin(st.flags).count("1")
 
 
-def solve(start, budget):
+def states_to(parent, st):
+    """The states on the way to st, from the search's start, st included."""
+    out = [st]
+    while parent.get(st):
+        st = parent[st][0]
+        out.append(st)
+    return list(reversed(out))
+
+
+def solve(start, budget, trail=None):
     """Best-first search from start toward the ending, most progress
     first. Returns (path, exhausted): path is the clicks to the ending, or
     to a state already proven to reach it (GOOD), or None; exhausted is
     True when every reachable state was searched, so a None path is a
-    proven deadlock rather than a budget limit."""
+    proven deadlock rather than a budget limit. A list given as trail
+    receives the states along the path."""
     import heapq
     if start in GOOD:
         return [], True
@@ -1042,11 +1055,15 @@ def solve(start, budget):
             step = f"{st.loc}:{hid}"
             if kind == "goal":
                 mark_good(parent, st)
+                if trail is not None:
+                    trail.extend(states_to(parent, st))
                 return path_to(parent, st) + [step], True
             if nst not in parent:
                 parent[nst] = (st, step)
                 if nst in GOOD:
                     mark_good(parent, nst)
+                    if trail is not None:
+                        trail.extend(states_to(parent, nst))
                     return path_to(parent, nst), True
                 if len(parent) > budget:
                     return None, False
@@ -1144,11 +1161,16 @@ def seek_task(task):
 
 def reach_task(task):
     """Search for a state whose conversation records key in a coverage set
-    (the searches record coverage as they compute successors)."""
-    start, kind, key, budget = task
+    (the searches record coverage as they compute successors): from the
+    first start with the whole budget, then from each later one with an
+    eighth of it, until one does."""
+    starts, kind, key, budget = task
     seen = {"node": seen_nodes, "fight": seen_fights, "flag": seen_flags,
             "location": seen_locations}[kind]
-    seek(start, lambda s: key in seen, budget)
+    for i, start in enumerate(starts):
+        if key in seen:
+            break
+        seek(start, lambda s: key in seen, budget if i == 0 else budget // 8)
     return key in seen, coverage()
 
 
@@ -1199,21 +1221,30 @@ def directed(count, length, budget, seed=2):
     return (*walks(tasks), missing)
 
 
-def reach_unreached(budget):
+def reach_unreached(budget, route_states=()):
     """Search directly for every dialog node, fight, location, and item
     nothing has reached yet. Coverage would otherwise depend on how far
     the searches happened to wander, and each stops as soon as it meets a
-    state proven to reach the ending."""
+    state proven to reach the ending. Each search starts at the beginning
+    and, failing that, from states along the solver's route to the ending,
+    latest first: content off that route late in the story (the civil
+    registry, when the route gives the copy the name) can lie beyond what
+    a search from the beginning covers, the money a player can hold
+    multiplying the states, yet a few clicks from a state on the route."""
     start = arrive(State(START, 0, START_MONEY), START)[0][1]
-    tasks = ([(start, "node", (f, n), budget) for f, ns in dialogs.items() for n in ns
+    starts = [start] + list(route_states)[::-1][::5]
+    tasks = ([(starts, "node", (f, n), budget) for f, ns in dialogs.items() for n in ns
               if (f, n) not in seen_nodes]
-             + [(start, "fight", t, budget) for t in ice if t not in seen_fights]
-             + [(start, "location", loc, budget) for loc in locations
+             + [(starts, "fight", t, budget) for t in ice if t not in seen_fights]
+             + [(starts, "location", loc, budget) for loc in locations
                 if loc not in seen_locations]
-             + [(start, "flag", "item_" + i, budget) for i in items
+             + [(starts, "flag", "item_" + i, budget) for i in items
                 if "item_" + i not in seen_flags]
-             + [(start, "flag", f, budget) for a in achievements
-                if not any(f in seen_flags for f in a["flags"]) for f in a["flags"]])
+             # Not the collections, computed from what the player owns
+             # (Game.check_collections) and judged in report_coverage.
+             + [(starts, "flag", f, budget) for a in achievements
+                if not any(f in seen_flags for f in a["flags"]) for f in a["flags"]
+                if not f.startswith("collected_")])
     run_tasks(reach_task, tasks)
 
 
@@ -1235,7 +1266,8 @@ def main():
     failed = False
 
     start = arrive(State(START, 0, START_MONEY), START)[0][1]
-    route, _ = solve(start, 2_000_000)
+    route_states = []
+    route, _ = solve(start, 2_000_000, route_states)
     if route is None:
         print("FAIL: the ending is unreachable")
         failed = True
@@ -1275,7 +1307,7 @@ def main():
         print(f"note: {len(undecided)} states from the job places too large to decide")
         for st, path in undecided[:3]:
             report_state(st, path)
-    reach_unreached(2_000_000)
+    reach_unreached(2_000_000, route_states)
     report_coverage(failed)
 
 

@@ -33,6 +33,9 @@ var eras: Array = []
 var required: Array = []
 var starter_wins: Array = []
 var finale: Array = []
+## Fights only a four-cycle deck wins, and the routes to the fourth cycle:
+## {"targets": [...], "routes": [RAIJU, cycle splitter]} (eras.json).
+var fourth_cycle: Dictionary = {}
 ## Everything the shops sell that changes a deck: id -> {price, requires,
 ## after}. Ids are PROGRAM (bought), PROGRAM:LEVEL (an upgrade), or a deck
 ## part's id; "after" is the purchase this one needs first.
@@ -46,6 +49,7 @@ func _init() -> void:
 	required = spec["required"]
 	starter_wins = spec["starter_wins"]
 	finale = spec["finale"]
+	fourth_cycle = spec.get("fourth_cycle", {})
 	var shops: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
 		"res://data/shops.json"))
 	# A purchase's requires lists the flags it needs: its own, and the one

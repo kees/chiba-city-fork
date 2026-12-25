@@ -2,11 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Measure every ICE fight against the decks of its era (make difficulty).
 
-Runs game/tests/difficulty_test.gd three times per target, all in
+Runs game/tests/difficulty_test.gd four times per target, all in
 parallel: the base measurements (the starting deck, the previous era's
-purchases, and the era's typical ones) and the two searches for the
-cheapest winning purchases, one down from the typical purchases and one
-down from everything on open sale. Then it merges the results into
+purchases, and the era's typical ones) and the searches for the cheapest
+winning purchases, one down from the typical purchases, one down from
+everything on open sale, and one (only for fights that need a fourth
+cycle) down from the typical purchases with the cycle splitter in the
+RAIJU's place. Then it merges the results into
 game/tests/difficulty.json, which tools/simulate.py reads: per fight,
 whether the starting deck wins and the cheapest purchase sets the beam
 search proved winning. Eras, budgets, and typical purchases are in
@@ -25,7 +27,11 @@ one ICE re-measures only its fight; --fresh measures everything again.
 
 Fails (exit 1) if the starting deck wins a fight it must lose (every fight
 but the opening and the repeatable job), loses one it must win, or if no
-purchase set within the era's budget wins a required fight.
+purchase set within the era's budget wins a required fight. For a fight
+that needs a fourth cycle (eras.json fourth_cycle: Legal and the finale),
+a fourth search starts from the typical purchases with Imai's cycle
+splitter in the RAIJU's place, and it fails if a winning set has neither,
+if either route never wins, or if the previous era's purchases win.
 """
 
 import concurrent.futures as cf
@@ -45,8 +51,9 @@ TIMEOUT = 5400          # seconds per target
 # measured on other versions of them.
 INPUTS = ["data/ice.json", "data/programs.json", "data/shops.json", "scripts/combat.gd",
           "tests/difficulty.gd", "tests/difficulty_test.gd", "tests/eras.json"]
-# The parts of one target's measurement (difficulty_test.gd --part).
-PARTS = ["base", "typical", "open"]
+# The parts of one target's measurement (difficulty_test.gd --part); the
+# splitter search applies only to fights that need a fourth cycle.
+PARTS = ["base", "typical", "open", "splitter"]
 CACHE = OUT / "cache"
 
 
@@ -117,16 +124,17 @@ def measure(task):
 
 def merge(parts):
     """A target's row from its parts: the base measurements, and the sets
-    the two searches found (unless the starting deck wins), once each."""
+    the searches found (unless the starting deck wins), once each; which
+    search found each is kept as "start"."""
     row = dict(parts["base"])
     row["sets"] = []
     if not row["starter"]["won"]:
         seen = set()
-        for part in ("typical", "open"):
+        for part in ("typical", "open", "splitter"):
             m = parts[part].get("set") or {}
             if m and json.dumps(m["buys"]) not in seen:
                 seen.add(json.dumps(m["buys"]))
-                row["sets"].append(m)
+                row["sets"].append(dict(m, start=part))
     return row
 
 
@@ -181,6 +189,20 @@ def main():
             failures.append(f"{target}: the starting deck must win it, and lost")
         if target not in eras["starter_wins"] and row["starter"]["won"]:
             failures.append(f"{target}: the starting deck wins it without upgrades")
+        fourth = eras.get("fourth_cycle", {})
+        if target in fourth.get("targets", []):
+            routes = fourth["routes"]
+            for s in row["sets"]:
+                if not any(r in s["buys"] for r in routes):
+                    failures.append(f"{target}: wins without a fourth cycle: "
+                                    + ", ".join(s["buys"]))
+            for route in routes:
+                if not any(route in s["buys"] for s in row["sets"]):
+                    failures.append(f"{target}: no winning set found with {route}")
+            if row["previous"].get("won") and not any(
+                    r in row.get("previous_buys", []) for r in routes):
+                failures.append(f"{target}: the previous era's three-cycle purchases win it "
+                                f"({cell(row['previous'])})")
         if target in eras["required"] and not row["starter"]["won"]:
             if not cheapest:
                 failures.append(f"{target}: no purchase set wins it")

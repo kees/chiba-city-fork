@@ -1,7 +1,8 @@
 {
 	"parking": {
-		"_doc": "Juno's parking tickets. Juno assigns each run ($ job parking) to one of these places, at random among those the player can use now (its map place is shown and its needs are held), never where the last run was unless nothing else is open: parking_at_LOCATION opens that place's jack and parking_active marks the run out. Winning a run against ice closes it: parking_at_ becomes parking_last_ and parking_active clears, and Juno has the next. where fills {job_parking}.",
+		"_doc": "Juno's parking tickets. Juno assigns each run ($ job parking) to one of these places, at random among those the player can use now (its map place is shown and its needs are held), never where the last run was unless nothing else is open: parking_at_LOCATION opens that place's jack and parking_active marks the run out. Winning a run against ice closes it: parking_at_ becomes parking_last_ and parking_active clears, and Juno has the next. where fills {job_parking}. item is what the player carries while a run is out, naming its place (Juno's coaster, given with each assignment in the dialog): winning the run takes it back.",
 		"ice": "parking_authority",
+		"item": "coaster",
 		"places": {
 			"hotel_corridor": {"needs": [], "where": "the NetBooth on floor nine of the Starlight"},
 			"pachinko": {"needs": ["tokiwa_deal"], "where": "Tokiwa's booth at Hoshikuzu Pachinko"},

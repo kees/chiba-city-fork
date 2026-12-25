@@ -546,7 +546,7 @@
         "type": "cmd",
         "cmd": "money",
         "args": [
-         "2000"
+         "4000"
         ]
        },
        {
@@ -593,6 +593,19 @@
         "speaker": "juno",
         "text": "With this, the Board doesn't just open a case. It can make SUNNY answer for itself. Make it look at what it did.",
         "id": "faraday.0bc278"
+       },
+       {
+        "type": "line",
+        "speaker": "juno",
+        "text": "Here. The rest of the tip jar, and some of the register. The register will forgive me. It's an older model.",
+        "id": "faraday.39c85a"
+       },
+       {
+        "type": "cmd",
+        "cmd": "money",
+        "args": [
+         "5000"
+        ]
        },
        {
         "type": "cmd",
@@ -667,6 +680,13 @@
         "id": "faraday.30bda5"
        },
        {
+        "type": "cmd",
+        "cmd": "give",
+        "args": [
+         "coaster"
+        ]
+       },
+       {
         "type": "goto",
         "node": "juno_menu"
        }
@@ -732,6 +752,13 @@
         "speaker": "",
         "text": "She writes on a fresh coaster and takes the old one back: clear this batch from {job_parking}.",
         "id": "faraday.763575"
+       },
+       {
+        "type": "cmd",
+        "cmd": "give",
+        "args": [
+         "coaster"
+        ]
        },
        {
         "type": "goto",

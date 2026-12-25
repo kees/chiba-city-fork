@@ -7,13 +7,14 @@
 ##
 ##   godot --headless --path game --script res://tests/difficulty_test.gd \
 ##       -- --only=TARGET [--report=OUT.json] [--beam=N] [--ice=TRIAL.json] \
-##       [--no-sets] [--part=base|typical|open]
+##       [--no-sets] [--part=base|typical|open|splitter]
 ##
 ## --ice merges trial numbers over ice.json; --no-sets skips the purchase
 ## search. --part measures one part, as tools/difficulty.py runs them in
 ## parallel: base (everything but the purchase search), or one search for
-## the cheapest winning set, down from the era's typical purchases or from
-## everything on open sale ({"set": ...}). Prints rounds (r), integrity
+## the cheapest winning set, down from the era's typical purchases, from
+## everything on open sale, or from the typical purchases with the cycle
+## splitter for the RAIJU ({"set": ...}). Prints rounds (r), integrity
 ## left (i), and trace at the end (t) per policy.
 extends SceneTree
 
@@ -52,7 +53,7 @@ func _initialize() -> void:
 		for target in era["targets"]:
 			if only != "" and target != only:
 				continue
-			if part == "typical" or part == "open":
+			if part in ["typical", "open", "splitter"]:
 				rows[target] = {"set": search(d, era, target, part)}
 			else:
 				rows[target] = measure_target(d, era, previous, target, sets and part == "")
@@ -88,7 +89,7 @@ func measure_target(d, era: Dictionary, previous: Array, target: String,
 	row["sets"] = []
 	if sets and not row["starter"]["won"]:
 		var seen := {}
-		for start in ["typical", "open"]:
+		for start in ["typical", "open", "splitter"]:
 			var m := search(d, era, target, start)
 			if m.is_empty() or seen.has(str(m["buys"])):
 				continue
@@ -98,11 +99,19 @@ func measure_target(d, era: Dictionary, previous: Array, target: String,
 
 
 ## The cheapest winning set found descending from the era's typical
-## purchases ("typical") or from everything the shops sell without a
-## license or a clinic record ("open"); {} if that start does not win.
+## purchases ("typical"), from everything the shops sell without a license
+## or a clinic record ("open"), or, for a fight that needs a fourth cycle
+## (eras.json fourth_cycle), from the typical purchases with the other
+## route to it, the cycle splitter, in the RAIJU's place ("splitter");
+## {} if that start does not win, or does not apply.
 func search(d, era: Dictionary, target: String, start: String) -> Dictionary:
 	var buys: Array = era["typical"]
-	if start == "open":
+	if start == "splitter":
+		var routes: Array = d.fourth_cycle.get("routes", [])
+		if not target in d.fourth_cycle.get("targets", []) or routes.size() < 2:
+			return {}
+		buys = buys.filter(func(id): return id != routes[0]) + [routes[1]]
+	elif start == "open":
 		buys = d.catalog.keys().filter(func(id): return d.closure([id]).all(
 			func(x): return d.catalog[x]["requires"].is_empty()))
 	var m: Dictionary = d.minimal_set(target, buys)
