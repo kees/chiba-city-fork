@@ -6,6 +6,8 @@
 # the ledger and to Juno's parking runs. Ebara offers the stamp only to a
 # player who asked Fuse about his stamps (asked_fuse_stamps), whose clue
 # is the word SOLD (user, 2026-12-23: naming auction houses gave it away).
+# A player who read the manifest through the kiosk can still give him the
+# stamp (user, 2026-12-24), and he repays it with the copy's own visit.
 
 === intro
 : Harbor Customs after midnight. Sodium light turns the rain orange. Containers stand in stacks like a city that gave up on windows. #id:harbor.46d2e7
@@ -37,14 +39,10 @@ fuse: Bonded area. State your business, your paperwork, and your reason for exis
     -> fuse_menu
 * [fuse_reason] [!manifest_found] I need to see manifest 7713. #id:harbor.112e5a
     if item_sold_stamp
-        : You set Mizuchi's SOLD AS IS stamp on the sill. Fuse goes very still. #id:harbor.978e9c
-        fuse: The old die. Red ink. The S is cracked; they replaced it in the spring. I have every Mizuchi stamp but this one. #id:harbor.62de68
-        fuse: Manifests are confidential. Gifts are not. I'll read it aloud, to myself, while you stand there. #id:harbor.dae836
-        $ take sold_stamp
-        $ set manifest_found
-        -> fuse_reads
+        -> fuse_stamp
     fuse: Manifests are confidential. I could be persuaded by a stamp I don't own. I own most stamps. #id:harbor.fe8b99
-    : The SUNNY kiosk in the yard blinks. It is wired into everything here, including, presumably, customs. #id:harbor.c58f2e
+    # No pointer to the kiosk: it stands in the yard to be found. His
+    # refusal opens its port to the ledger.
     $ set kiosk_hint
     -> fuse_menu
 * [kiosk_hint] [!asked_fuse_stamps] You collect stamps? #id:harbor.ae0d59
@@ -52,9 +50,31 @@ fuse: Bonded area. State your business, your paperwork, and your reason for exis
     fuse: Every agency in Chiba has a stamp, and every stamp has a story. Mostly the story is "someone was told no." #id:harbor.e22b2f
     fuse: The best ones end an argument in one word. SOLD, for instance. Final, red, and legally binding on everybody except whoever owns the stamp. #id:harbor.988152
     -> fuse_menu
+# A player who read the manifest through the kiosk can still bring him
+# Ebara's stamp, as a gift.
+* [manifest_found] [item_sold_stamp] I brought you a stamp. #id:harbor.6f3216
+    -> fuse_stamp
 * That's all. #id:harbor.6abad5
     fuse: Stay inside the painted lines. The forklift reports people. #id:harbor.438992
     -> END
+
+# Ebara's SOLD AS IS stamp: the price of the manifest, or, once the kiosk
+# has given it up, a gift he repays with what the copy asked him.
+=== fuse_stamp
+: You set Mizuchi's SOLD AS IS stamp on the sill. Fuse goes very still. #id:harbor.978e9c
+fuse: The old die. Red ink. The S is cracked; they replaced it in the spring. I have every Mizuchi stamp but this one. #id:harbor.62de68
+$ take sold_stamp
+if manifest_found
+    $ set fuse_gift
+    fuse: You've already read seventy-seven thirteen. The kiosk logs everyone it thanks for their patience. It thanked you for eleven minutes. #id:harbor.0dbc44
+    fuse: So this is not a bribe. It's a gift. Nobody brings me gifts. People bring me forms. #id:harbor.752079
+    fuse: A gift wants a receipt. Three weeks ago, someone with your face asked me whether that shipment could be recalled. #id:harbor.285b13
+    fuse: I said only whoever signed for it can recall it. They said, "Thank you, Inspector Fuse." Nobody says my name. #id:harbor.83bdf8
+    $ note copy_recall
+    -> fuse_menu
+fuse: Manifests are confidential. Gifts are not. I'll read it aloud, to myself, while you stand there. #id:harbor.dae836
+$ set manifest_found
+-> fuse_reads
 
 === fuse_reads
 : He opens a binder without looking at it and reads to the window glass. #id:harbor.f77737

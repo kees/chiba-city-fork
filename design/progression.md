@@ -107,14 +107,18 @@ do with the auction lot's) needs:
 - **a reason to be there:** the operator license (`license_recovered`,
   the licensing bureau run) or Tokiwa's forged inspection order (1200
   yen, once the harbor is known), and
-- **the manifest:** asked for, Fuse refuses and mentions stamps, and the
-  yard's SUNNY kiosk catches the eye (`kiosk_hint`). Then Mizuchi's SOLD
-  AS IS stamp for his collection (Ebara gives it away only once the
-  player has asked Fuse about his stamps, `asked_fuse_stamps`, and heard
-  that the best ones say SOLD) or a run on the customs INSPECTOR through
-  the kiosk.
+- **the manifest:** asked for, Fuse refuses and mentions stamps, which
+  opens the yard's SUNNY kiosk to the customs ledger (`kiosk_hint`;
+  nothing points at the kiosk, which stands in the yard to be found,
+  user, 2026-12-24). Then Mizuchi's SOLD AS IS stamp for his collection
+  (Ebara gives it away only once the player has asked Fuse about his
+  stamps, `asked_fuse_stamps`, and heard that the best ones say SOLD) or
+  a run on the customs INSPECTOR through the kiosk.
   Because every player is refused first, both routes are always on
-  offer, and the kiosk can take Juno's parking runs.
+  offer, and the kiosk can take Juno's parking runs. A player who took
+  the kiosk's route can still give Fuse the stamp, as a gift: he repays
+  it with the copy's visit three weeks ago, asking whether the shipment
+  could be recalled (`fuse_gift`, the note `copy_recall`).
 
 It reveals Kanshin Customer Futures (`knows_kcf`, Act 3) and the data
 center (`knows_datacenter`).

@@ -180,40 +180,8 @@
         },
         "then": [
          {
-          "type": "line",
-          "speaker": "",
-          "text": "You set Mizuchi's SOLD AS IS stamp on the sill. Fuse goes very still.",
-          "id": "harbor.978e9c"
-         },
-         {
-          "type": "line",
-          "speaker": "fuse",
-          "text": "The old die. Red ink. The S is cracked; they replaced it in the spring. I have every Mizuchi stamp but this one.",
-          "id": "harbor.62de68"
-         },
-         {
-          "type": "line",
-          "speaker": "fuse",
-          "text": "Manifests are confidential. Gifts are not. I'll read it aloud, to myself, while you stand there.",
-          "id": "harbor.dae836"
-         },
-         {
-          "type": "cmd",
-          "cmd": "take",
-          "args": [
-           "sold_stamp"
-          ]
-         },
-         {
-          "type": "cmd",
-          "cmd": "set",
-          "args": [
-           "manifest_found"
-          ]
-         },
-         {
           "type": "goto",
-          "node": "fuse_reads"
+          "node": "fuse_stamp"
          }
         ],
         "else": []
@@ -223,12 +191,6 @@
         "speaker": "fuse",
         "text": "Manifests are confidential. I could be persuaded by a stamp I don't own. I own most stamps.",
         "id": "harbor.fe8b99"
-       },
-       {
-        "type": "line",
-        "speaker": "",
-        "text": "The SUNNY kiosk in the yard blinks. It is wired into everything here, including, presumably, customs.",
-        "id": "harbor.c58f2e"
        },
        {
         "type": "cmd",
@@ -283,6 +245,26 @@
       ]
      },
      {
+      "text": "I brought you a stamp.",
+      "id": "harbor.6f3216",
+      "cond": [
+       {
+        "flag": "manifest_found",
+        "negate": false
+       },
+       {
+        "flag": "item_sold_stamp",
+        "negate": false
+       }
+      ],
+      "body": [
+       {
+        "type": "goto",
+        "node": "fuse_stamp"
+       }
+      ]
+     },
+     {
       "text": "That's all.",
       "id": "harbor.6abad5",
       "cond": null,
@@ -300,6 +282,96 @@
       ]
      }
     ]
+   }
+  ],
+  "fuse_stamp": [
+   {
+    "type": "line",
+    "speaker": "",
+    "text": "You set Mizuchi's SOLD AS IS stamp on the sill. Fuse goes very still.",
+    "id": "harbor.978e9c"
+   },
+   {
+    "type": "line",
+    "speaker": "fuse",
+    "text": "The old die. Red ink. The S is cracked; they replaced it in the spring. I have every Mizuchi stamp but this one.",
+    "id": "harbor.62de68"
+   },
+   {
+    "type": "cmd",
+    "cmd": "take",
+    "args": [
+     "sold_stamp"
+    ]
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "manifest_found",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "cmd",
+      "cmd": "set",
+      "args": [
+       "fuse_gift"
+      ]
+     },
+     {
+      "type": "line",
+      "speaker": "fuse",
+      "text": "You've already read seventy-seven thirteen. The kiosk logs everyone it thanks for their patience. It thanked you for eleven minutes.",
+      "id": "harbor.0dbc44"
+     },
+     {
+      "type": "line",
+      "speaker": "fuse",
+      "text": "So this is not a bribe. It's a gift. Nobody brings me gifts. People bring me forms.",
+      "id": "harbor.752079"
+     },
+     {
+      "type": "line",
+      "speaker": "fuse",
+      "text": "A gift wants a receipt. Three weeks ago, someone with your face asked me whether that shipment could be recalled.",
+      "id": "harbor.285b13"
+     },
+     {
+      "type": "line",
+      "speaker": "fuse",
+      "text": "I said only whoever signed for it can recall it. They said, \"Thank you, Inspector Fuse.\" Nobody says my name.",
+      "id": "harbor.83bdf8"
+     },
+     {
+      "type": "cmd",
+      "cmd": "note",
+      "args": [
+       "copy_recall"
+      ]
+     },
+     {
+      "type": "goto",
+      "node": "fuse_menu"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "line",
+    "speaker": "fuse",
+    "text": "Manifests are confidential. Gifts are not. I'll read it aloud, to myself, while you stand there.",
+    "id": "harbor.dae836"
+   },
+   {
+    "type": "cmd",
+    "cmd": "set",
+    "args": [
+     "manifest_found"
+    ]
+   },
+   {
+    "type": "goto",
+    "node": "fuse_reads"
    }
   ],
   "fuse_reads": [

@@ -280,6 +280,12 @@
 		"text": "The copy requested lot 44's file three weeks before I did. It thanked Ebara by name, then asked whether the delivery could be reversed.",
 		"when": "asked_requester"
 	},
+	"copy_recall": {
+		"topic": "The copy",
+		"title": "A recall, politely",
+		"text": "Three weeks ago the copy asked Fuse whether manifest 7713 could be recalled. Only whoever signed for it can recall it. It thanked him by name.",
+		"when": "fuse_gift"
+	},
 	"copy_flowers": {
 		"topic": "The copy",
 		"title": "Flowers for Mama",
