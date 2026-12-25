@@ -14,7 +14,9 @@ one path?"
    door opens for residents: hotspots and narration (the corridor),
    conversation and choices (SUNNY at the door), a goal and a hint
    (Kuroda, who waits in the hallway once the hatch has turned the
-   player away, `kuroda_here`, or arrives with the lease if the player
+   player away, `kuroda_here`: once SUNNY has said the lease went to the
+   other one at 3:12 this morning, `note_copy_lease`, and not merely
+   after a talk with SUNNY; or he arrives with the lease if the player
    wins it back without trying the hatch), a safe hub (the Faraday,
    where Juno explains SUNNY to a player who has not met it, and talks
    about working for it to one who has, `met_sunny`). The NetBooth run on the housing

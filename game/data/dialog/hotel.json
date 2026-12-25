@@ -364,6 +364,20 @@
     "else": []
    },
    {
+    "type": "if",
+    "cond": {
+     "flag": "note_copy_lease",
+     "negate": true
+    },
+    "then": [
+     {
+      "type": "goto",
+      "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
     "type": "cmd",
     "cmd": "set",
     "args": [
