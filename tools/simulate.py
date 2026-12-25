@@ -1097,6 +1097,30 @@ def seek(start, want, budget):
     return None, None
 
 
+def explore(start, want, budget):
+    """Breadth-first search for the nearest state that satisfies
+    want(state), within budget states: what seek cannot find from late in
+    the story, where most progress first means circling the ending rather
+    than stepping back to a choice made differently."""
+    import collections
+    if want(start):
+        return start
+    seen = {start}
+    queue = collections.deque([start])
+    while queue:
+        st = queue.popleft()
+        for _, kind, nst in successors(st):
+            if kind == "goal" or nst in seen:
+                continue
+            seen.add(nst)
+            if want(nst):
+                return nst
+            if len(seen) > budget:
+                return None
+            queue.append(nst)
+    return None
+
+
 def walk(st, path, length, budget, rng):
     """One random playthrough from st: arbitrary choices (wasting money,
     handing items over, settling things early), checking every eighth
@@ -1161,16 +1185,20 @@ def seek_task(task):
 
 def reach_task(task):
     """Search for a state whose conversation records key in a coverage set
-    (the searches record coverage as they compute successors): from the
-    first start with the whole budget, then from each later one with an
-    eighth of it, until one does."""
+    (the searches record coverage as they compute successors): best first
+    from the first start with the whole budget, then breadth first from
+    each later one with a thirtieth of it (what lies off a route is a few
+    choices back from the right state on it), until one does."""
     starts, kind, key, budget = task
     seen = {"node": seen_nodes, "fight": seen_fights, "flag": seen_flags,
             "location": seen_locations}[kind]
     for i, start in enumerate(starts):
         if key in seen:
             break
-        seek(start, lambda s: key in seen, budget if i == 0 else budget // 8)
+        if i == 0:
+            seek(start, lambda s: key in seen, budget)
+        else:
+            explore(start, lambda s: key in seen, max(20_000, budget // 30))
     return key in seen, coverage()
 
 
@@ -1232,7 +1260,17 @@ def reach_unreached(budget, route_states=()):
     a search from the beginning covers, the money a player can hold
     multiplying the states, yet a few clicks from a state on the route."""
     start = arrive(State(START, 0, START_MONEY), START)[0][1]
-    starts = [start] + list(route_states)[::-1][::5]
+    # Each route state, then the same with the money the parking job could
+    # earn there (enough to buy everything the shops sell), where the
+    # player has the job: content behind a purchase the route never made
+    # (a winning set for a fight) is then a shopping trip away instead of
+    # dozens of parking runs, which the simulator already holds anyone can
+    # make.
+    rich = sum(price for _, price, _, _ in CATALOG.values())
+    route = list(route_states)[::-1]
+    starts = ([start] + route
+              + [st._replace(money=max(st.money, rich)) for st in route
+                 if has(st, "juno_tickets")])
     tasks = ([(starts, "node", (f, n), budget) for f, ns in dialogs.items() for n in ns
               if (f, n) not in seen_nodes]
              + [(starts, "fight", t, budget) for t in ice if t not in seen_fights]

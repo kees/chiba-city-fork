@@ -15,6 +15,13 @@
 			"era": "act3",
 			"sets": [
 				[
+					"DRILL:2",
+					"DRILL:3",
+					"SPIKE:2",
+					"SPIKE:3",
+					"GHOST:2"
+				],
+				[
 					"DECOY",
 					"memory_1",
 					"DRILL:2",
@@ -92,7 +99,6 @@
 			"era": "act3",
 			"sets": [
 				[
-					"DECOY",
 					"raiju",
 					"DRILL:2",
 					"SPIKE:2",
@@ -110,7 +116,6 @@
 			"era": "act3",
 			"sets": [
 				[
-					"DECOY",
 					"raiju",
 					"DRILL:2",
 					"SPIKE:2",
@@ -177,7 +182,6 @@
 			"era": "act3",
 			"sets": [
 				[
-					"DECOY",
 					"raiju",
 					"DRILL:2",
 					"SPIKE:2",
@@ -204,16 +208,16 @@
 			"starter": false
 		},
 		"sunny_legal": {
-			"cheapest": 9000,
+			"cheapest": 8400,
 			"era": "act2_legal",
 			"sets": [
 				[
 					"DECOY",
 					"raiju",
 					"DRILL:2",
-					"DRILL:3",
-					"MIRROR:2",
-					"GHOST:2"
+					"SPIKE:2",
+					"SPIKE:3",
+					"MIRROR:2"
 				],
 				[
 					"cycle_splitter",
@@ -251,7 +255,7 @@
 	"inputs": {
 		"data/ice.json": "eb943458cf4e45fd22c7f95be55d9b90",
 		"data/programs.json": "75f1106ce9ec9589f2e33fbd74479fb5",
-		"data/shops.json": "ddda200304b5e2ee674f910b75d2e399",
+		"data/shops.json": "95445b6a3a787eaee23e5645fabae8e5",
 		"scripts/combat.gd": "dcebdf5d5ad2d6639c08d56133e256df",
 		"tests/difficulty.gd": "c542faf8e338aa638cbb0a38b1b857b1",
 		"tests/difficulty_test.gd": "0f2c23f97ffac0ba6bae23264f6b7b08",

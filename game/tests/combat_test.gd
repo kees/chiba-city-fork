@@ -340,11 +340,11 @@ func fights() -> void:
 	check("deck parts and upgrades build the deck", buffed["deck"]["integrity"] == 24
 		and buffed["owned"]["SPIKE"] == 2, str(buffed))
 	var raiju: Dictionary = d.deck_from(["raiju", "memory_1"])["deck"]
-	check("the RAIJU: +2 memory over the parts, +1 cycle, leaks 5 trace a round",
-		raiju["memory"] == 12 and raiju["cycles"] == 4 and raiju["leak"] == 5, str(raiju))
+	check("the RAIJU: +2 memory over the parts, +1 cycle, leaks 3 trace a round",
+		raiju["memory"] == 12 and raiju["cycles"] == 4 and raiju["leak"] == 3, str(raiju))
 	var tight := Combat.new("bank_ledger", {}, {"SPIKE": 1})
 	var leaky := Combat.new("bank_ledger", raiju, {"SPIKE": 1})
 	leaky.end_turn()
 	check("a leaky deck adds its leak to every round's trace",
-		leaky.trace_per_round == tight.trace_per_round + 5 and leaky.trace >= 15,
+		leaky.trace_per_round == tight.trace_per_round + 3 and leaky.trace >= 15,
 		"%d a round, trace %d" % [leaky.trace_per_round, leaky.trace])

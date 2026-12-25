@@ -26,8 +26,8 @@
 			{"id": "memory_1", "label": "MEMORY EXPANSION", "memory": 2, "price": 1500,
 				"desc": "A second-hand memory stick, soldered in while you wait. +2 deck memory."},
 			{"id": "raiju", "label": "RAIJU PROTO-1", "name": "RAIJU PROTO-1", "memory": 2,
-				"cycles": 1, "leak": 5, "price": 4000, "requires": "director_called",
-				"desc": "A Mizuchi prototype deck that failed QA for leaking: it crackles on every network it touches. +2 memory and +1 cycle over the TANUKI, and the trace climbs 5 more every round. Your parts move over."}
+				"cycles": 1, "leak": 3, "price": 4000, "requires": "director_called",
+				"desc": "A Mizuchi prototype deck that failed QA for leaking: it crackles on every network it touches. +2 memory and +1 cycle over the TANUKI, and the trace climbs 3 more every round. Your parts move over."}
 		]
 	}
 }

@@ -51,10 +51,11 @@ exactly enough for the six starting programs. Anything bought later
 forces a choice.
 
 The RAIJU PROTO-1 (user, 2026-12-22) replaces it: +2 memory and +1
-cycle over the TANUKI, but it leaks: the trace climbs 5 more every
+cycle over the TANUKI, but it leaks: the trace climbs 3 more every
 round, on top of the ICE's own rate (the deck's `leak`, added to
 `trace_per_round` by `Combat.new`; user, 2026-12-22, chosen over a 10%
-head start as more on the nose). Accepting the Director's job installs
+head start as more on the nose; 5 until 2026-12-25, halved, rounded up,
+for some room in the fights that need its cycle). Accepting the Director's job installs
 it (`$ install raiju`, Kuroda's lanyard); anyone else can buy it at
 Tokiwa's prize window for 4,000 yen once the Director has called
 (`director_called`). It is a deck part with a `name` in `shops.json`,
@@ -63,7 +64,7 @@ era's purchases plus the RAIJU still win from act2_mid on (the leak
 never costs a win) and that the RAIJU alone loses.
 
 Cyberspace shows how fast the trace climbs on its own beside it, leak
-included: "TRACE 30% (+15 / round)".
+included: "TRACE 30% (+13 / round)".
 
 ## Targets
 
@@ -179,8 +180,9 @@ from the typical purchases with the cycle splitter in the RAIJU's place,
 and fails if a winning set has neither route, if either never wins, or
 if three-cycle purchases from the previous era win; `make test` checks
 competent play wins with the cycle splitter and loses with three
-cycles. The typical RAIJU decks win both with little to spare: its leak
-puts the finale's trace at 98.
+cycles. With its leak at 3, the typical RAIJU decks win both with some
+room for best play (the finale at full integrity and trace 74), though
+the one-turn competent policy still ends them near the edge.
 
 Required fights (no other way past them): the housing registry, the copy,
 the civil registry (unless the copy keeps the name, a choice that cannot
@@ -222,10 +224,10 @@ knows the pattern.
 | `laundry_node` | 19 / 60 / 14 | flatlined | traced | traced | r7 i6 t90 | ¥2,600: DRILL II, SPIKE II, GHOST II |
 | `clinic_network` | 19 / 60 / 14 | flatlined | r8 i10 | flatlined | r7 i20 t90 | ¥2,200: DRILL II, SPIKE II, MIRROR II |
 | `sunny_retention` | 18 / 72 / 14 | traced | r6 t86 | traced | r7 t80 | ¥3,900: DRILL II, SPIKE III, GHOST II |
-| `sunny_legal` | 20 / 74 / 12 (two deflects) | flatlined | flatlined | flatlined | r7 i2 t86 (RAIJU); r6 t76 (cycle splitter) | ¥9,000: the RAIJU, DRILL III, MIRROR II, GHOST II, DECOY; ¥10,000 with the cycle splitter |
+| `sunny_legal` | 20 / 74 / 12 (two deflects) | flatlined | flatlined | flatlined | r6 i2 t91 (RAIJU; best play r7 i11 t94); r6 t76 (cycle splitter) | ¥8,400: the RAIJU, SPIKE III, MIRROR II, DECOY; ¥10,000 with the cycle splitter |
 | `copy_duel` | 17 / 74 / 16 | flatlined | r8 i14 | flatlined | r8 i8 t92 | ¥3,800: DRILL III, SPIKE II, MIRROR II |
 | `civil_registry` | 23 / 72 / 12 | traced | r6 i20 | r7 i2 (with the RAIJU) | r7 i11 t54 | ¥4,000: DRILL II, SPIKE II, DECOY, memory (three cycles) |
-| finale chain | 17 / 60 / 10, 17 / 65 / 10 (RESOLVE 16), 22 / 96 / 11 (three deflects) | traced | r17 i20 (with the RAIJU) | flatlined | r17 i11 t98 (RAIJU); r15 t76 (cycle splitter) | ¥5,900: the cycle splitter, DRILL II (25 rounds); ¥7,500 with the RAIJU |
+| finale chain | 17 / 60 / 10, 17 / 65 / 10 (RESOLVE 16), 22 / 96 / 11 (three deflects) | traced | r17 i20 (with the RAIJU) | flatlined | r15 i2 t94 (RAIJU; best play r15 i20 t74); r15 t76 (cycle splitter) | ¥5,900: the cycle splitter, DRILL II (25 rounds); ¥7,500 with the RAIJU |
 
 What the numbers mean:
 
@@ -234,7 +236,8 @@ What the numbers mean:
 - Competent play with the typical purchases takes six to nine rounds
   from the bank on and ends with little to spare: trace in the 80s and
   90s, or a third of the integrity left. The finale chain ends a
-  competent player with the RAIJU on 11 of 20 and trace at 98.
+  competent player with the RAIJU on 2 of 20 and trace at 94; best play
+  with the same deck keeps all 20 and ends at 74.
 - SUNNY's tiers rise in turn: the cheapest winning purchases go ¥3,000,
   ¥3,900, then ¥9,000 for Legal, which, like the finale, needs a fourth
   cycle (see "Eras"), and Juno pays ¥2,000, ¥3,000, ¥4,000, and ¥5,000.

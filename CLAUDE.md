@@ -93,7 +93,7 @@ pulled from ICE and sells each one back at twice what she paid
 measures, since no fight depends on a pulled program; user,
 2026-12-22); selling REDIRECT closes the finale's "Make it rate itself"
 until it is bought back. The deck can be upgraded from the TANUKI MK2
-to the leaky RAIJU PROTO-1 (+2 memory, +1 cycle, +5 trace every
+to the leaky RAIJU PROTO-1 (+2 memory, +1 cycle, +3 trace every
 round): with the Director's job, or at the prize window after his call
 (`design/combat.md`). Items
 (`game/data/items.json`) are flags named `item_ID`, shown in the ITEMS

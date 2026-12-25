@@ -168,7 +168,7 @@ before the hardest fights.
 
 Once the claim is settled and the Director has called
 (`director_called`, after Kuroda's message through Gonda), the RAIJU
-PROTO-1 deck (+2 memory, +1 cycle, +5 trace every round;
+PROTO-1 deck (+2 memory, +1 cycle, +3 trace every round;
 `design/combat.md`) comes with the Collections job, or from Tokiwa's
 prize window for 4,000 yen for a player who declined.
 
