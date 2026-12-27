@@ -93,7 +93,13 @@ Customs, and that the copy asked for the file first) needs:
 - **access:** Kuroda's card (talk) or bidder paddle 88 (money), and
 - **the file itself:** the 1500 yen records fee (money) or a run on
   Mizuchi's APPRAISER from the catalog terminal (combat; the paddle
-  doubles as the terminal's login, or Ebara points the player to it).
+  doubles as the terminal's login, or Ebara points the player to it, and
+  the fee's receipt is a login too). The run stays open after the fee
+  until it is won (`won_mizuchi_ledger`), and then the win says the file
+  matches the printout. So does every run whose goal another route met:
+  the customs run after Fuse reads the manifest, the claims run after
+  Kuroda withdraws the claim (it opens nothing), and the civil registry
+  after the copy keeps the name (it changes nothing; user, 2026-12-27).
 
 So a talker, a spender, and a fighter each have a way through, and most
 players will mix them.

@@ -779,15 +779,32 @@
    {
     "type": "if",
     "cond": {
-     "flag": "claim_resolved",
+     "flag": "claim_opened",
      "negate": false
     },
     "then": [
      {
-      "type": "line",
-      "speaker": "",
-      "text": "Your claim number no longer appears in it.",
-      "id": "depot.8430d0"
+      "type": "if",
+      "cond": {
+       "flag": "claim_resolved",
+       "negate": false
+      },
+      "then": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Your claim number no longer appears in it.",
+        "id": "depot.8430d0"
+       }
+      ],
+      "else": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "The claim is already open for amendment. It needs evidence now, not more hacking.",
+        "id": "depot.f03bc2"
+       }
+      ]
      },
      {
       "type": "goto",
@@ -799,19 +816,35 @@
    {
     "type": "if",
     "cond": {
-     "flag": "claim_opened",
+     "flag": "won_claims_ledger",
      "negate": false
     },
     "then": [
      {
       "type": "line",
       "speaker": "",
-      "text": "The claim is already open for amendment. It needs evidence now, not more hacking.",
-      "id": "depot.f03bc2"
+      "text": "Your claim sits under WITHDRAWN, where Kuroda filed it. Nothing in it needs you now.",
+      "id": "depot.8f4163"
      },
      {
       "type": "goto",
       "node": "END"
+     }
+    ],
+    "else": []
+   },
+   {
+    "type": "if",
+    "cond": {
+     "flag": "claim_resolved",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "Your claim is still in it, stamped WITHDRAWN in Kuroda's careful hand. The ledger's ICE guards it anyway, out of habit.",
+      "id": "depot.4542aa"
      }
     ],
     "else": []

@@ -179,7 +179,9 @@ $ set knows_auction
 === netbooth
 : A NetBooth. Two hundred yen a minute, cash only, no questions, sticky trodes. #id:hotel.a5bc52
 if lease_recovered
-    : The registry is quiet now. Somewhere, the other you is probably noticing. #id:hotel.dea936
+    # Until the duel, after which the copy has stopped wondering.
+    if !act2_done
+        : The registry is quiet now. Somewhere, the other you is probably noticing. #id:hotel.dea936
 else
     : Your deck's operator license was revoked this morning. The booth does not ask. #id:hotel.0f58b0
 $ set knows_license
@@ -202,7 +204,9 @@ if !money_200
     $ money -200
     $ note examiner
     $ jack_in licensing_bureau
-* [copy_decided] [!copy_name] [!identity_recovered] [money_200] Jack in to the civil identity registry (¥200). #id:hotel.0da593
+# Open after giving the copy the name too, until won: that win changes
+# nothing (ice.json "variants").
+* [copy_decided] [!won_civil_registry] [money_200] Jack in to the civil identity registry (¥200). #id:hotel.0da593
     : The last record. The one with your name on it, or the copy's. #id:hotel.cd3664
     $ money -200
     $ jack_in civil_registry

@@ -66,14 +66,22 @@ SHOP_FIGHT_KEYS = ("programs", "upgrades", "deck")
 
 def input_bytes(rel, game=GAME):
     """The contents of an input that decide results: the file itself, or
-    for shops.json only what a fight reads from it. simulate.py uses this
-    too, to tell whether results are stale."""
+    for shops.json only what a fight reads from it, and for ice.json all
+    but each fight's "win" (its text and rewards, which no fight reads).
+    simulate.py uses this too, to tell whether results are stale."""
     data = (game / rel).read_bytes()
+    if rel == "data/ice.json":
+        data = json.dumps(fight_specs(json.loads(data)), sort_keys=True).encode()
     if rel == "data/shops.json":
         shops = json.loads(data)
         data = json.dumps({sid: {k: shop[k] for k in SHOP_FIGHT_KEYS if k in shop}
                            for sid, shop in shops.items()}, sort_keys=True).encode()
     return data
+
+
+def fight_specs(ice):
+    """Each ICE entry without its "win"."""
+    return {tid: {k: v for k, v in spec.items() if k != "win"} for tid, spec in ice.items()}
 
 
 def md5(rel):
@@ -87,7 +95,7 @@ def part_key(target, part, finale):
     for rel in INPUTS:
         if rel != "data/ice.json":
             h.update(input_bytes(rel))
-    ice = json.loads((GAME / "data" / "ice.json").read_text(encoding="utf-8"))
+    ice = fight_specs(json.loads((GAME / "data" / "ice.json").read_text(encoding="utf-8")))
     ids = finale if target == "finale" else [target]
     h.update(json.dumps([ice.get(i) for i in ids], sort_keys=True).encode())
     return h.hexdigest()

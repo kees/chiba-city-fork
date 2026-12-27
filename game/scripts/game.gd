@@ -156,6 +156,23 @@ func _collect_sets(steps: Array, out: Dictionary) -> void:
 			_collect_sets(option.get("body", []), out)
 
 
+## A fight's win as things stand (ice.json "win"): its body, flag, money,
+## and item, with the first of its "variants" whose "when" holds (the
+## syntax of holds()) laid over them. A variant fits a run whose goal
+## another route already met: its text says so, and a "flag" of "" sets
+## nothing, where the usual flag would contradict a choice the player made.
+func win_spec(target: String) -> Dictionary:
+	var win: Dictionary = Combat.ice_specs().get(target, {}).get("win", {}).duplicate()
+	var variants: Array = win.get("variants", [])
+	win.erase("variants")
+	for variant in variants:
+		if holds(variant["when"]):
+			win.merge(variant, true)
+			win.erase("when")
+			break
+	return win
+
+
 ## What a shop pays for pulled programs and sells them back for
 ## (data/resale.json): its shop, markup, and prices by program.
 func resale() -> Dictionary:
@@ -233,6 +250,7 @@ func run_deck() -> Dictionary:
 
 ## Go straight on to the next run of a chain, keeping integrity.
 func chain_to(target: String, integrity: int, pulled := "", skimmed := 0) -> void:
+	set_flag("won_" + cyber_target)
 	gain_money(skimmed)
 	if pulled != "" and not programs.has(pulled):
 		programs[pulled] = 1
@@ -785,8 +803,8 @@ func _show_loading(fraction: float) -> void:
 const SAVE_PATH := "user://save.json"
 const SAVE_SLOTS := 3
 ## Version 2 added deck, programs, and loadout; version 3 has Kuroda
-## wait for the hatch (kuroda_here); version 4 records programs a won run
-## did not pull (missed_ID).
+## wait for the hatch (kuroda_here); version 4 records every win
+## (won_TARGET) and programs a won run did not pull (missed_ID).
 const SAVE_VERSION := 4
 ## Automated screenshot runs do not save unless given --save.
 var saving_enabled := true
@@ -941,19 +959,33 @@ func load_game(path := SAVE_PATH) -> bool:
 	# began waiting for the hatch to refuse the player.
 	if int(data.get("version", 0)) < 3:
 		flags["kuroda_here"] = true
-	# Before version 4 a run that did not pull its program left no record.
-	# A fight whose win flag only the fight sets (not one a dialog route
-	# can set instead, as the stamp sets manifest_found) was fought and won:
-	# its program, neither owned nor sold, was missed.
+	# Before version 4 a win left no record of its own (won_TARGET), and a
+	# run that did not pull its program none at all (missed_ID). A fight
+	# whose win flag only the fight sets was won. Two flags a dialog route
+	# could set instead, and then the route closed the fight: the records
+	# fee notes itself (records_fee), and Fuse read the manifest only for
+	# the stamp, which he keeps, so a stamp held, never asked for, or given
+	# as a gift (fuse_gift) means the kiosk run read it. A won fight's
+	# program, neither owned nor sold, was missed.
 	if int(data.get("version", 0)) < 4:
 		var by_dialog := _flags_dialog_sets()
 		var owned: Dictionary = data.get("programs", STARTING_PROGRAMS)
 		for target in Combat.ice_specs():
 			var spec: Dictionary = Combat.ice_specs()[target]
+			var flag: String = spec.get("win", {}).get("flag", "")
+			if flag == "" or not flags.get(flag, false):
+				continue
+			var won: bool = not flag in by_dialog
+			if flag == "lot44_found":
+				won = not flags.get("note_records_fee", false)
+			elif flag == "manifest_found":
+				won = flags.get("fuse_gift", false) or flags.get("item_sold_stamp", false) \
+					or not flags.get("asked_stamp", false)
+			if not won:
+				continue
+			flags["won_" + target] = true
 			var carried: String = spec.get("pull", "")
-			var won: String = spec.get("win", {}).get("flag", "")
-			if carried != "" and won != "" and flags.get(won, false) and not won in by_dialog \
-					and not owned.has(carried) and not flags.get("sold_" + carried, false):
+			if carried != "" and not owned.has(carried) and not flags.get("sold_" + carried, false):
 				flags["missed_" + carried] = true
 	# The depot opens on the map once Kuroda has left the corridor; a save
 	# that has already been there has him at his office.
@@ -1232,8 +1264,11 @@ func jack_out(won: bool, pulled := "", skimmed := 0, traced := false,
 		toast("Traced. %s bills you \u00a5%d for an unauthorized connection." % [site, fine]
 			if fine > 0 else "Traced. %s tried to bill you, and found nothing to bill." % site)
 	if won:
-		var reward: Dictionary = Combat.ice_specs().get(cyber_target, {}).get("win", {})
-		if reward.has("flag"):
+		# Every win is recorded (won_TARGET), apart from the flag it sets:
+		# a fight whose goal another route met stays open until it is won.
+		set_flag("won_" + cyber_target)
+		var reward := win_spec(cyber_target)
+		if reward.get("flag", "") != "":
 			set_flag(reward["flag"])
 		earned += int(reward.get("money", 0))
 		money += int(reward.get("money", 0))

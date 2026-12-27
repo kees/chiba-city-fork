@@ -1,7 +1,9 @@
 # The Mizuchi Repossession Depot: Kuroda's office. Thread D of Act 2
 # (design/plot-plan.md). The claim on the player can be voided (claims
 # ledger run plus the lot 44 file), withdrawn (convince Kuroda with three
-# pieces of evidence), or stalled (pay the extension fee).
+# pieces of evidence), or stalled (pay the extension fee). A withdrawn
+# claim leaves the ledger run open until it is won, and its win opens
+# nothing (ice.json "variants").
 
 === intro
 : The depot smells of floor polish and other people's furniture. Through the office window, capsules are stacked three high, some of them glowing. #id:depot.29b48c
@@ -134,12 +136,19 @@ if parking_at_depot
         $ jack_in parking_authority
     * Something else. #id:depot.bd2750
 : A claims terminal, glowing teal, logged in under KURODA. A sticky note on the frame reads PASSWORD IS ON THE OTHER STICKY NOTE. #id:depot.87413c
-if claim_resolved
-    : Your claim number no longer appears in it. #id:depot.8430d0
-    -> END
 if claim_opened
-    : The claim is already open for amendment. It needs evidence now, not more hacking. #id:depot.f03bc2
+    if claim_resolved
+        : Your claim number no longer appears in it. #id:depot.8430d0
+    else
+        : The claim is already open for amendment. It needs evidence now, not more hacking. #id:depot.f03bc2
     -> END
+# Withdrawn on the evidence, the claim stays in the ledger, and the run
+# stays open until it is won (won_claims_ledger), opening nothing.
+if won_claims_ledger
+    : Your claim sits under WITHDRAWN, where Kuroda filed it. Nothing in it needs you now. #id:depot.8f4163
+    -> END
+if claim_resolved
+    : Your claim is still in it, stamped WITHDRAWN in Kuroda's careful hand. The ledger's ICE guards it anyway, out of habit. #id:depot.4542aa
 * [asked_claim] Jack in to the claims ledger while Kuroda makes tea. #id:depot.691eea
     : Kuroda turns to the kettle and stays turned toward it for exactly as long as you need. #id:depot.eb03bd
     $ jack_in claims_ledger

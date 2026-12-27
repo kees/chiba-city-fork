@@ -1022,10 +1022,11 @@ func _finish() -> void:
 	var body: Label
 	var button := Button.new()
 	button.custom_minimum_size = Vector2(360, 64)
+	# The win as the story stands, before the jack-out applies it.
+	var w := Game.win_spec(combat.target_id)
 	if combat.won:
 		Audio.play_sfx("win")
 		head = _label("ICE DOWN", 52, Game.COLOR_GOLD, Game.FONT_HEAD)
-		var w := combat.win
 		body = _label(str(w.get("body", "%s is open." % combat.target_name)) \
 			.replace("{copy}", Game.copy_name()) \
 			.replace("{money}", str(int(w.get("money", 0)))), 24)
@@ -1041,7 +1042,7 @@ func _finish() -> void:
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(head)
-	if combat.won and combat.win.get("show_copy", false):
+	if combat.won and w.get("show_copy", false):
 		# The holder of record, as the registry sees them: you, but not.
 		var row := HBoxContainer.new()
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1121,6 +1122,14 @@ func test_action(action: String) -> void:
 		await get_tree().create_timer(0.2).timeout
 		print("hold %s: tip %s, cycles %d -> %d" % [parts[1],
 			"shown" if tip_panel.visible else "hidden", cycles, combat.cycles])
+		return
+	if parts[0] == "win":
+		# The ICE breaks at once (unexposed, so it yields nothing): the win
+		# panel as the story stands, for checking a fight's win variants.
+		while busy or not _intro_done:
+			await get_tree().process_frame
+		combat._damage_ice(combat.shell + combat.core)
+		await _finish()
 		return
 	if parts[0] != "play":
 		return

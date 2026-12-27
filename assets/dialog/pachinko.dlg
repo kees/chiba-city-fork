@@ -109,7 +109,9 @@ else
 * [knows_license] [!license_recovered] Jack in to the licensing bureau. #id:pachinko.f06ce0
     tokiwa: If you get your license back, I can sell you the prizes that need one. #id:pachinko.0bedd7
     $ jack_in licensing_bureau
-* [copy_decided] [!copy_name] [!identity_recovered] Jack in to the civil identity registry. #id:pachinko.c09b95
+# Open after giving the copy the name too, until won: that win changes
+# nothing (ice.json "variants").
+* [copy_decided] [!won_civil_registry] Jack in to the civil identity registry. #id:pachinko.c09b95
     tokiwa: Names are the one prize I never buy. Too much paperwork after. #id:pachinko.3dce61
     $ jack_in civil_registry
 * Not yet. #id:pachinko.53dc46

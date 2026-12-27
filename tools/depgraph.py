@@ -188,6 +188,9 @@ def effect(g, cmd, args, conds, place):
             if prev:
                 g.edge(prev, nid, "then")
             win = spec.get("win", {})
+            # Every win sets won_TARGET (Game.jack_out); pruned unless read.
+            g.node("won_" + fid, "flag")
+            g.edge(nid, "won_" + fid)
             if win.get("flag"):
                 g.node(win["flag"], "flag")
                 g.edge(nid, win["flag"])

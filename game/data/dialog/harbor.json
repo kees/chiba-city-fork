@@ -573,7 +573,7 @@
    {
     "type": "if",
     "cond": {
-     "flag": "manifest_found",
+     "flag": "won_customs_ledger",
      "negate": false
     },
     "then": [
@@ -593,18 +593,35 @@
    {
     "type": "if",
     "cond": {
-     "flag": "kiosk_hint",
+     "flag": "manifest_found",
      "negate": false
     },
     "then": [
      {
       "type": "line",
       "speaker": "",
-      "text": "The maintenance port is wired straight into the customs network.",
-      "id": "harbor.1feab9"
+      "text": "The maintenance port still runs into the customs network, behind a manifest Fuse has already read to the window for you.",
+      "id": "harbor.ce843d"
      }
     ],
-    "else": []
+    "else": [
+     {
+      "type": "if",
+      "cond": {
+       "flag": "kiosk_hint",
+       "negate": false
+      },
+      "then": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "The maintenance port is wired straight into the customs network.",
+        "id": "harbor.1feab9"
+       }
+      ],
+      "else": []
+     }
+    ]
    },
    {
     "type": "choice",

@@ -36,7 +36,8 @@ aoki: Hi there! I'm Aoki, team lead, late shift. Are you here for an interview? 
     aoki: Five-star reviews today. If it hits fifty thousand, we all get a pizza party. It has never hit fifty thousand. #id:callcenter.7d82e2
     aoki: Corporate moves the target every time we get close. They say it keeps us hungry. We are mostly hungry. #id:callcenter.a24462
     -> aoki_menu
-* [callcenter_access] Can I use your desk? #id:callcenter.1662f2
+# Retention and Legal won, the desk has nothing left to open.
+* [callcenter_access] [!sunny_proof4] Can I use your desk? #id:callcenter.1662f2
     -> lead_desk
 * That's all. #id:callcenter.782572
     aoki: Thank you for visiting Kanshin! Please rate your visit on your way out. Please. #id:callcenter.f80c0b

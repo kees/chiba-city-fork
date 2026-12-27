@@ -58,7 +58,12 @@
 			"body": "Lot 44's file opens. Buyer: Brightside Holdings, paid in full.\nDelivered to Harbor Customs, warehouse 6, under manifest 7713.",
 			"button": "TAKE THE FILE",
 			"flag": "lot44_found",
-			"item": "lot44_file"
+			"item": "lot44_file",
+			"variants": [
+				{"when": "lot44_found",
+					"body": "Lot 44's file opens, word for word the printout Ebara sold you.\nFifteen hundred yen, for three to five business days of this.",
+					"button": "CLOSE THE FILE"}
+			]
 		}
 	},
 	"customs_ledger": {
@@ -78,7 +83,12 @@
 		"win": {
 			"body": "Warehouse 6, manifest 7713. Received from Mizuchi: 3,112 units.\nForwarded: Kanshin Customer Futures, onboarding facility.\n12 units: rack space, Makuhari data center.",
 			"button": "TAKE THE MANIFEST",
-			"flag": "manifest_found"
+			"flag": "manifest_found",
+			"variants": [
+				{"when": "manifest_found",
+					"body": "Warehouse 6, manifest 7713, every line as Fuse read it to the window.\nHe did say the last part aloud.",
+					"button": "CLOSE THE MANIFEST"}
+			]
 		}
 	},
 	"laundry_node": {
@@ -119,7 +129,12 @@
 		"win": {
 			"body": "Claim MZ-0917 is open for amendment.\nClaimant of record: {copy}. Asset: you.",
 			"button": "AMEND THE CLAIM",
-			"flag": "claim_opened"
+			"flag": "claim_opened",
+			"variants": [
+				{"when": "claim_resolved",
+					"body": "Claim MZ-0917: WITHDRAWN, filed very neatly.\nThere is nothing left in it to amend.",
+					"button": "CLOSE THE CLAIM", "flag": ""}
+			]
 		}
 	},
 	"clinic_network": {
@@ -159,7 +174,12 @@
 		"win": {
 			"body": "Civil identity 0917. Name of record: {copy}.\nYou change one character. The registry believes you, because now it has to.",
 			"button": "TAKE BACK YOUR NAME",
-			"flag": "identity_recovered"
+			"flag": "identity_recovered",
+			"variants": [
+				{"when": "copy_name",
+					"body": "Civil identity 0917. Name of record: yours, worn by the copy, as agreed.\nYou change nothing. A deal is a deal, even with yourself.",
+					"button": "LEAVE IT BE", "flag": ""}
+			]
 		}
 	},
 	"kcf_sandbox": {

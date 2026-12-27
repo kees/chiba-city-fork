@@ -707,11 +707,7 @@
         "negate": false
        },
        {
-        "flag": "copy_name",
-        "negate": true
-       },
-       {
-        "flag": "identity_recovered",
+        "flag": "won_civil_registry",
         "negate": true
        }
       ],

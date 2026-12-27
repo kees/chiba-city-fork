@@ -73,7 +73,12 @@ the Mizuchi Repossession Depot (Kuroda's office, three ways to settle
 the claim), and the Makuhari data center (the duel with the copy, end of
 Act 2). Twelve ICE targets in `game/data/ice.json`, each teaching a rule
 (deflect, quizzes, multi-turn locks, seizing, mimicry, the copy
-countering the player's most used program). Upgrades are required (user,
+countering the player's most used program). No fight closes until it is
+won (`won_TARGET`; user, 2026-12-27): a goal met another way (the
+records fee, Fuse's stamp, Kuroda withdrawing the claim, the copy keeping
+the name) leaves its run open, and its win says so and changes nothing
+more (`variants` in a fight's `win`, `Game.win_spec`; the cyberspace test
+action `win` shows a win panel at once). Upgrades are required (user,
 2026-12-21): from the bank on, the starting deck loses every fight, and
 each era's fights need that era's purchases, and SUNNY's Legal tier and
 the finale need a fourth cycle, from the RAIJU or Imai's cycle splitter

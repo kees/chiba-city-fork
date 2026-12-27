@@ -358,32 +358,42 @@
    {
     "type": "if",
     "cond": {
-     "flag": "medical_recovered",
+     "flag": "imai_away",
      "negate": false
     },
     "then": [
      {
-      "type": "cmd",
-      "cmd": "clear",
-      "args": [
-       "imai_away"
+      "type": "if",
+      "cond": {
+       "flag": "medical_recovered",
+       "negate": false
+      },
+      "then": [
+       {
+        "type": "cmd",
+        "cmd": "clear",
+        "args": [
+         "imai_away"
+        ]
+       },
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "Imai comes back from the laundromat, drying his hands one finger at a time. He glances at the terminal and does not ask.",
+        "id": "clinic.a16c12"
+       }
+      ],
+      "else": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "From the laundromat, the humming goes on. The terminal is still logged in.",
+        "id": "clinic.172a3a"
+       }
       ]
-     },
-     {
-      "type": "line",
-      "speaker": "",
-      "text": "Imai comes back from the laundromat, drying his hands one finger at a time. He glances at the terminal and does not ask.",
-      "id": "clinic.a16c12"
      }
     ],
-    "else": [
-     {
-      "type": "line",
-      "speaker": "",
-      "text": "From the laundromat, the humming goes on. The terminal is still logged in.",
-      "id": "clinic.172a3a"
-     }
-    ]
+    "else": []
    }
   ],
   "flatlined": [

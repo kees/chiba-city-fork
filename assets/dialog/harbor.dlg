@@ -7,7 +7,9 @@
 # player who asked Fuse about his stamps (asked_fuse_stamps), whose clue
 # is the word SOLD (user, 2026-12-23: naming auction houses gave it away).
 # A player who read the manifest through the kiosk can still give him the
-# stamp (user, 2026-12-24), and he repays it with the copy's own visit.
+# stamp (user, 2026-12-24), and he repays it with the copy's own visit. A
+# player Fuse read it to can still run the kiosk until the run is won
+# (won_customs_ledger; user, 2026-12-27), and its win says so.
 
 === intro
 : Harbor Customs after midnight. Sodium light turns the rain orange. Containers stand in stacks like a city that gave up on windows. #id:harbor.46d2e7
@@ -111,11 +113,15 @@ if parking_at_harbor
 if !fuse_reason
     : Its maintenance port is behind a panel. The inspector is watching you look at it. #id:harbor.f25425
     -> END
-if manifest_found
+if won_customs_ledger
     : It wants to know how your night is going. It is going fine. #id:harbor.e156b4
     -> END
-if kiosk_hint
-    : The maintenance port is wired straight into the customs network. #id:harbor.1feab9
+# Fuse read the manifest aloud for the stamp; the run stays open.
+if manifest_found
+    : The maintenance port still runs into the customs network, behind a manifest Fuse has already read to the window for you. #id:harbor.ce843d
+else
+    if kiosk_hint
+        : The maintenance port is wired straight into the customs network. #id:harbor.1feab9
 * [kiosk_hint] Jack in to the customs manifests through the kiosk. #id:harbor.00a185
     : You crouch as if to tie a shoe and press the trodes to the port. The kiosk thanks you for your patience. #id:harbor.bb63ed
     $ jack_in customs_ledger

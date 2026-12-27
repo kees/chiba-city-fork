@@ -43,8 +43,16 @@ optional `charges`, and `levels`, a list of parameter sets. Level keys:
 `core`, optional `trace_per_round`, a `pattern` of intents (keys `kind`,
 `desc`, `damage`, `shell`, `trace`, `heal`, `lock`), and `win`: `body`
 text (`{copy}` and `{money}` are filled in), `button`, and rewards
-`flag` and `money`; `show_copy` puts the copy's portrait on the win
-panel.
+`flag`, `money`, and `item`; `show_copy` puts the copy's portrait on the
+win panel. `variants` lists overrides of those keys, each with a `when`
+(flags as a scene effect's `when` has them): the first that holds when the
+run is won applies (`Game.win_spec`). They fit a run whose goal another
+route already met: its text says so, and a `flag` of `""` sets nothing
+where the usual flag would undo a choice (the civil registry, once the
+copy keeps the name). Every win also sets `won_TARGET`, which closes a
+run apart from its reward flag (the dialog gates on it), and the
+cyberspace test action `win` breaks the ICE at once to show the win
+panel. `make difficulty` ignores `win`, which no fight reads.
 
 The starting deck is the TANUKI MK2: 8 memory, 3 cycles, 20 integrity,
 exactly enough for the six starting programs. Anything bought later

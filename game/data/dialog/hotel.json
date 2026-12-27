@@ -990,10 +990,20 @@
     },
     "then": [
      {
-      "type": "line",
-      "speaker": "",
-      "text": "The registry is quiet now. Somewhere, the other you is probably noticing.",
-      "id": "hotel.dea936"
+      "type": "if",
+      "cond": {
+       "flag": "act2_done",
+       "negate": true
+      },
+      "then": [
+       {
+        "type": "line",
+        "speaker": "",
+        "text": "The registry is quiet now. Somewhere, the other you is probably noticing.",
+        "id": "hotel.dea936"
+       }
+      ],
+      "else": []
      }
     ],
     "else": [
@@ -1207,11 +1217,7 @@
         "negate": false
        },
        {
-        "flag": "copy_name",
-        "negate": true
-       },
-       {
-        "flag": "identity_recovered",
+        "flag": "won_civil_registry",
         "negate": true
        },
        {

@@ -438,6 +438,19 @@
         "id": "auction.feb225"
        },
        {
+        "type": "line",
+        "speaker": "",
+        "text": "Stapled to the printout, a receipt: RECORDS CLIENT, valid at the catalog terminal. Mizuchi wastes nothing.",
+        "id": "auction.b4cbe8"
+       },
+       {
+        "type": "cmd",
+        "cmd": "set",
+        "args": [
+         "terminal_allowed"
+        ]
+       },
+       {
         "type": "cmd",
         "cmd": "note",
         "args": [
@@ -609,7 +622,7 @@
    {
     "type": "if",
     "cond": {
-     "flag": "item_lot44_file",
+     "flag": "won_mizuchi_ledger",
      "negate": false
     },
     "then": [
@@ -671,10 +684,27 @@
     "else": []
    },
    {
-    "type": "line",
-    "speaker": "",
-    "text": "The records section is locked behind Mizuchi's ICE. The terminal's line runs straight into it.",
-    "id": "auction.c54ed2"
+    "type": "if",
+    "cond": {
+     "flag": "item_lot44_file",
+     "negate": false
+    },
+    "then": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The records section is locked behind Mizuchi's ICE, guarding a file you already paid fifteen hundred yen for.",
+      "id": "auction.807099"
+     }
+    ],
+    "else": [
+     {
+      "type": "line",
+      "speaker": "",
+      "text": "The records section is locked behind Mizuchi's ICE. The terminal's line runs straight into it.",
+      "id": "auction.c54ed2"
+     }
+    ]
    },
    {
     "type": "choice",

@@ -1,6 +1,8 @@
 # The Mizuchi Auction House lobby, harbor side. Act 2 opens here.
 # The lot 44 file needs access (Kuroda's card or a bidder paddle) and
-# then either the records fee or a run on the records ledger.
+# then either the records fee or a run on the records ledger. The run
+# stays open after the fee until it is won (won_mizuchi_ledger), and its
+# win then says so (ice.json "variants").
 
 === intro
 : The Mizuchi Auction House is open the way a bank vault is open: lights on, nobody home, everything for sale. #id:auction.c3a967
@@ -67,6 +69,10 @@ ebara: Records retrieval is fifteen hundred yen. Processing takes three to five 
     $ money -1500
     : Ebara types for a moment, stops, and slides a printout under the glass. #id:auction.59708c
     ebara: Done. It's always done instantly. The days are there to make the fee feel reasonable. #id:auction.feb225
+    # A records client may browse the catalog terminal, and so try the
+    # records run anyway (won_mizuchi_ledger closes it).
+    : Stapled to the printout, a receipt: RECORDS CLIENT, valid at the catalog terminal. Mizuchi wastes nothing. #id:auction.b4cbe8
+    $ set terminal_allowed
     $ note records_fee
     $ give lot44_file
     $ set lot44_found
@@ -95,7 +101,7 @@ if parking_at_auction
         : You browse Thursday's lots with one hand and un-issue parking tickets with the other. #id:auction.c6526a
         $ jack_in parking_authority
     * Something else. #id:auction.fe8d88
-if item_lot44_file
+if won_mizuchi_ledger
     : The catalog terminal, showing Thursday's lots. You already have what you came for. #id:auction.46c96d
     -> END
 if !terminal_allowed
@@ -105,7 +111,11 @@ if !terminal_allowed
         $ set terminal_allowed
     else
         -> END
-: The records section is locked behind Mizuchi's ICE. The terminal's line runs straight into it. #id:auction.c54ed2
+# The fee bought the same file the run guards.
+if item_lot44_file
+    : The records section is locked behind Mizuchi's ICE, guarding a file you already paid fifteen hundred yen for. #id:auction.807099
+else
+    : The records section is locked behind Mizuchi's ICE. The terminal's line runs straight into it. #id:auction.c54ed2
 * Jack in to Mizuchi's auction records. #id:auction.346220
     : You lean on the terminal like a bidder browsing, and plug in under the counter's line of sight. #id:auction.c9128c
     $ jack_in mizuchi_ledger

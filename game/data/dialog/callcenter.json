@@ -189,6 +189,10 @@
        {
         "flag": "callcenter_access",
         "negate": false
+       },
+       {
+        "flag": "sunny_proof4",
+        "negate": true
        }
       ],
       "body": [

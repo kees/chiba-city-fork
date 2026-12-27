@@ -92,6 +92,11 @@ def read_game_rules():
     if prefixes != SIM_PREFIXES:
         problems.append(f"computed flags differ: game {sorted(prefixes)}, "
                         f"simulator {sorted(SIM_PREFIXES)}")
+    if game.count('set_flag("won_" + cyber_target)') != 2:
+        problems.append("wins are no longer flags named won_TARGET "
+                        "(Game.jack_out and chain_to)")
+    if "func win_spec" not in game:
+        problems.append("a fight's win no longer picks its variant (Game.win_spec)")
     if 'set_flag("item_" + id)' not in game:
         problems.append("items are no longer flags named item_ID (Game.give_item)")
     if '"visited_" + Game.location' not in street:
@@ -565,6 +570,9 @@ KNOWLEDGE_FLAGS = {f for hit in RULES_FOR.values() for _, _, flags, _ in hit
 RELEVANT = ((relevant_flags() - cosmetic_flags()) | KNOWLEDGE_FLAGS
             # The goals' flags, so every state can be checked for an active goal.
             | {t.lstrip("!") for g in goals for c in g["show"] + g["done"] for t in c.split()})
+# What picks a fight's win variant (Game.win_spec).
+RELEVANT |= {t.lstrip("!") for s in ice.values() for v in s.get("win", {}).get("variants", [])
+             for t in v["when"].split()}
 # What fights read: the tracked purchases and the licenses they need.
 RELEVANT |= {p[2] for p in PURCHASES.values()} | {f for p in PURCHASES.values() for f in p[3]}
 # Selling pulled programs (data/resale.json) is modeled only for those
@@ -882,6 +890,17 @@ def flatline(st):
     return run_node(st, locations[st.loc].get("returned", ""))
 
 
+def win_spec(st, target):
+    """A fight's win as the state stands (Game.win_spec): the first of its
+    "variants" whose "when" holds, laid over it."""
+    w = dict(ice[target].get("win", {}))
+    for v in w.pop("variants", []):
+        if all(has(st, t.lstrip("!")) != t.startswith("!") for t in v["when"].split()):
+            w.update(v)
+            break
+    return w
+
+
 def win(st, target):
     """Apply a won run's rewards, through any chain, then the location's
     return node. A fight is won only if the purchases held cover one of
@@ -899,7 +918,10 @@ def win(st, target):
     while target:
         seen_fights.add(target)
         spec = ice[target]
-        w = spec.get("win", {})
+        w = win_spec(st, target)
+        # Every win is recorded apart from its flag (Game.jack_out, chain_to).
+        seen_flags.add("won_" + target)
+        st = setf(st, "won_" + target)
         if w.get("flag"):
             seen_flags.add(w["flag"])
             st = setf(st, w["flag"])
@@ -1278,6 +1300,13 @@ def reach_unreached(budget, route_states=()):
                 if loc not in seen_locations]
              + [(starts, "flag", "item_" + i, budget) for i in items
                 if "item_" + i not in seen_flags]
+             # Facts a story flag teaches (notes.json "when"); those a
+             # conversation teaches come with its node. A fight's win can
+             # set the flag on one branch only (name_back: the civil
+             # registry won without giving the copy the name).
+             + [(starts, "flag", n["when"], budget) for i, n in notes.items()
+                if n.get("when") and n["when"] not in seen_flags
+                and "note_" + i not in seen_flags]
              # Not the collections, computed from what the player owns
              # (Game.check_collections) and judged in report_coverage.
              + [(starts, "flag", f, budget) for a in achievements
