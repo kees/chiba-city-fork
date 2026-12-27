@@ -98,8 +98,10 @@ def tag():
     """Tag the commit that records the current build: an annotated tag
     vVERSION.BUILD on HEAD, once release.json is committed there and HEAD's
     game/ is the very tree that build fingerprinted, so the tag names the
-    exact source of what shipped. A tag already on HEAD is left alone; one
-    elsewhere is an error, never moved."""
+    exact source of what shipped. An existing tag is never moved: one on a
+    commit with the same game/ (HEAD, or the build commit before later
+    tool or site commits) is reported, and one on a different game/ is an
+    error."""
     rel = load()
     name = f"v{label(rel)}"
     committed = json.loads(git("show", "HEAD:release.json"))
@@ -112,9 +114,11 @@ def tag():
     existing = subprocess.run(["git", "rev-parse", "-q", "--verify", f"refs/tags/{name}^{{commit}}"],
                               cwd=ROOT, capture_output=True, text=True).stdout.strip()
     if existing:
-        if existing != head:
-            sys.exit(f"release: {name} already tags {existing[:12]}, not HEAD")
-        print(f"{name} (already tagged)")
+        # Commits since the build that leave game/ alone (tools, the site)
+        # are the same game: its tag stays where it is.
+        if existing != head and git("rev-parse", f"{existing}:game") != rel["content"]:
+            sys.exit(f"release: {name} already tags {existing[:12]}, whose game/ differs")
+        print(f"{name} (already tagged at {existing[:12]})")
         return
     git("tag", "-a", name, "-m", f"Chiba City Fork {label(rel)}\n\n"
         f"Android version code {rel['code']}; game tree {rel['content']}.")
