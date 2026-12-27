@@ -540,7 +540,11 @@ Debian packages:
   `export_presets.cfg` until an export writes one. Android's version
   code rises with every build and never resets. The site's file names
   and the Steam build description use the build too. Commit
-  `release.json` after an export that bumped it.
+  `release.json` after an export that bumped it, then run
+  `tools/release.py tag`, which tags that commit `vVERSION.BUILD`
+  (annotated; from v0.1.15 on, user, 2026-12-27) once HEAD's `game/` is
+  the very tree the build fingerprinted, and never moves an existing tag.
+  The user pushes tags (`git push origin vVERSION.BUILD`).
 - `export-windows`: the 64-bit Windows build in `build/export/windows/`
   (`chiba-city.exe` plus `chiba-city.pck`), from the official template:
   the folder a zip ships. Godot writes the icon and version resources

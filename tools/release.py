@@ -16,12 +16,15 @@ lower code), across version bumps too.
                                      from its export_presets.in.cfg and
                                      its data/build.json
     tools/release.py show            print VERSION.BUILD
+    tools/release.py tag             tag HEAD vVERSION.BUILD, once the
+                                     export's release.json is committed
 
 The presets carry the build to the exporters (the Windows version
 resource, Android's versionName and version code) and build.json to the
 game (the Settings screen); both are written files, git-ignored, so they
 never count toward the game's contents. Commit release.json after an
-export that bumped it.
+export that bumped it, then tag that commit (from 0.1.15 on; user,
+2026-12-27).
 """
 
 import json
@@ -91,12 +94,41 @@ def stamp(dirs):
     print(version)
 
 
+def tag():
+    """Tag the commit that records the current build: an annotated tag
+    vVERSION.BUILD on HEAD, once release.json is committed there and HEAD's
+    game/ is the very tree that build fingerprinted, so the tag names the
+    exact source of what shipped. A tag already on HEAD is left alone; one
+    elsewhere is an error, never moved."""
+    rel = load()
+    name = f"v{label(rel)}"
+    committed = json.loads(git("show", "HEAD:release.json"))
+    if label(committed) != label(rel):
+        sys.exit(f"release: commit release.json for {label(rel)} before tagging")
+    if git("rev-parse", "HEAD:game") != rel["content"]:
+        sys.exit(f"release: HEAD's game/ is not build {label(rel)}'s; tag the commit that "
+                 "records it")
+    head = git("rev-parse", "HEAD")
+    existing = subprocess.run(["git", "rev-parse", "-q", "--verify", f"refs/tags/{name}^{{commit}}"],
+                              cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    if existing:
+        if existing != head:
+            sys.exit(f"release: {name} already tags {existing[:12]}, not HEAD")
+        print(f"{name} (already tagged)")
+        return
+    git("tag", "-a", name, "-m", f"Chiba City Fork {label(rel)}\n\n"
+        f"Android version code {rel['code']}; game tree {rel['content']}.")
+    print(name)
+
+
 def main():
     args = sys.argv[1:]
     if args[:1] == ["show"]:
         print(label(load()))
     elif args[:1] == ["stamp"] and len(args) > 1:
         stamp(args[1:])
+    elif args[:1] == ["tag"]:
+        tag()
     else:
         sys.exit(__doc__)
 
