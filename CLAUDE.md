@@ -147,10 +147,6 @@ holds something the player has not opened it on (`Game.read_items`,
 `read_notes`, saved). Every pipeline (art, characters, music and
 effects, voice, dialog) runs from `make`.
 
-The user is away and asked for autonomous progress; questions and
-preference calls for them accumulate in `agentic/questions-for-user.md`
-(each with the default chosen meanwhile). Keep adding to it.
-
 Combat reads programs and ICE from `game/data/programs.json` and
 `game/data/ice.json`. The player has a deck (memory, cycles, integrity),
 owned programs with levels, and a loadout chosen in the deck panel
