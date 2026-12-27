@@ -482,7 +482,11 @@ Debian packages:
   (`CHIBA_TEXTURES`) gives every material a treatment from `SURFACES` in
   `assets/blender/surfaces.py`: a Poly Haven CC0 set at true scale with
   height-map bump, or a procedural finish; `tools/fetch_textures.py`
-  downloads the sets it names. Check new materials with a render: an
+  downloads the sets it names and checks every map against
+  `assets/textures.sha256` (user, 2026-12-27), so a set Poly Haven
+  changes stops the fetch instead of quietly changing the renders; a new
+  set's checksums are recorded on its first fetch (commit the file), and
+  `--update SET` accepts a change on purpose. Check new materials with a render: an
   unlisted name falls through to the matte procedural finish. Each
   render lists the materials it treated in its regions file
   (`materials`), and `tools/surface_stamp.py`, run as the Makefile

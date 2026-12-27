@@ -7,8 +7,19 @@ size (to map it at true scale) and mean brightness (to tint it without
 changing a material's value). Poly Haven publishes every asset under
 CC0 1.0 (https://polyhaven.com/license). Nothing downloaded is executed.
 The sets are the ones assets/blender/surfaces.py SURFACES names.
+
+Every map is checked against assets/textures.sha256 (sha256sum's
+format, paths relative to cache/textures), downloaded or already cached,
+so a set Poly Haven has since changed, which would quietly change the
+renders, stops the fetch instead. A map with no entry yet (a set newly
+named in SURFACES) is recorded there: commit the file. --update records
+the current files of the named sets (or of every set) in place of their
+old entries, accepting a change on purpose.
+
+    tools/fetch_textures.py [--update] [SET...]
 """
 
+import hashlib
 import json
 import pathlib
 import re
@@ -18,6 +29,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "cache" / "textures"
+SUMS = ROOT / "assets" / "textures.sha256"
 RES = "2k"
 # Poly Haven's file keys for each map; some sets name the color map
 # differently, so the first key present wins.
@@ -37,8 +49,31 @@ def sets_in_lib():
     return sorted(set(re.findall(r'"set": "([a-z0-9_]+)"', block)))
 
 
+def read_sums():
+    """{relative path: sha256} from assets/textures.sha256."""
+    sums = {}
+    if SUMS.exists():
+        for line in SUMS.read_text().splitlines():
+            if line.strip():
+                digest, rel = line.split(None, 1)
+                sums[rel.strip()] = digest
+    return sums
+
+
+def write_sums(sums):
+    SUMS.write_text("".join(f"{sums[rel]}  {rel}\n" for rel in sorted(sums)))
+
+
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def main():
-    sets = sys.argv[1:] or sets_in_lib()
+    args = sys.argv[1:]
+    update = "--update" in args
+    sets = [a for a in args if a != "--update"] or sets_in_lib()
+    sums = read_sums()
+    recorded, changed = [], []
     for tid in sets:
         dest = OUT / tid
         dest.mkdir(parents=True, exist_ok=True)
@@ -59,6 +94,19 @@ def main():
                 sys.exit(f"{tid}: no {short} map among {sorted(files)}")
             path.write_bytes(get(files[key][RES]["jpg"]["url"]))
         (dest / "res").write_text(RES)
+        # The maps against the recorded checksums.
+        for short in MAPS:
+            path = dest / f"{short}.jpg"
+            if not path.exists():
+                continue
+            rel = f"{tid}/{short}.jpg"
+            digest = sha256(path)
+            if rel not in sums or update:
+                if sums.get(rel) != digest:
+                    recorded.append(rel)
+                sums[rel] = digest
+            elif sums[rel] != digest:
+                changed.append(rel)
         # Mean linear brightness of the color map, so tinting can keep
         # each material's intended value.
         info = json.loads((dest / "info.json").read_text())
@@ -69,6 +117,13 @@ def main():
             info["mean"] = round(float(mean), 4)
             (dest / "info.json").write_text(json.dumps(info) + "\n")
         print(f"{tid}: ok")
+    if recorded:
+        write_sums(sums)
+        print(f"recorded {len(recorded)} checksums in {SUMS.relative_to(ROOT)}: commit it")
+    if changed:
+        sys.exit("these maps differ from assets/textures.sha256, so renders would change: "
+                 + ", ".join(changed) + "\n(Poly Haven may have updated them; check, then "
+                 "tools/fetch_textures.py --update SET to accept)")
 
 
 if __name__ == "__main__":

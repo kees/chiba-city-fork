@@ -16,3 +16,5 @@
 local.mk
 # The APK signing key (tools/android_keystore.sh).
 /keys/
+# Scratch notes, experiments, and temporary scripts.
+/agentic/
