@@ -326,11 +326,20 @@ kernels. `assets/blender/gpu.py` picks the device, loaded before the
 scene with `--python-expr` because `lib.scene_name()` reads the first
 `--python` argument (a hook passed with `--python` first renders every
 scene-specific surface as the generic one); it falls back to the CPU
-without a GPU, and `RENDER_DEVICE=CPU` forces it. The Faraday measured
-155 s on the GPU against 245 s on the CPU, images matching within
-render noise; adding the CPU to the GPU gained nothing, and the haze is
-about half of each sample's cost. Characters, portraits, and emblems
-stay on Debian's Blender (`BLENDER`) on the CPU, where MPFB runs.
+without a GPU, and `RENDER_DEVICE=CPU` forces it. It also sets the
+location renders' quality (user, 2026-12-27): OpenImageDenoise (on the
+GPU, with albedo and normal guides) over 128 samples instead of 512
+undenoised, which kept the wood grain and fine patterns and cleared the
+speckle and fireflies (64 and 32 samples visibly softened detail), and
+no scattering bounces inside the haze (`volume_bounces` 0), which looked
+the same, even at the noodle stand's dense haze. The Faraday at 512
+undenoised samples took 155 s on the GPU against 245 s on the CPU,
+images matching within render noise; at the current settings, about
+55 s. Adding the CPU to the GPU gained nothing, and the haze is about
+half of each sample's cost. Character layers and light effects were
+checked after the switch: no halo at a figure's edge, no ghost where a
+light goes out. Characters, portraits, and emblems stay on Debian's
+Blender (`BLENDER`) on the CPU, where MPFB runs.
 Screenshots from here are slow and only approximate GPU output; the
 user's laptop is the real test. Godot falls back to a dummy audio
 driver here, so audio is rendered offline and checked as files.
@@ -388,12 +397,12 @@ Debian packages:
   two runs of the same code, and keep the committed art when they match.
   `LOOK` (Makefile, default
   `textured`) picks the finish: `textured` applies the CC0 materials
-  and only grades the render (`paint.py --photo`, 512 samples, since no
-  brushwork hides noise); `painted` is the older painterly pass (384
+  and only grades the render (`paint.py --photo`, 128 samples,
+  denoised); `painted` is the older painterly pass (384
   samples). Switching `LOOK` re-renders every location (a stamp in
-  `build/`). About three minutes per scene at 1440p on the GPU (all
-  twelve locations and their effects: 51 minutes); five to eight on the
-  CPU. Use
+  `build/`). About a minute per scene at 1440p on the GPU (all twelve
+  locations and their effects: 19 minutes, most of it the effects'
+  passes). Use
   `RES=1280x720 SAMPLES=48` for quick layout checks. A hotspot's screen
   rect covers only the part of its box the camera sees, and the export
   fails if any hotspot is out of view or too small to click, so a

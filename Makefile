@@ -12,10 +12,11 @@ RENDER_BLENDER ?= cache/blender-official/blender-5.2.3-linux-x64/blender
 PYTHON ?= python3
 RES ?= 2560x1440
 # The locations' finish (tools/art.sh): textured (photographic, CC0
-# materials) or painted. With no brush strokes to hide render noise, the
-# textured look needs more samples.
+# materials) or painted. Location renders are denoised (assets/blender/
+# gpu.py), so the textured look needs 128 samples where it took 512
+# undenoised; fewer visibly softened its detail (user, 2026-12-27).
 LOOK ?= textured
-SAMPLES ?= $(if $(filter textured,$(LOOK)),512,384)
+SAMPLES ?= $(if $(filter textured,$(LOOK)),128,384)
 # Changes whenever LOOK does, so switching looks re-renders every location.
 LOOK_STAMP := build/look.$(LOOK)
 $(shell mkdir -p build; [ -e $(LOOK_STAMP) ] || { rm -f build/look.*; touch $(LOOK_STAMP); })
