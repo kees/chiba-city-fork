@@ -132,6 +132,30 @@ func check_collections() -> void:
 var _resale := {}
 
 
+## Every flag a dialog "$ set" command can set, from the compiled dialog
+## (data/dialog/*.json): what a save's flags cannot prove came from a run.
+func _flags_dialog_sets() -> Dictionary:
+	var out := {}
+	for file in DirAccess.get_files_at("res://data/dialog"):
+		if not file.ends_with(".json") or file == "cast.json":
+			continue
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialog/" + file))
+		if parsed is Dictionary:
+			for steps in parsed.get("nodes", {}).values():
+				_collect_sets(steps, out)
+	return out
+
+
+func _collect_sets(steps: Array, out: Dictionary) -> void:
+	for s in steps:
+		if s.get("type") == "cmd" and s.get("cmd") == "set":
+			out[s["args"][0]] = true
+		for key in ["then", "else"]:
+			_collect_sets(s.get(key, []), out)
+		for option in s.get("options", []):
+			_collect_sets(option.get("body", []), out)
+
+
 ## What a shop pays for pulled programs and sells them back for
 ## (data/resale.json): its shop, markup, and prices by program.
 func resale() -> Dictionary:
@@ -761,8 +785,9 @@ func _show_loading(fraction: float) -> void:
 const SAVE_PATH := "user://save.json"
 const SAVE_SLOTS := 3
 ## Version 2 added deck, programs, and loadout; version 3 has Kuroda
-## wait for the hatch (kuroda_here).
-const SAVE_VERSION := 3
+## wait for the hatch (kuroda_here); version 4 records programs a won run
+## did not pull (missed_ID).
+const SAVE_VERSION := 4
 ## Automated screenshot runs do not save unless given --save.
 var saving_enabled := true
 
@@ -916,6 +941,20 @@ func load_game(path := SAVE_PATH) -> bool:
 	# began waiting for the hatch to refuse the player.
 	if int(data.get("version", 0)) < 3:
 		flags["kuroda_here"] = true
+	# Before version 4 a run that did not pull its program left no record.
+	# A fight whose win flag only the fight sets (not one a dialog route
+	# can set instead, as the stamp sets manifest_found) was fought and won:
+	# its program, neither owned nor sold, was missed.
+	if int(data.get("version", 0)) < 4:
+		var by_dialog := _flags_dialog_sets()
+		var owned: Dictionary = data.get("programs", STARTING_PROGRAMS)
+		for target in Combat.ice_specs():
+			var spec: Dictionary = Combat.ice_specs()[target]
+			var carried: String = spec.get("pull", "")
+			var won: String = spec.get("win", {}).get("flag", "")
+			if carried != "" and won != "" and flags.get(won, false) and not won in by_dialog \
+					and not owned.has(carried) and not flags.get("sold_" + carried, false):
+				flags["missed_" + carried] = true
 	# The depot opens on the map once Kuroda has left the corridor; a save
 	# that has already been there has him at his office.
 	if flags.get("met_depot", false):
@@ -1204,6 +1243,12 @@ func jack_out(won: bool, pulled := "", skimmed := 0, traced := false,
 			if job_specs()[job].get("ice", "") == cyber_target:
 				# The run is done; the giver has the next one.
 				finish_job(job)
+		# A program the ICE carried but the run did not pull (it broke
+		# without being exposed) turns up at the resale shop's window
+		# (missed_ID; user, 2026-12-27), so no program is lost for good.
+		var carried: String = Combat.ice_specs().get(cyber_target, {}).get("pull", "")
+		if carried != "" and pulled != carried and not programs.has(carried):
+			set_flag("missed_" + carried)
 	if earned > 0:
 		toast("Received: \u00a5%d" % earned)
 	if pulled != "" and not programs.has(pulled):

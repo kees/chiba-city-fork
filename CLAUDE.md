@@ -91,7 +91,10 @@ Tokiwa's window buys programs
 pulled from ICE and sells each one back at twice what she paid
 (`game/data/resale.json`, kept apart from the files `make difficulty`
 measures, since no fight depends on a pulled program; user,
-2026-12-22); selling REDIRECT closes the finale's "Make it rate itself"
+2026-12-22), and sells at that price a program a won run did not pull
+(its ICE broke unexposed: `missed_ID`, set by `Game.jack_out`; saves
+before version 4 get it for fights no dialog route can stand in for;
+user, 2026-12-27); selling REDIRECT closes the finale's "Make it rate itself"
 until it is bought back. The deck can be upgraded from the TANUKI MK2
 to the leaky RAIJU PROTO-1 (+2 memory, +1 cycle, +3 trace every
 round): with the Director's job, or at the prize window after his call

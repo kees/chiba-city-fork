@@ -70,11 +70,12 @@ The three collections are flags `Game.check_collections()` sets, at every
 save and load, once their conditions hold. Programs pulled from ICE count
 (user, 2026-12-24), so Full Stack and Neuromancer can be missed in a
 playthrough, which is fine: the endings already take several playthroughs
-to collect: a pull is had only by breaking its ICE while exposed, and
-some fights can be skipped (the stamp instead of the customs run, the
-records fee instead of the auction run, the copy keeping the name instead
-of the civil registry). A player who fights every route can have all of
-them; a sold pull must be bought back. `make sim` proves each gate
+to collect: some fights can be skipped (the stamp instead of the customs
+run, the records fee instead of the auction run, the copy keeping the
+name instead of the civil registry). A won fight never loses its program:
+one its ICE broke without yielding (not exposed) turns up at Tokiwa's
+window at the buy-back price (user, 2026-12-27), as a sold one does. A
+player who fights every route can have all of them. `make sim` proves each gate
 reachable (the license, Imai's shop, the Director's call, and every
 pull), since money can always be earned. A hidden achievement ("hidden" in `steam.json`) is
 marked so on the Steamworks site. The icons, an achieved one and a

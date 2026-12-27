@@ -1,5 +1,5 @@
 {
-	"_doc": "What Tokiwa pays for programs pulled from ICE (programs.json \"pulled\"), and sells them back for: price times markup, once sold. The starting programs, bought ones, and the copy's gift are never bought. Prices follow when in the story each is pulled. Kept out of programs.json and shops.json, which make difficulty measures: no fight depends on a pulled program.",
+	"_doc": "What Tokiwa pays for programs pulled from ICE (programs.json \"pulled\"), and sells them back for: price times markup, once sold, and the same for a program a won run did not pull (missed_ID, set when its ICE breaks unexposed; user, 2026-12-27), so no program is lost for good. The starting programs, bought ones, and the copy's gift are never bought. Prices follow when in the story each is pulled. Kept out of programs.json and shops.json, which make difficulty measures: no fight depends on a pulled program.",
 	"shop": "tokiwa",
 	"markup": 2,
 	"prices": {

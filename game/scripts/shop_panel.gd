@@ -2,7 +2,8 @@
 ## A shop: new programs, upgrades to owned programs, and deck parts, as
 ## listed in data/shops.json. Prices come from data/programs.json. The
 ## shop named in data/resale.json also buys programs pulled from ICE
-## (SELL) and offers each one it bought back at the markup.
+## (SELL) and offers each one it bought back at the markup, as it does a
+## program a won run left in its ICE (missed_ID).
 class_name ShopPanel
 extends PanelContainer
 
@@ -101,11 +102,13 @@ func _offers() -> Array:
 				Combat.display_name(id, level + 1)], "mem": -1,
 				"cyc": int(Combat.programs()[id]["cost"]), "desc": next["desc"],
 				"price": int(next["price"]), "buy": _upgrade.bind(id)})
-	# Pulled programs the player sold here, back on offer at the markup.
+	# Pulled programs the player sold here, and those a won run left in its
+	# ICE (missed_ID), on offer at the markup.
 	if _buys_pulled():
 		var resale := Game.resale()
 		for id in resale["prices"]:
-			if Game.has_flag("sold_" + id) and not Game.programs.has(id):
+			if (Game.has_flag("sold_" + id) or Game.has_flag("missed_" + id)) \
+					and not Game.programs.has(id):
 				var p: Dictionary = Combat.programs()[id]
 				out.append({"label": id, "mem": int(p["size"]), "cyc": int(p["cost"]),
 					"desc": Combat.level_spec(id, 1)["desc"],
@@ -254,6 +257,7 @@ func _buy_program(id: String) -> void:
 
 func _buy_back(id: String) -> void:
 	Game.set_flag("sold_" + id, false)
+	Game.set_flag("missed_" + id, false)
 	_buy_program(id)
 
 

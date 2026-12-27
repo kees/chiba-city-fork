@@ -296,7 +296,7 @@ SUNNY" began, with two tiers still to go.
 | Capsule lease (`lease_recovered`) | NetBooth run on the housing registry, any time |
 | Money (`bank_recovered`, ¥3000 less Tokiwa's 30%) | Tokiwa's booth run on the Kawase ledger, after her offer and an upgrade |
 | Money, any amount (`juno_tickets`) | Juno's parking tickets: a repeatable run, ¥250 each, from a different terminal each time (see below) |
-| Programs and upgrades | Tokiwa's shop and Dr. Imai's implants (money); pulling from ICE broken while exposed |
+| Programs and upgrades | Tokiwa's shop and Dr. Imai's implants (money); pulling from ICE broken while exposed, or, missed, buying it at Tokiwa's window afterward |
 
 Upgrades are required (user, 2026-12-21): from the bank on, the
 starting deck loses every fight, and each era's fights need that era's
