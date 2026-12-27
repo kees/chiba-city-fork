@@ -41,8 +41,8 @@ tool is required:
 
 ```sh
 git lfs install
-git clone <this repository>
-cd chiba-city
+git clone https://github.com/kees/chiba-city-fork.git
+cd chiba-city-fork
 godot --path game
 ```
 
