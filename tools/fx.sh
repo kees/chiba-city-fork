@@ -42,8 +42,9 @@ for fx in d["effects"]:
     for k in ("style", "params", "over", "when"):
         fx.pop(k, None)
 print(json.dumps(d, sort_keys=True))' "assets/fx/$scene.json"
-	cat assets/blender/fx.py assets/blender/lib.py "assets/blender/$scene.py" "${parts[@]}"
-	echo "$RES $SAMPLES $LOOK"
+	cat assets/blender/fx.py assets/blender/lib.py assets/blender/gpu.py \
+		"assets/blender/$scene.py" "${parts[@]}"
+	echo "$RES $SAMPLES $LOOK ${BLENDER:-blender}"
 	sha256sum "build/render/$scene.png"
 } | sha256sum | cut -d' ' -f1)
 if [ "$(cat "build/fx/$scene/key" 2>/dev/null)" != "$key" ]; then
@@ -51,14 +52,18 @@ if [ "$(cat "build/fx/$scene/key" 2>/dev/null)" != "$key" ]; then
 	# its own inputs are unchanged (the .off.png.key files).
 	mkdir -p "build/fx/$scene"
 	# fx.py keys each light group's off render on the scene script and
-	# lib.py, not on the parts or the surfaces stamp, so a change to one
-	# discards the scene's off renders here.
-	parts_key=$(cat /dev/null "${parts[@]}" | sha256sum | cut -d' ' -f1)
+	# lib.py, not on the parts, the surfaces stamp, or the renderer (the
+	# Blender build and gpu.py's device), so a change to one discards the
+	# scene's off renders here: an off render must come from the renderer
+	# the background did, or the subtraction keeps the difference.
+	parts_key=$( { cat /dev/null "${parts[@]}" assets/blender/gpu.py; echo "${BLENDER:-blender}"; } \
+		| sha256sum | cut -d' ' -f1)
 	if [ "$(cat "build/fx/$scene/parts.key" 2>/dev/null)" != "$parts_key" ]; then
 		rm -f build/fx/"$scene"/*.off.png.key
 	fi
 	tools/render_queue.sh env "${env[@]}" ${BLENDER:-blender} -b --factory-startup \
-		--python-exit-code 1 --python "assets/blender/$scene.py" \
+		--python-exit-code 1 --python-expr "exec(open('assets/blender/gpu.py').read())" \
+		--python "assets/blender/$scene.py" \
 		--python assets/blender/fx.py -- --out /dev/null --no-render \
 		--res "$RES" --samples "$SAMPLES" > "build/fx/$scene/blender.log" 2>&1 \
 		|| { tail -30 "build/fx/$scene/blender.log"; exit 1; }

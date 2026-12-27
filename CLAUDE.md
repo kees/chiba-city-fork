@@ -305,14 +305,32 @@ resolution.
 
 ## Toolchain
 
-Build host is Debian forky/sid, headless, no GPU, no audio device. Godot
-and Blender renders run under `xvfb-run -a` with Mesa software rendering
-(llvmpipe for OpenGL, lavapipe for Vulkan); Godot's Compatibility
-renderer works this way. `agentic/startup_trace.py`-style timing (run
+Build host is Debian forky/sid in a Docker container, headless, no audio
+device, on a 64-core Threadripper with an AMD Radeon RX 6700 XT (gfx1031,
+12 GB; user, 2026-12-26). The container gets the GPU through `/dev/kfd`
+and `/dev/dri` with the `render` and `video` groups, and the ROCm HIP
+runtime is Debian's `libamdhip64-6` (`rocminfo`, `rocm-smi`, and
+`nvtop` show it; Debian gives `nvtop` `cap_perfmon`, which Docker's
+capability bounding set refuses at exec, so the user cleared it with
+`setcap -r`). Godot still runs under `xvfb-run -a` with Mesa software
+rendering (llvmpipe for OpenGL, lavapipe for Vulkan), which its
+Compatibility renderer handles. `agentic/startup_trace.py`-style timing (run
 the export with `--verbose` under `stdbuf -oL`, since Godot buffers
 piped output) shows where startup goes; move
 `user://shader_cache` aside to time a cold start. `game/tests/load_time.gd` times loading each location's
-art (`godot --path game -s res://tests/load_time.gd` under `xvfb-run`). Blender renders with Cycles on the CPU (128 cores).
+art (`godot --path game -s res://tests/load_time.gd` under `xvfb-run`). Location renders and their light effects run Cycles on the GPU
+(HIP, with HIP-RT) in the official Blender build, `RENDER_BLENDER`
+(`tools/fetch_blender.sh`, 5.2.3, the same version as Debian's, checksum
+pinned): Debian's Blender has the HIP backend but no precompiled GPU
+kernels. `assets/blender/gpu.py` picks the device, loaded before the
+scene with `--python-expr` because `lib.scene_name()` reads the first
+`--python` argument (a hook passed with `--python` first renders every
+scene-specific surface as the generic one); it falls back to the CPU
+without a GPU, and `RENDER_DEVICE=CPU` forces it. The Faraday measured
+155 s on the GPU against 245 s on the CPU, images matching within
+render noise; adding the CPU to the GPU gained nothing, and the haze is
+about half of each sample's cost. Characters, portraits, and emblems
+stay on Debian's Blender (`BLENDER`) on the CPU, where MPFB runs.
 Screenshots from here are slow and only approximate GPU output; the
 user's laptop is the real test. Godot falls back to a dummy audio
 driver here, so audio is rendered offline and checked as files.
@@ -320,7 +338,8 @@ driver here, so audio is rendered offline and checked as files.
 Debian packages:
 
 - Engine: `godot` (exports use official templates; see `export-linux`)
-- Art: `blender`, `imagemagick`, `optipng`
+- Art: `blender`, `imagemagick`, `optipng`, and for GPU renders
+  `libamdhip64-6` (plus `rocminfo`, `rocm-smi`, `nvtop` to watch it)
 - Audio: `sox`, `ffmpeg`, `python3-scipy`, `python3-numpy`,
   `python3-mido`, `fluidsynth`, `fluid-soundfont-gm`, `csound`
 - Headless and diagnostics: `xvfb`, `xauth`, `mesa-vulkan-drivers`,
@@ -372,7 +391,9 @@ Debian packages:
   and only grades the render (`paint.py --photo`, 512 samples, since no
   brushwork hides noise); `painted` is the older painterly pass (384
   samples). Switching `LOOK` re-renders every location (a stamp in
-  `build/`). About five to eight minutes per scene at 1440p. Use
+  `build/`). About three minutes per scene at 1440p on the GPU (all
+  twelve locations and their effects: 51 minutes); five to eight on the
+  CPU. Use
   `RES=1280x720 SAMPLES=48` for quick layout checks. A hotspot's screen
   rect covers only the part of its box the camera sees, and the export
   fails if any hotspot is out of view or too small to click, so a
@@ -387,8 +408,11 @@ Debian packages:
   the load average to 450, and capping each to a share of the threads
   would leave the last one clamped once the others finish. `make -j`
   still helps: the paint pass runs outside the queue, overlapping the
-  next render. Avoid starting other heavy work (Godot screenshots, the
-  simulator) during a long render batch. Start long renders in the background and wait for the
+  next render. The queue serves the GPU the same way: one render holds
+  the card at a time. With location renders on the GPU, the CPU stays
+  mostly free during a batch, but avoid starting other heavy work (Godot
+  screenshots, the simulator) during a long CPU render batch (characters,
+  or `RENDER_DEVICE=CPU`). Start long renders in the background and wait for the
   notification; never poll them with a foreground sleep loop.
   Movable props (chairs, stools, bottles, papers, stacked crates, hung
   frames) are built inside `with lib.prop(seed, ...)`, which sets the

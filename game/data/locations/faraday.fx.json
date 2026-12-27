@@ -1,5 +1,5 @@
 {"effects": [
 {"id": "tv", "kind": "screen", "allow_hidden": true, "quads": [[[0.88022, 0.21998], [0.98516, 0.19551], [0.98408, 0.31906], [0.87944, 0.33267]]], "style": "snow", "params": {"color": [0.8, 0.9, 1.0], "strength": 0.5}},
 {"id": "tv_copy", "kind": "screen", "allow_hidden": true, "quads": [[[0.88022, 0.21998], [0.98516, 0.19551], [0.98408, 0.31906], [0.87944, 0.33267]]], "style": "picture", "params": {"picture": "@copy", "aspect": 1.35, "focus": 0.4, "zoom": 0.78, "color": [0.55, 0.95, 1.0], "strength": 1.0}, "when": "act2_done !copy_decided"},
-{"id": "neon", "kind": "light", "style": "buzz", "params": {"every": [4, 11], "depth": 0.75}, "rect": [0.0, 0.0, 1.0, 0.81458], "image": "res://art/fx/faraday.neon.png"}
+{"id": "neon", "kind": "light", "style": "buzz", "params": {"every": [4, 11], "depth": 0.75}, "rect": [0.0, 0.0, 1.0, 0.81528], "image": "res://art/fx/faraday.neon.png"}
 ]}

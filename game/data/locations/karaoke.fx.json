@@ -3,5 +3,5 @@
 {"id": "lyrics", "kind": "screen", "quads": [[[0.01828, 0.31046], [0.13434, 0.35489], [0.1348, 0.54929], [0.01908, 0.56828]]], "style": "wipe", "params": {"color": [1.0, 0.7, 0.95], "strength": 0.22}},
 {"id": "neon", "kind": "light", "style": "buzz", "params": {"every": [5, 12], "depth": 0.7}, "rect": [0.0, 0.0, 1.0, 1.0], "image": "res://art/fx/karaoke.neon.png"},
 {"id": "room_02", "kind": "light", "style": "breathe", "params": {"period": 3.1, "depth": 0.35}, "rect": [0.53633, 0.0, 0.46367, 1.0], "image": "res://art/fx/karaoke.room_02.png"},
-{"id": "room_03", "kind": "light", "style": "breathe", "params": {"period": 4.3, "depth": 0.35}, "rect": [0.55937, 0.06181, 0.44062, 0.92014], "image": "res://art/fx/karaoke.room_03.png"}
+{"id": "room_03", "kind": "light", "style": "breathe", "params": {"period": 4.3, "depth": 0.35}, "rect": [0.55898, 0.06181, 0.44102, 0.92014], "image": "res://art/fx/karaoke.room_03.png"}
 ]}

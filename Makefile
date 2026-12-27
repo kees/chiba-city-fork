@@ -4,7 +4,11 @@
 -include local.mk
 
 GODOT ?= godot
+# Characters, portraits, and emblems: Debian's Blender (MPFB), on the CPU.
 BLENDER ?= blender
+# Locations and their light effects: the official build, whose GPU kernels
+# render on the AMD card (tools/fetch_blender.sh, assets/blender/gpu.py).
+RENDER_BLENDER ?= cache/blender-official/blender-5.2.3-linux-x64/blender
 PYTHON ?= python3
 RES ?= 2560x1440
 # The locations' finish (tools/art.sh): textured (photographic, CC0
@@ -16,7 +20,7 @@ SAMPLES ?= $(if $(filter textured,$(LOOK)),512,384)
 LOOK_STAMP := build/look.$(LOOK)
 $(shell mkdir -p build; [ -e $(LOOK_STAMP) ] || { rm -f build/look.*; touch $(LOOK_STAMP); })
 
-SCENES := $(filter-out lib character portrait render fx surfaces,$(basename $(notdir $(wildcard assets/blender/*.py))))
+SCENES := $(filter-out lib character portrait render fx surfaces gpu,$(basename $(notdir $(wildcard assets/blender/*.py))))
 # Each location's surfaces stamp (tools/surface_stamp.py, rewritten only
 # when it changes): the textured look's treatment of the scene's own
 # materials (assets/blender/surfaces.py), so editing an entry re-renders
@@ -104,8 +108,8 @@ fx: $(FX)
 
 game/data/locations/%.fx.json: assets/fx/%.json assets/blender/fx.py tools/fx.sh \
 		tools/fx_finish.py tools/paint.py game/art/bg/%.png \
-		assets/blender/%.py assets/blender/lib.py
-	RES=$(RES) SAMPLES=$(SAMPLES) LOOK=$(LOOK) BLENDER=$(BLENDER) tools/fx.sh $*
+		assets/blender/%.py assets/blender/lib.py assets/blender/gpu.py | $(RENDER_BLENDER)
+	RES=$(RES) SAMPLES=$(SAMPLES) LOOK=$(LOOK) BLENDER=$(RENDER_BLENDER) tools/fx.sh $*
 
 characters: $(PORTRAITS)
 
@@ -122,8 +126,13 @@ characters: $(PORTRAITS)
 # are not committed; .SECONDARY lets a fresh clone use the committed
 # finished art without re-rendering, as long as nothing it depends on has
 # changed.
-RENDER_DEPS := assets/blender/lib.py tools/art.sh $(LOOK_STAMP)
-ART_ENV = RES=$(RES) SAMPLES=$(SAMPLES) LOOK=$(LOOK) BLENDER=$(BLENDER)
+RENDER_DEPS := assets/blender/lib.py assets/blender/gpu.py tools/art.sh $(LOOK_STAMP)
+ART_ENV = RES=$(RES) SAMPLES=$(SAMPLES) LOOK=$(LOOK) BLENDER=$(RENDER_BLENDER)
+
+# The official Blender, fetched and verified once; order-only, so a fresh
+# unpack re-renders nothing.
+$(RENDER_BLENDER):
+	tools/fetch_blender.sh
 char_blends = $(patsubst %,build/characters/%.blend,$(call scene_chars,$(1)))
 scene_renders = build/render/$(1).png game/data/locations/$(1).regions.json \
 	$(foreach c,$(call scene_layers,$(1)),build/render/$(1).$(c).png)
@@ -133,7 +142,7 @@ scene_renders = build/render/$(1).png game/data/locations/$(1).regions.json \
 # (tools/surface_stamp.py).
 define scene_rules
 $(call scene_renders,$(1)) &: assets/blender/$(1).py $(RENDER_DEPS) $(call char_blends,$(1)) \
-		$(call scene_parts,$(1)) $(call surface_stamp,$(1))
+		$(call scene_parts,$(1)) $(call surface_stamp,$(1)) | $(RENDER_BLENDER)
 	cp -p $(call surface_stamp,$(1)) build/surfaces/$(1).rendered.json
 	$$(ART_ENV) tools/art.sh $(1)
 game/data/locations/$(1).fx.json: $(call scene_parts,$(1)) $(call surface_stamp,$(1))
